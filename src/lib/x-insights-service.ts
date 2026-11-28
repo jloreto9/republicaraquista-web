@@ -266,9 +266,12 @@ interface CacheEntry {
 }
 
 const xInsightsCache = new Map<string, CacheEntry>();
+const SNAPSHOT_CACHE_TTL_MS = 3 * 60 * 1000;
+const snapshotCache = new Map<number, { expiresAt: number; data: LvbpContextSnapshot }>();
 
 export function clearXInsightsCache(): void {
   xInsightsCache.clear();
+  snapshotCache.clear();
 }
 
 export function isValidXInsightFocus(value: unknown): value is XInsightFocus {
@@ -455,9 +458,29 @@ function settledValue<T>(result: PromiseSettledResult<T>, fallback: T): T {
     : fallback;
 }
 
+function withSoftTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
+}
+
 export async function collectLvbpContextSnapshot(
   season = ACTIVE_SEASON
 ): Promise<LvbpContextSnapshot> {
+  const cachedSnapshot = snapshotCache.get(season);
+  if (cachedSnapshot && cachedSnapshot.expiresAt > Date.now()) {
+    return cachedSnapshot.data;
+  }
+
   const [
     standingsRes,
     advStatsRes,
@@ -477,7 +500,7 @@ export async function collectLvbpContextSnapshot(
     getHeadToHeadRecords(season),
     getStreaksData(season),
     getCollectiveStats(season, "R"),
-    fetchSeasonWpaLeaders(season),
+    withSoftTimeout(fetchSeasonWpaLeaders(season), 2_500, []),
   ]);
 
   const standings: TeamStanding[] = settledValue(standingsRes, []);
@@ -511,7 +534,7 @@ export async function collectLvbpContextSnapshot(
   const fielding = collective.fielding || [];
   const pitchingWithIp = pitching.filter((p) => p.ip > 0);
 
-  return {
+  const snapshot: LvbpContextSnapshot = {
     season,
     seasonLabel: formatSeason(season),
     collectedAt: new Date().toISOString(),
@@ -725,6 +748,13 @@ export async function collectLvbpContextSnapshot(
       })),
     },
   };
+
+  snapshotCache.set(season, {
+    expiresAt: Date.now() + SNAPSHOT_CACHE_TTL_MS,
+    data: snapshot,
+  });
+
+  return snapshot;
 }
 
 export function deriveContextSummary(snapshot: LvbpContextSnapshot): XInsightsContextSummary {
@@ -1142,9 +1172,19 @@ export async function generateXInsightsWithGemini(
   }
 
   if (!res.ok) {
+    let detail = "";
+    try {
+      const errBody = (await res.json()) as GeminiGenerateResponse;
+      const rawMsg = errBody?.error?.message;
+      if (typeof rawMsg === "string" && rawMsg.trim()) {
+        detail = ` — ${rawMsg.trim().slice(0, 180)}`;
+      }
+    } catch {
+      // ignorar si el cuerpo de error no es JSON
+    }
     throw new XInsightsError(
       "UPSTREAM_ERROR",
-      `Error al consultar Gemini API (HTTP ${res.status}).`,
+      `Error al consultar Gemini API (HTTP ${res.status}, modelo ${model})${detail}`,
       502
     );
   }

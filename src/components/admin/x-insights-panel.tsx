@@ -204,15 +204,38 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
         }),
       });
 
-      const json = (await res.json()) as {
+      const rawBody = await res.text();
+      let json: {
         success?: boolean;
         data?: XInsightsResponseData;
         error?: string;
-      };
+      } | null = null;
 
-      if (!res.ok || !json.success || !json.data) {
+      try {
+        json = JSON.parse(rawBody) as {
+          success?: boolean;
+          data?: XInsightsResponseData;
+          error?: string;
+        };
+      } catch {
+        const trimmed = rawBody.trim();
+        const isHtml = trimmed.startsWith("<") || /<!doctype/i.test(trimmed);
+        if (res.status === 504) {
+          throw new Error(
+            "El servidor tardó demasiado en responder (HTTP 504). Intenta de nuevo."
+          );
+        }
         throw new Error(
-          json.error || "No se pudieron generar los borradores para 𝕏 en este momento."
+          isHtml
+            ? `El servidor devolvió una respuesta HTML inesperada (HTTP ${res.status}). Intenta de nuevo en unos segundos.`
+            : `Respuesta inválida del servidor (HTTP ${res.status}).`
+        );
+      }
+
+      if (!res.ok || !json?.success || !json?.data) {
+        throw new Error(
+          json?.error ||
+            `No se pudieron generar los borradores para 𝕏 (HTTP ${res.status}).`
         );
       }
 
