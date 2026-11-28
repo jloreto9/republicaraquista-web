@@ -553,6 +553,7 @@ export function verifySignedSnapshotToken(
 
 interface GeminiCandidatePart {
   text?: string;
+  thought?: boolean;
 }
 
 interface GeminiGenerateResponse {
@@ -736,6 +737,7 @@ export async function generateXInsightsWithGemini(
   }
 
   const rawText = (candidate?.content?.parts || [])
+    .filter((part) => part?.thought !== true)
     .map((part) => (typeof part?.text === "string" ? part.text : ""))
     .join("")
     .trim();
@@ -748,7 +750,10 @@ export async function generateXInsightsWithGemini(
     );
   }
 
-  const normalized = normalizeXInsightsResponse(rawText, snapshot, focus, model, false);
+  const normalized = normalizeXInsightsResponse(rawText, snapshot, focus, model, false, {
+    finishReason: candidate?.finishReason,
+    chars: rawText.length,
+  });
   xInsightsCache.set(cacheKey, {
     expiresAt: Date.now() + CACHE_TTL_MS,
     data: cloneResponseData(normalized, false),

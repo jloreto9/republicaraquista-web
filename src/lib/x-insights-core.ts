@@ -446,31 +446,145 @@ function stripMarkdownFences(rawText: string): string {
     .trim();
 }
 
-function parseJsonSafely(rawText: string): Record<string, unknown> {
-  const stripped = stripMarkdownFences(rawText);
+function tryParseJsonObject(text: string): Record<string, unknown> | null {
   try {
-    const parsed = JSON.parse(stripped);
+    const parsed = JSON.parse(text);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
     }
   } catch {
-    const firstBrace = stripped.indexOf("{");
-    const lastBrace = stripped.lastIndexOf("}");
-    if (firstBrace >= 0 && lastBrace > firstBrace) {
-      const candidate = stripped.slice(firstBrace, lastBrace + 1);
-      try {
-        const parsed = JSON.parse(candidate);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          return parsed as Record<string, unknown>;
-        }
-      } catch {
-        // manejado abajo
+    // intentar siguientes estrategias
+  }
+  return null;
+}
+
+function escapeRawControlCharsInJsonStrings(input: string): string {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === "\\") {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inString = false;
+      } else if (ch === "\n") {
+        out += "\\n";
+      } else if (ch === "\r") {
+        out += "\\r";
+      } else if (ch === "\t") {
+        out += "\\t";
+      } else if (ch.charCodeAt(0) < 0x20) {
+        out += " ";
+      } else {
+        out += ch;
       }
+    } else {
+      if (ch === '"') {
+        inString = true;
+      }
+      out += ch;
     }
   }
+  return out;
+}
+
+function salvageTruncatedDraftsPayload(stripped: string): Record<string, unknown> | null {
+  const draftsKeyMatch = stripped.match(/"drafts"\s*:\s*\[/);
+  if (!draftsKeyMatch || draftsKeyMatch.index === undefined) return null;
+
+  const arrayStart = draftsKeyMatch.index + draftsKeyMatch[0].length;
+  const completedDrafts: Record<string, unknown>[] = [];
+  let inString = false;
+  let escaped = false;
+  let depth = 0;
+  let objStart = -1;
+
+  for (let i = arrayStart; i < stripped.length; i++) {
+    const ch = stripped[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      if (depth === 0) objStart = i;
+      depth += 1;
+    } else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0 && objStart >= 0) {
+        const rawObj = stripped.slice(objStart, i + 1);
+        const parsed =
+          tryParseJsonObject(rawObj) ??
+          tryParseJsonObject(escapeRawControlCharsInJsonStrings(rawObj));
+        if (parsed) completedDrafts.push(parsed);
+        objStart = -1;
+      }
+    } else if (ch === "]" && depth === 0) {
+      break;
+    }
+  }
+
+  if (completedDrafts.length === 0) return null;
+
+  let contextSummary: Record<string, unknown> | undefined;
+  const ctxMatch = stripped.match(/"contextSummary"\s*:\s*(\{[\s\S]*?\})\s*,/);
+  if (ctxMatch && ctxMatch[1]) {
+    contextSummary = tryParseJsonObject(ctxMatch[1]) ?? undefined;
+  }
+
+  return {
+    ...(contextSummary ? { contextSummary } : {}),
+    drafts: completedDrafts,
+  };
+}
+
+function parseJsonSafely(
+  rawText: string,
+  debugMeta?: { finishReason?: string; chars?: number }
+): Record<string, unknown> {
+  const stripped = stripMarkdownFences(rawText);
+
+  const direct = tryParseJsonObject(stripped);
+  if (direct) return direct;
+
+  const firstBrace = stripped.indexOf("{");
+  const lastBrace = stripped.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    const candidate = stripped.slice(firstBrace, lastBrace + 1);
+    const extracted = tryParseJsonObject(candidate);
+    if (extracted) return extracted;
+
+    const repaired = escapeRawControlCharsInJsonStrings(candidate).replace(/,\s*([}\]])/g, "$1");
+    const parsedRepaired = tryParseJsonObject(repaired);
+    if (parsedRepaired) return parsedRepaired;
+  }
+
+  const salvaged = salvageTruncatedDraftsPayload(stripped);
+  if (salvaged) return salvaged;
+
+  const metaParts: string[] = [];
+  if (debugMeta?.finishReason) metaParts.push(`fin: ${debugMeta.finishReason}`);
+  if (typeof debugMeta?.chars === "number") metaParts.push(`${debugMeta.chars} chars`);
+  const suffix = metaParts.length ? ` (${metaParts.join(", ")})` : "";
+
   throw new XInsightsError(
     "INVALID_RESPONSE",
-    "La respuesta de Gemini no contiene un JSON válido.",
+    `La respuesta de Gemini no contiene un JSON válido${suffix}.`,
     502
   );
 }
@@ -509,9 +623,10 @@ export function normalizeXInsightsResponse(
   snapshot: LvbpContextSnapshot,
   focus: XInsightFocus,
   model: string,
-  cached: boolean
+  cached: boolean,
+  debugMeta?: { finishReason?: string; chars?: number }
 ): XInsightsResponseData {
-  const parsed = parseJsonSafely(rawText);
+  const parsed = parseJsonSafely(rawText, debugMeta);
   const fallbackSummary = deriveContextSummary(snapshot);
 
   const rawSummary =
@@ -605,11 +720,12 @@ export function normalizeXInsightsResponse(
 
 export function buildGeminiGenerationConfig(
   model: string,
-  includeThinkingConfig: boolean
+  includeThinkingConfig: boolean,
+  thinkingLevelOverride?: "minimal" | "low"
 ): Record<string, unknown> {
   const baseConfig: Record<string, unknown> = {
     temperature: 0.75,
-    maxOutputTokens: 4096,
+    maxOutputTokens: 16384,
     responseMimeType: "application/json",
     responseSchema: GEMINI_RESPONSE_SCHEMA,
   };
@@ -620,7 +736,7 @@ export function buildGeminiGenerationConfig(
 
   const normalized = model.toLowerCase();
   if (normalized.startsWith("gemini-3")) {
-    baseConfig.thinkingConfig = { thinkingLevel: "minimal" };
+    baseConfig.thinkingConfig = { thinkingLevel: thinkingLevelOverride ?? "minimal" };
   } else if (normalized.startsWith("gemini-2.5")) {
     baseConfig.thinkingConfig = { thinkingBudget: 0 };
   }
@@ -725,6 +841,7 @@ export interface GeminiSseParsedLine {
 
 interface GeminiSseCandidatePart {
   text?: string;
+  thought?: boolean;
 }
 
 interface GeminiSseChunk {
@@ -771,6 +888,7 @@ export function parseGeminiSseDataLine(line: string): GeminiSseParsedLine | null
   const parts = candidate?.content?.parts;
   const textDelta = Array.isArray(parts)
     ? parts
+        .filter((p) => p?.thought !== true)
         .map((p) => (typeof p?.text === "string" ? p.text : ""))
         .join("")
     : "";

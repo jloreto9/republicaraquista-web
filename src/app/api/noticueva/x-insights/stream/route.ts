@@ -210,13 +210,27 @@ export async function POST(request: NextRequest) {
         if (res.status === 400) {
           const errMsg = await readErrorMessageSafe(res, apiKey);
           if (/thinking/i.test(errMsg)) {
-            res = await callGeminiStreamEndpoint(
-              endpoint,
-              apiKey,
-              prompt,
-              buildGeminiGenerationConfig(model, false),
-              upstreamAbort.signal
-            );
+            if (/minimal|thinkingLevel|INVALID_ARGUMENT/i.test(errMsg)) {
+              res = await callGeminiStreamEndpoint(
+                endpoint,
+                apiKey,
+                prompt,
+                buildGeminiGenerationConfig(model, true, "low"),
+                upstreamAbort.signal
+              );
+            }
+            if (res.status === 400) {
+              const errMsg2 = await readErrorMessageSafe(res, apiKey);
+              if (/thinking/i.test(errMsg2)) {
+                res = await callGeminiStreamEndpoint(
+                  endpoint,
+                  apiKey,
+                  prompt,
+                  buildGeminiGenerationConfig(model, false),
+                  upstreamAbort.signal
+                );
+              }
+            }
           }
         }
 
@@ -268,10 +282,15 @@ export async function POST(request: NextRequest) {
         let buffer = "";
         let fullText = "";
         let lastEmittedChars = 0;
+        let lastFinishReason: string | undefined;
 
         const processLine = (rawLine: string) => {
           const parsed = parseGeminiSseDataLine(rawLine);
           if (!parsed) return;
+
+          if (parsed.finishReason) {
+            lastFinishReason = parsed.finishReason;
+          }
 
           if (parsed.errorMessage) {
             throw new XInsightsError(
@@ -336,7 +355,14 @@ export async function POST(request: NextRequest) {
           enqueueRaw(formatSseEvent("progress", { chars: fullText.length }));
         }
 
-        const normalized = normalizeXInsightsResponse(trimmedText, snapshot, focus, model, false);
+        const normalized = normalizeXInsightsResponse(
+          trimmedText,
+          snapshot,
+          focus,
+          model,
+          false,
+          { finishReason: lastFinishReason, chars: trimmedText.length }
+        );
         enqueueRaw(formatSseEvent("result", { success: true, data: normalized }));
       } catch (err) {
         if (timedOut || (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError"))) {

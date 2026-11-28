@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import {
+  buildGeminiGenerationConfig,
   buildXInsightsPrompt,
   clearXInsightsCache,
   createSignedSnapshotToken,
@@ -888,6 +889,44 @@ async function runTests() {
         process.env.NOTICUEVA_ADMIN_PASSWORD = originalAdminPassword;
       }
     }
+
+    // 7. Filtrado de partes thought, rescate de JSON truncado y maxOutputTokens=16384
+    console.log("7. Validando filtrado thought, reparacion/rescate JSON y maxOutputTokens...");
+    const thoughtSse = parseGeminiSseDataLine(
+      `data: ${JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { text: "Pensando paso a paso...", thought: true },
+                { text: '{"drafts":[]}' },
+              ],
+            },
+          },
+        ],
+      })}`
+    );
+    assert.deepEqual(thoughtSse, { textDelta: '{"drafts":[]}' });
+
+    const truncatedPayload =
+      '{"contextSummary":{"leonesRecord":"22-14","leonesPosition":2,"streak":"G3","lastGameHeadline":"Victoria 6-3"},' +
+      '"drafts":[{"id":"draft-ok","angleLabel":"Bateo\nOportuno","format":"single","tweets":["Leones batea\ncon fuerza en casa."],' +
+      '"backingFact":"13-5 en casa","engagementHook":"¿Opinas?","cardSuggestion":{"kicker":"LVBP","headline":"Caracas","primaryStatValue":"13-5","primaryStatLabel":"Casa","comparisonText":"Monumental","sourceFooter":"@RepubCaraquista"}},' +
+      '{"id":"draft-cortado","angleLabel":"Incompleto","tweets":["Esto se cortó a mitad';
+
+    const salvagedNorm = normalizeXInsightsResponse(
+      truncatedPayload,
+      snapshot,
+      "debate",
+      "gemini-3.8-flash",
+      false,
+      { finishReason: "MAX_TOKENS", chars: truncatedPayload.length }
+    );
+    assert.equal(salvagedNorm.drafts.length, 1);
+    assert.equal(salvagedNorm.drafts[0]?.id, "draft-ok");
+
+    const genCfg = buildGeminiGenerationConfig("gemini-3.8-flash", true);
+    assert.equal(genCfg.maxOutputTokens, 16384);
 
     console.log("=== TODAS LAS PRUEBAS DE INSIGHTS X CON GEMINI PASARON EXITOSAMENTE ===");
   } finally {
