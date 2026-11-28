@@ -180,7 +180,11 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     writeCachedInsights(nextData);
   }, []);
 
-  const parseJsonApiResponse = async <T,>(res: Response, fallbackError: string): Promise<T> => {
+  const parseJsonApiResponse = async <T,>(
+    res: Response,
+    fallbackError: string,
+    stepLabel: string
+  ): Promise<T> => {
     const rawBody = await res.text();
     let json: { success?: boolean; data?: T; error?: string } | null = null;
     try {
@@ -190,13 +194,13 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
       const isHtml = trimmed.startsWith("<") || /<!doctype/i.test(trimmed);
       if (res.status === 504) {
         throw new Error(
-          "El servidor tardó demasiado en responder (HTTP 504). Intenta de nuevo."
+          `El servidor tardó demasiado en responder en ${stepLabel} (HTTP 504). Intenta de nuevo.`
         );
       }
       throw new Error(
         isHtml
-          ? `El servidor devolvió una respuesta HTML inesperada (HTTP ${res.status}). Intenta de nuevo en unos segundos.`
-          : `Respuesta inválida del servidor (HTTP ${res.status}).`
+          ? `El servidor devolvió una respuesta HTML inesperada en ${stepLabel} (HTTP ${res.status}). Intenta de nuevo en unos segundos.`
+          : `Respuesta inválida del servidor en ${stepLabel} (HTTP ${res.status}).`
       );
     }
 
@@ -205,6 +209,21 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     }
 
     return json.data;
+  };
+
+  const fetchWithTransientRetry = async (
+    url: string,
+    init: RequestInit
+  ): Promise<Response> => {
+    const first = await fetch(url, init);
+    if (first.status === 502 || first.status === 503) {
+      const ct = first.headers.get("content-type") || "";
+      if (!ct.includes("application/json")) {
+        await new Promise((r) => setTimeout(r, 900));
+        return fetch(url, init);
+      }
+    }
+    return first;
   };
 
   const handleGenerate = async (forceRefresh: boolean) => {
@@ -228,7 +247,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
 
       if (!hasValidSignedContext) {
         setLoadingStage("Recopilando datos LVBP...");
-        const ctxRes = await fetch("/api/noticueva/x-insights", {
+        const ctxRes = await fetchWithTransientRetry("/api/noticueva/x-insights", {
           method: "GET",
           headers: {
             "x-admin-key": adminPassword,
@@ -238,13 +257,13 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
           season: number;
           contextSummary: XInsightsContextSummary;
           signedContext: SignedLvbpContextToken;
-        }>(ctxRes, "No se pudo recopilar el contexto LVBP");
+        }>(ctxRes, "No se pudo recopilar el contexto LVBP", "recopilación LVBP");
         signedContextRef.current = ctxPayload.signedContext;
       }
 
       // Paso 2: Generar borradores en Gemini usando el snapshot verificado (0 consultas DB en POST)
       setLoadingStage("Redactando borradores con Gemini...");
-      const res = await fetch("/api/noticueva/x-insights", {
+      const res = await fetchWithTransientRetry("/api/noticueva/x-insights", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -261,7 +280,8 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
 
       const data = await parseJsonApiResponse<XInsightsResponseData>(
         res,
-        "No se pudieron generar los borradores para 𝕏"
+        "No se pudieron generar los borradores para 𝕏",
+        "generación Gemini"
       );
 
       updateInsightsData(data);

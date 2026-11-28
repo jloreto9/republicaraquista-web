@@ -1158,7 +1158,7 @@ function buildGeminiGenerationConfig(
 ): Record<string, unknown> {
   const baseConfig: Record<string, unknown> = {
     temperature: 0.75,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 4096,
     responseMimeType: "application/json",
     responseSchema: GEMINI_RESPONSE_SCHEMA,
   };
