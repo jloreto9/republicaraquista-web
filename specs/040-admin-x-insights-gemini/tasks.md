@@ -27,3 +27,13 @@
 - [x] **T008 [Track C]**: Crear los artefactos Spec-Kit (`spec.md`, `plan.md`, `tasks.md`) en `specs/040-admin-x-insights-gemini/`.
 - [x] **T009 [Track C]**: Implementar `src/lib/__tests__/x-insights.test.ts` usando `node:assert/strict` validando `buildXInsightsPrompt`, `normalizeXInsightsResponse` y `generateXInsightsWithGemini` con `globalThis.fetch` mockeado.
 - [x] **T010 [Track C]**: Ejecutar pruebas (`x-insights.test.ts`, `lineup-card.test.ts`), `npx eslint` y `npm run build`; actualizar checkboxes y cerrar `implementation.md` tras verificación completa.
+
+---
+
+## Track D — Fix Raíz HTTP 504: Flujo 2 Pasos + Edge SSE Streaming
+
+- [x] **T011 [Track D]**: Extraer núcleo Edge-safe en `src/lib/x-insights-core.ts` (incluyendo `verifySignedSnapshotTokenWebCrypto` con Web Crypto API y `parseGeminiSseDataLine`) y re-exportar desde `src/lib/x-insights-service.ts`.
+- [x] **T012 [Track D]**: Exponer `GET /api/noticueva/x-insights` (`signedContext` HMAC + `maxDuration = 300`) y crear `POST /api/noticueva/x-insights/stream` (`runtime = "edge"`, SSE con `status`, heartbeat `: ping`, `progress`, `result` y `error`).
+- [x] **T013 [Track D]**: Actualizar `src/components/admin/x-insights-panel.tsx` para flujo en 2 pasos (`GET` snapshot + `POST /stream` SSE con `AbortController`, reintento por token expirado y `loadingStage` en Generar/Regenerar).
+- [x] **T014 [Track D]**: Ampliar `src/lib/__tests__/x-insights.test.ts` (compatibilidad Node HMAC -> Edge WebCrypto UTF-8, `parseGeminiSseDataLine` y handler Edge `POST /stream`) y actualizar `spec.md`, `plan.md` y `tasks.md`.
+- [x] **T015 [Track D]**: Verificar Edge-safety (cero `node:`/`fs`/`supabase`/`Buffer` en `x-insights-core.ts` y `stream/route.ts`), ejecutar `x-insights.test.ts`, `lineup-card.test.ts`, `npx eslint`, `npm run build` y actualizar `implementation.md`.

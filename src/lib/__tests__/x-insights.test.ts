@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { NextRequest } from "next/server";
 import {
   buildXInsightsPrompt,
   clearXInsightsCache,
@@ -6,9 +7,12 @@ import {
   generateXInsightsWithGemini,
   LvbpContextSnapshot,
   normalizeXInsightsResponse,
+  parseGeminiSseDataLine,
   verifySignedSnapshotToken,
+  verifySignedSnapshotTokenWebCrypto,
   XInsightsError,
 } from "../x-insights-service";
+import { POST as streamPostHandler } from "../../app/api/noticueva/x-insights/stream/route";
 
 function createMockSnapshot(): LvbpContextSnapshot {
   return {
@@ -658,6 +662,232 @@ async function runTests() {
     });
     assert.equal(thinkingFallbackCalls, 2, "Debe reintentar sin thinkingConfig ante HTTP 400");
     assert.equal(fallbackResult.drafts.length, 1);
+
+    console.log("4. Validando compatibilidad cruzada HMAC Node -> Edge WebCrypto (UTF-8 con tildes y Ñ)...");
+    const secret = "super-secret-noticueva-key";
+    const validToken = createSignedSnapshotToken(snapshot, secret, 60_000);
+    const verifiedSnapshot = await verifySignedSnapshotTokenWebCrypto(validToken, secret);
+    assert.ok(verifiedSnapshot, "Debe verificar un token firmado en Node usando WebCrypto");
+    assert.equal(verifiedSnapshot.season, snapshot.season);
+    assert.equal(
+      verifiedSnapshot.lastGame?.venue,
+      "Estadio Monumental Simón Bolívar",
+      "Debe preservar tildes UTF-8 tras decodificar base64url"
+    );
+    assert.equal(
+      verifiedSnapshot.teamLeaders.batters[1]?.name,
+      "Leandro Cedeño",
+      "Debe preservar la letra Ñ tras decodificar base64url"
+    );
+
+    const tamperedToken = {
+      ...validToken,
+      sig: `${validToken.sig.slice(0, -1)}${validToken.sig.endsWith("A") ? "B" : "A"}`,
+    };
+    assert.equal(
+      await verifySignedSnapshotTokenWebCrypto(tamperedToken, secret),
+      null,
+      "Debe rechazar firma alterada"
+    );
+    assert.equal(
+      await verifySignedSnapshotTokenWebCrypto(validToken, "wrong-secret"),
+      null,
+      "Debe rechazar secreto distinto"
+    );
+    const expiredToken = createSignedSnapshotToken(snapshot, secret, -1_000);
+    assert.equal(
+      await verifySignedSnapshotTokenWebCrypto(expiredToken, secret),
+      null,
+      "Debe rechazar token expirado"
+    );
+
+    console.log("5. Validando parseGeminiSseDataLine...");
+    assert.equal(parseGeminiSseDataLine(""), null);
+    assert.equal(parseGeminiSseDataLine(": ping"), null);
+    assert.equal(parseGeminiSseDataLine("event: status"), null);
+    assert.equal(parseGeminiSseDataLine("data: [DONE]"), null);
+    assert.equal(parseGeminiSseDataLine("data: {invalid-json"), null);
+
+    const validSseLine =
+      'data: {"candidates":[{"content":{"parts":[{"text":"{\\"ok\\":true}"}]},"finishReason":"STOP"}]}';
+    assert.deepEqual(parseGeminiSseDataLine(validSseLine), {
+      textDelta: '{"ok":true}',
+      finishReason: "STOP",
+    });
+
+    const errorSseLine = 'data: {"error":{"message":"Quota exceeded"}}';
+    assert.deepEqual(parseGeminiSseDataLine(errorSseLine), {
+      textDelta: "",
+      errorMessage: "Quota exceeded",
+    });
+
+    console.log("6. Validando handler Edge POST /api/noticueva/x-insights/stream...");
+    const originalAdminPassword = process.env.NOTICUEVA_ADMIN_PASSWORD;
+    try {
+      process.env.NOTICUEVA_ADMIN_PASSWORD = secret;
+      process.env.GEMINI_API_KEY = "test-gemini-secret-key";
+      delete process.env.GEMINI_MODEL;
+
+      const parseSseStream = async (res: Response) => {
+        const text = await res.text();
+        const events: Array<{ event: string; data: Record<string, unknown> }> = [];
+        for (const block of text.split(/\r?\n\r?\n/)) {
+          const trimmed = block.trim();
+          if (!trimmed || trimmed.startsWith(":")) continue;
+          let eventName = "message";
+          const dataLines: string[] = [];
+          for (const line of trimmed.split(/\r?\n/)) {
+            if (line.startsWith("event:")) {
+              eventName = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              dataLines.push(line.slice(5).trim());
+            }
+          }
+          if (dataLines.length > 0) {
+            events.push({
+              event: eventName,
+              data: JSON.parse(dataLines.join("\n")) as Record<string, unknown>,
+            });
+          }
+        }
+        return events;
+      };
+
+      // 6a. Flujo exitoso SSE desde streamGenerateContent?alt=sse
+      const jsonPayload = buildValidGeminiJson();
+      const mid = Math.floor(jsonPayload.length / 2);
+      const sseEncoder = new TextEncoder();
+      let streamRequestUrl = "";
+      let streamHeaders: Headers | null = null;
+
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        streamRequestUrl =
+          typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        streamHeaders = new Headers(init?.headers);
+
+        const upstreamStream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            const chunk1 = `data: ${JSON.stringify({
+              candidates: [{ content: { parts: [{ text: jsonPayload.slice(0, mid) }] } }],
+            })}\n\n`;
+            const chunk2 = `data: ${JSON.stringify({
+              candidates: [
+                {
+                  content: { parts: [{ text: jsonPayload.slice(mid) }] },
+                  finishReason: "STOP",
+                },
+              ],
+            })}\n\ndata: [DONE]\n\n`;
+            controller.enqueue(sseEncoder.encode(chunk1));
+            controller.enqueue(sseEncoder.encode(chunk2));
+            controller.close();
+          },
+        });
+
+        return new Response(upstreamStream, {
+          status: 200,
+          headers: { "content-type": "text/event-stream" },
+        });
+      }) as typeof fetch;
+
+      const edgeReq = new NextRequest("http://localhost/api/noticueva/x-insights/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": secret,
+        },
+        body: JSON.stringify({
+          focus: "postgame",
+          manualContext: "Resaltar a Leandro Cedeño",
+          signedContext: validToken,
+        }),
+      });
+
+      const edgeRes = await streamPostHandler(edgeReq);
+      assert.equal(edgeRes.status, 200);
+      assert.ok(
+        (edgeRes.headers.get("content-type") || "").includes("text/event-stream"),
+        "Debe responder con Content-Type text/event-stream"
+      );
+
+      const sseEvents = await parseSseStream(edgeRes);
+      assert.ok(
+        streamRequestUrl.includes(":streamGenerateContent?alt=sse"),
+        "Debe consultar el endpoint streamGenerateContent?alt=sse"
+      );
+      assert.equal(streamHeaders?.get("x-goog-api-key"), "test-gemini-secret-key");
+      assert.ok(sseEvents.some((e) => e.event === "status"), "Debe emitir event: status");
+      assert.ok(sseEvents.some((e) => e.event === "progress"), "Debe emitir event: progress");
+
+      const resultEvent = sseEvents.find((e) => e.event === "result");
+      assert.ok(resultEvent, "Debe emitir event: result");
+      assert.equal(resultEvent.data.success, true);
+      const resultData = resultEvent.data.data as {
+        focus: string;
+        drafts: Array<{ id: string }>;
+        contextSummary: { leonesRecord: string };
+      };
+      assert.equal(resultData.focus, "postgame");
+      assert.equal(resultData.contextSummary.leonesRecord, "22-14");
+      assert.equal(resultData.drafts[0]?.id, "draft-1");
+
+      // 6b. Error HTTP 429 de Gemini emitido como event: error (sin HTML)
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ error: { message: "Rate limit hit" } }), {
+          status: 429,
+          headers: { "content-type": "application/json" },
+        })) as typeof fetch;
+
+      const rateLimitReq = new NextRequest("http://localhost/api/noticueva/x-insights/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": secret,
+        },
+        body: JSON.stringify({
+          focus: "auto",
+          signedContext: validToken,
+        }),
+      });
+      const rateLimitRes = await streamPostHandler(rateLimitReq);
+      assert.ok((rateLimitRes.headers.get("content-type") || "").includes("text/event-stream"));
+      const rateLimitEvents = await parseSseStream(rateLimitRes);
+      const err429 = rateLimitEvents.find((e) => e.event === "error");
+      assert.ok(err429, "Debe emitir event: error ante HTTP 429 de Gemini");
+      assert.equal(err429.data.status, 429);
+
+      // 6c. Error HTTP 500 de Gemini emitido como event: error (sin HTML)
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ error: { message: "Internal backend failure" } }), {
+          status: 500,
+          headers: { "content-type": "application/json" },
+        })) as typeof fetch;
+
+      const err500Req = new NextRequest("http://localhost/api/noticueva/x-insights/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": secret,
+        },
+        body: JSON.stringify({
+          focus: "auto",
+          signedContext: validToken,
+        }),
+      });
+      const err500Res = await streamPostHandler(err500Req);
+      assert.ok((err500Res.headers.get("content-type") || "").includes("text/event-stream"));
+      const err500Events = await parseSseStream(err500Res);
+      const err500 = err500Events.find((e) => e.event === "error");
+      assert.ok(err500, "Debe emitir event: error ante HTTP 500 de Gemini");
+      assert.equal(err500.data.status, 502);
+      assert.ok(String(err500.data.error).includes("HTTP 500"));
+    } finally {
+      if (originalAdminPassword === undefined) {
+        delete process.env.NOTICUEVA_ADMIN_PASSWORD;
+      } else {
+        process.env.NOTICUEVA_ADMIN_PASSWORD = originalAdminPassword;
+      }
+    }
 
     console.log("=== TODAS LAS PRUEBAS DE INSIGHTS X CON GEMINI PASARON EXITOSAMENTE ===");
   } finally {

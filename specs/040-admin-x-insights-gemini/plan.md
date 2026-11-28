@@ -22,13 +22,12 @@
 
 ```mermaid
 flowchart LR
-    DB["Servicios LVBP Existentes<br/>(Supabase + MLB API + WPA + Streaks)"] --> SNAP["collectLvbpContextSnapshot()<br/>Promise.allSettled + fallbacks"]
-    SNAP --> PROMPT["buildXInsightsPrompt()<br/>XML blocks + 400-char sanitization"]
-    PROMPT --> GEM["generateXInsightsWithGemini()<br/>gemini-3.8-flash (x-goog-api-key header, 25s)"]
+    DB["Servicios LVBP Existentes<br/>(Supabase + MLB API + WPA + Streaks)"] --> SNAP["GET /api/noticueva/x-insights<br/>collectLvbpContextSnapshot() + HMAC Token"]
+    SNAP --> STREAM["POST /api/noticueva/x-insights/stream (Edge)<br/>verifySignedSnapshotTokenWebCrypto()"]
+    STREAM --> PROMPT["buildXInsightsPrompt() [x-insights-core]<br/>XML blocks + 400-char sanitization"]
+    PROMPT --> GEM["streamGenerateContent?alt=sse<br/>gemini-3.8-flash (x-goog-api-key, 55s + : ping)"]
     GEM --> NORM["normalizeXInsightsResponse()<br/>JSON + <=280 chars + banned-term guard"]
-    NORM --> CACHE["Cache Map 5 min TTL<br/>(forceRefresh bypass)"]
-    CACHE --> API["POST /api/noticueva/x-insights<br/>x-admin-key + 4s IP cooldown"]
-    API --> UI["XInsightsPanel (/admin tab)<br/>sessionStorage + editores + Intent X"]
+    NORM --> UI["XInsightsPanel (/admin tab)<br/>SSE reader + AbortController + sessionStorage"]
     UI --> CVS["x-insight-card-canvas.ts<br/>1200x675 & 1080x1080 PNG"]
 ```
 
@@ -36,40 +35,48 @@ flowchart LR
 
 ## 3. Archivos Afectados por Track
 
-### Track A — Entorno, Contratos, Servicio Gemini y API (`backend-gemini`)
+### Track A — Entorno, Contratos, Núcleo Edge-Safe, Servicio Gemini y API (`backend-gemini`)
 - `.env.example`:
   - Añadir `GEMINI_API_KEY=tu-api-key-de-google-ai-studio` y `GEMINI_MODEL=gemini-3.8-flash` preservando el contenido previo.
 - `src/types/x-insights.ts`:
-  - Exportar `XInsightFocus`, `XInsightCardVisualData`, `XInsightDraft`, `XInsightsContextSummary`, `XInsightsRequestPayload`, `XInsightsResponseData`.
+  - Exportar `XInsightFocus`, `XInsightCardVisualData`, `XInsightDraft`, `XInsightsContextSummary`, `SignedLvbpContextToken`, `XInsightsRequestPayload`, `XInsightsResponseData`.
+- `src/lib/x-insights-core.ts` (100% Edge-safe + Node-compatible, sin `node:*`, `fs`, `supabase` ni `Buffer`):
+  - Exportar constantes, `XInsightsError`, `LvbpContextSnapshot`, `GEMINI_RESPONSE_SCHEMA`, `isValidXInsightFocus`, `sanitizeManualContext`, `sanitizeBannedTerms`, `enforceTweetLimit`, `deriveContextSummary`, `compactSnapshotForPrompt`, `buildXInsightsPrompt`, `normalizeXInsightsResponse`, `buildGeminiGenerationConfig`, `verifySignedSnapshotTokenWebCrypto` y `parseGeminiSseDataLine`.
 - `src/lib/x-insights-service.ts`:
-  - Implementar `collectLvbpContextSnapshot(season)` con `Promise.allSettled`.
-  - Exportar funciones puras: `buildXInsightsPrompt`, `normalizeXInsightsResponse`, `clearXInsightsCache` y `generateXInsightsWithGemini`.
-  - Mantener caché en memoria de 5 minutos (`season:focus:normalizedManualContext`) y validación estricta de `responseMimeType: "application/json"` + `responseSchema`.
+  - Re-exportar `./x-insights-core` sin duplicación.
+  - Implementar `collectLvbpContextSnapshot(season)` con `Promise.allSettled`, caché de 3 min y `withSoftTimeout`; `createSignedSnapshotToken` / `verifySignedSnapshotToken` (`node:crypto` HMAC-SHA256); caché de respuesta de 5 min (`clearXInsightsCache`) y `generateXInsightsWithGemini`.
 - `src/app/api/noticueva/x-insights/route.ts`:
-  - `export const dynamic = "force-dynamic"`.
-  - Validar `x-admin-key` (o `body.password`) contra `NOTICUEVA_ADMIN_PASSWORD`, cooldown de 4s por IP en `forceRefresh=true`, validación de `focus` (`400`), ausencia de `GEMINI_API_KEY` (`503`) y respuesta `200` `{ success: true, data }` con `Cache-Control: no-store, max-age=0`.
+  - `export const dynamic = "force-dynamic"` y `export const maxDuration = 300`.
+  - `GET`: autentica `x-admin-key` y retorna `{ season, contextSummary, signedContext }`.
+  - `POST`: autentica `x-admin-key`/`body.password`, aplica cooldown 4s por IP en `forceRefresh=true`, valida `focus` (`400`), `GEMINI_API_KEY` (`503`) y retorna `200` con `Cache-Control: no-store, max-age=0`.
+- `src/app/api/noticueva/x-insights/stream/route.ts`:
+  - `export const runtime = "edge"` y `export const dynamic = "force-dynamic"`.
+  - Valida `x-admin-key`/`body.password` (`401`), `focus` (`400`), `GEMINI_API_KEY` (`503`) y `signedContext` con `verifySignedSnapshotTokenWebCrypto` (`400`).
+  - Emite SSE (`status`, heartbeat `: ping` cada 2.5s, `progress`, `result`, `error`) consumiendo `streamGenerateContent?alt=sse` con timeout de `55_000ms`.
 
 ### Track B — Motor Canvas HD y UI Admin (`/admin`) (`ui-canvas`)
 - `src/lib/x-insight-card-canvas.ts`:
   - Exportar `XInsightCardFormat` (`"landscape" | "square"`), `renderXInsightCardOnCanvas` y `generateXInsightCardBlob` para `1200×675` y `1080×1080` con estilo navy `#070B19` / `#002D62`, bordes `#1E2B4D`, acento `#FDB827`, `tabular-nums` y logo `/assets/logo.png` + `@RepubCaraquista`.
 - `src/components/admin/x-insights-panel.tsx`:
-  - Implementar panel con pills de enfoque, contexto manual (`<= 400` chars), resumen de contexto, 3–4 borradores editables con contador `N / 280`, dato de respaldo, sugerencia de encuesta/CTA, acciones rápidas (`Copiar texto`, `Abrir en 𝕏`, `Usar en Tarjeta PNG`), estudio Canvas PNG y persistencia en `sessionStorage` (`"noticueva_x_insights_cache"`).
+  - Implementar panel con pills de enfoque, contexto manual (`<= 400` chars), flujo de 2 pasos (`GET /api/noticueva/x-insights` + `POST /api/noticueva/x-insights/stream` SSE con `AbortController` y reintento ante token expirado), resumen de contexto, 3–4 borradores editables con contador `N / 280`, dato de respaldo, sugerencia de encuesta/CTA, acciones rápidas (`Copiar texto`, `Abrir en 𝕏`, `Usar en Tarjeta PNG`), estudio Canvas PNG y persistencia en `sessionStorage` (`"noticueva_x_insights_cache"`).
 - `src/components/noticueva/noticueva-admin.tsx`:
   - Añadir selector de 4 pestañas en Vista 2 (`NotiCueva` | `Insights 𝕏 (IA)` | `Tarjeta Lineup` | `Web Push`) manteniendo `NotiCueva` como predeterminada y preservando sin regresiones todo el código previo.
 
 ### Track C — Spec-Kit y Pruebas Unitarias (`speckit-tests`) + Verificación (`verifier`)
 - `specs/040-admin-x-insights-gemini/`:
-  - Documentar `spec.md`, `plan.md`, `tasks.md` y (tras verificación completa) `implementation.md`.
+  - Documentar `spec.md`, `plan.md`, `tasks.md` e `implementation.md`.
 - `src/lib/__tests__/x-insights.test.ts`:
   - Pruebas unitarias ejecutables vía `npx tsx src/lib/__tests__/x-insights.test.ts` usando `node:assert/strict` cubriendo:
     1. `buildXInsightsPrompt` (bloques XML, Estadio Monumental Simón Bolívar, reglas anti-Statcast/ELO/sabermetría y truncamiento/sanitización de `manualContext`).
     2. `normalizeXInsightsResponse` (JSON válido, JSON con cercas Markdown, tope `<= 280` caracteres por tuit, saneamiento de términos prohibidos y fallbacks parciales).
     3. `generateXInsightsWithGemini` con `globalThis.fetch` mockeado (URL `models/gemini-3.8-flash:generateContent`, cabecera `x-goog-api-key` fuera de la URL, `responseMimeType: "application/json"`, manejo de errores por clave faltante / `429` / `401` / timeout, caché en memoria vs `forceRefresh=true`).
+    4. Compatibilidad cruzada `createSignedSnapshotToken` (Node) -> `verifySignedSnapshotTokenWebCrypto` (Web Crypto API UTF-8 con tildes y `Ñ`, rechazo de firma alterada y expiración).
+    5. `parseGeminiSseDataLine` y handler Edge `POST /api/noticueva/x-insights/stream` con `ReadableStream` SSE mockeado (eventos `status`, `progress`, `result` y `event: error` ante HTTP `429`/`500`).
 
 ---
 
 ## 4. Plan de Rollback
 
 1. Revertir los cambios en `src/components/noticueva/noticueva-admin.tsx` y `.env.example` mediante `git checkout -- src/components/noticueva/noticueva-admin.tsx .env.example`.
-2. Eliminar o revertir los archivos nuevos aislados (`src/types/x-insights.ts`, `src/lib/x-insights-service.ts`, `src/app/api/noticueva/x-insights/route.ts`, `src/lib/x-insight-card-canvas.ts`, `src/components/admin/x-insights-panel.tsx`, `src/lib/__tests__/x-insights.test.ts`).
+2. Eliminar o revertir los archivos nuevos aislados (`src/types/x-insights.ts`, `src/lib/x-insights-core.ts`, `src/lib/x-insights-service.ts`, `src/app/api/noticueva/x-insights/route.ts`, `src/app/api/noticueva/x-insights/stream/route.ts`, `src/lib/x-insight-card-canvas.ts`, `src/components/admin/x-insights-panel.tsx`, `src/lib/__tests__/x-insights.test.ts`).
 3. La funcionalidad existente de NotiCueva, Tarjeta Lineup y Web Push permanece intacta al no requerirse cambios en Supabase ni en las rutas previas.

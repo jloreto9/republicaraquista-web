@@ -114,6 +114,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const studioSectionRef = useRef<HTMLDivElement | null>(null);
   const signedContextRef = useRef<SignedLvbpContextToken | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const [focus, setFocus] = useState<XInsightFocus>("auto");
   const [manualContext, setManualContext] = useState<string>("");
@@ -175,6 +176,13 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     };
   }, [isStudioOpen, cardData, cardFormat]);
 
+  // Cancelar cualquier petición SSE en curso al desmontar el panel
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
   const updateInsightsData = useCallback((nextData: XInsightsResponseData) => {
     setInsightsData(nextData);
     writeCachedInsights(nextData);
@@ -216,14 +224,131 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     init: RequestInit
   ): Promise<Response> => {
     const first = await fetch(url, init);
-    if (first.status === 502 || first.status === 503) {
+    if ((first.status === 502 || first.status === 503) && !init.signal?.aborted) {
       const ct = first.headers.get("content-type") || "";
-      if (!ct.includes("application/json")) {
+      if (!ct.includes("application/json") && !ct.includes("text/event-stream")) {
         await new Promise((r) => setTimeout(r, 900));
+        if (init.signal?.aborted) return first;
         return fetch(url, init);
       }
     }
     return first;
+  };
+
+  const fetchFreshSignedContext = async (signal: AbortSignal): Promise<SignedLvbpContextToken> => {
+    setLoadingStage("Recopilando datos LVBP...");
+    const ctxRes = await fetchWithTransientRetry("/api/noticueva/x-insights", {
+      method: "GET",
+      headers: {
+        "x-admin-key": adminPassword,
+      },
+      signal,
+    });
+    const ctxPayload = await parseJsonApiResponse<{
+      season: number;
+      contextSummary: XInsightsContextSummary;
+      signedContext: SignedLvbpContextToken;
+    }>(ctxRes, "No se pudo recopilar el contexto LVBP", "recopilación LVBP");
+    signedContextRef.current = ctxPayload.signedContext;
+    return ctxPayload.signedContext;
+  };
+
+  const consumeSseInsightsStream = async (
+    res: Response,
+    signal: AbortSignal
+  ): Promise<XInsightsResponseData> => {
+    if (!res.body) {
+      throw new Error("El servidor no abrió el canal de streaming para recibir los borradores.");
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let resultData: XInsightsResponseData | null = null;
+
+    const processEventBlock = (rawBlock: string) => {
+      const lines = rawBlock.split("\n");
+      let eventName = "message";
+      const dataLines: string[] = [];
+
+      for (const line of lines) {
+        if (!line || line.startsWith(":")) continue;
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trimStart());
+        }
+      }
+
+      const dataStr = dataLines.join("\n").trim();
+      if (!dataStr) return;
+
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(dataStr) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+
+      if (eventName === "status") {
+        const msg = typeof parsed.message === "string" ? parsed.message.trim() : "";
+        setLoadingStage(msg || "Conectando con Gemini...");
+      } else if (eventName === "progress") {
+        const chars = typeof parsed.chars === "number" ? parsed.chars : 0;
+        setLoadingStage(`Redactando con Gemini (${chars} chars)...`);
+      } else if (eventName === "result") {
+        const data = parsed.data as XInsightsResponseData | undefined;
+        if (data && Array.isArray(data.drafts)) {
+          resultData = data;
+        }
+      } else if (eventName === "error") {
+        const errText =
+          typeof parsed.error === "string" && parsed.error.trim()
+            ? parsed.error.trim()
+            : "Error generando borradores con Gemini.";
+        throw new Error(errText);
+      }
+    };
+
+    try {
+      while (true) {
+        if (signal.aborted) {
+          throw new DOMException("Operación cancelada.", "AbortError");
+        }
+        const { value, done } = await reader.read();
+        if (value) {
+          buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n");
+          let separatorIndex = buffer.indexOf("\n\n");
+          while (separatorIndex !== -1) {
+            const block = buffer.slice(0, separatorIndex);
+            buffer = buffer.slice(separatorIndex + 2);
+            processEventBlock(block);
+            separatorIndex = buffer.indexOf("\n\n");
+          }
+        }
+        if (done) {
+          buffer = (buffer + decoder.decode()).replace(/\r\n/g, "\n");
+          if (buffer.trim()) {
+            processEventBlock(buffer);
+          }
+          break;
+        }
+      }
+    } finally {
+      try {
+        await reader.cancel();
+      } catch {
+        // Ignorar si el stream ya cerró
+      }
+    }
+
+    if (!resultData) {
+      throw new Error(
+        "El flujo de generación cerró sin devolver borradores completos. Intenta de nuevo."
+      );
+    }
+
+    return resultData;
   };
 
   const handleGenerate = async (forceRefresh: boolean) => {
@@ -231,6 +356,10 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
       setErrorMsg("Sesión sin clave de administración. Vuelve a iniciar sesión.");
       return;
     }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setErrorMsg(null);
     if (forceRefresh) {
@@ -246,43 +375,48 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
         (signedContextRef.current?.expiresAt ?? 0) - Date.now() > 25_000;
 
       if (!hasValidSignedContext) {
-        setLoadingStage("Recopilando datos LVBP...");
-        const ctxRes = await fetchWithTransientRetry("/api/noticueva/x-insights", {
-          method: "GET",
-          headers: {
-            "x-admin-key": adminPassword,
-          },
-        });
-        const ctxPayload = await parseJsonApiResponse<{
-          season: number;
-          contextSummary: XInsightsContextSummary;
-          signedContext: SignedLvbpContextToken;
-        }>(ctxRes, "No se pudo recopilar el contexto LVBP", "recopilación LVBP");
-        signedContextRef.current = ctxPayload.signedContext;
+        await fetchFreshSignedContext(controller.signal);
       }
 
-      // Paso 2: Generar borradores en Gemini usando el snapshot verificado (0 consultas DB en POST)
-      setLoadingStage("Redactando borradores con Gemini...");
-      const res = await fetchWithTransientRetry("/api/noticueva/x-insights", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-key": adminPassword,
-        },
-        body: JSON.stringify({
-          focus,
-          manualContext: manualContext.trim() || undefined,
-          forceRefresh,
-          password: adminPassword,
-          signedContext: signedContextRef.current ?? undefined,
-        }),
-      });
+      // Paso 2: Generar borradores vía Edge SSE Streaming (TTFB < 50ms para evitar HTTP 504)
+      const postStream = (token: SignedLvbpContextToken | null) => {
+        setLoadingStage("Conectando con Gemini...");
+        return fetch("/api/noticueva/x-insights/stream", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "text/event-stream",
+            "x-admin-key": adminPassword,
+          },
+          body: JSON.stringify({
+            focus,
+            manualContext: manualContext.trim() || undefined,
+            forceRefresh,
+            password: adminPassword,
+            signedContext: token ?? undefined,
+          }),
+          signal: controller.signal,
+        });
+      };
 
-      const data = await parseJsonApiResponse<XInsightsResponseData>(
-        res,
-        "No se pudieron generar los borradores para 𝕏",
-        "generación Gemini"
-      );
+      let res = await postStream(signedContextRef.current);
+
+      // Si el token firmado expiró o fue rechazado con 400, limpiar caché y reintentar 1 vez con contexto fresco
+      if (res.status === 400 && !controller.signal.aborted) {
+        signedContextRef.current = null;
+        const freshToken = await fetchFreshSignedContext(controller.signal);
+        res = await postStream(freshToken);
+      }
+
+      const contentType = res.headers.get("content-type") || "";
+      const data =
+        contentType.includes("text/event-stream") && res.body
+          ? await consumeSseInsightsStream(res, controller.signal)
+          : await parseJsonApiResponse<XInsightsResponseData>(
+              res,
+              "No se pudieron generar los borradores para 𝕏",
+              "generación Gemini"
+            );
 
       updateInsightsData(data);
       if (data.drafts[0]?.cardSuggestion) {
@@ -290,13 +424,21 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
         setActiveCardDraftId(data.drafts[0].id);
       }
     } catch (err: unknown) {
+      if (
+        (err instanceof DOMException || err instanceof Error) &&
+        err.name === "AbortError"
+      ) {
+        return;
+      }
       setErrorMsg(
         err instanceof Error ? err.message : "Error inesperado al consultar el generador de 𝕏."
       );
     } finally {
-      setIsLoading(false);
-      setIsRegenerating(false);
-      setLoadingStage("Generando ideas...");
+      if (abortControllerRef.current === controller) {
+        setIsLoading(false);
+        setIsRegenerating(false);
+        setLoadingStage("Generando ideas...");
+      }
     }
   };
 
@@ -546,7 +688,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
             className="min-h-[42px] px-4 py-2.5 rounded-xl bg-[#131E3D] hover:bg-[#1a2852] border border-[#1E2B4D] text-slate-200 font-mono text-xs flex items-center gap-2 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#FDB827]"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#FDB827] ${isRegenerating ? "animate-spin" : ""}`} />
-            <span>{isRegenerating ? "Regenerando..." : "Regenerar"}</span>
+            <span>{isRegenerating ? loadingStage : "Regenerar"}</span>
           </button>
         </div>
       </div>

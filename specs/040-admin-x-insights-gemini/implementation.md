@@ -30,19 +30,27 @@
 
 ### Track C — Spec-Kit y Pruebas Unitarias
 - Artefactos [`spec.md`](file:///c:/Users/Administrator/Projets/republicaraquista-web/specs/040-admin-x-insights-gemini/spec.md), [`plan.md`](file:///c:/Users/Administrator/Projets/republicaraquista-web/specs/040-admin-x-insights-gemini/plan.md), [`tasks.md`](file:///c:/Users/Administrator/Projets/republicaraquista-web/specs/040-admin-x-insights-gemini/tasks.md) e [`implementation.md`](file:///c:/Users/Administrator/Projets/republicaraquista-web/specs/040-admin-x-insights-gemini/implementation.md).
-- [`src/lib/__tests__/x-insights.test.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/lib/__tests__/x-insights.test.ts): suite con `node:assert/strict` ejecutada vía `npx tsx` cubriendo `buildXInsightsPrompt`, `normalizeXInsightsResponse` y `generateXInsightsWithGemini` con `globalThis.fetch` mockeado.
+- [`src/lib/__tests__/x-insights.test.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/lib/__tests__/x-insights.test.ts): suite con `node:assert/strict` ejecutada vía `npx tsx` cubriendo `buildXInsightsPrompt`, `normalizeXInsightsResponse`, `generateXInsightsWithGemini` con `globalThis.fetch` mockeado, compatibilidad cruzada Node HMAC → Edge WebCrypto (`UTF-8` con tildes y `Ñ`), `parseGeminiSseDataLine` y el handler Edge `POST /api/noticueva/x-insights/stream`.
+
+### Track D — Fix Raíz HTTP 504: Flujo en 2 Pasos y Edge SSE Streaming
+- [`src/lib/x-insights-core.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/lib/x-insights-core.ts): núcleo Edge-safe (cero imports `node:*`, `fs`, `supabase`, `noticueva-service` ni `Buffer`) que centraliza las funciones puras (`buildXInsightsPrompt`, `normalizeXInsightsResponse`, `compactSnapshotForPrompt`, `buildGeminiGenerationConfig`, etc.), `verifySignedSnapshotTokenWebCrypto` (Web Crypto API HMAC-SHA256 + `TextDecoder` UTF-8 + comparación constant-time) y `parseGeminiSseDataLine`.
+- [`src/lib/x-insights-service.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/lib/x-insights-service.ts): re-exporta `./x-insights-core` sin duplicación y conserva `collectLvbpContextSnapshot` (con `snapshotCache` de 3 min y `withSoftTimeout`), `createSignedSnapshotToken`, `verifySignedSnapshotToken`, `clearXInsightsCache` y `generateXInsightsWithGemini`.
+- [`src/app/api/noticueva/x-insights/route.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/app/api/noticueva/x-insights/route.ts): `export const maxDuration = 300;`, `GET` que entrega `{ season, contextSummary, signedContext }` firmado por HMAC, y `POST` preservado.
+- [`src/app/api/noticueva/x-insights/stream/route.ts`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/app/api/noticueva/x-insights/stream/route.ts): endpoint `POST` con `export const runtime = "edge"` y `export const dynamic = "force-dynamic"`, autenticación fail-closed contra `NOTICUEVA_ADMIN_PASSWORD`, verificación de `signedContext` vía `verifySignedSnapshotTokenWebCrypto`, emisión inmediata de `event: status`, heartbeat `: ping` cada `2500ms`, consumo incremental de `:streamGenerateContent?alt=sse` (fallback si `400` por `thinking` y timeout `55_000ms`), emisión de `event: progress`, `event: result` y `event: error`.
+- [`src/components/admin/x-insights-panel.tsx`](file:///c:/Users/Administrator/Projets/republicaraquista-web/src/components/admin/x-insights-panel.tsx): actualizado `handleGenerate` a flujo en 2 pasos (`GET /api/noticueva/x-insights` en `signedContextRef` + `POST /api/noticueva/x-insights/stream` consumiendo `text/event-stream` con `AbortController`, reintento automático 1 vez si `signedContext` expira con 400, e indicador `loadingStage` visible tanto en `Generar Insights para 𝕏` como en `Regenerar`).
 
 ---
 
-## 2. Evidencia Observada de Verificación
+## 2. Evidencia Observada de Verificación (Ronda Edge SSE Streaming)
 
+- **Auditoría Edge-safety (`Select-String -CaseSensitive` sobre `src/lib/x-insights-core.ts` y `src/app/api/noticueva/x-insights/stream/route.ts`):** **PASS (`EDGE_SAFE_OK`)** — 0 ocurrencias de `node:`, `from "fs"`, `supabase`, `noticueva-service` ni `Buffer`.
 - **Pruebas unitarias Spec 040 (`npx tsx src/lib/__tests__/x-insights.test.ts`):** **PASS (exit code 0)**
-  - Output observado: `=== TODAS LAS PRUEBAS DE INSIGHTS X CON GEMINI PASARON EXITOSAMENTE ===`.
+  - Output observado: pasos `1` a `6` completados y `=== TODAS LAS PRUEBAS DE INSIGHTS X CON GEMINI PASARON EXITOSAMENTE ===`.
 - **Pruebas de no regresión Spec 027 (`npx tsx src/lib/__tests__/lineup-card.test.ts`):** **PASS (exit code 0)**
-  - Output observado: `=== TODAS LAS PRUEBAS DEL GENERADOR DE LINEUP PASARON EXITOSAMENTE ===`.
-- **ESLint sobre todos los archivos nuevos y modificados (`npx eslint src/types/x-insights.ts src/lib/x-insights-service.ts src/lib/x-insight-card-canvas.ts src/app/api/noticueva/x-insights/route.ts src/components/admin/x-insights-panel.tsx src/components/noticueva/noticueva-admin.tsx src/lib/__tests__/x-insights.test.ts`):** **PASS (exit code 0, 0 errores, 0 warnings)**.
+  - Output observado: pasos `1` a `5` completados y `=== TODAS LAS PRUEBAS DEL GENERADOR DE LINEUP PASARON EXITOSAMENTE ===`.
+- **ESLint sobre todos los archivos nuevos y modificados (`npx eslint src/types/x-insights.ts src/lib/x-insights-core.ts src/lib/x-insights-service.ts src/lib/x-insight-card-canvas.ts src/app/api/noticueva/x-insights/route.ts src/app/api/noticueva/x-insights/stream/route.ts src/components/admin/x-insights-panel.tsx src/lib/__tests__/x-insights.test.ts`):** **PASS (exit code 0, 0 errores, 0 warnings)**.
 - **Auditoría de dominio y seguridad:**
   - `Select-String` en `src/lib/x-insight-card-canvas.ts`, `src/components/admin/x-insights-panel.tsx`, `src/components/noticueva/noticueva-admin.tsx` y `src/app/api/noticueva/x-insights/route.ts` confirmó **0 ocurrencias** de `sabermetr*`, `ELO`, `Exit Velocity`, `Launch Angle`, `Barrels` o `Sprint Speed`.
   - Verificada autenticación fail-closed con `x-admin-key` contra `NOTICUEVA_ADMIN_PASSWORD` y envío exclusivo de `GEMINI_API_KEY` en header `x-goog-api-key` (nunca en query string ni hardcodeado).
 - **Build de Producción Next.js (`npm run build`):** **PASS (exit code 0)**
-  - `Next.js 16.3.6 (Turbopack)`, `✓ Compiled successfully in 23.8s`, `✓ Generating static pages using 7 workers (19/19) in 3.2s`, ruta dinámica `ƒ /api/noticueva/x-insights` y ruta `/admin` compiladas limpiamente.
+  - `Next.js 16.3.6 (Turbopack)`, `✓ Compiled successfully in 16.1s`, `✓ Generating static pages using 7 workers (19/19) in 3.5s`, rutas dinámicas `ƒ /api/noticueva/x-insights` y `ƒ /api/noticueva/x-insights/stream`, y ruta `○ /admin` compiladas limpiamente.
