@@ -1,4 +1,6 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
+  SignedLvbpContextToken,
   XInsightCardVisualData,
   XInsightDraft,
   XInsightFocus,
@@ -782,6 +784,87 @@ const FOCUS_DIRECTIVES: Record<XInsightFocus, string> = {
     "Incluye al menos un borrador en formato 'thread' de 3 a 4 tuits conectados con narrativa progresiva (gancho inicial, desarrollo con cifras clave de Leones y la liga, cierre con llamado a la acción), además de borradores complementarios.",
 };
 
+export function createSignedSnapshotToken(
+  snapshot: LvbpContextSnapshot,
+  secret: string,
+  ttlMs = CACHE_TTL_MS
+): SignedLvbpContextToken {
+  const expiresAt = Date.now() + ttlMs;
+  const payload = Buffer.from(JSON.stringify(snapshot), "utf8").toString("base64url");
+  const sig = createHmac("sha256", secret)
+    .update(`${expiresAt}.${payload}`)
+    .digest("base64url");
+  return { payload, expiresAt, sig };
+}
+
+export function verifySignedSnapshotToken(
+  token: unknown,
+  secret: string
+): LvbpContextSnapshot | null {
+  if (!secret || !token || typeof token !== "object" || Array.isArray(token)) {
+    return null;
+  }
+  const obj = token as Record<string, unknown>;
+  const payload = typeof obj.payload === "string" ? obj.payload : "";
+  const sig = typeof obj.sig === "string" ? obj.sig : "";
+  const expiresAt = typeof obj.expiresAt === "number" ? obj.expiresAt : 0;
+
+  if (!payload || !sig || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    return null;
+  }
+
+  const expectedSig = createHmac("sha256", secret)
+    .update(`${expiresAt}.${payload}`)
+    .digest("base64url");
+
+  const actualBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (parsed && typeof parsed === "object" && typeof parsed.season === "number") {
+      return parsed as LvbpContextSnapshot;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function compactSnapshotForPrompt(snapshot: LvbpContextSnapshot): Record<string, unknown> {
+  const batting = snapshot.collectiveComparison?.batting || [];
+  const pitching = snapshot.collectiveComparison?.pitching || [];
+  const keepTopAndLeones = <T extends { isLeones: boolean }>(rows: T[], limit = 3): T[] => {
+    const top = rows.slice(0, limit);
+    const leones = rows.find((r) => r.isLeones);
+    if (leones && !top.some((r) => r.isLeones)) {
+      return [...top, leones];
+    }
+    return top;
+  };
+
+  return {
+    season: snapshot.season,
+    seasonLabel: snapshot.seasonLabel,
+    leonesSummary: snapshot.leonesSummary,
+    lastGame: snapshot.lastGame,
+    recentTrends: (snapshot.recentTrends || []).slice(0, 5),
+    teamLeaders: snapshot.teamLeaders,
+    headToHead: snapshot.headToHead,
+    streaks: snapshot.streaks,
+    wpaLeaders: (snapshot.wpaLeaders || []).slice(0, 5),
+    leagueStandings: snapshot.leagueStandings,
+    collectiveComparison: {
+      leonesRanks: snapshot.collectiveComparison?.leonesRanks,
+      batting: keepTopAndLeones(batting, 3),
+      pitching: keepTopAndLeones(pitching, 3),
+    },
+  };
+}
+
 export function buildXInsightsPrompt(
   snapshot: LvbpContextSnapshot,
   focus: XInsightFocus = "auto",
@@ -789,7 +872,7 @@ export function buildXInsightsPrompt(
 ): string {
   const safeFocus: XInsightFocus = isValidXInsightFocus(focus) ? focus : "auto";
   const safeManualContext = sanitizeManualContext(manualContext);
-  const verifiedPayload = JSON.stringify(snapshot);
+  const verifiedPayload = JSON.stringify(compactSnapshotForPrompt(snapshot));
 
   return [
     `<role>`,
@@ -1069,6 +1152,74 @@ interface GeminiGenerateResponse {
   };
 }
 
+function buildGeminiGenerationConfig(
+  model: string,
+  includeThinkingConfig: boolean
+): Record<string, unknown> {
+  const baseConfig: Record<string, unknown> = {
+    temperature: 0.75,
+    maxOutputTokens: 2048,
+    responseMimeType: "application/json",
+    responseSchema: GEMINI_RESPONSE_SCHEMA,
+  };
+
+  if (!includeThinkingConfig) {
+    return baseConfig;
+  }
+
+  const normalized = model.toLowerCase();
+  if (normalized.startsWith("gemini-3")) {
+    baseConfig.thinkingConfig = { thinkingLevel: "minimal" };
+  } else if (normalized.startsWith("gemini-2.5")) {
+    baseConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
+  return baseConfig;
+}
+
+async function callGeminiGenerateEndpoint(
+  endpoint: string,
+  apiKey: string,
+  prompt: string,
+  generationConfig: Record<string, unknown>
+): Promise<Response> {
+  try {
+    return await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: prompt }],
+          },
+        ],
+        generationConfig,
+      }),
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    });
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.name === "TimeoutError" || err.name === "AbortError")
+    ) {
+      throw new XInsightsError(
+        "TIMEOUT",
+        "Tiempo de espera agotado al consultar Gemini API. Intenta de nuevo.",
+        504
+      );
+    }
+    throw new XInsightsError(
+      "UPSTREAM_ERROR",
+      "Error de red al conectar con Gemini API.",
+      502
+    );
+  }
+}
+
 export async function generateXInsightsWithGemini(
   options: GenerateXInsightsOptions = {}
 ): Promise<XInsightsResponseData> {
@@ -1114,45 +1265,30 @@ export async function generateXInsightsWithGemini(
     model
   )}:generateContent`;
 
-  let res: Response;
-  try {
-    res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.75,
-          responseMimeType: "application/json",
-          responseSchema: GEMINI_RESPONSE_SCHEMA,
-        },
-      }),
-      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
-    });
-  } catch (err) {
-    if (
-      err instanceof Error &&
-      (err.name === "TimeoutError" || err.name === "AbortError")
-    ) {
-      throw new XInsightsError(
-        "TIMEOUT",
-        "Tiempo de espera agotado al consultar Gemini API. Intenta de nuevo.",
-        504
+  let res = await callGeminiGenerateEndpoint(
+    endpoint,
+    apiKey,
+    prompt,
+    buildGeminiGenerationConfig(model, true)
+  );
+
+  // Fallback si la versión del modelo no acepta thinkingConfig en generationConfig
+  if (res.status === 400) {
+    let errText = "";
+    try {
+      const errBody = (await res.clone().json()) as GeminiGenerateResponse;
+      errText = errBody?.error?.message || "";
+    } catch {
+      errText = "";
+    }
+    if (/thinking/i.test(errText)) {
+      res = await callGeminiGenerateEndpoint(
+        endpoint,
+        apiKey,
+        prompt,
+        buildGeminiGenerationConfig(model, false)
       );
     }
-    throw new XInsightsError(
-      "UPSTREAM_ERROR",
-      "Error de red al conectar con Gemini API.",
-      502
-    );
   }
 
   if (res.status === 401 || res.status === 403) {

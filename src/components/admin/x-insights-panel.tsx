@@ -24,9 +24,11 @@ import {
   type XInsightCardFormat,
 } from "@/lib/x-insight-card-canvas";
 import type {
+  SignedLvbpContextToken,
   XInsightCardVisualData,
   XInsightDraft,
   XInsightFocus,
+  XInsightsContextSummary,
   XInsightsResponseData,
 } from "@/types/x-insights";
 
@@ -111,6 +113,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
   const baseId = useId();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const studioSectionRef = useRef<HTMLDivElement | null>(null);
+  const signedContextRef = useRef<SignedLvbpContextToken | null>(null);
 
   const [focus, setFocus] = useState<XInsightFocus>("auto");
   const [manualContext, setManualContext] = useState<string>("");
@@ -118,6 +121,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isRegenerating, setIsRegenerating] = useState<boolean>(false);
+  const [loadingStage, setLoadingStage] = useState<string>("Generando ideas...");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [copiedDraftId, setCopiedDraftId] = useState<string | null>(null);
@@ -176,6 +180,33 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     writeCachedInsights(nextData);
   }, []);
 
+  const parseJsonApiResponse = async <T,>(res: Response, fallbackError: string): Promise<T> => {
+    const rawBody = await res.text();
+    let json: { success?: boolean; data?: T; error?: string } | null = null;
+    try {
+      json = JSON.parse(rawBody) as { success?: boolean; data?: T; error?: string };
+    } catch {
+      const trimmed = rawBody.trim();
+      const isHtml = trimmed.startsWith("<") || /<!doctype/i.test(trimmed);
+      if (res.status === 504) {
+        throw new Error(
+          "El servidor tardó demasiado en responder (HTTP 504). Intenta de nuevo."
+        );
+      }
+      throw new Error(
+        isHtml
+          ? `El servidor devolvió una respuesta HTML inesperada (HTTP ${res.status}). Intenta de nuevo en unos segundos.`
+          : `Respuesta inválida del servidor (HTTP ${res.status}).`
+      );
+    }
+
+    if (!res.ok || !json?.success || !json?.data) {
+      throw new Error(json?.error || `${fallbackError} (HTTP ${res.status}).`);
+    }
+
+    return json.data;
+  };
+
   const handleGenerate = async (forceRefresh: boolean) => {
     if (!adminPassword.trim()) {
       setErrorMsg("Sesión sin clave de administración. Vuelve a iniciar sesión.");
@@ -190,6 +221,29 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     }
 
     try {
+      // Paso 1: Recopilar contexto LVBP firmado (evita superar el timeout de Vercel al separarlo de Gemini)
+      const hasValidSignedContext =
+        Boolean(signedContextRef.current) &&
+        (signedContextRef.current?.expiresAt ?? 0) - Date.now() > 25_000;
+
+      if (!hasValidSignedContext) {
+        setLoadingStage("Recopilando datos LVBP...");
+        const ctxRes = await fetch("/api/noticueva/x-insights", {
+          method: "GET",
+          headers: {
+            "x-admin-key": adminPassword,
+          },
+        });
+        const ctxPayload = await parseJsonApiResponse<{
+          season: number;
+          contextSummary: XInsightsContextSummary;
+          signedContext: SignedLvbpContextToken;
+        }>(ctxRes, "No se pudo recopilar el contexto LVBP");
+        signedContextRef.current = ctxPayload.signedContext;
+      }
+
+      // Paso 2: Generar borradores en Gemini usando el snapshot verificado (0 consultas DB en POST)
+      setLoadingStage("Redactando borradores con Gemini...");
       const res = await fetch("/api/noticueva/x-insights", {
         method: "POST",
         headers: {
@@ -201,48 +255,19 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
           manualContext: manualContext.trim() || undefined,
           forceRefresh,
           password: adminPassword,
+          signedContext: signedContextRef.current ?? undefined,
         }),
       });
 
-      const rawBody = await res.text();
-      let json: {
-        success?: boolean;
-        data?: XInsightsResponseData;
-        error?: string;
-      } | null = null;
+      const data = await parseJsonApiResponse<XInsightsResponseData>(
+        res,
+        "No se pudieron generar los borradores para 𝕏"
+      );
 
-      try {
-        json = JSON.parse(rawBody) as {
-          success?: boolean;
-          data?: XInsightsResponseData;
-          error?: string;
-        };
-      } catch {
-        const trimmed = rawBody.trim();
-        const isHtml = trimmed.startsWith("<") || /<!doctype/i.test(trimmed);
-        if (res.status === 504) {
-          throw new Error(
-            "El servidor tardó demasiado en responder (HTTP 504). Intenta de nuevo."
-          );
-        }
-        throw new Error(
-          isHtml
-            ? `El servidor devolvió una respuesta HTML inesperada (HTTP ${res.status}). Intenta de nuevo en unos segundos.`
-            : `Respuesta inválida del servidor (HTTP ${res.status}).`
-        );
-      }
-
-      if (!res.ok || !json?.success || !json?.data) {
-        throw new Error(
-          json?.error ||
-            `No se pudieron generar los borradores para 𝕏 (HTTP ${res.status}).`
-        );
-      }
-
-      updateInsightsData(json.data);
-      if (json.data.drafts[0]?.cardSuggestion) {
-        setCardData(json.data.drafts[0].cardSuggestion);
-        setActiveCardDraftId(json.data.drafts[0].id);
+      updateInsightsData(data);
+      if (data.drafts[0]?.cardSuggestion) {
+        setCardData(data.drafts[0].cardSuggestion);
+        setActiveCardDraftId(data.drafts[0].id);
       }
     } catch (err: unknown) {
       setErrorMsg(
@@ -251,6 +276,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
     } finally {
       setIsLoading(false);
       setIsRegenerating(false);
+      setLoadingStage("Generando ideas...");
     }
   };
 
@@ -483,7 +509,7 @@ export function XInsightsPanel({ adminPassword }: XInsightsPanelProps) {
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Generando ideas...</span>
+                <span>{loadingStage}</span>
               </>
             ) : (
               <>

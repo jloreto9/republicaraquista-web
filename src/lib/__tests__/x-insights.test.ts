@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import {
   buildXInsightsPrompt,
   clearXInsightsCache,
+  createSignedSnapshotToken,
   generateXInsightsWithGemini,
   LvbpContextSnapshot,
   normalizeXInsightsResponse,
+  verifySignedSnapshotToken,
   XInsightsError,
 } from "../x-insights-service";
 
@@ -613,6 +615,49 @@ async function runTests() {
       (err: unknown) =>
         err instanceof XInsightsError && err.code === "TIMEOUT" && err.status === 504
     );
+
+    // 3f. Token firmado HMAC de snapshot (2 pasos) y fallback cuando thinkingConfig da 400
+    const token = createSignedSnapshotToken(snapshot, "super-secret-admin", 60_000);
+    const verified = verifySignedSnapshotToken(token, "super-secret-admin");
+    assert.ok(verified, "Token válido debe reconstruir el snapshot");
+    assert.equal(verified?.season, 2026);
+    assert.equal(
+      verifySignedSnapshotToken(token, "wrong-secret"),
+      null,
+      "Firma inválida debe ser rechazada"
+    );
+    assert.equal(
+      verifySignedSnapshotToken({ ...token, expiresAt: Date.now() - 1000 }, "super-secret-admin"),
+      null,
+      "Token expirado debe ser rechazado"
+    );
+
+    let thinkingFallbackCalls = 0;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      thinkingFallbackCalls += 1;
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      const cfg = (body.generationConfig ?? {}) as Record<string, unknown>;
+      if (thinkingFallbackCalls === 1 && cfg.thinkingConfig) {
+        return new Response(
+          JSON.stringify({ error: { message: "Unknown name \"thinkingConfig\"" } }),
+          { status: 400, headers: { "content-type": "application/json" } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: buildValidGeminiJson() }] } }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    }) as typeof fetch;
+
+    const fallbackResult = await generateXInsightsWithGemini({
+      focus: "debate",
+      forceRefresh: true,
+      snapshot,
+    });
+    assert.equal(thinkingFallbackCalls, 2, "Debe reintentar sin thinkingConfig ante HTTP 400");
+    assert.equal(fallbackResult.drafts.length, 1);
 
     console.log("=== TODAS LAS PRUEBAS DE INSIGHTS X CON GEMINI PASARON EXITOSAMENTE ===");
   } finally {

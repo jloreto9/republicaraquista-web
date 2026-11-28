@@ -27,11 +27,18 @@ export interface XInsightsContextSummary {
   lastGameHeadline: string;
 }
 
+export interface SignedLvbpContextToken {
+  payload: string;
+  expiresAt: number;
+  sig: string;
+}
+
 export interface XInsightsRequestPayload {
   focus?: XInsightFocus;
   manualContext?: string;
   forceRefresh?: boolean;
   season?: number;
+  signedContext?: SignedLvbpContextToken;
 }
 
 export interface XInsightsResponseData {

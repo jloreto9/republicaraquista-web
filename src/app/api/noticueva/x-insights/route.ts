@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { ACTIVE_SEASON } from "@/lib/constants";
 import { NOTICUEVA_ADMIN_PASSWORD } from "@/lib/noticueva-service";
 import {
+  collectLvbpContextSnapshot,
+  createSignedSnapshotToken,
+  deriveContextSummary,
   generateXInsightsWithGemini,
   isValidXInsightFocus,
+  verifySignedSnapshotToken,
   XInsightsError,
 } from "@/lib/x-insights-service";
 import { XInsightFocus, XInsightsRequestPayload } from "@/types/x-insights";
@@ -34,6 +38,44 @@ function pruneExpiredCooldowns(now: number): void {
     if (now - ts >= FORCE_REFRESH_COOLDOWN_MS) {
       forceRefreshCooldowns.delete(ip);
     }
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const authHeader = (request.headers.get("x-admin-key") || "").trim();
+    if (!NOTICUEVA_ADMIN_PASSWORD || !authHeader || authHeader !== NOTICUEVA_ADMIN_PASSWORD) {
+      return NextResponse.json(
+        { success: false, error: "No autorizado. Clave de redactor requerida." },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const rawSeason = Number(searchParams.get("season"));
+    const season =
+      Number.isInteger(rawSeason) && rawSeason >= 2000 ? rawSeason : ACTIVE_SEASON;
+
+    const snapshot = await collectLvbpContextSnapshot(season);
+    const contextSummary = deriveContextSummary(snapshot);
+    const signedContext = createSignedSnapshotToken(snapshot, NOTICUEVA_ADMIN_PASSWORD);
+
+    return NextResponse.json(
+      { success: true, data: { season, contextSummary, signedContext } },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (error) {
+    console.error("GET /api/noticueva/x-insights error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Error al recopilar contexto LVBP para X",
+      },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -120,12 +162,17 @@ export async function POST(request: NextRequest) {
         : ACTIVE_SEASON;
 
     const manualContext = typeof body?.manualContext === "string" ? body.manualContext : undefined;
+    const precollectedSnapshot = verifySignedSnapshotToken(
+      body?.signedContext,
+      NOTICUEVA_ADMIN_PASSWORD
+    );
 
     const data = await generateXInsightsWithGemini({
       focus,
       manualContext,
       forceRefresh,
-      season,
+      season: precollectedSnapshot?.season ?? season,
+      snapshot: precollectedSnapshot ?? undefined,
     });
 
     return NextResponse.json(
