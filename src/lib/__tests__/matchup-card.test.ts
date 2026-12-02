@@ -5,6 +5,8 @@ import {
   buildPitcherMatchupCardData,
   compareBatters,
   comparePitchers,
+  computeWoba,
+  computeWrcPlus,
 } from "../matchup-engine";
 
 function makeBatter(
@@ -138,7 +140,7 @@ function assertNoInvalidNumericStrings(rows: { label: string; val1: string; val2
   );
 
   assert.equal(card.compareType, "Bateadores");
-  assert.equal(card.footerNote, "100 = Promedio LVBP");
+  assert.equal(card.footerNote, "100 = Promedio LVBP • wRC+ ajustado por parque");
   assert.equal(card.player1.seasonLabel, "2025-26");
   assert.equal(card.player2.phaseLabel, "Round Robin");
   assert.equal(card.sections.length, 2);
@@ -288,7 +290,7 @@ function assertNoInvalidNumericStrings(rows: { label: string; val1: string; val2
   );
 
   assert.equal(card.compareType, "Lanzadores");
-  assert.equal(card.footerNote, "100 = Promedio LVBP");
+  assert.equal(card.footerNote, "100 = Promedio LVBP • wRC+ ajustado por parque");
   assert.equal(card.sections.length, 2);
   assert.equal(card.sections[0].title, "Estadísticas Generales");
   assert.equal(card.sections[1].title, "Dominio y Avanzadas");
@@ -429,6 +431,33 @@ function assertNoInvalidNumericStrings(rows: { label: string; val1: string; val2
   const fipAxis = cmpPit.radarAxes.find((a) => a.key === "fip");
   assert.equal(fipAxis?.val1, "2.15");
   assert.equal(fipAxis?.val2, "4.45");
+}
+
+// 6. computeWoba incluye hbp/sf y computeWrcPlus usa escala FanGraphs aditiva con parkFactor
+{
+  const bWithHbpSf = makeBatter({
+    playerId: 700,
+    playerName: "Con HBP y SF",
+    atBats: 100,
+    hits: 30,
+    doubles: 6,
+    triples: 1,
+    homeRuns: 4,
+    walks: 12,
+    hbp: 4,
+    sf: 4,
+  });
+  // singles = 19, num = 0.69*12 + 0.72*4 + 0.888*19 + 1.271*6 + 1.616*1 + 2.101*4 = 45.678; den = 120 => 0.38065 -> 0.381
+  assert.equal(computeWoba(bWithHbpSf), 0.381);
+
+  assert.equal(computeWrcPlus(0.33, 0.33, 0.125, 1), 100);
+  const wrcNeutral = computeWrcPlus(0.41, 0.33, 0.125, 1);
+  const wrcHitterPark = computeWrcPlus(0.41, 0.33, 0.125, 1.15);
+  const wrcPitcherPark = computeWrcPlus(0.41, 0.33, 0.125, 0.85);
+  assert.ok(wrcNeutral > 150, `wRC+ debe usar lgRunsPerPa (0.125), no lgWoba: ${wrcNeutral}`);
+  assert.ok(wrcHitterPark < wrcNeutral, "Parque ofensivo (PF>1) reduce wRC+");
+  assert.ok(wrcPitcherPark > wrcNeutral, "Parque de pitcheo (PF<1) aumenta wRC+");
+  assert.equal(computeWrcPlus(0.41, 0.33, 0, 1), 100);
 }
 
 console.log("matchup-card.test.ts: ALL PASSED");

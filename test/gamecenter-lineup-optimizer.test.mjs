@@ -431,6 +431,39 @@ async function runTests() {
     assert.ok(player.woba > 0.38);
     assert.ok(typeof player.adjustedWoba === "number" && player.adjustedWoba < player.woba);
     assert.ok(player.wrcPlus > 120);
+
+    const precomputed = buildTangoPlayerFromBattingStats({
+      playerId: 700099,
+      playerName: "Precalculado Parque",
+      playerAvatar: "",
+      teamId: 695,
+      teamName: "Leones",
+      teamAbbr: "LEO",
+      teamLogo: "",
+      games: 20,
+      atBats: 70,
+      plateAppearances: 82,
+      runs: 12,
+      hits: 23,
+      doubles: 5,
+      triples: 1,
+      homeRuns: 3,
+      rbi: 14,
+      walks: 10,
+      strikeouts: 12,
+      stolenBases: 2,
+      caughtStealing: 1,
+      avg: 0.329,
+      obp: 0.415,
+      slg: 0.557,
+      ops: 0.972,
+      iso: 0.228,
+      babip: 0.351,
+      woba: 0.405,
+      wrcPlus: 148,
+    });
+    assert.equal(precomputed.woba, 0.405, "Debe preferir stats.woba cuando es finito > 0");
+    assert.equal(precomputed.wrcPlus, 148, "Debe preferir stats.wrcPlus ajustado cuando es finito > 0");
   });
 
   check("3b. buildTangoPlayerFromMlbSeasonStats retorna null si AB+BB===0 y 'mlb' si hay muestra", () => {

@@ -43,7 +43,7 @@ const BATTING_PLUS_COLUMNS: Array<{
   {
     field: "opsPlus",
     label: "OPS+",
-    title: "Índice ajustado de OPS (100 = Promedio LVBP)",
+    title: "OPS ajustado por parque y liga (100 = Promedio LVBP)",
   },
   {
     field: "wobaPlus",
@@ -53,7 +53,7 @@ const BATTING_PLUS_COLUMNS: Array<{
   {
     field: "wrcPlus",
     label: "wRC+",
-    title: "Carreras Creadas Ponderadas Ajustadas (100 = Promedio LVBP)",
+    title: "Carreras Creadas Ponderadas ajustadas por parque y liga (100 = Promedio LVBP)",
   },
 ];
 
@@ -75,7 +75,21 @@ function getPlusBadgeClass(value: number): string {
   return "bg-rose-500/15 text-rose-300 border-rose-500/30";
 }
 
-function PlusStatBadge({ value }: { value?: number }) {
+function formatParkFactorTooltip(row: { parkFactor?: number }): string | undefined {
+  const pf = row.parkFactor;
+  if (typeof pf === "number" && Number.isFinite(pf) && pf > 0) {
+    return `Ajustado por parque • PF efectivo: ${Math.round(pf * 100)}`;
+  }
+  return undefined;
+}
+
+function PlusStatBadge({
+  value,
+  tooltip,
+}: {
+  value?: number;
+  tooltip?: string;
+}) {
   const rounded =
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
   if (rounded <= 0) {
@@ -83,6 +97,7 @@ function PlusStatBadge({ value }: { value?: number }) {
   }
   return (
     <span
+      title={tooltip}
       className={`inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] font-mono tabular-nums ${getPlusBadgeClass(
         rounded
       )}`}
@@ -169,7 +184,7 @@ export function BattingTable({ stats, onSelectPlayerForSplits }: BattingTablePro
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
           <span className="text-slate-300 font-semibold mr-1">
-            100 = Promedio LVBP
+            100 = Promedio LVBP • OPS+ y wRC+ ajustados por parque
           </span>
           <span className="px-1.5 py-0.5 rounded border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold">
             ≥130 Élite
@@ -487,11 +502,22 @@ export function BattingTable({ stats, onSelectPlayerForSplits }: BattingTablePro
                           <span className="text-slate-500">--</span>
                         )}
                       </td>
-                      {BATTING_PLUS_COLUMNS.map((col) => (
-                        <td key={col.field} className="py-2.5 px-2 text-center">
-                          <PlusStatBadge value={player[col.field]} />
-                        </td>
-                      ))}
+                      {BATTING_PLUS_COLUMNS.map((col) => {
+                        const parkTooltip =
+                          col.field === "opsPlus" || col.field === "wrcPlus"
+                            ? formatParkFactorTooltip(
+                                player as { parkFactor?: number }
+                              )
+                            : undefined;
+                        return (
+                          <td key={col.field} className="py-2.5 px-2 text-center">
+                            <PlusStatBadge
+                              value={player[col.field]}
+                              tooltip={parkTooltip}
+                            />
+                          </td>
+                        );
+                      })}
                     </>
                   )}
                 </tr>

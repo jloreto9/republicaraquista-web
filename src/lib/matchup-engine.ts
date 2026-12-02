@@ -1,4 +1,5 @@
 import { BattingStats, PitchingStats } from "@/types/sports";
+import { computeCanonicalWrcPlus, LVBP_WOBA_WEIGHTS } from "./supabase";
 import {
   RadarAxis,
   H2HRow,
@@ -35,25 +36,37 @@ function calculatePercentile(
 
 // Cálculo aproximado de wOBA si no viene explícito
 export function computeWoba(b: BattingStats): number {
-  // Coeficientes lineales estándar LVBP
-  const pa = b.atBats + b.walks;
-  if (pa === 0) return 0;
+  const hbp = Number(b.hbp ?? 0);
+  const sf = Number(b.sf ?? 0);
+  const pa = b.atBats + b.walks + hbp + sf;
+  if (pa <= 0) return 0;
   const singles = Math.max(0, b.hits - b.doubles - b.triples - b.homeRuns);
   const wobaVal =
-    (0.69 * b.walks +
-      0.888 * singles +
-      1.271 * b.doubles +
-      1.616 * b.triples +
-      2.101 * b.homeRuns) /
+    (LVBP_WOBA_WEIGHTS.bb * b.walks +
+      LVBP_WOBA_WEIGHTS.hbp * hbp +
+      LVBP_WOBA_WEIGHTS.single * singles +
+      LVBP_WOBA_WEIGHTS.double * b.doubles +
+      LVBP_WOBA_WEIGHTS.triple * b.triples +
+      LVBP_WOBA_WEIGHTS.hr * b.homeRuns) /
     pa;
   return Number(wobaVal.toFixed(3));
 }
 
-// Cálculo aproximado de wRC+ relativo a liga (.320 wOBA medio)
-export function computeWrcPlus(woba: number, leagueWoba = 0.33): number {
-  if (leagueWoba === 0) return 100;
-  const wrc = Math.round(((woba - leagueWoba) / 1.15 + leagueWoba) / leagueWoba * 100);
-  return Math.max(20, Math.min(250, wrc));
+// Cálculo canónico de wRC+ relativo a liga y parque (escala FanGraphs aditiva)
+export function computeWrcPlus(
+  woba: number,
+  leagueWoba = 0.33,
+  leagueRunsPerPa = 0.125,
+  parkFactor = 1
+): number {
+  if (!Number.isFinite(leagueRunsPerPa) || leagueRunsPerPa <= 0) return 100;
+  return computeCanonicalWrcPlus({
+    wobaRaw: woba,
+    lgWoba: leagueWoba,
+    lgRunsPerPa: leagueRunsPerPa,
+    parkFactor,
+    wobaScale: LVBP_WOBA_WEIGHTS.scale,
+  });
 }
 
 // Cálculo de FIP para lanzadores
@@ -823,7 +836,7 @@ export function comparePitchers(
   };
 }
 
-const CARD_FOOTER_NOTE = "100 = Promedio LVBP";
+const CARD_FOOTER_NOTE = "100 = Promedio LVBP • wRC+ ajustado por parque";
 
 function toFiniteNumber(val: number | undefined | null, fallback = 0): number {
   return typeof val === "number" && Number.isFinite(val) ? val : fallback;

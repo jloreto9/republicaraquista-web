@@ -74,6 +74,7 @@ async function runTests() {
   }
 
   const pfMod = await import("../park-factors-service");
+  const stadiumsMod = await import("../stadiums-service");
   const supabaseMod = await import("../supabase");
   const routeMod = await import("../../app/api/park-factors/route");
 
@@ -127,6 +128,28 @@ async function runTests() {
       "estadio_metropolitano_de_san_cristobal"
     );
     assert.equal(pfMod.resolveCanonicalVenueId("", 695).venueId, "monumental");
+
+    // 1b. resolveTeamHomeVenueId & computeFallback5050ParkFactor (Spec 041)
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(698, 2026), "universitario");
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(698, 2025), "universitario");
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(698), "universitario");
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(698, 2024), "macuto");
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(695, 2026), "monumental");
+    assert.equal(stadiumsMod.resolveTeamHomeVenueId(undefined, 2026), undefined);
+
+    assert.equal(
+      stadiumsMod.computeFallback5050ParkFactor(695, { monumental: 1.12 }, 2026),
+      1.06
+    );
+    assert.equal(
+      stadiumsMod.computeFallback5050ParkFactor(698, { universitario: 1.08, macuto: 0.92 }, 2026),
+      1.04
+    );
+    assert.equal(
+      stadiumsMod.computeFallback5050ParkFactor(698, { universitario: 1.08, macuto: 0.92 }, 2024),
+      0.96
+    );
+    assert.equal(stadiumsMod.computeFallback5050ParkFactor(695, {}, 2026), 1);
 
     // ── 2. Convergencia iterativa sin sesgo de equipo + regresión bayesiana ──
     console.log("2. Probando computeIterativeParkFactors (aislamiento de calidad y k=30)...");
@@ -354,6 +377,41 @@ async function runTests() {
       activeRes.headers.get("Cache-Control"),
       "public, max-age=300, s-maxage=300, stale-while-revalidate=60"
     );
+
+    // ── 4b. getCanonicalRunParkFactorMap (cache, fallback Supabase solo `games`, vacío) ─
+    console.log("4b. Probando getCanonicalRunParkFactorMap...");
+    // Cache tibia desde getParkFactorsData("multi")
+    const warmMap = await pfMod.getCanonicalRunParkFactorMap("multi");
+    assert.ok(warmMap.plc > warmMap.macuto, "Debe reutilizar mapa estabilizado de caché tibia");
+
+    // Limpiar caché y probar fallback a Supabase `games` SIN tocar `batting_stats`
+    pfMod.clearParkFactorsCache();
+    let queriedBattingStats = false;
+    mutableSupabase.from = (table: string) => {
+      if (table === "batting_stats") {
+        queriedBattingStats = true;
+      }
+      if (table === "games") return createMockQuery(mockGamesTable);
+      return createMockQuery([]);
+    };
+    globalThis.fetch = (async () => jsonResponse({ dates: [] })) as typeof fetch;
+
+    const sbFallbackMap = await pfMod.getCanonicalRunParkFactorMap("multi");
+    assert.equal(queriedBattingStats, false, "getCanonicalRunParkFactorMap nunca debe escanear batting_stats");
+    assert.ok(sbFallbackMap.plc > 1.0, "PLC debe tener factor > 1.0 desde games de Supabase");
+    assert.ok(sbFallbackMap.universitario > sbFallbackMap.macuto, "UCV debe superar a Macuto");
+
+    // Si tanto MLB como Supabase están vacíos, retorna {} sin cachear
+    pfMod.clearParkFactorsCache();
+    mutableSupabase.from = () => createMockQuery([]);
+    const emptyMap = await pfMod.getCanonicalRunParkFactorMap("multi");
+    assert.deepEqual(emptyMap, {});
+
+    // Verificar que al poblar games luego de vacío sí calcula (no quedó {} cacheado)
+    mutableSupabase.from = (table: string) =>
+      table === "games" ? createMockQuery(mockGamesTable) : createMockQuery([]);
+    const recoveredMap = await pfMod.getCanonicalRunParkFactorMap("multi");
+    assert.ok(Object.keys(recoveredMap).length > 0, "No debe cachear mapa vacío");
 
     // ── 5. Auditoría de copy sin términos prohibidos ('saberm*') ──────────────
     console.log("5. Auditando ausencia de términos prohibidos ('saberm*')...");

@@ -577,8 +577,16 @@ export function buildTangoPlayerFromBattingStats(
   position?: string
 ): TangoPlayer {
   const canonical = findCanonicalPlayer(stats.playerId, stats.playerName);
-  const woba = computeWoba(stats);
-  const wrcPlus = computeWrcPlus(woba);
+  const woba =
+    typeof stats.woba === "number" && Number.isFinite(stats.woba) && stats.woba > 0
+      ? Number(stats.woba.toFixed(3))
+      : computeWoba(stats);
+  const wrcPlus =
+    typeof stats.wrcPlus === "number" &&
+    Number.isFinite(stats.wrcPlus) &&
+    stats.wrcPlus > 0
+      ? Math.round(stats.wrcPlus)
+      : computeWrcPlus(woba);
   const avg = Number(stats.avg ?? 0);
   const obp = Number(stats.obp ?? 0);
   const slg = Number(stats.slg ?? 0);

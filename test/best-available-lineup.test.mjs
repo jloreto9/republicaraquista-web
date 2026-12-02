@@ -816,6 +816,50 @@ async function runTests() {
     assert.equal(slot2Raw?.player.playerName, "Jhonny Pereda", "Sin ajuste (k=0), Pereda .553 toma #2");
   });
 
+  check("9b. buildActiveRosterPool preserva woba y wrcPlus ajustados desde supabaseStats", () => {
+    const pool = buildActiveRosterPool({
+      activeRoster: [],
+      supabaseStats: [
+        {
+          playerId: 779,
+          playerName: "Ajustado Parque",
+          playerAvatar: "",
+          teamId: 695,
+          teamName: "Leones",
+          teamAbbr: "CAR",
+          teamLogo: "",
+          games: 25,
+          atBats: 90,
+          plateAppearances: 102,
+          runs: 18,
+          hits: 30,
+          doubles: 6,
+          triples: 1,
+          homeRuns: 4,
+          rbi: 19,
+          walks: 11,
+          strikeouts: 14,
+          stolenBases: 2,
+          caughtStealing: 0,
+          avg: 0.333,
+          obp: 0.402,
+          slg: 0.556,
+          ops: 0.958,
+          iso: 0.223,
+          babip: 0.351,
+          woba: 0.412,
+          wrcPlus: 151,
+          parkFactor: 1.06,
+        },
+      ],
+      feeds: [],
+      teamId: 695,
+    });
+    assert.equal(pool.length, 1);
+    assert.equal(pool[0].woba, 0.412);
+    assert.equal(pool[0].wrcPlus, 151);
+  });
+
   console.log(`🎉 ${passed} pruebas completadas exitosamente.`);
 }
 

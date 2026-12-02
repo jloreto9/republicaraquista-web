@@ -61,7 +61,21 @@ function getPlusBadgeClass(value: number): string {
   return "bg-rose-500/15 text-rose-300 border-rose-500/30";
 }
 
-function PlusStatBadge({ value }: { value?: number }) {
+function formatParkFactorTooltip(row: { parkFactor?: number }): string | undefined {
+  const pf = row.parkFactor;
+  if (typeof pf === "number" && Number.isFinite(pf) && pf > 0) {
+    return `Ajustado por parque • PF efectivo: ${Math.round(pf * 100)}`;
+  }
+  return undefined;
+}
+
+function PlusStatBadge({
+  value,
+  tooltip,
+}: {
+  value?: number;
+  tooltip?: string;
+}) {
   const rounded =
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
   if (rounded <= 0) {
@@ -69,6 +83,7 @@ function PlusStatBadge({ value }: { value?: number }) {
   }
   return (
     <span
+      title={tooltip}
       className={`inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] font-mono tabular-nums ${getPlusBadgeClass(
         rounded
       )}`}
@@ -115,11 +130,13 @@ function ColumnViewToggle({
   );
 }
 
-function PlusStatsLegend() {
+function PlusStatsLegend({ isPitcher = false }: { isPitcher?: boolean }) {
   return (
     <div className="px-4 py-2 bg-[#070B19]/40 border-b border-[#1E2B4D]/70 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
       <span className="text-slate-300 font-semibold mr-1">
-        100 = Promedio LVBP
+        {isPitcher
+          ? "100 = Promedio LVBP • ERA+ y FIP+ ajustados por parque"
+          : "100 = Promedio LVBP • wRC+ ajustado por parque"}
       </span>
       <span className="px-1.5 py-0.5 rounded border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold">
         ≥130 Élite
@@ -528,9 +545,9 @@ function BattingSeasonTable({
                 <th className="py-2.5 px-2 text-center">AVG+</th>
                 <th className="py-2.5 px-2 text-center">OBP+</th>
                 <th className="py-2.5 px-2 text-center">SLG+</th>
-                <th className="py-2.5 px-2 text-center">OPS+</th>
+                <th className="py-2.5 px-2 text-center" title="OPS ajustado por parque y liga (100 = Promedio LVBP)">OPS+</th>
                 <th className="py-2.5 px-2 text-center">wOBA+</th>
-                <th className="py-2.5 px-2 text-center">wRC+</th>
+                <th className="py-2.5 px-2 text-center" title="Carreras Creadas Ponderadas ajustadas por parque y liga (100 = Promedio LVBP)">wRC+</th>
               </>
             )}
           </tr>
@@ -541,6 +558,9 @@ function BattingSeasonTable({
               stats.plateAppearances ??
               stats.pa ??
               stats.atBats + stats.walks + (stats.hbp ?? 0) + (stats.sf ?? 0);
+            const parkTooltip = formatParkFactorTooltip(
+              stats as { parkFactor?: number }
+            );
             return (
               <tr
                 key={key}
@@ -590,9 +610,9 @@ function BattingSeasonTable({
                     <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.avgPlus} /></td>
                     <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.obpPlus} /></td>
                     <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.slgPlus} /></td>
-                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.opsPlus} /></td>
+                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.opsPlus} tooltip={parkTooltip} /></td>
                     <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.wobaPlus} /></td>
-                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.wrcPlus} /></td>
+                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.wrcPlus} tooltip={parkTooltip} /></td>
                   </>
                 )}
               </tr>
@@ -697,64 +717,69 @@ function PitchingSeasonTable({
             {showAdvanced && (
               <>
                 <th className="py-2.5 px-2 text-center text-sky-300 font-semibold">FIP</th>
-                <th className="py-2.5 px-2 text-center">ERA+</th>
+                <th className="py-2.5 px-2 text-center" title="Efectividad ajustada por parque y liga (>100 es mejor, 100 = Promedio LVBP)">ERA+</th>
                 <th className="py-2.5 px-2 text-center">WHIP+</th>
-                <th className="py-2.5 px-2 text-center">FIP+</th>
+                <th className="py-2.5 px-2 text-center" title="FIP ajustado por parque y liga (>100 es mejor, 100 = Promedio LVBP)">FIP+</th>
               </>
             )}
           </tr>
         </thead>
         <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
-          {rows.map(({ key, label, badge, isHighlight, isCombined, isTeamSplit, stats }) => (
-            <tr
-              key={key}
-              className={`hover:bg-[#131E3D]/50 transition-colors ${
-                isTeamSplit
-                  ? "bg-[#070B19]/30 text-slate-400"
-                  : isHighlight
-                  ? "bg-[#002D62]/20"
-                  : ""
-              }`}
-            >
-              <SeasonLabelCell label={label} badge={badge} isTeamSplit={isTeamSplit} />
-              <SeasonTeamCell
-                teamId={stats.teamId}
-                teamAbbr={stats.teamAbbr}
-                isCombined={isCombined}
-                isTeamSplit={isTeamSplit}
-              />
-              <td className="py-2.5 px-2 text-center text-slate-300">{stats.games}</td>
-              <td className="py-2.5 px-2 text-center text-slate-300">{stats.gamesStarted}</td>
-              <td className="py-2.5 px-2 text-center font-bold text-slate-100">{stats.inningsDisplay}</td>
-              {showTraditional && (
-                <>
-                  <td className="py-2.5 px-2 text-center text-slate-300">{stats.hits}</td>
-                  <td className="py-2.5 px-2 text-center text-slate-400">{stats.runs}</td>
-                  <td className="py-2.5 px-2 text-center text-slate-400">{stats.earnedRuns}</td>
-                  <td className="py-2.5 px-2 text-center text-slate-400">{stats.walks}</td>
-                  <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">{stats.strikeouts}</td>
-                  <td className="py-2.5 px-2 text-center text-slate-400">{stats.homeRuns}</td>
-                </>
-              )}
-              <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">{stats.era.toFixed(2)}</td>
-              <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{stats.whip.toFixed(2)}</td>
-              <td className="py-2.5 px-2 text-center text-slate-300">{stats.kPer9.toFixed(1)}</td>
-              <td className="py-2.5 px-2 text-center text-slate-300">{stats.bbPer9.toFixed(1)}</td>
-              <td className="py-2.5 px-2 text-center text-slate-300">{stats.kToBb.toFixed(1)}</td>
-              {showAdvanced && (
-                <>
-                  <td className="py-2.5 px-2 text-center font-semibold text-sky-300">
-                    {typeof stats.fip === "number" && Number.isFinite(stats.fip)
-                      ? stats.fip.toFixed(2)
-                      : "--"}
-                  </td>
-                  <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.eraPlus} /></td>
-                  <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.whipPlus} /></td>
-                  <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.fipPlus} /></td>
-                </>
-              )}
-            </tr>
-          ))}
+          {rows.map(({ key, label, badge, isHighlight, isCombined, isTeamSplit, stats }) => {
+            const parkTooltip = formatParkFactorTooltip(
+              stats as { parkFactor?: number }
+            );
+            return (
+              <tr
+                key={key}
+                className={`hover:bg-[#131E3D]/50 transition-colors ${
+                  isTeamSplit
+                    ? "bg-[#070B19]/30 text-slate-400"
+                    : isHighlight
+                    ? "bg-[#002D62]/20"
+                    : ""
+                }`}
+              >
+                <SeasonLabelCell label={label} badge={badge} isTeamSplit={isTeamSplit} />
+                <SeasonTeamCell
+                  teamId={stats.teamId}
+                  teamAbbr={stats.teamAbbr}
+                  isCombined={isCombined}
+                  isTeamSplit={isTeamSplit}
+                />
+                <td className="py-2.5 px-2 text-center text-slate-300">{stats.games}</td>
+                <td className="py-2.5 px-2 text-center text-slate-300">{stats.gamesStarted}</td>
+                <td className="py-2.5 px-2 text-center font-bold text-slate-100">{stats.inningsDisplay}</td>
+                {showTraditional && (
+                  <>
+                    <td className="py-2.5 px-2 text-center text-slate-300">{stats.hits}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.runs}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.earnedRuns}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.walks}</td>
+                    <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">{stats.strikeouts}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.homeRuns}</td>
+                  </>
+                )}
+                <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">{stats.era.toFixed(2)}</td>
+                <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{stats.whip.toFixed(2)}</td>
+                <td className="py-2.5 px-2 text-center text-slate-300">{stats.kPer9.toFixed(1)}</td>
+                <td className="py-2.5 px-2 text-center text-slate-300">{stats.bbPer9.toFixed(1)}</td>
+                <td className="py-2.5 px-2 text-center text-slate-300">{stats.kToBb.toFixed(1)}</td>
+                {showAdvanced && (
+                  <>
+                    <td className="py-2.5 px-2 text-center font-semibold text-sky-300">
+                      {typeof stats.fip === "number" && Number.isFinite(stats.fip)
+                        ? stats.fip.toFixed(2)
+                        : "--"}
+                    </td>
+                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.eraPlus} tooltip={parkTooltip} /></td>
+                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.whipPlus} /></td>
+                    <td className="py-2.5 px-2 text-center"><PlusStatBadge value={stats.fipPlus} tooltip={parkTooltip} /></td>
+                  </>
+                )}
+              </tr>
+            );
+          })}
 
           {totalRow && (
             <tr className="bg-[#070B19]/80 font-bold border-t-2 border-[#1E2B4D]">
@@ -1092,7 +1117,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
             </div>
           )}
 
-          {showAdvanced && <PlusStatsLegend />}
+          {showAdvanced && <PlusStatsLegend isPitcher={isPitcher} />}
 
           {!isPitcher ? (
             <BattingSeasonTable
@@ -1161,7 +1186,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
             </div>
           </div>
 
-          {!hasSeasonRows && showAdvanced && <PlusStatsLegend />}
+          {!hasSeasonRows && showAdvanced && <PlusStatsLegend isPitcher={isPitcher} />}
 
           {!isPitcher ? (
             <BattingSeasonTable

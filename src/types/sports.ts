@@ -106,6 +106,7 @@ export interface BattingStats {
   opsPlus?: number;
   wobaPlus?: number;
   wrcPlus?: number;
+  parkFactor?: number;
 }
 
 export interface PitchingStats {
@@ -140,6 +141,7 @@ export interface PitchingStats {
   eraPlus?: number;
   whipPlus?: number;
   fipPlus?: number;
+  parkFactor?: number;
 }
 
 export interface FieldingStats {

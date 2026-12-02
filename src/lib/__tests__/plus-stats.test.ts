@@ -145,6 +145,7 @@ function makeBatter(
     ops,
     iso: overrides.iso ?? Number((slg - avg).toFixed(3)),
     babip: overrides.babip ?? 0.3,
+    parkFactor: overrides.parkFactor,
   };
 
   if ("plateAppearances" in overrides) {
@@ -198,6 +199,7 @@ function makePitcher(
     wins: overrides.wins ?? 3,
     losses: overrides.losses ?? 2,
     saves: overrides.saves ?? 0,
+    parkFactor: overrides.parkFactor,
   };
 }
 
@@ -220,10 +222,14 @@ async function runTests() {
     process.env.SUPABASE_SERVICE_ROLE_KEY = "mock-service-role-key";
   }
 
+  const pfMod = await import("../park-factors-service");
   const supabaseMod = await import("../supabase");
   const {
     supabase,
     clearCanonicalSyncCache,
+    computeCanonicalWrcPlus,
+    computeLeagueBattingPlusEnv,
+    computeLeaguePitchingPlusEnv,
     enrichBattingStatsWithPlus,
     enrichPitchingStatsWithPlus,
     getBattingStats,
@@ -930,11 +936,322 @@ async function runTests() {
     assert.equal(pitSeasonFiltered[0].eraPlus, pitSeasonAll[0].eraPlus);
     assert.equal(pitSeasonFiltered[0].fipPlus, pitSeasonAll[0].fipPlus);
 
+    // ── 6. Ajuste por Factor de Parque (Spec 041) y baseline de liga para equipos ──
+    console.log("6. Validando computeCanonicalWrcPlus, ajuste por parkFactor y single-team baseline...");
+    assert.equal(
+      computeCanonicalWrcPlus({ wobaRaw: 0.33, lgWoba: 0.33, lgRunsPerPa: 0.125, parkFactor: 1 }),
+      100
+    );
+    assert.equal(
+      computeCanonicalWrcPlus({ wobaRaw: 0.4, lgWoba: 0.33, lgRunsPerPa: 0, parkFactor: 1 }),
+      0
+    );
+    const wrcNeutral = computeCanonicalWrcPlus({
+      wobaRaw: 0.38,
+      lgWoba: 0.33,
+      lgRunsPerPa: 0.125,
+      parkFactor: 1.0,
+    });
+    const wrcHitterPark = computeCanonicalWrcPlus({
+      wobaRaw: 0.38,
+      lgWoba: 0.33,
+      lgRunsPerPa: 0.125,
+      parkFactor: 1.15,
+    });
+    const wrcPitcherPark = computeCanonicalWrcPlus({
+      wobaRaw: 0.38,
+      lgWoba: 0.33,
+      lgRunsPerPa: 0.125,
+      parkFactor: 0.85,
+    });
+    assert.ok(wrcHitterPark < wrcNeutral, "PF > 1 debe reducir wRC+");
+    assert.ok(wrcPitcherPark > wrcNeutral, "PF < 1 debe incrementar wRC+");
+
+    // Verificar preservación de parkFactor, ajuste inverso en bateadores y directo en lanzadores
+    const parkBatters = enrichBattingStatsWithPlus([
+      makeBatter({ playerId: 301, playerName: "Bateador Neutro", atBats: 100, hits: 32, parkFactor: 1.0 }),
+      makeBatter({ playerId: 302, playerName: "Bateador Ofensivo", atBats: 100, hits: 32, parkFactor: 1.15 }),
+      makeBatter({ playerId: 303, playerName: "Bateador Pitcheo", atBats: 100, hits: 32, parkFactor: 0.85 }),
+    ]);
+    assert.equal(parkBatters[1].parkFactor, 1.15);
+    assert.ok((parkBatters[1].wrcPlus ?? 0) < (parkBatters[0].wrcPlus ?? 0));
+    assert.ok((parkBatters[1].opsPlus ?? 0) < (parkBatters[0].opsPlus ?? 0));
+    assert.ok((parkBatters[2].wrcPlus ?? 0) > (parkBatters[0].wrcPlus ?? 0));
+    assert.ok((parkBatters[2].opsPlus ?? 0) > (parkBatters[0].opsPlus ?? 0));
+
+    const parkPitchers = enrichPitchingStatsWithPlus([
+      makePitcher({ playerId: 401, playerName: "Pitcher Neutro", inningsPitched: 50, earnedRuns: 20, parkFactor: 1.0 }),
+      makePitcher({ playerId: 402, playerName: "Pitcher Ofensivo", inningsPitched: 50, earnedRuns: 20, parkFactor: 1.15 }),
+      makePitcher({ playerId: 403, playerName: "Pitcher Pitcheo", inningsPitched: 50, earnedRuns: 20, parkFactor: 0.85 }),
+    ]);
+    assert.equal(parkPitchers[1].parkFactor, 1.15);
+    assert.ok((parkPitchers[1].eraPlus ?? 0) > (parkPitchers[0].eraPlus ?? 0));
+    assert.ok((parkPitchers[1].fipPlus ?? 0) > (parkPitchers[0].fipPlus ?? 0));
+    assert.ok((parkPitchers[2].eraPlus ?? 0) < (parkPitchers[0].eraPlus ?? 0));
+    assert.ok((parkPitchers[2].fipPlus ?? 0) < (parkPitchers[0].fipPlus ?? 0));
+
+    // leagueEnv externo mantiene baseline consistente
+    const fullEnvBat = computeLeagueBattingPlusEnv(parkBatters);
+    const singleTeamBat = enrichBattingStatsWithPlus([parkBatters[1]], fullEnvBat);
+    assert.equal(singleTeamBat[0].wrcPlus, parkBatters[1].wrcPlus);
+    const fullEnvPit = computeLeaguePitchingPlusEnv(parkPitchers);
+    const singleTeamPit = enrichPitchingStatsWithPlus([parkPitchers[1]], fullEnvPit);
+    assert.equal(singleTeamPit[0].eraPlus, parkPitchers[1].eraPlus);
+
+    // 6b. Flujo completo getBattingStats / getPitchingStats con estadios distintos y jugador cambiado de equipo
+    clearCanonicalSyncCache();
+    pfMod.clearParkFactorsCache();
+
+    // Juegos balanceados local/visitante para que PLC tenga PF > 1 y Maracaibo PF < 1
+    mockDb.games = [
+      ...Array.from({ length: 8 }, (_, idx) => ({
+        id: 9100 + idx,
+        season: 2026,
+        game_type: "R",
+        status: "Final",
+        venue: "Estadio Alfonso Carrasquel",
+        home_team_id: 694,
+        away_team_id: idx % 2 === 0 ? 695 : 692,
+        home_score: 9,
+        away_score: 7,
+      })),
+      ...Array.from({ length: 8 }, (_, idx) => ({
+        id: 9200 + idx,
+        season: 2026,
+        game_type: "R",
+        status: "Final",
+        venue: "Estadio Luis Aparicio",
+        home_team_id: 692,
+        away_team_id: idx % 2 === 0 ? 695 : 694,
+        home_score: 2,
+        away_score: 1,
+      })),
+      ...Array.from({ length: 8 }, (_, idx) => ({
+        id: 9300 + idx,
+        season: 2026,
+        game_type: "R",
+        status: "Final",
+        venue: "Monumental Simon Bolivar",
+        home_team_id: 695,
+        away_team_id: idx % 2 === 0 ? 694 : 692,
+        home_score: 5,
+        away_score: 4,
+      })),
+    ];
+
+    mockDb.batting_stats = [
+      // Jugador puro de Leones (695): 1 juego en PLC (20 PA) y 1 juego en Maracaibo (10 PA) -> PF ponderado
+      {
+        game_id: 9100,
+        player_id: 602922,
+        team_id: 695,
+        ab: 16,
+        r: 4,
+        h: 6,
+        doubles: 2,
+        triples: 0,
+        hr: 1,
+        rbi: 4,
+        bb: 4,
+        so: 3,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        sh: 0,
+        players: { full_name: "José Rondón" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Alfonso Carrasquel",
+          home_team_id: 694,
+        },
+      },
+      {
+        game_id: 9200,
+        player_id: 602922,
+        team_id: 695,
+        ab: 8,
+        r: 1,
+        h: 2,
+        doubles: 0,
+        triples: 0,
+        hr: 0,
+        rbi: 1,
+        bb: 2,
+        so: 2,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        sh: 0,
+        players: { full_name: "José Rondón" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Luis Aparicio",
+          home_team_id: 692,
+        },
+      },
+      // Jugador cambiado: jugó 10 AB con 694 (PLC) y 20 AB con 695 (Maracaibo)
+      {
+        game_id: 9101,
+        player_id: 682674,
+        team_id: 694,
+        ab: 10,
+        r: 3,
+        h: 4,
+        doubles: 1,
+        triples: 0,
+        hr: 1,
+        rbi: 3,
+        bb: 1,
+        so: 2,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        sh: 0,
+        players: { full_name: "Jugador Cambiado" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Alfonso Carrasquel",
+          home_team_id: 694,
+        },
+      },
+      {
+        game_id: 9201,
+        player_id: 682674,
+        team_id: 695,
+        ab: 20,
+        r: 2,
+        h: 5,
+        doubles: 1,
+        triples: 0,
+        hr: 0,
+        rbi: 2,
+        bb: 2,
+        so: 4,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        sh: 0,
+        players: { full_name: "Jugador Cambiado" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Luis Aparicio",
+          home_team_id: 692,
+        },
+      },
+      // Rival puro de Zulia (692) con alto OPS para mover promedio de liga
+      {
+        game_id: 9202,
+        player_id: 700010,
+        team_id: 692,
+        ab: 30,
+        r: 8,
+        h: 13,
+        doubles: 3,
+        triples: 1,
+        hr: 3,
+        rbi: 9,
+        bb: 5,
+        so: 4,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        sh: 0,
+        players: { full_name: "Estrella Zulia" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Luis Aparicio",
+          home_team_id: 692,
+        },
+      },
+    ];
+
+    mockDb.pitching_stats = [
+      {
+        game_id: 9100,
+        player_id: 660508,
+        team_id: 695,
+        ip_decimal: 6.0,
+        h: 5,
+        r: 2,
+        er: 2,
+        bb: 1,
+        hbp: 0,
+        so: 7,
+        hr: 1,
+        players: { full_name: "Norwith Gudiño" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Alfonso Carrasquel",
+          home_team_id: 694,
+        },
+      },
+      {
+        game_id: 9202,
+        player_id: 700011,
+        team_id: 692,
+        ip_decimal: 9.0,
+        h: 14,
+        r: 8,
+        er: 8,
+        bb: 5,
+        hbp: 1,
+        so: 4,
+        hr: 3,
+        players: { full_name: "Lanzador Rival" },
+        games: {
+          season: 2026,
+          game_type: "regular",
+          status: "Final",
+          venue: "Estadio Luis Aparicio",
+          home_team_id: 692,
+        },
+      },
+    ];
+
+    const leagueBatAll = await getBattingStats(2026, "R", "all", 250, 0);
+    const carBatOnly = await getBattingStats(2026, "R", 695, 250, 0);
+    const rondonLeague = leagueBatAll.find((b) => b.playerId === 602922)!;
+    const rondonCar = carBatOnly.find((b) => b.playerId === 602922)!;
+    assert.ok(rondonLeague.parkFactor && rondonLeague.parkFactor !== 1, "Debe asignar parkFactor ponderado por PA");
+    assert.equal(rondonCar.wrcPlus, rondonLeague.wrcPlus, "wRC+ de Leones debe usar baseline completo LVBP");
+    assert.equal(rondonCar.opsPlus, rondonLeague.opsPlus, "OPS+ de Leones debe usar baseline completo LVBP");
+
+    const tradedInCar = carBatOnly.find((b) => b.playerId === 682674)!;
+    const tradedInLeague = leagueBatAll.find((b) => b.playerId === 682674)!;
+    assert.equal(tradedInLeague.atBats, 30, "En liga total debe sumar ambos equipos (10 + 20)");
+    assert.equal(tradedInCar.atBats, 20, "En filtro por equipo (695) debe mantener solo AB con 695");
+
+    const leaguePitAll = await getPitchingStats(2026, "R", "all", 250, 0);
+    const carPitOnly = await getPitchingStats(2026, "R", 695, 250, 0);
+    const gudinoLeague = leaguePitAll.find((p) => p.playerId === 660508)!;
+    const gudinoCar = carPitOnly.find((p) => p.playerId === 660508)!;
+    assert.ok(gudinoLeague.parkFactor && gudinoLeague.parkFactor > 1, "Debe asignar parkFactor ponderado por outs");
+    assert.equal(gudinoCar.eraPlus, gudinoLeague.eraPlus, "ERA+ de Leones debe usar baseline completo LVBP");
+    assert.equal(gudinoCar.fipPlus, gudinoLeague.fipPlus, "FIP+ de Leones debe usar baseline completo LVBP");
+
     console.log("=== TODAS LAS PRUEBAS DE wOBA, FIP Y STATS+ PASARON EXITOSAMENTE ===");
   } finally {
     globalThis.fetch = originalFetch;
     mutableSupabase.from = originalSupabaseFrom;
     clearCanonicalSyncCache();
+    pfMod.clearParkFactorsCache();
     process.env.NEXT_PUBLIC_SUPABASE_URL = prevEnv.NEXT_PUBLIC_SUPABASE_URL;
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     process.env.SUPABASE_SERVICE_ROLE_KEY = prevEnv.SUPABASE_SERVICE_ROLE_KEY;

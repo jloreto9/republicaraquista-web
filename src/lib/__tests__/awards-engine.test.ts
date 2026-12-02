@@ -59,6 +59,8 @@ function makeBatter(overrides: Partial<BattingStats> & { playerId: number; playe
     ops: overrides.ops ?? ops,
     iso: overrides.iso ?? Number((slg - avg).toFixed(3)),
     babip: overrides.babip ?? 0.31,
+    wrcPlus: overrides.wrcPlus,
+    parkFactor: overrides.parkFactor,
   };
 }
 
@@ -102,6 +104,7 @@ function makePitcher(overrides: Partial<PitchingStats> & { playerId: number; pla
     kPer9,
     bbPer9,
     kToBb,
+    parkFactor: overrides.parkFactor,
   };
 }
 
@@ -398,7 +401,82 @@ function runTests() {
     assert.equal(c.teamScore, 7.5, "Con igualdad de récord colectivo, teamScore debe ser neutro (7.5)");
   }
 
-  // 5. Verificación de regla inamovible de Lección 3: cero menciones de "sabermétrico/a" en el módulo Premios
+  // 5. Park-adjusted wRC+ en MVP y ERA- en Pitcher del Año (Spec 041)
+  const neutralBatter = makeBatter({
+    playerId: 3001,
+    playerName: "Bateador Parque Neutro",
+    teamId: 695,
+    atBats: 180,
+    hits: 60,
+    homeRuns: 10,
+    walks: 25,
+    runs: 35,
+    parkFactor: 1.0,
+  });
+  const hitterParkBatter = makeBatter({
+    playerId: 3002,
+    playerName: "Bateador Parque Ofensivo",
+    teamId: 694,
+    atBats: 180,
+    hits: 60,
+    homeRuns: 10,
+    walks: 25,
+    runs: 35,
+    parkFactor: 1.2,
+  });
+  const precomputedBatter = makeBatter({
+    playerId: 3003,
+    playerName: "Bateador Precalculado",
+    teamId: 692,
+    atBats: 180,
+    hits: 60,
+    homeRuns: 10,
+    walks: 25,
+    runs: 35,
+    wrcPlus: 177,
+    parkFactor: 0.9,
+  });
+  const parkMvp = calculateMvpRace(
+    [neutralBatter, hitterParkBatter, precomputedBatter, ...batters.slice(0, 3)],
+    { teamGamesMap, teamWinPctMap, maxGames: 56 }
+  );
+  const candNeutral = parkMvp.candidates.find((c) => c.player.playerId === 3001)!;
+  const candHitterPark = parkMvp.candidates.find((c) => c.player.playerId === 3002)!;
+  const candPrecomputed = parkMvp.candidates.find((c) => c.player.playerId === 3003)!;
+  assert.ok(
+    candHitterPark.wrcPlus < candNeutral.wrcPlus,
+    `Fallback wRC+ debe penalizar parque ofensivo (${candHitterPark.wrcPlus} vs ${candNeutral.wrcPlus})`
+  );
+  assert.equal(candPrecomputed.wrcPlus, 177, "Debe respetar player.wrcPlus precalculado");
+
+  const neutralPitcher = makePitcher({
+    playerId: 4001,
+    playerName: "Lanzador Neutro",
+    teamId: 695,
+    inningsPitched: 50,
+    earnedRuns: 20,
+    parkFactor: 1.0,
+  });
+  const hitterParkPitcher = makePitcher({
+    playerId: 4002,
+    playerName: "Lanzador Parque Ofensivo",
+    teamId: 694,
+    inningsPitched: 50,
+    earnedRuns: 20,
+    parkFactor: 1.2,
+  });
+  const parkPit = calculatePitcherOfYearRace(
+    [neutralPitcher, hitterParkPitcher, ...pitchers.slice(0, 3)],
+    { teamGamesMap, teamWinPctMap, maxGames: 56 }
+  );
+  const pitNeutral = parkPit.candidates.find((c) => c.player.playerId === 4001)!;
+  const pitHitterPark = parkPit.candidates.find((c) => c.player.playerId === 4002)!;
+  assert.ok(
+    pitHitterPark.eraMinus < pitNeutral.eraMinus,
+    `ERA- debe premiar (menor valor) a lanzadores en parque ofensivo (${pitHitterPark.eraMinus} vs ${pitNeutral.eraMinus})`
+  );
+
+  // 6. Verificación de regla inamovible de Lección 3: cero menciones de "sabermétrico/a" en el módulo Premios
   const filesToAudit = [
     "src/lib/awards-engine.ts",
     "src/components/stats/awards-view.tsx",

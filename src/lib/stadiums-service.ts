@@ -1,6 +1,8 @@
 import { BattedBall } from "@/types/spray";
 import { LVBPStadium, WouldItDongResult, StadiumCheck, DongClassification } from "@/types/stadiums";
-import { LVBP_TEAMS } from "./constants";
+
+const getTeamSpotLogoUrl = (teamId: number): string =>
+  `https://midfield.mlbstatic.com/v1/team/${teamId}/spots/120`;
 
 export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
   monumental: {
@@ -11,7 +13,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 695,
     teamAbbr: "CAR",
     teamName: "Leones del Caracas",
-    teamLogo: LVBP_TEAMS[695]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(695),
     lf: 338,
     lcf: 375,
     cf: 403,
@@ -30,7 +32,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 698,
     teamAbbr: "UCV",
     teamName: "Universitario (Tiburones / Leones)",
-    teamLogo: LVBP_TEAMS[698]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(698),
     lf: 347,
     lcf: 385,
     cf: 407,
@@ -49,7 +51,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 696,
     teamAbbr: "MAG",
     teamName: "Navegantes del Magallanes",
-    teamLogo: LVBP_TEAMS[696]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(696),
     lf: 347,
     lcf: 365,
     cf: 385,
@@ -68,7 +70,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 698,
     teamAbbr: "LAG",
     teamName: "Tiburones de La Guaira",
-    teamLogo: LVBP_TEAMS[698]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(698),
     lf: 335,
     lcf: 370,
     cf: 395,
@@ -87,7 +89,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 693,
     teamAbbr: "LAR",
     teamName: "Cardenales de Lara",
-    teamLogo: LVBP_TEAMS[693]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(693),
     lf: 338,
     lcf: 375,
     cf: 407,
@@ -106,7 +108,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 699,
     teamAbbr: "ARA",
     teamName: "Tigres de Aragua",
-    teamLogo: LVBP_TEAMS[699]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(699),
     lf: 335,
     lcf: 360,
     cf: 380,
@@ -125,7 +127,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 692,
     teamAbbr: "ZUL",
     teamName: "Águilas del Zulia",
-    teamLogo: LVBP_TEAMS[692]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(692),
     lf: 348,
     lcf: 378,
     cf: 401,
@@ -144,7 +146,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 694,
     teamAbbr: "ORI",
     teamName: "Caribes de Anzoátegui",
-    teamLogo: LVBP_TEAMS[694]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(694),
     lf: 325,
     lcf: 360,
     cf: 380,
@@ -163,7 +165,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     teamId: 697,
     teamAbbr: "MAR",
     teamName: "Bravos de Margarita",
-    teamLogo: LVBP_TEAMS[697]?.logoUrl || "",
+    teamLogo: getTeamSpotLogoUrl(697),
     lf: 335,
     lcf: 370,
     cf: 395,
@@ -175,6 +177,127 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     isCanonical8: true,
   },
 };
+
+export const DEFAULT_TEAM_VENUE_ID: Record<number, string> = {
+  695: "monumental",
+  696: "valencia",
+  698: "macuto",
+  693: "barquisimeto",
+  699: "maracay",
+  692: "maracaibo",
+  694: "plc",
+  697: "margarita",
+};
+
+/**
+ * Normaliza cualquier nombre de estadio devuelto por MLB Stats API o Supabase
+ * hacia el ID canónico de `LVBP_STADIUMS` (o identificador de plaza alterna).
+ */
+export function resolveCanonicalVenueId(
+  venueName?: string | null,
+  fallbackHomeTeamId?: number
+): { venueId: string; displayName: string } {
+  const raw = String(venueName || "").trim();
+  const norm = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['"“”]/g, "");
+
+  if (norm.includes("monumental") || norm.includes("rinconada")) {
+    return {
+      venueId: "monumental",
+      displayName: LVBP_STADIUMS.monumental.name,
+    };
+  }
+  if (norm.includes("universitario") || norm.includes("ucv")) {
+    return {
+      venueId: "universitario",
+      displayName: LVBP_STADIUMS.universitario.name,
+    };
+  }
+  if (norm.includes("bernardo perez") || norm.includes("valencia")) {
+    return { venueId: "valencia", displayName: LVBP_STADIUMS.valencia.name };
+  }
+  if (norm.includes("herrera") || norm.includes("barquisimeto")) {
+    return {
+      venueId: "barquisimeto",
+      displayName: LVBP_STADIUMS.barquisimeto.name,
+    };
+  }
+  if (norm.includes("perez colmenares") || norm.includes("maracay")) {
+    return { venueId: "maracay", displayName: LVBP_STADIUMS.maracay.name };
+  }
+  if (norm.includes("aparicio") || norm.includes("maracaibo")) {
+    return { venueId: "maracaibo", displayName: LVBP_STADIUMS.maracaibo.name };
+  }
+  if (
+    norm.includes("carrasquel") ||
+    norm.includes("chico") ||
+    norm.includes("puerto la cruz")
+  ) {
+    return { venueId: "plc", displayName: LVBP_STADIUMS.plc.name };
+  }
+  if (
+    norm.includes("garcia carneiro") ||
+    norm.includes("forum") ||
+    norm.includes("macuto") ||
+    norm.includes("la guaira")
+  ) {
+    return { venueId: "macuto", displayName: LVBP_STADIUMS.macuto.name };
+  }
+  if (
+    norm.includes("nueva esparta") ||
+    norm.includes("guatamare") ||
+    norm.includes("porlamar") ||
+    norm.includes("margarita")
+  ) {
+    return { venueId: "margarita", displayName: LVBP_STADIUMS.margarita.name };
+  }
+
+  if (raw) {
+    const slug = norm.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    return { venueId: slug || "alterno", displayName: raw };
+  }
+
+  if (fallbackHomeTeamId && DEFAULT_TEAM_VENUE_ID[fallbackHomeTeamId]) {
+    const vid = DEFAULT_TEAM_VENUE_ID[fallbackHomeTeamId];
+    return { venueId: vid, displayName: LVBP_STADIUMS[vid].name };
+  }
+
+  return { venueId: "desconocido", displayName: "Estadio Desconocido" };
+}
+
+/**
+ * Resuelve la sede local canónica de una franquicia LVBP según la temporada.
+ */
+export function resolveTeamHomeVenueId(
+  teamId?: number,
+  season?: number
+): string | undefined {
+  if (teamId === undefined || teamId === null) return undefined;
+  if (teamId === 698 && (season === undefined || season >= 2025)) {
+    return "universitario";
+  }
+  return DEFAULT_TEAM_VENUE_ID[teamId];
+}
+
+/**
+ * Calcula el factor de parque fallback 50/50 (mitad sede local, mitad liga 1.000)
+ * cuando no hay juegos individuales ponderados por estadio.
+ */
+export function computeFallback5050ParkFactor(
+  teamId: number | undefined,
+  runPfMap: Record<string, number>,
+  season?: number
+): number {
+  const homeVenueId = resolveTeamHomeVenueId(teamId, season);
+  const homePf = homeVenueId ? runPfMap[homeVenueId] : undefined;
+  if (typeof homePf === "number" && Number.isFinite(homePf) && homePf > 0) {
+    return Number((0.5 * homePf + 0.5).toFixed(3));
+  }
+  return 1;
+}
 
 /**
  * Retorna la lista de estadios ordenados según el modo seleccionado

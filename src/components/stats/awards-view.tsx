@@ -114,17 +114,28 @@ function PillarBars({
   );
 }
 
+function formatWrcPlusTooltip(player: { parkFactor?: number }): string {
+  const pf = player.parkFactor;
+  const base = "Carreras Creadas Ponderadas ajustadas por parque y liga";
+  if (typeof pf === "number" && Number.isFinite(pf) && pf > 0) {
+    return `${base} • PF efectivo: ${Math.round(pf * 100)}`;
+  }
+  return base;
+}
+
 function StatMetricCell({
   label,
   value,
   accent = false,
+  title,
 }: {
   label: string;
   value: string;
   accent?: boolean;
+  title?: string;
 }) {
   return (
-    <div className="bg-[#070B19]/75 px-2.5 py-2 rounded-lg">
+    <div title={title} className="bg-[#070B19]/75 px-2.5 py-2 rounded-lg">
       <div className="text-[10px] font-mono text-slate-400 uppercase">{label}</div>
       <div
         className={`text-sm font-mono font-bold mt-0.5 ${
@@ -163,7 +174,7 @@ function AwardHeroCard({
     teamLogo: string;
   };
   nameNode?: ReactNode;
-  metrics: Array<{ label: string; value: string; accent?: boolean }>;
+  metrics: Array<{ label: string; value: string; accent?: boolean; title?: string }>;
   onSelectSplits?: (playerId: number) => void;
 }) {
   const isCaracas = player.teamId === CARACAS_TEAM_ID;
@@ -258,6 +269,7 @@ function AwardHeroCard({
             label={m.label}
             value={m.value}
             accent={m.accent}
+            title={m.title}
           />
         ))}
       </div>
@@ -284,7 +296,7 @@ function CaracasCallout({
   overallRank: number;
   score: number;
   leaderScore: number;
-  summaryLine: string;
+  summaryLine: ReactNode;
 }) {
   const diff = Math.max(0, leaderScore - score);
   return (
@@ -342,7 +354,12 @@ function buildMvpMetrics(candidate: MvpCandidate) {
     { label: "HR", value: `${player.homeRuns}` },
     { label: "CI", value: `${player.rbi}` },
     { label: "wOBA", value: formatRate3(candidate.woba) },
-    { label: "wRC+", value: `${candidate.wrcPlus}`, accent: true },
+    {
+      label: "wRC+",
+      value: `${candidate.wrcPlus}`,
+      accent: true,
+      title: formatWrcPlusTooltip(player as { parkFactor?: number }),
+    },
   ];
 }
 
@@ -494,7 +511,18 @@ export function AwardsView({
                     overallRank={bestCaracasMvp.overallRank}
                     score={bestCaracasMvp.totalScore}
                     leaderScore={mvpLeader.totalScore}
-                    summaryLine={`AVG ${formatRate3(bestCaracasMvp.player.avg)} • OPS ${formatRate3(bestCaracasMvp.player.ops)} • ${bestCaracasMvp.player.homeRuns} HR • ${bestCaracasMvp.player.rbi} CI • wRC+ ${bestCaracasMvp.wrcPlus}`}
+                    summaryLine={
+                      <>
+                        {`AVG ${formatRate3(bestCaracasMvp.player.avg)} • OPS ${formatRate3(bestCaracasMvp.player.ops)} • ${bestCaracasMvp.player.homeRuns} HR • ${bestCaracasMvp.player.rbi} CI • `}
+                        <span
+                          title={formatWrcPlusTooltip(
+                            bestCaracasMvp.player as { parkFactor?: number }
+                          )}
+                        >
+                          {`wRC+ ${bestCaracasMvp.wrcPlus}`}
+                        </span>
+                      </>
+                    }
                   />
                 )}
 
@@ -519,7 +547,12 @@ export function AwardsView({
                           <th className="py-2.5 px-2 text-center">OPS</th>
                           <th className="py-2.5 px-2 text-center">HR</th>
                           <th className="py-2.5 px-2 text-center">CI</th>
-                          <th className="py-2.5 px-2 text-center">wRC+</th>
+                          <th
+                            className="py-2.5 px-2 text-center"
+                            title="Carreras Creadas Ponderadas ajustadas por parque y liga (100 = Promedio LVBP)"
+                          >
+                            wRC+
+                          </th>
                           <th className="py-2.5 px-3 text-right">PTS</th>
                         </tr>
                       </thead>
@@ -591,7 +624,14 @@ export function AwardsView({
                               </td>
                               <td className="py-2.5 px-2 text-center">{c.player.homeRuns}</td>
                               <td className="py-2.5 px-2 text-center">{c.player.rbi}</td>
-                              <td className="py-2.5 px-2 text-center">{c.wrcPlus}</td>
+                              <td
+                                className="py-2.5 px-2 text-center"
+                                title={formatWrcPlusTooltip(
+                                  c.player as { parkFactor?: number }
+                                )}
+                              >
+                                {c.wrcPlus}
+                              </td>
                               <td className="py-2.5 px-3 text-right">
                                 <ScoreCell
                                   score={c.totalScore}

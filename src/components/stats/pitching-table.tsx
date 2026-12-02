@@ -29,7 +29,7 @@ const PITCHING_PLUS_COLUMNS: Array<{
   {
     field: "eraPlus",
     label: "ERA+",
-    title: "Índice ajustado de Efectividad (>100 es mejor, 100 = Promedio LVBP)",
+    title: "Efectividad ajustada por parque y liga (>100 es mejor, 100 = Promedio LVBP)",
   },
   {
     field: "whipPlus",
@@ -39,7 +39,7 @@ const PITCHING_PLUS_COLUMNS: Array<{
   {
     field: "fipPlus",
     label: "FIP+",
-    title: "Índice ajustado de FIP (>100 es mejor, 100 = Promedio LVBP)",
+    title: "FIP ajustado por parque y liga (>100 es mejor, 100 = Promedio LVBP)",
   },
 ];
 
@@ -56,7 +56,21 @@ function getPlusBadgeClass(value: number): string {
   return "bg-rose-500/15 text-rose-300 border-rose-500/30";
 }
 
-function PlusStatBadge({ value }: { value?: number }) {
+function formatParkFactorTooltip(row: { parkFactor?: number }): string | undefined {
+  const pf = row.parkFactor;
+  if (typeof pf === "number" && Number.isFinite(pf) && pf > 0) {
+    return `Ajustado por parque • PF efectivo: ${Math.round(pf * 100)}`;
+  }
+  return undefined;
+}
+
+function PlusStatBadge({
+  value,
+  tooltip,
+}: {
+  value?: number;
+  tooltip?: string;
+}) {
   const rounded =
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
   if (rounded <= 0) {
@@ -64,6 +78,7 @@ function PlusStatBadge({ value }: { value?: number }) {
   }
   return (
     <span
+      title={tooltip}
       className={`inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] font-mono tabular-nums ${getPlusBadgeClass(
         rounded
       )}`}
@@ -151,7 +166,7 @@ export function PitchingTable({ stats, onSelectPlayerForSplits }: PitchingTableP
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
           <span className="text-slate-300 font-semibold mr-1">
-            100 = Promedio LVBP
+            100 = Promedio LVBP • ERA+ y FIP+ ajustados por parque
           </span>
           <span className="px-1.5 py-0.5 rounded border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold">
             ≥130 Élite
@@ -433,11 +448,22 @@ export function PitchingTable({ stats, onSelectPlayerForSplits }: PitchingTableP
                           <span className="text-slate-500">--</span>
                         )}
                       </td>
-                      {PITCHING_PLUS_COLUMNS.map((col) => (
-                        <td key={col.field} className="py-2.5 px-2 text-center">
-                          <PlusStatBadge value={pitcher[col.field]} />
-                        </td>
-                      ))}
+                      {PITCHING_PLUS_COLUMNS.map((col) => {
+                        const parkTooltip =
+                          col.field === "eraPlus" || col.field === "fipPlus"
+                            ? formatParkFactorTooltip(
+                                pitcher as { parkFactor?: number }
+                              )
+                            : undefined;
+                        return (
+                          <td key={col.field} className="py-2.5 px-2 text-center">
+                            <PlusStatBadge
+                              value={pitcher[col.field]}
+                              tooltip={parkTooltip}
+                            />
+                          </td>
+                        );
+                      })}
                     </>
                   )}
                 </tr>

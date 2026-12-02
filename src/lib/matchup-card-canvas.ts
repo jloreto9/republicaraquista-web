@@ -490,22 +490,22 @@ function drawFooter(
   ctx.fillStyle = "#0F172A";
   ctx.font = `700 16px ${FONT_STACK}`;
   ctx.textAlign = "left";
-  ctx.fillText(balanceText, tableX + 22, midY, tableW * 0.34);
+  ctx.fillText(balanceText, tableX + 22, midY, tableW * 0.3);
 
   ctx.fillStyle = "#475569";
   ctx.font = `600 15px ${FONT_STACK}`;
   ctx.textAlign = "center";
   ctx.fillText(
-    data.footerNote || "100 = Promedio LVBP",
+    data.footerNote || "100 = Promedio LVBP • wRC+ ajustado por parque",
     tableX + tableW / 2,
     midY,
-    tableW * 0.32
+    tableW * 0.38
   );
 
   ctx.fillStyle = "#64748B";
   ctx.font = `700 15px ${FONT_STACK}`;
   ctx.textAlign = "right";
-  ctx.fillText("@RepubCaraquista · LVBP", tableX + tableW - 22, midY, tableW * 0.3);
+  ctx.fillText("@RepubCaraquista · LVBP", tableX + tableW - 22, midY, tableW * 0.28);
 }
 
 export function computeMatchupCardHeight(data: MatchupCardData): number {

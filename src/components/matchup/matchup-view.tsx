@@ -62,6 +62,22 @@ function getCardPhaseLabel(phaseCode: string): string {
   return PHASES.find((p) => p.value === phaseCode)?.cardLabel || "Temp. Regular";
 }
 
+function getMatchupMetricTooltip(label: string): string | undefined {
+  if (label.includes("wRC+")) {
+    return "Carreras Creadas Ponderadas ajustadas por parque y liga (100 = Promedio LVBP)";
+  }
+  if (label.includes("OPS+")) {
+    return "OPS ajustado por parque y liga (100 = Promedio LVBP)";
+  }
+  if (label.includes("ERA+")) {
+    return "Efectividad ajustada por parque y liga (>100 es mejor, 100 = Promedio LVBP)";
+  }
+  if (label.includes("FIP+")) {
+    return "FIP ajustado por parque y liga (>100 es mejor, 100 = Promedio LVBP)";
+  }
+  return undefined;
+}
+
 export function MatchupView({
   initialBatters,
   initialPitchers,
@@ -784,7 +800,10 @@ export function MatchupView({
                     <tbody className="divide-y divide-white/5">
                       {comparison.radarAxes.map((ax) => (
                         <tr key={ax.key} className="hover:bg-white/[0.02]">
-                          <td className="py-2.5 px-3 font-medium text-slate-200">
+                          <td
+                            title={getMatchupMetricTooltip(ax.name)}
+                            className="py-2.5 px-3 font-medium text-slate-200"
+                          >
                             {ax.name}
                           </td>
                           <td className="py-2.5 px-3 font-mono">
@@ -880,7 +899,10 @@ export function MatchupView({
 
                       return (
                         <tr key={`row-${idx}`} className="hover:bg-white/[0.02]">
-                          <td className="py-2 px-3 font-medium text-slate-200">
+                          <td
+                            title={getMatchupMetricTooltip(r.metric)}
+                            className="py-2 px-3 font-medium text-slate-200"
+                          >
                             {r.metric}
                           </td>
                           <td className="py-2 px-3 text-center font-mono text-slate-100 font-semibold">
@@ -956,6 +978,9 @@ export function MatchupView({
           valores menores obtienen un percentil más alto, garantizando que un
           área mayor en el radar refleje un rendimiento superior de manera
           intuitiva y consistente.
+        </p>
+        <p className="text-[11px] font-mono text-slate-300">
+          100 = Promedio LVBP • wRC+ ajustado por parque (al igual que OPS+, ERA+ y FIP+ según los factores empíricos de los estadios de la liga).
         </p>
       </div>
 

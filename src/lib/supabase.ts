@@ -7,6 +7,10 @@ import {
   getPlayerHeadshotUrl,
 } from "./constants";
 import { isDayGame, getVenezuelanToday } from "./utils";
+import {
+  computeFallback5050ParkFactor,
+  resolveCanonicalVenueId,
+} from "./stadiums-service";
 import { TeamStanding, GameSummary, SeasonKPIs, BattingStats, PitchingStats, FieldingStats } from "@/types/sports";
 
 export interface SupabaseGameRow {
@@ -55,7 +59,7 @@ export interface ExtractedBattingRecord {
   sf: number;
   sh: number;
   players?: { full_name: string };
-  games?: { season: number; game_type: string; status: string };
+  games?: { season: number; game_type: string; status: string; venue?: string; home_team_id?: number };
 }
 
 export interface ExtractedPitchingRecord {
@@ -74,7 +78,7 @@ export interface ExtractedPitchingRecord {
   wp: number;
   bk: number;
   players?: { full_name: string };
-  games?: { season: number; game_type: string; status: string };
+  games?: { season: number; game_type: string; status: string; venue?: string; home_team_id?: number };
 }
 
 export interface ExtractedBoxscoreRows {
@@ -104,8 +108,22 @@ interface RawBattingRow {
   sh?: number | null;
   players?: { full_name?: string | null } | { full_name?: string | null }[] | null;
   games?:
-    | { season?: number | null; game_type?: string | null; status?: string | null; game_date?: string | null }
-    | { season?: number | null; game_type?: string | null; status?: string | null; game_date?: string | null }[]
+    | {
+        season?: number | null;
+        game_type?: string | null;
+        status?: string | null;
+        game_date?: string | null;
+        venue?: string | null;
+        home_team_id?: number | null;
+      }
+    | {
+        season?: number | null;
+        game_type?: string | null;
+        status?: string | null;
+        game_date?: string | null;
+        venue?: string | null;
+        home_team_id?: number | null;
+      }[]
     | null;
 }
 
@@ -124,8 +142,22 @@ interface RawPitchingRow {
   hr?: number | null;
   players?: { full_name?: string | null } | { full_name?: string | null }[] | null;
   games?:
-    | { season?: number | null; game_type?: string | null; status?: string | null; game_date?: string | null }
-    | { season?: number | null; game_type?: string | null; status?: string | null; game_date?: string | null }[]
+    | {
+        season?: number | null;
+        game_type?: string | null;
+        status?: string | null;
+        game_date?: string | null;
+        venue?: string | null;
+        home_team_id?: number | null;
+      }
+    | {
+        season?: number | null;
+        game_type?: string | null;
+        status?: string | null;
+        game_date?: string | null;
+        venue?: string | null;
+        home_team_id?: number | null;
+      }[]
     | null;
 }
 
@@ -372,6 +404,11 @@ export function extractBoxscoreRowsFromFeed(
   const resolvedPhase = normalizePhase(feed?.gameData?.game?.type || phase);
   const gameStatus = String(feed?.gameData?.status?.detailedState || "Final");
   const teamsBox = feed?.liveData?.boxscore?.teams || {};
+  const gameVenue = feed?.gameData?.venue?.name
+    ? String(feed.gameData.venue.name)
+    : undefined;
+  const gameHomeTeamId =
+    Number(teamsBox?.home?.team?.id ?? feed?.gameData?.teams?.home?.id ?? 0) || undefined;
 
   const playersMap = new Map<number, ExtractedPlayerRecord>();
   const battingMap = new Map<string, ExtractedBattingRecord>();
@@ -425,7 +462,13 @@ export function extractBoxscoreRowsFromFeed(
           sf: Number(bat.sacFlies ?? 0),
           sh: Number(bat.sacBunts ?? 0),
           players: { full_name: fullName },
-          games: { season: resolvedSeason, game_type: resolvedPhase, status: gameStatus },
+          games: {
+            season: resolvedSeason,
+            game_type: resolvedPhase,
+            status: gameStatus,
+            ...(gameVenue ? { venue: gameVenue } : {}),
+            ...(gameHomeTeamId ? { home_team_id: gameHomeTeamId } : {}),
+          },
         };
 
         if (hasBatterAppearance(batRecord) || Number(bat.plateAppearances ?? 0) > 0) {
@@ -457,7 +500,13 @@ export function extractBoxscoreRowsFromFeed(
           wp: Number(pit.wildPitches ?? 0),
           bk: Number(pit.balks ?? 0),
           players: { full_name: fullName },
-          games: { season: resolvedSeason, game_type: resolvedPhase, status: gameStatus },
+          games: {
+            season: resolvedSeason,
+            game_type: resolvedPhase,
+            status: gameStatus,
+            ...(gameVenue ? { venue: gameVenue } : {}),
+            ...(gameHomeTeamId ? { home_team_id: gameHomeTeamId } : {}),
+          },
         };
 
         if (
@@ -1746,9 +1795,9 @@ function parseFiniteStatNumber(val: unknown): number | null {
 
 /**
  * Pesos lineales canónicos LVBP (temporada base 2025-2026),
- * alineados con `src/lib/awards-engine.ts` para cálculo de wOBA y wRC+.
+ * fuente única de verdad para cálculo de wOBA y wRC+ en toda la aplicación.
  */
-const LVBP_WOBA_WEIGHTS = {
+export const LVBP_WOBA_WEIGHTS = {
   bb: 0.69,
   hbp: 0.72,
   single: 0.888,
@@ -1758,15 +1807,94 @@ const LVBP_WOBA_WEIGHTS = {
   scale: 1.15,
 } as const;
 
-/**
- * Enriquece un pool completo de bateadores con wOBA e índices ajustados a la liga (AVG+, OBP+, SLG+, OPS+, wOBA+, wRC+).
- * Debe ejecutarse sobre todo el pool antes de aplicar filtros de mínimos (`minAb`) o límite (`limit`).
- */
-export function enrichBattingStatsWithPlus(batters: BattingStats[]): BattingStats[] {
-  if (!batters || batters.length === 0) {
-    return [];
-  }
+export interface CanonicalWrcPlusParams {
+  wobaRaw: number;
+  lgWoba: number;
+  lgRunsPerPa: number;
+  parkFactor?: number;
+  wobaScale?: number;
+}
 
+/**
+ * Fórmula canónica de wRC+ ajustada por parque (escala FanGraphs aditiva).
+ * `100` representa el promedio de la liga; `parkFactor > 1` reduce el wRC+ en parques ofensivos.
+ */
+export function computeCanonicalWrcPlus({
+  wobaRaw,
+  lgWoba,
+  lgRunsPerPa,
+  parkFactor = 1,
+  wobaScale = LVBP_WOBA_WEIGHTS.scale,
+}: CanonicalWrcPlusParams): number {
+  if (!Number.isFinite(lgRunsPerPa) || lgRunsPerPa <= 0) {
+    return 0;
+  }
+  const pf =
+    typeof parkFactor === "number" && Number.isFinite(parkFactor) && parkFactor > 0
+      ? parkFactor
+      : 1;
+  const scale =
+    typeof wobaScale === "number" && Number.isFinite(wobaScale) && wobaScale > 0
+      ? wobaScale
+      : LVBP_WOBA_WEIGHTS.scale;
+  return Math.max(
+    0,
+    Math.round(
+      100 *
+        (((wobaRaw - lgWoba) / scale + lgRunsPerPa + (1 - pf) * lgRunsPerPa) /
+          lgRunsPerPa)
+    )
+  );
+}
+
+export interface LeagueBattingPlusEnv {
+  lgAvg: number;
+  lgObp: number;
+  lgSlg: number;
+  lgWoba: number;
+  lgRunsPerPa: number;
+}
+
+export interface LeaguePitchingPlusEnv {
+  lgEra: number;
+  lgWhip: number;
+  cFip: number;
+}
+
+function resolveValidParkFactor(pf?: number): number {
+  return typeof pf === "number" && Number.isFinite(pf) && pf > 0 ? pf : 1;
+}
+
+function getBatterWobaComponents(b: BattingStats) {
+  const ab = Number(b.atBats || 0);
+  const hits = Number(b.hits || 0);
+  const doubles = Number(b.doubles || 0);
+  const triples = Number(b.triples || 0);
+  const homeRuns = Number(b.homeRuns || 0);
+  const walks = Number(b.walks || 0);
+  const hbp = Number(b.hbp ?? 0);
+  const sf = Number(b.sf ?? 0);
+  const sh = Number(b.sh ?? 0);
+  const runs = Number(b.runs || 0);
+  const pa = Number((b.plateAppearances ?? b.pa ?? ab + walks + hbp + sf + sh) || 0);
+
+  const singles = Math.max(0, hits - doubles - triples - homeRuns);
+  const wobaDen = ab + walks + hbp + sf;
+  const wobaNum =
+    LVBP_WOBA_WEIGHTS.bb * walks +
+    LVBP_WOBA_WEIGHTS.hbp * hbp +
+    LVBP_WOBA_WEIGHTS.single * singles +
+    LVBP_WOBA_WEIGHTS.double * doubles +
+    LVBP_WOBA_WEIGHTS.triple * triples +
+    LVBP_WOBA_WEIGHTS.hr * homeRuns;
+  const wobaRaw = wobaDen > 0 ? wobaNum / wobaDen : 0;
+  const woba = Number(wobaRaw.toFixed(3));
+  const totalBases = singles + 2 * doubles + 3 * triples + 4 * homeRuns;
+
+  return { b, ab, hits, walks, hbp, runs, pa, wobaDen, wobaNum, wobaRaw, woba, totalBases };
+}
+
+export function computeLeagueBattingPlusEnv(batters: BattingStats[]): LeagueBattingPlusEnv {
   let sumAb = 0;
   let sumHits = 0;
   let sumObpNum = 0;
@@ -1776,96 +1904,28 @@ export function enrichBattingStatsWithPlus(batters: BattingStats[]): BattingStat
   let sumRuns = 0;
   let sumPa = 0;
 
-  const perBatter = batters.map((b) => {
-    const ab = Number(b.atBats || 0);
-    const hits = Number(b.hits || 0);
-    const doubles = Number(b.doubles || 0);
-    const triples = Number(b.triples || 0);
-    const homeRuns = Number(b.homeRuns || 0);
-    const walks = Number(b.walks || 0);
-    const hbp = Number(b.hbp ?? 0);
-    const sf = Number(b.sf ?? 0);
-    const sh = Number(b.sh ?? 0);
-    const runs = Number(b.runs || 0);
-    const pa = Number((b.plateAppearances ?? b.pa ?? ab + walks + hbp + sf + sh) || 0);
-
-    const singles = Math.max(0, hits - doubles - triples - homeRuns);
-    const wobaDen = ab + walks + hbp + sf;
-    const wobaNum =
-      LVBP_WOBA_WEIGHTS.bb * walks +
-      LVBP_WOBA_WEIGHTS.hbp * hbp +
-      LVBP_WOBA_WEIGHTS.single * singles +
-      LVBP_WOBA_WEIGHTS.double * doubles +
-      LVBP_WOBA_WEIGHTS.triple * triples +
-      LVBP_WOBA_WEIGHTS.hr * homeRuns;
-    const wobaRaw = wobaDen > 0 ? wobaNum / wobaDen : 0;
-    const woba = Number(wobaRaw.toFixed(3));
-    const totalBases = singles + 2 * doubles + 3 * triples + 4 * homeRuns;
-
-    sumAb += ab;
-    sumHits += hits;
-    sumObpNum += hits + walks + hbp;
-    sumTotalBases += totalBases;
-    sumWobaNum += wobaNum;
-    sumWobaDen += wobaDen;
-    sumRuns += runs;
-    sumPa += pa;
-
-    return { b, ab, wobaDen, wobaRaw, woba };
-  });
-
-  const lgAvg = sumAb > 0 ? sumHits / sumAb : 0.270;
-  const lgObp = sumWobaDen > 0 ? sumObpNum / sumWobaDen : 0.340;
-  const lgSlg = sumAb > 0 ? sumTotalBases / sumAb : 0.410;
-  const lgWoba = sumWobaDen > 0 ? sumWobaNum / sumWobaDen : 0.330;
-  const lgRunsPerPa = sumPa > 0 ? sumRuns / sumPa : 0.125;
-
-  return perBatter.map(({ b, ab, wobaDen, wobaRaw, woba }) => {
-    const avg = Number(b.avg || 0);
-    const obp = Number(b.obp || 0);
-    const slg = Number(b.slg || 0);
-
-    const avgPlus = ab > 0 && lgAvg > 0 ? Math.round(100 * (avg / lgAvg)) : 0;
-    const obpPlus = wobaDen > 0 && lgObp > 0 ? Math.round(100 * (obp / lgObp)) : 0;
-    const slgPlus = ab > 0 && lgSlg > 0 ? Math.round(100 * (slg / lgSlg)) : 0;
-    const opsPlus =
-      wobaDen > 0 && ab > 0 && lgObp > 0 && lgSlg > 0
-        ? Math.max(0, Math.round(100 * (obp / lgObp + slg / lgSlg - 1)))
-        : 0;
-    const wobaPlus = wobaDen > 0 && lgWoba > 0 ? Math.round(100 * (wobaRaw / lgWoba)) : 0;
-    const wrcPlus =
-      wobaDen > 0 && lgRunsPerPa > 0
-        ? Math.max(
-            0,
-            Math.round(
-              100 * (((wobaRaw - lgWoba) / LVBP_WOBA_WEIGHTS.scale + lgRunsPerPa) / lgRunsPerPa)
-            )
-          )
-        : 0;
-
-    return {
-      ...b,
-      woba,
-      avgPlus,
-      obpPlus,
-      slgPlus,
-      opsPlus,
-      wobaPlus,
-      wrcPlus,
-    };
-  });
-}
-
-/**
- * Enriquece un pool completo de lanzadores con FIP e índices ajustados a la liga (ERA+, WHIP+, FIP+).
- * Usa la escala estándar donde 100 equivale al promedio del circuito y valores mayores a 100 indican mejor rendimiento.
- * Debe ejecutarse sobre todo el pool antes de aplicar filtros de mínimos (`minIp`) o límite (`limit`).
- */
-export function enrichPitchingStatsWithPlus(pitchers: PitchingStats[]): PitchingStats[] {
-  if (!pitchers || pitchers.length === 0) {
-    return [];
+  for (const item of batters) {
+    const parts = getBatterWobaComponents(item);
+    sumAb += parts.ab;
+    sumHits += parts.hits;
+    sumObpNum += parts.hits + parts.walks + parts.hbp;
+    sumTotalBases += parts.totalBases;
+    sumWobaNum += parts.wobaNum;
+    sumWobaDen += parts.wobaDen;
+    sumRuns += parts.runs;
+    sumPa += parts.pa;
   }
 
+  return {
+    lgAvg: sumAb > 0 ? sumHits / sumAb : 0.270,
+    lgObp: sumWobaDen > 0 ? sumObpNum / sumWobaDen : 0.340,
+    lgSlg: sumAb > 0 ? sumTotalBases / sumAb : 0.410,
+    lgWoba: sumWobaDen > 0 ? sumWobaNum / sumWobaDen : 0.330,
+    lgRunsPerPa: sumPa > 0 ? sumRuns / sumPa : 0.125,
+  };
+}
+
+export function computeLeaguePitchingPlusEnv(pitchers: PitchingStats[]): LeaguePitchingPlusEnv {
   let totalIp = 0;
   let totalEr = 0;
   let totalHits = 0;
@@ -1890,6 +1950,73 @@ export function enrichPitchingStatsWithPlus(pitchers: PitchingStats[]): Pitching
     totalIp > 0 ? (13 * totalHr + 3 * (totalWalks + totalHbp) - 2 * totalSo) / totalIp : 0.70;
   const cFip = lgEra - lgFipCore;
 
+  return { lgEra, lgWhip, cFip };
+}
+
+/**
+ * Enriquece un pool de bateadores con wOBA e índices ajustados a la liga y parque (AVG+, OBP+, SLG+, OPS+, wOBA+, wRC+).
+ * Debe ejecutarse con el entorno completo de la liga (`leagueEnv`) antes de aplicar filtros de equipo, mínimos (`minAb`) o límite (`limit`).
+ */
+export function enrichBattingStatsWithPlus(
+  batters: BattingStats[],
+  leagueEnv?: LeagueBattingPlusEnv
+): BattingStats[] {
+  if (!batters || batters.length === 0) {
+    return [];
+  }
+
+  const { lgAvg, lgObp, lgSlg, lgWoba, lgRunsPerPa } =
+    leagueEnv ?? computeLeagueBattingPlusEnv(batters);
+
+  return batters.map((b) => {
+    const { ab, wobaDen, wobaRaw, woba } = getBatterWobaComponents(b);
+    const avg = Number(b.avg || 0);
+    const obp = Number(b.obp || 0);
+    const slg = Number(b.slg || 0);
+    const pf = resolveValidParkFactor(b.parkFactor);
+
+    const avgPlus = ab > 0 && lgAvg > 0 ? Math.round(100 * (avg / lgAvg)) : 0;
+    const obpPlus = wobaDen > 0 && lgObp > 0 ? Math.round(100 * (obp / lgObp)) : 0;
+    const slgPlus = ab > 0 && lgSlg > 0 ? Math.round(100 * (slg / lgSlg)) : 0;
+    const opsPlus =
+      wobaDen > 0 && ab > 0 && lgObp > 0 && lgSlg > 0
+        ? Math.max(0, Math.round(100 * ((obp / lgObp + slg / lgSlg - 1) / pf)))
+        : 0;
+    const wobaPlus = wobaDen > 0 && lgWoba > 0 ? Math.round(100 * (wobaRaw / lgWoba)) : 0;
+    const wrcPlus =
+      wobaDen > 0 && lgRunsPerPa > 0
+        ? computeCanonicalWrcPlus({ wobaRaw, lgWoba, lgRunsPerPa, parkFactor: pf })
+        : 0;
+
+    return {
+      ...b,
+      woba,
+      avgPlus,
+      obpPlus,
+      slgPlus,
+      opsPlus,
+      wobaPlus,
+      wrcPlus,
+    };
+  });
+}
+
+/**
+ * Enriquece un pool de lanzadores con FIP e índices ajustados a la liga y parque (ERA+, WHIP+, FIP+).
+ * Usa la escala estándar donde 100 equivale al promedio del circuito y valores mayores a 100 indican mejor rendimiento.
+ * Debe ejecutarse con el entorno completo de la liga (`leagueEnv`) antes de aplicar filtros de equipo, mínimos (`minIp`) o límite (`limit`).
+ */
+export function enrichPitchingStatsWithPlus(
+  pitchers: PitchingStats[],
+  leagueEnv?: LeaguePitchingPlusEnv
+): PitchingStats[] {
+  if (!pitchers || pitchers.length === 0) {
+    return [];
+  }
+
+  const { lgEra, lgWhip, cFip } =
+    leagueEnv ?? computeLeaguePitchingPlusEnv(pitchers);
+
   return pitchers.map((p) => {
     const ip = Number(p.inningsPitched || 0);
     if (ip <= 0) {
@@ -1908,13 +2035,16 @@ export function enrichPitchingStatsWithPlus(pitchers: PitchingStats[]): Pitching
     const strikeouts = Number(p.strikeouts || 0);
     const era = Number(p.era || 0);
     const whip = Number(p.whip || 0);
+    const pf = resolveValidParkFactor(p.parkFactor);
 
     const fipRaw = Math.max(0, (13 * hr + 3 * (walks + hbp) - 2 * strikeouts) / ip + cFip);
     const fip = Number(fipRaw.toFixed(2));
-    const eraPlus = lgEra > 0 ? Math.min(500, Math.round(100 * (lgEra / Math.max(0.15, era)))) : 0;
+    const eraPlus =
+      lgEra > 0 ? Math.min(500, Math.round(100 * ((lgEra * pf) / Math.max(0.15, era)))) : 0;
     const whipPlus =
       lgWhip > 0 ? Math.min(500, Math.round(100 * (lgWhip / Math.max(0.10, whip)))) : 0;
-    const fipPlus = lgEra > 0 ? Math.min(500, Math.round(100 * (lgEra / Math.max(0.15, fip)))) : 0;
+    const fipPlus =
+      lgEra > 0 ? Math.min(500, Math.round(100 * ((lgEra * pf) / Math.max(0.15, fip)))) : 0;
 
     return {
       ...p,
@@ -1926,16 +2056,34 @@ export function enrichPitchingStatsWithPlus(pitchers: PitchingStats[]): Pitching
   });
 }
 
-function aggregateBattingRows(
-  mergedRows: RawBattingRow[],
+async function loadCanonicalRunPfMap(): Promise<Record<string, number>> {
+  try {
+    const { getCanonicalRunParkFactorMap } = await import("./park-factors-service");
+    return await getCanonicalRunParkFactorMap("multi");
+  } catch {
+    return {};
+  }
+}
+
+interface BattingAggregateOptions {
+  dateFilter?: { startDate: string; endDate: string };
+  targetTeamId?: number | null;
+  runPfMap?: Record<string, number>;
+  season?: number;
+}
+
+function buildAggregatedBatters(
+  rows: RawBattingRow[],
   gidpMap: Map<number, number>,
-  minAb: number,
-  limit: number,
-  dateFilter?: { startDate: string; endDate: string }
+  options?: BattingAggregateOptions
 ): BattingStats[] {
-  if (mergedRows.length === 0) {
+  if (rows.length === 0) {
     return [];
   }
+
+  const dateFilter = options?.dateFilter;
+  const runPfMap = options?.runPfMap || {};
+  const season = options?.season;
 
   // Agrupar por player_id filtrando únicamente juegos con participación real
   const seenPlayerGame = new Set<string>();
@@ -1960,10 +2108,12 @@ function aggregateBattingRows(
       hbp: number;
       sf: number;
       sh: number;
+      pfWeightedSum: number;
+      pfWeight: number;
     }
   > = {};
 
-  mergedRows.forEach((row: RawBattingRow) => {
+  rows.forEach((row: RawBattingRow) => {
     const gObj = Array.isArray(row.games) ? row.games[0] : row.games;
     if (isExhibitionGameType(gObj?.game_type)) return;
     if (!isPlayedGameStatus(gObj?.status)) return;
@@ -2004,29 +2154,49 @@ function aggregateBattingRows(
         hbp: 0,
         sf: 0,
         sh: 0,
+        pfWeightedSum: 0,
+        pfWeight: 0,
       };
     }
 
     const p = playerMap[pId];
     p.gamesCount += 1;
     p.teamsCount[tId] = (p.teamsCount[tId] || 0) + 1;
-    p.ab += Number(row.ab || 0);
+    const rowAb = Number(row.ab || 0);
+    const rowBb = Number(row.bb || 0);
+    const rowHbp = Number(row.hbp || 0);
+    const rowSf = Number(row.sf || 0);
+    const rowSh = Number(row.sh || 0);
+    p.ab += rowAb;
     p.r += Number(row.r || 0);
     p.h += Number(row.h || 0);
     p.doubles += Number(row.doubles || 0);
     p.triples += Number(row.triples || 0);
     p.hr += Number(row.hr || 0);
     p.rbi += Number(row.rbi || 0);
-    p.bb += Number(row.bb || 0);
+    p.bb += rowBb;
     p.so += Number(row.so || 0);
     p.sb += Number(row.sb || 0);
     p.cs += Number(row.cs || 0);
-    p.hbp += Number(row.hbp || 0);
-    p.sf += Number(row.sf || 0);
-    p.sh += Number(row.sh || 0);
+    p.hbp += rowHbp;
+    p.sf += rowSf;
+    p.sh += rowSh;
+
+    const rowPa = rowAb + rowBb + rowHbp + rowSf + rowSh;
+    if (rowPa > 0) {
+      const resolvedVenue = resolveCanonicalVenueId(
+        gObj?.venue,
+        gObj?.home_team_id ?? undefined
+      );
+      const venuePf = runPfMap[resolvedVenue.venueId];
+      if (typeof venuePf === "number" && Number.isFinite(venuePf) && venuePf > 0) {
+        p.pfWeightedSum += rowPa * venuePf;
+        p.pfWeight += rowPa;
+      }
+    }
   });
 
-  const results: BattingStats[] = Object.values(playerMap).map((p) => {
+  return Object.values(playerMap).map((p) => {
     // Determinar equipo primario (modal)
     let primaryTeamId = 695;
     let maxCount = -1;
@@ -2050,6 +2220,10 @@ function aggregateBattingRows(
     const babipDen = p.ab - p.so - p.hr + p.sf;
     const babip = babipDen > 0 ? Number(((p.h - p.hr) / babipDen).toFixed(3)) : 0.0;
     const pa = p.ab + p.bb + p.hbp + p.sf + p.sh;
+    const parkFactor =
+      p.pfWeight > 0
+        ? Number((p.pfWeightedSum / p.pfWeight).toFixed(3))
+        : computeFallback5050ParkFactor(team.id, runPfMap, season);
 
     return {
       playerId: p.playerId,
@@ -2083,15 +2257,239 @@ function aggregateBattingRows(
       ops,
       iso,
       babip,
+      parkFactor,
     };
   });
+}
 
-  const enrichedResults = enrichBattingStatsWithPlus(results);
+function aggregateBattingRows(
+  mergedRows: RawBattingRow[],
+  gidpMap: Map<number, number>,
+  minAb: number,
+  limit: number,
+  options?: BattingAggregateOptions
+): BattingStats[] {
+  if (mergedRows.length === 0) {
+    return [];
+  }
+
+  const allBatters = buildAggregatedBatters(mergedRows, gidpMap, options);
+  if (allBatters.length === 0) {
+    return [];
+  }
+
+  const leagueEnv = computeLeagueBattingPlusEnv(allBatters);
+  const targetTeamId = options?.targetTeamId ?? null;
+  const targetBatters =
+    targetTeamId !== null
+      ? buildAggregatedBatters(
+          mergedRows.filter((row) => Number(row.team_id) === targetTeamId),
+          gidpMap,
+          options
+        )
+      : allBatters;
+
+  const enrichedResults = enrichBattingStatsWithPlus(targetBatters, leagueEnv);
 
   // Filtrar clasificados por minAb y ordenar por OPS descendente
   const qualified = minAb > 0 ? enrichedResults.filter((p) => p.atBats >= minAb) : enrichedResults;
   qualified.sort((a, b) => b.ops - a.ops || b.hits - a.hits);
   return limit ? qualified.slice(0, limit) : qualified;
+}
+
+function aggregateMlbDateRangeBattingSplits(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mlbSplits: any[],
+  targetTeamIdFilter: number | null,
+  runPfMap: Record<string, number>,
+  season: number
+): BattingStats[] {
+  const playerMap = new Map<
+    number,
+    {
+      playerId: number;
+      playerName: string;
+      teamsWeight: Record<number, number>;
+      splitCount: number;
+      games: number;
+      pa: number;
+      ab: number;
+      r: number;
+      h: number;
+      doubles: number;
+      triples: number;
+      hr: number;
+      rbi: number;
+      bb: number;
+      so: number;
+      sb: number;
+      cs: number;
+      gidp: number;
+      hbp: number;
+      sf: number;
+      sh: number;
+      singleAvg: number | null;
+      singleObp: number | null;
+      singleSlg: number | null;
+      singleOps: number | null;
+      singleBabip: number | null;
+    }
+  >();
+
+  for (const s of mlbSplits) {
+    if (s?.sport?.id !== undefined && Number(s.sport.id) !== 17) continue;
+    const pId = Number(s?.player?.id || 0);
+    const tId = Number(s?.team?.id || 0);
+    if (!pId || !LVBP_TEAM_IDS.includes(tId)) continue;
+    if (targetTeamIdFilter !== null && tId !== targetTeamIdFilter) continue;
+
+    const st = s?.stat || {};
+    const games = Number(st.gamesPlayed ?? st.games ?? 0);
+    const ab = Number(st.atBats ?? 0);
+    const r = Number(st.runs ?? 0);
+    const h = Number(st.hits ?? 0);
+    const doubles = Number(st.doubles ?? 0);
+    const triples = Number(st.triples ?? 0);
+    const hr = Number(st.homeRuns ?? 0);
+    const rbi = Number(st.rbi ?? 0);
+    const bb = Number(st.baseOnBalls ?? 0);
+    const so = Number(st.strikeOuts ?? 0);
+    const sb = Number(st.stolenBases ?? 0);
+    const cs = Number(st.caughtStealing ?? 0);
+    const gidp = Number(st.groundIntoDoublePlay ?? 0);
+    const hbp = Number(st.hitByPitch ?? 0);
+    const sf = Number(st.sacFlies ?? 0);
+    const sh = Number(st.sacBunts ?? 0);
+    const pa = parseFiniteStatNumber(st.plateAppearances) ?? ab + bb + hbp + sf + sh;
+
+    if (games === 0 && pa === 0 && r === 0 && sb === 0 && cs === 0) continue;
+
+    const existing = playerMap.get(pId);
+    if (!existing) {
+      playerMap.set(pId, {
+        playerId: pId,
+        playerName: String(s?.player?.fullName || "Desconocido"),
+        teamsWeight: { [tId]: Math.max(1, pa || games) },
+        splitCount: 1,
+        games,
+        pa,
+        ab,
+        r,
+        h,
+        doubles,
+        triples,
+        hr,
+        rbi,
+        bb,
+        so,
+        sb,
+        cs,
+        gidp,
+        hbp,
+        sf,
+        sh,
+        singleAvg: parseFiniteStatNumber(st.avg),
+        singleObp: parseFiniteStatNumber(st.obp),
+        singleSlg: parseFiniteStatNumber(st.slg),
+        singleOps: parseFiniteStatNumber(st.ops),
+        singleBabip: parseFiniteStatNumber(st.babip),
+      });
+    } else {
+      existing.splitCount += 1;
+      existing.teamsWeight[tId] = (existing.teamsWeight[tId] || 0) + Math.max(1, pa || games);
+      existing.games += games;
+      existing.pa += pa;
+      existing.ab += ab;
+      existing.r += r;
+      existing.h += h;
+      existing.doubles += doubles;
+      existing.triples += triples;
+      existing.hr += hr;
+      existing.rbi += rbi;
+      existing.bb += bb;
+      existing.so += so;
+      existing.sb += sb;
+      existing.cs += cs;
+      existing.gidp += gidp;
+      existing.hbp += hbp;
+      existing.sf += sf;
+      existing.sh += sh;
+    }
+  }
+
+  const hasRunPfMap = Object.keys(runPfMap).length > 0;
+
+  return Array.from(playerMap.values()).map((p) => {
+    let primaryTeamId = targetTeamIdFilter ?? 695;
+    let maxWeight = -1;
+    for (const [tidStr, weight] of Object.entries(p.teamsWeight)) {
+      if (weight > maxWeight) {
+        maxWeight = weight;
+        primaryTeamId = Number(tidStr);
+      }
+    }
+
+    const team = getTeam(primaryTeamId);
+    const calcAvg = p.ab > 0 ? Number((p.h / p.ab).toFixed(3)) : 0.0;
+    const obpDen = p.ab + p.bb + p.hbp + p.sf;
+    const calcObp = obpDen > 0 ? Number(((p.h + p.bb + p.hbp) / obpDen).toFixed(3)) : 0.0;
+    const calcSlg =
+      p.ab > 0
+        ? Number(((p.h + p.doubles + 2 * p.triples + 3 * p.hr) / p.ab).toFixed(3))
+        : 0.0;
+    const babipDen = p.ab - p.so - p.hr + p.sf;
+    const calcBabip =
+      babipDen > 0 ? Number(((p.h - p.hr) / babipDen).toFixed(3)) : 0.0;
+
+    const useSingle = p.splitCount === 1;
+    const avg = useSingle && p.singleAvg !== null ? Number(p.singleAvg.toFixed(3)) : calcAvg;
+    const obp = useSingle && p.singleObp !== null ? Number(p.singleObp.toFixed(3)) : calcObp;
+    const slg = useSingle && p.singleSlg !== null ? Number(p.singleSlg.toFixed(3)) : calcSlg;
+    const ops =
+      useSingle && p.singleOps !== null
+        ? Number(p.singleOps.toFixed(3))
+        : Number((obp + slg).toFixed(3));
+    const babip =
+      useSingle && p.singleBabip !== null ? Number(p.singleBabip.toFixed(3)) : calcBabip;
+    const iso = Number((slg - avg).toFixed(3));
+
+    return {
+      playerId: p.playerId,
+      playerName: p.playerName,
+      playerAvatar: getPlayerHeadshotUrl(p.playerId),
+      teamId: team.id,
+      teamName: team.name,
+      teamAbbr: team.abbreviation,
+      teamLogo: team.logoUrl,
+      games: p.games,
+      atBats: p.ab,
+      plateAppearances: p.pa,
+      pa: p.pa,
+      runs: p.r,
+      hits: p.h,
+      doubles: p.doubles,
+      triples: p.triples,
+      homeRuns: p.hr,
+      rbi: p.rbi,
+      walks: p.bb,
+      strikeouts: p.so,
+      stolenBases: p.sb,
+      caughtStealing: p.cs,
+      gidp: p.gidp,
+      hbp: p.hbp,
+      sf: p.sf,
+      sh: p.sh,
+      avg,
+      obp,
+      slg,
+      ops,
+      iso,
+      babip,
+      ...(hasRunPfMap
+        ? { parkFactor: computeFallback5050ParkFactor(team.id, runPfMap, season) }
+        : {}),
+    };
+  });
 }
 
 /**
@@ -2106,216 +2504,46 @@ export async function getBattingStats(
   startDate?: string,
   endDate?: string
 ): Promise<BattingStats[]> {
-  if (startDate && endDate) {
-    const targetTeamId = parseTargetTeamId(teamId);
-    if (targetTeamId !== null && !LVBP_TEAM_IDS.includes(targetTeamId)) {
-      return [];
-    }
+  const targetTeamId = parseTargetTeamId(teamId);
+  if (targetTeamId !== null && !LVBP_TEAM_IDS.includes(targetTeamId)) {
+    return [];
+  }
 
+  if (startDate && endDate) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let mlbSplits: any[] = [];
     let mlbOk = false;
 
-    try {
-      const url = `https://statsapi.mlb.com/api/v1/stats?stats=byDateRange&sportId=17&leagueId=135&group=hitting&season=${season}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&playerPool=all&limit=1000`;
-      const res = await fetch(url, {
-        signal: AbortSignal.timeout(5000),
-        next: { revalidate: getDateRangeRevalidateSeconds(endDate) },
-        headers: MLB_FETCH_HEADERS,
-      });
-      if (res.ok) {
-        const data = await res.json();
-        mlbSplits = Array.isArray(data?.stats?.[0]?.splits) ? data.stats[0].splits : [];
-        mlbOk = mlbSplits.length > 0;
-      }
-    } catch (err) {
-      console.warn("Error fetching MLB batting stats byDateRange:", err);
-    }
+    const [, runPfMap] = await Promise.all([
+      (async () => {
+        try {
+          const url = `https://statsapi.mlb.com/api/v1/stats?stats=byDateRange&sportId=17&leagueId=135&group=hitting&season=${season}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&playerPool=all&limit=1000`;
+          const res = await fetch(url, {
+            signal: AbortSignal.timeout(5000),
+            next: { revalidate: getDateRangeRevalidateSeconds(endDate) },
+            headers: MLB_FETCH_HEADERS,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            mlbSplits = Array.isArray(data?.stats?.[0]?.splits) ? data.stats[0].splits : [];
+            mlbOk = mlbSplits.length > 0;
+          }
+        } catch (err) {
+          console.warn("Error fetching MLB batting stats byDateRange:", err);
+        }
+      })(),
+      loadCanonicalRunPfMap(),
+    ]);
 
     if (mlbOk) {
-      const playerMap = new Map<
-        number,
-        {
-          playerId: number;
-          playerName: string;
-          teamsWeight: Record<number, number>;
-          splitCount: number;
-          games: number;
-          pa: number;
-          ab: number;
-          r: number;
-          h: number;
-          doubles: number;
-          triples: number;
-          hr: number;
-          rbi: number;
-          bb: number;
-          so: number;
-          sb: number;
-          cs: number;
-          gidp: number;
-          hbp: number;
-          sf: number;
-          sh: number;
-          singleAvg: number | null;
-          singleObp: number | null;
-          singleSlg: number | null;
-          singleOps: number | null;
-          singleBabip: number | null;
-        }
-      >();
+      const allBatters = aggregateMlbDateRangeBattingSplits(mlbSplits, null, runPfMap, season);
+      const leagueEnv = computeLeagueBattingPlusEnv(allBatters);
+      const targetBatters =
+        targetTeamId !== null
+          ? aggregateMlbDateRangeBattingSplits(mlbSplits, targetTeamId, runPfMap, season)
+          : allBatters;
 
-      for (const s of mlbSplits) {
-        if (s?.sport?.id !== undefined && Number(s.sport.id) !== 17) continue;
-        const pId = Number(s?.player?.id || 0);
-        const tId = Number(s?.team?.id || 0);
-        if (!pId || !LVBP_TEAM_IDS.includes(tId)) continue;
-        if (targetTeamId !== null && tId !== targetTeamId) continue;
-
-        const st = s?.stat || {};
-        const games = Number(st.gamesPlayed ?? st.games ?? 0);
-        const ab = Number(st.atBats ?? 0);
-        const r = Number(st.runs ?? 0);
-        const h = Number(st.hits ?? 0);
-        const doubles = Number(st.doubles ?? 0);
-        const triples = Number(st.triples ?? 0);
-        const hr = Number(st.homeRuns ?? 0);
-        const rbi = Number(st.rbi ?? 0);
-        const bb = Number(st.baseOnBalls ?? 0);
-        const so = Number(st.strikeOuts ?? 0);
-        const sb = Number(st.stolenBases ?? 0);
-        const cs = Number(st.caughtStealing ?? 0);
-        const gidp = Number(st.groundIntoDoublePlay ?? 0);
-        const hbp = Number(st.hitByPitch ?? 0);
-        const sf = Number(st.sacFlies ?? 0);
-        const sh = Number(st.sacBunts ?? 0);
-        const pa = parseFiniteStatNumber(st.plateAppearances) ?? ab + bb + hbp + sf + sh;
-
-        if (games === 0 && pa === 0 && r === 0 && sb === 0 && cs === 0) continue;
-
-        const existing = playerMap.get(pId);
-        if (!existing) {
-          playerMap.set(pId, {
-            playerId: pId,
-            playerName: String(s?.player?.fullName || "Desconocido"),
-            teamsWeight: { [tId]: Math.max(1, pa || games) },
-            splitCount: 1,
-            games,
-            pa,
-            ab,
-            r,
-            h,
-            doubles,
-            triples,
-            hr,
-            rbi,
-            bb,
-            so,
-            sb,
-            cs,
-            gidp,
-            hbp,
-            sf,
-            sh,
-            singleAvg: parseFiniteStatNumber(st.avg),
-            singleObp: parseFiniteStatNumber(st.obp),
-            singleSlg: parseFiniteStatNumber(st.slg),
-            singleOps: parseFiniteStatNumber(st.ops),
-            singleBabip: parseFiniteStatNumber(st.babip),
-          });
-        } else {
-          existing.splitCount += 1;
-          existing.teamsWeight[tId] = (existing.teamsWeight[tId] || 0) + Math.max(1, pa || games);
-          existing.games += games;
-          existing.pa += pa;
-          existing.ab += ab;
-          existing.r += r;
-          existing.h += h;
-          existing.doubles += doubles;
-          existing.triples += triples;
-          existing.hr += hr;
-          existing.rbi += rbi;
-          existing.bb += bb;
-          existing.so += so;
-          existing.sb += sb;
-          existing.cs += cs;
-          existing.gidp += gidp;
-          existing.hbp += hbp;
-          existing.sf += sf;
-          existing.sh += sh;
-        }
-      }
-
-      const results: BattingStats[] = Array.from(playerMap.values()).map((p) => {
-        let primaryTeamId = targetTeamId ?? 695;
-        let maxWeight = -1;
-        for (const [tidStr, weight] of Object.entries(p.teamsWeight)) {
-          if (weight > maxWeight) {
-            maxWeight = weight;
-            primaryTeamId = Number(tidStr);
-          }
-        }
-
-        const team = getTeam(primaryTeamId);
-        const calcAvg = p.ab > 0 ? Number((p.h / p.ab).toFixed(3)) : 0.0;
-        const obpDen = p.ab + p.bb + p.hbp + p.sf;
-        const calcObp = obpDen > 0 ? Number(((p.h + p.bb + p.hbp) / obpDen).toFixed(3)) : 0.0;
-        const calcSlg =
-          p.ab > 0
-            ? Number(((p.h + p.doubles + 2 * p.triples + 3 * p.hr) / p.ab).toFixed(3))
-            : 0.0;
-        const babipDen = p.ab - p.so - p.hr + p.sf;
-        const calcBabip =
-          babipDen > 0 ? Number(((p.h - p.hr) / babipDen).toFixed(3)) : 0.0;
-
-        const useSingle = p.splitCount === 1;
-        const avg = useSingle && p.singleAvg !== null ? Number(p.singleAvg.toFixed(3)) : calcAvg;
-        const obp = useSingle && p.singleObp !== null ? Number(p.singleObp.toFixed(3)) : calcObp;
-        const slg = useSingle && p.singleSlg !== null ? Number(p.singleSlg.toFixed(3)) : calcSlg;
-        const ops =
-          useSingle && p.singleOps !== null
-            ? Number(p.singleOps.toFixed(3))
-            : Number((obp + slg).toFixed(3));
-        const babip =
-          useSingle && p.singleBabip !== null ? Number(p.singleBabip.toFixed(3)) : calcBabip;
-        const iso = Number((slg - avg).toFixed(3));
-
-        return {
-          playerId: p.playerId,
-          playerName: p.playerName,
-          playerAvatar: getPlayerHeadshotUrl(p.playerId),
-          teamId: team.id,
-          teamName: team.name,
-          teamAbbr: team.abbreviation,
-          teamLogo: team.logoUrl,
-          games: p.games,
-          atBats: p.ab,
-          plateAppearances: p.pa,
-          pa: p.pa,
-          runs: p.r,
-          hits: p.h,
-          doubles: p.doubles,
-          triples: p.triples,
-          homeRuns: p.hr,
-          rbi: p.rbi,
-          walks: p.bb,
-          strikeouts: p.so,
-          stolenBases: p.sb,
-          caughtStealing: p.cs,
-          gidp: p.gidp,
-          hbp: p.hbp,
-          sf: p.sf,
-          sh: p.sh,
-          avg,
-          obp,
-          slg,
-          ops,
-          iso,
-          babip,
-        };
-      });
-
-      const enrichedResults = enrichBattingStatsWithPlus(results);
+      const enrichedResults = enrichBattingStatsWithPlus(targetBatters, leagueEnv);
 
       const qualified = minAb > 0 ? enrichedResults.filter((p) => p.atBats >= minAb) : enrichedResults;
       qualified.sort((a, b) => b.ops - a.ops || b.hits - a.hits);
@@ -2326,23 +2554,17 @@ export async function getBattingStats(
     const fallbackRows: RawBattingRow[] = [];
     if (supabase) {
       try {
-        const dbResult = await fetchAllSupabasePages<RawBattingRow>(() => {
-          let query = supabase!
+        const dbResult = await fetchAllSupabasePages<RawBattingRow>(() =>
+          supabase!
             .from("batting_stats")
             .select(
-              "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status, game_date)",
+              "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status, game_date, venue, home_team_id)",
               { count: "exact" }
             )
             .eq("games.season", season)
             .gte("games.game_date", startDate)
-            .lte("games.game_date", endDate);
-
-          if (targetTeamId !== null) {
-            query = query.eq("team_id", targetTeamId);
-          }
-
-          return query;
-        });
+            .lte("games.game_date", endDate)
+        );
         if (dbResult.error) {
           console.error("Error al consultar batting_stats por rango de fechas:", dbResult.error);
         }
@@ -2363,18 +2585,24 @@ export async function getBattingStats(
         (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
       if (!cached) continue;
       for (const bRow of cached.batting_stats) {
-        if (targetTeamId !== null && Number(bRow.team_id) !== targetTeamId) continue;
         fallbackRows.push({
           ...bRow,
           games: {
             ...(bRow.games || { season, game_type: "regular", status: game.status || "Final" }),
             game_date: gDate,
+            venue: bRow.games?.venue ?? game.venue,
+            home_team_id: bRow.games?.home_team_id ?? game.home_team_id,
           },
         });
       }
     }
 
-    return aggregateBattingRows(fallbackRows, new Map(), minAb, limit, { startDate, endDate });
+    return aggregateBattingRows(fallbackRows, new Map(), minAb, limit, {
+      dateFilter: { startDate, endDate },
+      targetTeamId,
+      runPfMap,
+      season,
+    });
   }
 
   let dbPromise: Promise<{ data: RawBattingRow[] | null; error: unknown }> = Promise.resolve({
@@ -2387,7 +2615,7 @@ export async function getBattingStats(
       let query = supabase!
         .from("batting_stats")
         .select(
-          "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status)",
+          "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
           { count: "exact" }
         )
         .eq("games.season", season);
@@ -2407,18 +2635,15 @@ export async function getBattingStats(
         query = query.in("games.game_type", targetTypes);
       }
 
-      if (teamId && teamId !== "all") {
-        query = query.eq("team_id", Number(teamId));
-      }
-
       return query;
     }).catch((err) => ({ data: null, error: err }));
   }
 
-  const [canonicalPlayedGames, dbResult, gidpMap] = await Promise.all([
+  const [canonicalPlayedGames, dbResult, gidpMap, runPfMap] = await Promise.all([
     getCanonicalPlayedGames(season, { phase }),
     dbPromise,
     fetchMlbSeasonGidpMap(season, phase, "hitting"),
+    loadCanonicalRunPfMap(),
   ]);
 
   if (dbResult.error) {
@@ -2428,9 +2653,6 @@ export async function getBattingStats(
   const dbRows = (dbResult.data || []) as RawBattingRow[];
   const mergedRows: RawBattingRow[] = [...dbRows];
 
-  const hasTeamFilter = teamId !== undefined && teamId !== null && teamId !== "all";
-  const targetTeamId = hasTeamFilter ? Number(teamId) : null;
-
   for (const game of canonicalPlayedGames) {
     const cached =
       reconciledBoxscoreCache.get(Number(game.id)) ||
@@ -2438,24 +2660,43 @@ export async function getBattingStats(
     if (!cached) continue;
 
     for (const bRow of cached.batting_stats) {
-      if (targetTeamId !== null && Number(bRow.team_id) !== targetTeamId) continue;
-      mergedRows.push(bRow);
+      mergedRows.push({
+        ...bRow,
+        games: {
+          ...(bRow.games || { season, game_type: phase, status: game.status || "Final" }),
+          venue: bRow.games?.venue ?? game.venue,
+          home_team_id: bRow.games?.home_team_id ?? game.home_team_id,
+        },
+      });
     }
   }
 
-  return aggregateBattingRows(mergedRows, gidpMap, minAb, limit);
+  return aggregateBattingRows(mergedRows, gidpMap, minAb, limit, {
+    targetTeamId,
+    runPfMap,
+    season,
+  });
 }
 
-function aggregatePitchingRows(
-  mergedRows: RawPitchingRow[],
+interface PitchingAggregateOptions {
+  dateFilter?: { startDate: string; endDate: string };
+  targetTeamId?: number | null;
+  runPfMap?: Record<string, number>;
+  season?: number;
+}
+
+function buildAggregatedPitchers(
+  rows: RawPitchingRow[],
   pitchingMetaMap: Map<number, MlbSeasonPitchingMeta>,
-  minIp: number,
-  limit: number,
-  dateFilter?: { startDate: string; endDate: string }
+  options?: PitchingAggregateOptions
 ): PitchingStats[] {
-  if (mergedRows.length === 0) {
+  if (rows.length === 0) {
     return [];
   }
+
+  const dateFilter = options?.dateFilter;
+  const runPfMap = options?.runPfMap || {};
+  const season = options?.season;
 
   // Agrupar por player_id filtrando únicamente juegos con participación real
   const seenPitcherGame = new Set<string>();
@@ -2474,10 +2715,12 @@ function aggregatePitchingRows(
       hbp: number;
       strikeouts: number;
       homeRuns: number;
+      pfWeightedSum: number;
+      pfWeight: number;
     }
   > = {};
 
-  mergedRows.forEach((row: RawPitchingRow) => {
+  rows.forEach((row: RawPitchingRow) => {
     const gObj = Array.isArray(row.games) ? row.games[0] : row.games;
     if (isExhibitionGameType(gObj?.game_type)) return;
     if (!isPlayedGameStatus(gObj?.status)) return;
@@ -2512,6 +2755,8 @@ function aggregatePitchingRows(
         hbp: 0,
         strikeouts: 0,
         homeRuns: 0,
+        pfWeightedSum: 0,
+        pfWeight: 0,
       };
     }
 
@@ -2530,9 +2775,21 @@ function aggregatePitchingRows(
     p.hbp += Number(row.hbp || 0);
     p.strikeouts += Number(row.so || 0);
     p.homeRuns += Number(row.hr || 0);
+
+    if (rowOuts > 0) {
+      const resolvedVenue = resolveCanonicalVenueId(
+        gObj?.venue,
+        gObj?.home_team_id ?? undefined
+      );
+      const venuePf = runPfMap[resolvedVenue.venueId];
+      if (typeof venuePf === "number" && Number.isFinite(venuePf) && venuePf > 0) {
+        p.pfWeightedSum += rowOuts * venuePf;
+        p.pfWeight += rowOuts;
+      }
+    }
   });
 
-  const results: PitchingStats[] = Object.values(pitcherMap).map((p) => {
+  return Object.values(pitcherMap).map((p) => {
     let primaryTeamId = 695;
     let maxCount = -1;
     for (const [tidStr, count] of Object.entries(p.teamsCount)) {
@@ -2553,6 +2810,10 @@ function aggregatePitchingRows(
     const bbPer9 = ipExact > 0 ? Number(((p.walks * 9) / ipExact).toFixed(2)) : 0.0;
     const kToBb = p.walks > 0 ? Number((p.strikeouts / p.walks).toFixed(2)) : p.strikeouts;
     const pitchMeta = pitchingMetaMap.get(p.playerId);
+    const parkFactor =
+      p.pfWeight > 0
+        ? Number((p.pfWeightedSum / p.pfWeight).toFixed(3))
+        : computeFallback5050ParkFactor(team.id, runPfMap, season);
 
     return {
       playerId: p.playerId,
@@ -2582,15 +2843,242 @@ function aggregatePitchingRows(
       kPer9,
       bbPer9,
       kToBb,
+      parkFactor,
     };
   });
+}
 
-  const enrichedResults = enrichPitchingStatsWithPlus(results);
+function aggregatePitchingRows(
+  mergedRows: RawPitchingRow[],
+  pitchingMetaMap: Map<number, MlbSeasonPitchingMeta>,
+  minIp: number,
+  limit: number,
+  options?: PitchingAggregateOptions
+): PitchingStats[] {
+  if (mergedRows.length === 0) {
+    return [];
+  }
+
+  const allPitchers = buildAggregatedPitchers(mergedRows, pitchingMetaMap, options);
+  if (allPitchers.length === 0) {
+    return [];
+  }
+
+  const leagueEnv = computeLeaguePitchingPlusEnv(allPitchers);
+  const targetTeamId = options?.targetTeamId ?? null;
+  const targetPitchers =
+    targetTeamId !== null
+      ? buildAggregatedPitchers(
+          mergedRows.filter((row) => Number(row.team_id) === targetTeamId),
+          pitchingMetaMap,
+          options
+        )
+      : allPitchers;
+
+  const enrichedResults = enrichPitchingStatsWithPlus(targetPitchers, leagueEnv);
 
   // Filtrar clasificados por minIp y ordenar por ERA ascendente
   const qualified = minIp > 0 ? enrichedResults.filter((p) => p.inningsPitched >= minIp) : enrichedResults;
   qualified.sort((a, b) => a.era - b.era || b.strikeouts - a.strikeouts);
   return limit ? qualified.slice(0, limit) : qualified;
+}
+
+function aggregateMlbDateRangePitchingSplits(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mlbSplits: any[],
+  targetTeamIdFilter: number | null,
+  runPfMap: Record<string, number>,
+  season: number
+): PitchingStats[] {
+  const pitcherMap = new Map<
+    number,
+    {
+      playerId: number;
+      playerName: string;
+      teamsWeight: Record<number, number>;
+      splitCount: number;
+      games: number;
+      gamesStarted: number;
+      outs: number;
+      hits: number;
+      runs: number;
+      earnedRuns: number;
+      walks: number;
+      strikeouts: number;
+      homeRuns: number;
+      gidp: number;
+      hbp: number;
+      wins: number;
+      losses: number;
+      saves: number;
+      singleEra: number | null;
+      singleWhip: number | null;
+      singleK9: number | null;
+      singleBb9: number | null;
+      singleKToBb: number | null;
+    }
+  >();
+
+  for (const s of mlbSplits) {
+    if (s?.sport?.id !== undefined && Number(s.sport.id) !== 17) continue;
+    const pId = Number(s?.player?.id || 0);
+    const tId = Number(s?.team?.id || 0);
+    if (!pId || !LVBP_TEAM_IDS.includes(tId)) continue;
+    if (targetTeamIdFilter !== null && tId !== targetTeamIdFilter) continue;
+
+    const st = s?.stat || {};
+    const games = Number(st.gamesPitched ?? st.gamesPlayed ?? st.games ?? 0);
+    const gamesStarted = Number(st.gamesStarted ?? 0);
+    const rawIp = st.inningsPitched;
+    const splitOuts =
+      rawIp !== undefined && rawIp !== null && String(rawIp).trim() !== ""
+        ? Math.round(parseBaseballInningsToDecimal(rawIp) * 3)
+        : Number(st.outsPitched ?? st.outs ?? 0);
+    const hits = Number(st.hits ?? 0);
+    const runs = Number(st.runs ?? 0);
+    const earnedRuns = Number(st.earnedRuns ?? 0);
+    const walks = Number(st.baseOnBalls ?? 0);
+    const strikeouts = Number(st.strikeOuts ?? 0);
+    const homeRuns = Number(st.homeRuns ?? 0);
+    const gidp = Number(st.groundIntoDoublePlay ?? 0);
+    const hbp = Number(st.hitBatsmen ?? st.hitByPitch ?? 0);
+    const wins = Number(st.wins ?? 0);
+    const losses = Number(st.losses ?? 0);
+    const saves = Number(st.saves ?? 0);
+
+    if (
+      games === 0 &&
+      splitOuts === 0 &&
+      hits === 0 &&
+      runs === 0 &&
+      earnedRuns === 0 &&
+      walks === 0 &&
+      strikeouts === 0 &&
+      homeRuns === 0 &&
+      hbp === 0
+    ) {
+      continue;
+    }
+
+    const existing = pitcherMap.get(pId);
+    if (!existing) {
+      pitcherMap.set(pId, {
+        playerId: pId,
+        playerName: String(s?.player?.fullName || "Desconocido"),
+        teamsWeight: { [tId]: Math.max(1, splitOuts || games) },
+        splitCount: 1,
+        games,
+        gamesStarted,
+        outs: splitOuts,
+        hits,
+        runs,
+        earnedRuns,
+        walks,
+        strikeouts,
+        homeRuns,
+        gidp,
+        hbp,
+        wins,
+        losses,
+        saves,
+        singleEra: parseFiniteStatNumber(st.era),
+        singleWhip: parseFiniteStatNumber(st.whip),
+        singleK9: parseFiniteStatNumber(st.strikeoutsPer9Inn),
+        singleBb9: parseFiniteStatNumber(st.walksPer9Inn),
+        singleKToBb: parseFiniteStatNumber(st.strikeoutWalkRatio),
+      });
+    } else {
+      existing.splitCount += 1;
+      existing.teamsWeight[tId] =
+        (existing.teamsWeight[tId] || 0) + Math.max(1, splitOuts || games);
+      existing.games += games;
+      existing.gamesStarted += gamesStarted;
+      existing.outs += splitOuts;
+      existing.hits += hits;
+      existing.runs += runs;
+      existing.earnedRuns += earnedRuns;
+      existing.walks += walks;
+      existing.strikeouts += strikeouts;
+      existing.homeRuns += homeRuns;
+      existing.gidp += gidp;
+      existing.hbp += hbp;
+      existing.wins += wins;
+      existing.losses += losses;
+      existing.saves += saves;
+    }
+  }
+
+  const hasRunPfMap = Object.keys(runPfMap).length > 0;
+
+  return Array.from(pitcherMap.values()).map((p) => {
+    let primaryTeamId = targetTeamIdFilter ?? 695;
+    let maxWeight = -1;
+    for (const [tidStr, weight] of Object.entries(p.teamsWeight)) {
+      if (weight > maxWeight) {
+        maxWeight = weight;
+        primaryTeamId = Number(tidStr);
+      }
+    }
+
+    const team = getTeam(primaryTeamId);
+    const ipDecimal = p.outs / 3;
+    const inningsPitched = Number(ipDecimal.toFixed(2));
+    const inningsDisplay = formatDecimalToBaseballInnings(ipDecimal);
+
+    const calcEra = ipDecimal > 0 ? Number(((p.earnedRuns * 9) / ipDecimal).toFixed(2)) : 0.0;
+    const calcWhip =
+      ipDecimal > 0 ? Number(((p.hits + p.walks) / ipDecimal).toFixed(2)) : 0.0;
+    const calcK9 =
+      ipDecimal > 0 ? Number(((p.strikeouts * 9) / ipDecimal).toFixed(2)) : 0.0;
+    const calcBb9 = ipDecimal > 0 ? Number(((p.walks * 9) / ipDecimal).toFixed(2)) : 0.0;
+    const calcKToBb =
+      p.walks > 0 ? Number((p.strikeouts / p.walks).toFixed(2)) : p.strikeouts;
+
+    const useSingle = p.splitCount === 1;
+    const era =
+      useSingle && p.singleEra !== null ? Number(p.singleEra.toFixed(2)) : calcEra;
+    const whip =
+      useSingle && p.singleWhip !== null ? Number(p.singleWhip.toFixed(2)) : calcWhip;
+    const kPer9 =
+      useSingle && p.singleK9 !== null ? Number(p.singleK9.toFixed(2)) : calcK9;
+    const bbPer9 =
+      useSingle && p.singleBb9 !== null ? Number(p.singleBb9.toFixed(2)) : calcBb9;
+    const kToBb =
+      useSingle && p.singleKToBb !== null ? Number(p.singleKToBb.toFixed(2)) : calcKToBb;
+
+    return {
+      playerId: p.playerId,
+      playerName: p.playerName,
+      playerAvatar: getPlayerHeadshotUrl(p.playerId),
+      teamId: team.id,
+      teamName: team.name,
+      teamAbbr: team.abbreviation,
+      teamLogo: team.logoUrl,
+      games: p.games,
+      gamesStarted: p.gamesStarted,
+      inningsPitched,
+      inningsDisplay,
+      hits: p.hits,
+      runs: p.runs,
+      earnedRuns: p.earnedRuns,
+      walks: p.walks,
+      strikeouts: p.strikeouts,
+      homeRuns: p.homeRuns,
+      gidp: p.gidp,
+      hbp: p.hbp,
+      wins: p.wins,
+      losses: p.losses,
+      saves: p.saves,
+      era,
+      whip,
+      kPer9,
+      bbPer9,
+      kToBb,
+      ...(hasRunPfMap
+        ? { parkFactor: computeFallback5050ParkFactor(team.id, runPfMap, season) }
+        : {}),
+    };
+  });
 }
 
 /**
@@ -2605,219 +3093,51 @@ export async function getPitchingStats(
   startDate?: string,
   endDate?: string
 ): Promise<PitchingStats[]> {
-  if (startDate && endDate) {
-    const targetTeamId = parseTargetTeamId(teamId);
-    if (targetTeamId !== null && !LVBP_TEAM_IDS.includes(targetTeamId)) {
-      return [];
-    }
+  const targetTeamId = parseTargetTeamId(teamId);
+  if (targetTeamId !== null && !LVBP_TEAM_IDS.includes(targetTeamId)) {
+    return [];
+  }
 
+  if (startDate && endDate) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let mlbSplits: any[] = [];
     let mlbOk = false;
 
-    try {
-      const url = `https://statsapi.mlb.com/api/v1/stats?stats=byDateRange&sportId=17&leagueId=135&group=pitching&season=${season}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&playerPool=all&limit=1000`;
-      const res = await fetch(url, {
-        signal: AbortSignal.timeout(5000),
-        next: { revalidate: getDateRangeRevalidateSeconds(endDate) },
-        headers: MLB_FETCH_HEADERS,
-      });
-      if (res.ok) {
-        const data = await res.json();
-        mlbSplits = Array.isArray(data?.stats?.[0]?.splits) ? data.stats[0].splits : [];
-        mlbOk = mlbSplits.length > 0;
-      }
-    } catch (err) {
-      console.warn("Error fetching MLB pitching stats byDateRange:", err);
-    }
+    const [, runPfMap] = await Promise.all([
+      (async () => {
+        try {
+          const url = `https://statsapi.mlb.com/api/v1/stats?stats=byDateRange&sportId=17&leagueId=135&group=pitching&season=${season}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&playerPool=all&limit=1000`;
+          const res = await fetch(url, {
+            signal: AbortSignal.timeout(5000),
+            next: { revalidate: getDateRangeRevalidateSeconds(endDate) },
+            headers: MLB_FETCH_HEADERS,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            mlbSplits = Array.isArray(data?.stats?.[0]?.splits) ? data.stats[0].splits : [];
+            mlbOk = mlbSplits.length > 0;
+          }
+        } catch (err) {
+          console.warn("Error fetching MLB pitching stats byDateRange:", err);
+        }
+      })(),
+      loadCanonicalRunPfMap(),
+    ]);
 
     if (mlbOk) {
-      const pitcherMap = new Map<
-        number,
-        {
-          playerId: number;
-          playerName: string;
-          teamsWeight: Record<number, number>;
-          splitCount: number;
-          games: number;
-          gamesStarted: number;
-          outs: number;
-          hits: number;
-          runs: number;
-          earnedRuns: number;
-          walks: number;
-          strikeouts: number;
-          homeRuns: number;
-          gidp: number;
-          hbp: number;
-          wins: number;
-          losses: number;
-          saves: number;
-          singleEra: number | null;
-          singleWhip: number | null;
-          singleK9: number | null;
-          singleBb9: number | null;
-          singleKToBb: number | null;
-        }
-      >();
+      const allPitchers = aggregateMlbDateRangePitchingSplits(
+        mlbSplits,
+        null,
+        runPfMap,
+        season
+      );
+      const leagueEnv = computeLeaguePitchingPlusEnv(allPitchers);
+      const targetPitchers =
+        targetTeamId !== null
+          ? aggregateMlbDateRangePitchingSplits(mlbSplits, targetTeamId, runPfMap, season)
+          : allPitchers;
 
-      for (const s of mlbSplits) {
-        if (s?.sport?.id !== undefined && Number(s.sport.id) !== 17) continue;
-        const pId = Number(s?.player?.id || 0);
-        const tId = Number(s?.team?.id || 0);
-        if (!pId || !LVBP_TEAM_IDS.includes(tId)) continue;
-        if (targetTeamId !== null && tId !== targetTeamId) continue;
-
-        const st = s?.stat || {};
-        const games = Number(st.gamesPitched ?? st.gamesPlayed ?? st.games ?? 0);
-        const gamesStarted = Number(st.gamesStarted ?? 0);
-        const rawIp = st.inningsPitched;
-        const splitOuts =
-          rawIp !== undefined && rawIp !== null && String(rawIp).trim() !== ""
-            ? Math.round(parseBaseballInningsToDecimal(rawIp) * 3)
-            : Number(st.outsPitched ?? st.outs ?? 0);
-        const hits = Number(st.hits ?? 0);
-        const runs = Number(st.runs ?? 0);
-        const earnedRuns = Number(st.earnedRuns ?? 0);
-        const walks = Number(st.baseOnBalls ?? 0);
-        const strikeouts = Number(st.strikeOuts ?? 0);
-        const homeRuns = Number(st.homeRuns ?? 0);
-        const gidp = Number(st.groundIntoDoublePlay ?? 0);
-        const hbp = Number(st.hitBatsmen ?? st.hitByPitch ?? 0);
-        const wins = Number(st.wins ?? 0);
-        const losses = Number(st.losses ?? 0);
-        const saves = Number(st.saves ?? 0);
-
-        if (
-          games === 0 &&
-          splitOuts === 0 &&
-          hits === 0 &&
-          runs === 0 &&
-          earnedRuns === 0 &&
-          walks === 0 &&
-          strikeouts === 0 &&
-          homeRuns === 0 &&
-          hbp === 0
-        ) {
-          continue;
-        }
-
-        const existing = pitcherMap.get(pId);
-        if (!existing) {
-          pitcherMap.set(pId, {
-            playerId: pId,
-            playerName: String(s?.player?.fullName || "Desconocido"),
-            teamsWeight: { [tId]: Math.max(1, splitOuts || games) },
-            splitCount: 1,
-            games,
-            gamesStarted,
-            outs: splitOuts,
-            hits,
-            runs,
-            earnedRuns,
-            walks,
-            strikeouts,
-            homeRuns,
-            gidp,
-            hbp,
-            wins,
-            losses,
-            saves,
-            singleEra: parseFiniteStatNumber(st.era),
-            singleWhip: parseFiniteStatNumber(st.whip),
-            singleK9: parseFiniteStatNumber(st.strikeoutsPer9Inn),
-            singleBb9: parseFiniteStatNumber(st.walksPer9Inn),
-            singleKToBb: parseFiniteStatNumber(st.strikeoutWalkRatio),
-          });
-        } else {
-          existing.splitCount += 1;
-          existing.teamsWeight[tId] =
-            (existing.teamsWeight[tId] || 0) + Math.max(1, splitOuts || games);
-          existing.games += games;
-          existing.gamesStarted += gamesStarted;
-          existing.outs += splitOuts;
-          existing.hits += hits;
-          existing.runs += runs;
-          existing.earnedRuns += earnedRuns;
-          existing.walks += walks;
-          existing.strikeouts += strikeouts;
-          existing.homeRuns += homeRuns;
-          existing.gidp += gidp;
-          existing.hbp += hbp;
-          existing.wins += wins;
-          existing.losses += losses;
-          existing.saves += saves;
-        }
-      }
-
-      const results: PitchingStats[] = Array.from(pitcherMap.values()).map((p) => {
-        let primaryTeamId = targetTeamId ?? 695;
-        let maxWeight = -1;
-        for (const [tidStr, weight] of Object.entries(p.teamsWeight)) {
-          if (weight > maxWeight) {
-            maxWeight = weight;
-            primaryTeamId = Number(tidStr);
-          }
-        }
-
-        const team = getTeam(primaryTeamId);
-        const ipDecimal = p.outs / 3;
-        const inningsPitched = Number(ipDecimal.toFixed(2));
-        const inningsDisplay = formatDecimalToBaseballInnings(ipDecimal);
-
-        const calcEra = ipDecimal > 0 ? Number(((p.earnedRuns * 9) / ipDecimal).toFixed(2)) : 0.0;
-        const calcWhip =
-          ipDecimal > 0 ? Number(((p.hits + p.walks) / ipDecimal).toFixed(2)) : 0.0;
-        const calcK9 =
-          ipDecimal > 0 ? Number(((p.strikeouts * 9) / ipDecimal).toFixed(2)) : 0.0;
-        const calcBb9 = ipDecimal > 0 ? Number(((p.walks * 9) / ipDecimal).toFixed(2)) : 0.0;
-        const calcKToBb =
-          p.walks > 0 ? Number((p.strikeouts / p.walks).toFixed(2)) : p.strikeouts;
-
-        const useSingle = p.splitCount === 1;
-        const era =
-          useSingle && p.singleEra !== null ? Number(p.singleEra.toFixed(2)) : calcEra;
-        const whip =
-          useSingle && p.singleWhip !== null ? Number(p.singleWhip.toFixed(2)) : calcWhip;
-        const kPer9 =
-          useSingle && p.singleK9 !== null ? Number(p.singleK9.toFixed(2)) : calcK9;
-        const bbPer9 =
-          useSingle && p.singleBb9 !== null ? Number(p.singleBb9.toFixed(2)) : calcBb9;
-        const kToBb =
-          useSingle && p.singleKToBb !== null ? Number(p.singleKToBb.toFixed(2)) : calcKToBb;
-
-        return {
-          playerId: p.playerId,
-          playerName: p.playerName,
-          playerAvatar: getPlayerHeadshotUrl(p.playerId),
-          teamId: team.id,
-          teamName: team.name,
-          teamAbbr: team.abbreviation,
-          teamLogo: team.logoUrl,
-          games: p.games,
-          gamesStarted: p.gamesStarted,
-          inningsPitched,
-          inningsDisplay,
-          hits: p.hits,
-          runs: p.runs,
-          earnedRuns: p.earnedRuns,
-          walks: p.walks,
-          strikeouts: p.strikeouts,
-          homeRuns: p.homeRuns,
-          gidp: p.gidp,
-          hbp: p.hbp,
-          wins: p.wins,
-          losses: p.losses,
-          saves: p.saves,
-          era,
-          whip,
-          kPer9,
-          bbPer9,
-          kToBb,
-        };
-      });
-
-      const enrichedResults = enrichPitchingStatsWithPlus(results);
+      const enrichedResults = enrichPitchingStatsWithPlus(targetPitchers, leagueEnv);
 
       const qualified = minIp > 0 ? enrichedResults.filter((p) => p.inningsPitched >= minIp) : enrichedResults;
       qualified.sort((a, b) => a.era - b.era || b.strikeouts - a.strikeouts);
@@ -2828,23 +3148,17 @@ export async function getPitchingStats(
     const fallbackRows: RawPitchingRow[] = [];
     if (supabase) {
       try {
-        const dbResult = await fetchAllSupabasePages<RawPitchingRow>(() => {
-          let query = supabase!
+        const dbResult = await fetchAllSupabasePages<RawPitchingRow>(() =>
+          supabase!
             .from("pitching_stats")
             .select(
-              "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status, game_date)",
+              "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status, game_date, venue, home_team_id)",
               { count: "exact" }
             )
             .eq("games.season", season)
             .gte("games.game_date", startDate)
-            .lte("games.game_date", endDate);
-
-          if (targetTeamId !== null) {
-            query = query.eq("team_id", targetTeamId);
-          }
-
-          return query;
-        });
+            .lte("games.game_date", endDate)
+        );
         if (dbResult.error) {
           console.error("Error al consultar pitching_stats por rango de fechas:", dbResult.error);
         }
@@ -2865,18 +3179,24 @@ export async function getPitchingStats(
         (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
       if (!cached) continue;
       for (const pRow of cached.pitching_stats) {
-        if (targetTeamId !== null && Number(pRow.team_id) !== targetTeamId) continue;
         fallbackRows.push({
           ...pRow,
           games: {
             ...(pRow.games || { season, game_type: "regular", status: game.status || "Final" }),
             game_date: gDate,
+            venue: pRow.games?.venue ?? game.venue,
+            home_team_id: pRow.games?.home_team_id ?? game.home_team_id,
           },
         });
       }
     }
 
-    return aggregatePitchingRows(fallbackRows, new Map(), minIp, limit, { startDate, endDate });
+    return aggregatePitchingRows(fallbackRows, new Map(), minIp, limit, {
+      dateFilter: { startDate, endDate },
+      targetTeamId,
+      runPfMap,
+      season,
+    });
   }
 
   let dbPromise: Promise<{ data: RawPitchingRow[] | null; error: unknown }> = Promise.resolve({
@@ -2889,7 +3209,7 @@ export async function getPitchingStats(
       let query = supabase!
         .from("pitching_stats")
         .select(
-          "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status)",
+          "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
           { count: "exact" }
         )
         .eq("games.season", season);
@@ -2909,18 +3229,15 @@ export async function getPitchingStats(
         query = query.in("games.game_type", targetTypes);
       }
 
-      if (teamId && teamId !== "all") {
-        query = query.eq("team_id", Number(teamId));
-      }
-
       return query;
     }).catch((err) => ({ data: null, error: err }));
   }
 
-  const [canonicalPlayedGames, dbResult, pitchingMetaMap] = await Promise.all([
+  const [canonicalPlayedGames, dbResult, pitchingMetaMap, runPfMap] = await Promise.all([
     getCanonicalPlayedGames(season, { phase }),
     dbPromise,
     fetchMlbSeasonPitchingMetaMap(season, phase),
+    loadCanonicalRunPfMap(),
   ]);
 
   if (dbResult.error) {
@@ -2930,9 +3247,6 @@ export async function getPitchingStats(
   const dbRows = (dbResult.data || []) as RawPitchingRow[];
   const mergedRows: RawPitchingRow[] = [...dbRows];
 
-  const hasTeamFilter = teamId !== undefined && teamId !== null && teamId !== "all";
-  const targetTeamId = hasTeamFilter ? Number(teamId) : null;
-
   for (const game of canonicalPlayedGames) {
     const cached =
       reconciledBoxscoreCache.get(Number(game.id)) ||
@@ -2940,12 +3254,22 @@ export async function getPitchingStats(
     if (!cached) continue;
 
     for (const pRow of cached.pitching_stats) {
-      if (targetTeamId !== null && Number(pRow.team_id) !== targetTeamId) continue;
-      mergedRows.push(pRow);
+      mergedRows.push({
+        ...pRow,
+        games: {
+          ...(pRow.games || { season, game_type: phase, status: game.status || "Final" }),
+          venue: pRow.games?.venue ?? game.venue,
+          home_team_id: pRow.games?.home_team_id ?? game.home_team_id,
+        },
+      });
     }
   }
 
-  return aggregatePitchingRows(mergedRows, pitchingMetaMap, minIp, limit);
+  return aggregatePitchingRows(mergedRows, pitchingMetaMap, minIp, limit, {
+    targetTeamId,
+    runPfMap,
+    season,
+  });
 }
 
 /**

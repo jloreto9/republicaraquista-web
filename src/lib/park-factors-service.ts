@@ -7,8 +7,14 @@ import {
   AlternateVenueNotice,
 } from "@/types/park-factors";
 import { ACTIVE_SEASON, LVBP_TEAM_IDS } from "./constants";
-import { LVBP_STADIUMS } from "./stadiums-service";
+import {
+  DEFAULT_TEAM_VENUE_ID,
+  LVBP_STADIUMS,
+  resolveCanonicalVenueId,
+} from "./stadiums-service";
 import { FINALIZED_GAME_STATUSES, fetchAllSupabasePages, supabase } from "./supabase";
+
+export { DEFAULT_TEAM_VENUE_ID, resolveCanonicalVenueId };
 
 export const PARK_FACTOR_PRIOR_WEIGHT = 30;
 export const VALID_PARK_FACTOR_SCOPES: readonly ParkFactorScope[] = [
@@ -35,8 +41,14 @@ const parkFactorsCache = new Map<
   { expiresAt: number; data: ParkFactorsResponse }
 >();
 
+const runParkFactorsCache = new Map<
+  ParkFactorScope,
+  { expiresAt: number; map: Record<string, number> }
+>();
+
 export function clearParkFactorsCache(): void {
   parkFactorsCache.clear();
+  runParkFactorsCache.clear();
 }
 
 export interface ParkFactorGameRecord {
@@ -47,96 +59,6 @@ export interface ParkFactorGameRecord {
   homeTeamId: number;
   awayTeamId: number;
   metrics: Record<ParkFactorMetricKey, number>;
-}
-
-const DEFAULT_TEAM_VENUE_ID: Record<number, string> = {
-  695: "monumental",
-  696: "valencia",
-  698: "macuto",
-  693: "barquisimeto",
-  699: "maracay",
-  692: "maracaibo",
-  694: "plc",
-  697: "margarita",
-};
-
-/**
- * Normaliza cualquier nombre de estadio devuelto por MLB Stats API o Supabase
- * hacia el ID canónico de `LVBP_STADIUMS` (o identificador de plaza alterna).
- */
-export function resolveCanonicalVenueId(
-  venueName?: string | null,
-  fallbackHomeTeamId?: number
-): { venueId: string; displayName: string } {
-  const raw = String(venueName || "").trim();
-  const norm = raw
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/['"“”]/g, "");
-
-  if (norm.includes("monumental") || norm.includes("rinconada")) {
-    return {
-      venueId: "monumental",
-      displayName: LVBP_STADIUMS.monumental.name,
-    };
-  }
-  if (norm.includes("universitario") || norm.includes("ucv")) {
-    return {
-      venueId: "universitario",
-      displayName: LVBP_STADIUMS.universitario.name,
-    };
-  }
-  if (norm.includes("bernardo perez") || norm.includes("valencia")) {
-    return { venueId: "valencia", displayName: LVBP_STADIUMS.valencia.name };
-  }
-  if (norm.includes("herrera") || norm.includes("barquisimeto")) {
-    return {
-      venueId: "barquisimeto",
-      displayName: LVBP_STADIUMS.barquisimeto.name,
-    };
-  }
-  if (norm.includes("perez colmenares") || norm.includes("maracay")) {
-    return { venueId: "maracay", displayName: LVBP_STADIUMS.maracay.name };
-  }
-  if (norm.includes("aparicio") || norm.includes("maracaibo")) {
-    return { venueId: "maracaibo", displayName: LVBP_STADIUMS.maracaibo.name };
-  }
-  if (
-    norm.includes("carrasquel") ||
-    norm.includes("chico") ||
-    norm.includes("puerto la cruz")
-  ) {
-    return { venueId: "plc", displayName: LVBP_STADIUMS.plc.name };
-  }
-  if (
-    norm.includes("garcia carneiro") ||
-    norm.includes("forum") ||
-    norm.includes("macuto") ||
-    norm.includes("la guaira")
-  ) {
-    return { venueId: "macuto", displayName: LVBP_STADIUMS.macuto.name };
-  }
-  if (
-    norm.includes("nueva esparta") ||
-    norm.includes("guatamare") ||
-    norm.includes("porlamar") ||
-    norm.includes("margarita")
-  ) {
-    return { venueId: "margarita", displayName: LVBP_STADIUMS.margarita.name };
-  }
-
-  if (raw) {
-    const slug = norm.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-    return { venueId: slug || "alterno", displayName: raw };
-  }
-
-  if (fallbackHomeTeamId && DEFAULT_TEAM_VENUE_ID[fallbackHomeTeamId]) {
-    const vid = DEFAULT_TEAM_VENUE_ID[fallbackHomeTeamId];
-    return { venueId: vid, displayName: LVBP_STADIUMS[vid].name };
-  }
-
-  return { venueId: "desconocido", displayName: "Estadio Desconocido" };
 }
 
 /**
@@ -675,4 +597,140 @@ export async function getParkFactorsData(
   });
 
   return response;
+}
+
+async function fetchSupabaseRegularRunsGames(
+  seasons: number[]
+): Promise<ParkFactorGameRecord[]> {
+  if (!supabase || seasons.length === 0) return [];
+
+  try {
+    const { data: rawGames, error } = await fetchAllSupabasePages<SupabaseBoxGameRow>(
+      () =>
+        supabase!
+          .from("games")
+          .select(
+            "id, season, game_type, status, venue, home_team_id, away_team_id, home_score, away_score",
+            { count: "exact" }
+          )
+          .in("season", seasons)
+    );
+
+    if (error || !Array.isArray(rawGames)) {
+      if (error) {
+        console.warn("Error consultando games en Supabase (runs park factors):", error);
+      }
+      return [];
+    }
+
+    const records: ParkFactorGameRecord[] = [];
+    for (const g of rawGames) {
+      const gt = String(g.game_type || "").trim().toLowerCase();
+      if (gt !== "r" && gt !== "regular") continue;
+      if (!isFinalStatus(g.status)) continue;
+      const homeId = Number(g.home_team_id);
+      const awayId = Number(g.away_team_id);
+      if (!LVBP_TEAM_SET.has(homeId) || !LVBP_TEAM_SET.has(awayId)) continue;
+      if (
+        g.home_score === null ||
+        g.home_score === undefined ||
+        g.away_score === null ||
+        g.away_score === undefined
+      ) {
+        continue;
+      }
+
+      const totalRuns = Number(g.home_score) + Number(g.away_score);
+      if (!Number.isFinite(totalRuns)) continue;
+
+      const resolved = resolveCanonicalVenueId(g.venue, homeId);
+      records.push({
+        gameId: Number(g.id),
+        season: Number(g.season),
+        venueId: resolved.venueId,
+        venueDisplayName: resolved.displayName,
+        homeTeamId: homeId,
+        awayTeamId: awayId,
+        metrics: {
+          r: totalRuns,
+          hr: 0,
+          h: 0,
+          doubles: 0,
+          triples: 0,
+          bb: 0,
+          so: 0,
+        },
+      });
+    }
+
+    return records;
+  } catch (err) {
+    console.warn("Excepción consultando games Supabase (runs park factors):", err);
+    return [];
+  }
+}
+
+/**
+ * Retorna el mapa canónico de factores de parque estabilizados de carreras (`stadiumId -> factor`).
+ * Reutiliza la caché completa si está tibia o calcula solo carreras sin escanear `batting_stats`.
+ */
+export async function getCanonicalRunParkFactorMap(
+  scope: ParkFactorScope = "multi"
+): Promise<Record<string, number>> {
+  try {
+    const now = Date.now();
+    const cachedFull = parkFactorsCache.get(scope);
+    if (cachedFull && cachedFull.expiresAt > now) {
+      const fromFull: Record<string, number> = {};
+      for (const s of cachedFull.data.stadiums) {
+        fromFull[s.stadiumId] = s.metrics.r.stabilized;
+      }
+      return fromFull;
+    }
+
+    const cachedMap = runParkFactorsCache.get(scope);
+    if (cachedMap && cachedMap.expiresAt > now) {
+      return cachedMap.map;
+    }
+
+    const config = getScopeConfig(scope);
+    const mlbSeasonArrays = await Promise.all(
+      config.runsSeasons.map((s) => fetchMlbRegularRunsGames(s))
+    );
+    const mlbRunsGames = mlbSeasonArrays.flat();
+    const runsGames =
+      mlbRunsGames.length > 0
+        ? mlbRunsGames
+        : await fetchSupabaseRegularRunsGames(config.runsSeasons);
+
+    if (runsGames.length === 0) {
+      return {};
+    }
+
+    const runsPfMap = computeIterativeParkFactors(
+      runsGames,
+      "r",
+      PARK_FACTOR_PRIOR_WEIGHT
+    );
+    if (runsPfMap.size === 0) {
+      return {};
+    }
+
+    const map: Record<string, number> = {};
+    for (const [venueId, factor] of runsPfMap.entries()) {
+      map[venueId] = factor.stabilized;
+    }
+
+    const ttl =
+      scope === "2024" || scope === "2025" ? CACHE_TTL_PAST_MS : CACHE_TTL_ACTIVE_MS;
+    runParkFactorsCache.set(scope, {
+      expiresAt: Date.now() + ttl,
+      map,
+    });
+
+    return map;
+  } catch (err) {
+    console.warn("Error calculando mapa canónico de factores de parque:", err);
+    return {};
+  }
 }

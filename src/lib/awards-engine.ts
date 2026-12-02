@@ -1,4 +1,5 @@
 import { BattingStats, PitchingStats } from "@/types/sports";
+import { computeCanonicalWrcPlus, LVBP_WOBA_WEIGHTS } from "./supabase";
 
 export interface AwardPillarBreakdown {
   label: string;
@@ -79,15 +80,7 @@ export interface PitcherRaceResult {
   usedFallback: boolean;
 }
 
-const WOBA_WEIGHTS = {
-  bb: 0.69,
-  hbp: 0.72,
-  single: 0.888,
-  double: 1.271,
-  triple: 1.616,
-  hr: 2.101,
-  scale: 1.15,
-};
+const WOBA_WEIGHTS = LVBP_WOBA_WEIGHTS;
 
 const MVP_CANONICAL_MULTIPLIER = 3.1;
 const MVP_FALLBACK_MULTIPLIERS = [2.2, 1.5, 0.5];
@@ -264,18 +257,25 @@ export function calculateMvpRace(
       const woba = roundTo(wobaRaw, 3);
       const wraaRaw = ((wobaRaw - environment.lgWoba) / environment.wobaScale) * pa;
       const wraa = roundTo(wraaRaw, 1);
+      const pf =
+        typeof player.parkFactor === "number" &&
+        Number.isFinite(player.parkFactor) &&
+        player.parkFactor > 0
+          ? player.parkFactor
+          : 1;
       const wrcPlus =
-        environment.lgRunsPerPa > 0
-          ? clamp(
-              Math.round(
-                (((wobaRaw - environment.lgWoba) / environment.wobaScale +
-                  environment.lgRunsPerPa) /
-                  environment.lgRunsPerPa) *
-                  100
-              ),
-              20,
-              280
-            )
+        typeof player.wrcPlus === "number" &&
+        Number.isFinite(player.wrcPlus) &&
+        player.wrcPlus > 0
+          ? Math.round(player.wrcPlus)
+          : environment.lgRunsPerPa > 0
+          ? computeCanonicalWrcPlus({
+              wobaRaw,
+              lgWoba: environment.lgWoba,
+              lgRunsPerPa: environment.lgRunsPerPa,
+              parkFactor: pf,
+              wobaScale: environment.wobaScale,
+            })
           : 100;
       const netSb = Number(player.stolenBases || 0) - Number(player.caughtStealing || 0);
       const tGames = getTeamGames(player.teamId, teamGamesMap, maxGames);
@@ -471,9 +471,15 @@ export function calculatePitcherOfYearRace(
             )
           : player.era;
       const fip = roundTo(fipRaw, 2);
+      const pf =
+        typeof player.parkFactor === "number" &&
+        Number.isFinite(player.parkFactor) &&
+        player.parkFactor > 0
+          ? player.parkFactor
+          : 1;
       const eraMinus =
         environment.lgEra > 0
-          ? clamp(Math.round((player.era / environment.lgEra) * 100), 15, 250)
+          ? clamp(Math.round((player.era / (environment.lgEra * pf)) * 100), 15, 250)
           : 100;
       const wins = Number(player.wins || 0);
       const losses = Number(player.losses || 0);
