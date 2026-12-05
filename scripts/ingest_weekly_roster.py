@@ -312,6 +312,39 @@ def download_pdf(pdf_url: str, target_filename: str):
     logger.info(f"Descarga completada: {target_filename} ({os.path.getsize(target_path)} bytes)")
 
 
+def _normalize_snapshot_for_diff(data: dict) -> dict:
+    """Normaliza campos volátiles (updatedAt y firmas temporales) para detectar cambios reales."""
+    meta = dict(data.get("meta") or {})
+    meta.pop("updatedAt", None)
+    if isinstance(meta.get("remotePdfUrl"), str):
+        meta["remotePdfUrl"] = meta["remotePdfUrl"].split("?")[0]
+
+    normalized_weeks = []
+    for week in data.get("weeks") or []:
+        w = dict(week)
+        if isinstance(w.get("remotePdfUrl"), str):
+            w["remotePdfUrl"] = w["remotePdfUrl"].split("?")[0]
+        normalized_weeks.append(w)
+
+    return {
+        "meta": meta,
+        "players": data.get("players") or [],
+        "weeks": normalized_weeks,
+    }
+
+
+def has_semantic_snapshot_changes(snapshot_path: str, new_snapshot: dict) -> bool:
+    """Retorna True solo si el nuevo snapshot difiere del existente en datos reales de roster."""
+    if not os.path.exists(snapshot_path):
+        return True
+    try:
+        with open(snapshot_path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    except Exception:
+        return True
+    return _normalize_snapshot_for_diff(existing) != _normalize_snapshot_for_diff(new_snapshot)
+
+
 def main():
     logger.info("=== Iniciando Verificación Semanal de Roster de Leones del Caracas ===")
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -431,6 +464,13 @@ def main():
         "players": latest_week["players"],
         "weeks": weeks_reversed,
     }
+
+    if not has_semantic_snapshot_changes(SNAPSHOT_FILE, snapshot):
+        logger.info(
+            "Sin cambios reales en el roster semanal respecto al snapshot actual; "
+            "se omite reescritura de roster_latest.json."
+        )
+        return
 
     with open(SNAPSHOT_FILE, "w", encoding="utf-8") as f:
         json.dump(snapshot, f, ensure_ascii=False, indent=2)
