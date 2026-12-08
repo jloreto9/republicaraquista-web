@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStandings } from "@/lib/supabase";
+import { getMagicNumbersContext, getStandings } from "@/lib/supabase";
+import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
 import { getActiveSeason } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,22 @@ export async function GET(request: NextRequest) {
       : await getActiveSeason();
     const phase = searchParams.get("phase") || "regular";
 
-    const standings = await getStandings(season, phase);
+    let standings;
+    let magicNumbers;
+
+    if (phase === "regular") {
+      const ctx = await getMagicNumbersContext(season);
+      standings = ctx.standings;
+      magicNumbers = computeMagicNumbersReport({
+        season: ctx.season,
+        standings: ctx.standings,
+        playedGames: ctx.playedGames,
+        scheduledGames: ctx.scheduledGames,
+        todayDate: ctx.todayDate,
+      });
+    } else {
+      standings = await getStandings(season, phase);
+    }
 
     return NextResponse.json(
       {
@@ -21,6 +37,7 @@ export async function GET(request: NextRequest) {
         phase,
         count: standings.length,
         data: standings,
+        ...(magicNumbers ? { magicNumbers } : {}),
       },
       {
         status: 200,

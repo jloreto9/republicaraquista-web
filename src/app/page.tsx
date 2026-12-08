@@ -5,23 +5,46 @@ import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { LiveHeroGameCard } from "@/components/dashboard/live-hero-game-card";
-import { getSeasonKPIs, getRecentGames, getStandings } from "@/lib/supabase";
+import {
+  getSeasonKPIs,
+  getRecentGames,
+  getMagicNumbersContext,
+} from "@/lib/supabase";
+import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
+import { MilestoneMagicInfo } from "@/types/magic-numbers";
 import { getDashboardTabsData } from "@/lib/leones-stats-service";
 import { getGameCenterData } from "@/lib/game-center-service";
 import { getActiveSeason, SEASON_LABELS } from "@/lib/constants";
-import { ArrowRight, Trophy, Calendar } from "lucide-react";
+import { ArrowRight, Trophy, Calendar, Target } from "lucide-react";
+
+function formatShortMilestoneValue(info: MilestoneMagicInfo): string {
+  if (info.status === "clinched") return "✓ Asegurado";
+  if (info.status === "eliminated") return "✗ Eliminado";
+  return `M# ${info.magicNumber}`;
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const activeSeason = await getActiveSeason();
-  const [kpis, recentGames, standings, tabsData, liveGame] = await Promise.all([
-    getSeasonKPIs(activeSeason),
-    getRecentGames(activeSeason, 6),
-    getStandings(activeSeason, "regular"),
-    getDashboardTabsData(activeSeason),
-    getGameCenterData(undefined, activeSeason).catch(() => null),
-  ]);
+  const [kpis, recentGames, magicContext, tabsData, liveGame] =
+    await Promise.all([
+      getSeasonKPIs(activeSeason),
+      getRecentGames(activeSeason, 6),
+      getMagicNumbersContext(activeSeason),
+      getDashboardTabsData(activeSeason),
+      getGameCenterData(undefined, activeSeason).catch(() => null),
+    ]);
+
+  const standings = magicContext.standings;
+  const magicNumbers = computeMagicNumbersReport({
+    season: magicContext.season,
+    standings: magicContext.standings,
+    playedGames: magicContext.playedGames,
+    scheduledGames: magicContext.scheduledGames,
+    todayDate: magicContext.todayDate,
+  });
+  const leonesMagic = magicNumbers.byTeamId[695];
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
@@ -106,7 +129,75 @@ export default async function DashboardPage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <StandingsTable standings={standings} showPythagorean={false} />
+          {leonesMagic && (
+            <div className="rounded-xl bg-[#0D152B] border border-[#FDB827]/35 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div className="flex items-center space-x-2">
+                  <Target className="w-4 h-4 text-[#FDB827] shrink-0" />
+                  <span className="text-xs font-bold text-slate-100 uppercase tracking-wider">
+                    Número Mágico — Leones del Caracas
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums">
+                  <span>
+                    <span className="text-slate-400">Top 4: </span>
+                    <span className="font-bold text-[#FDB827]">
+                      {leonesMagic.compactTop4.kind === "clinched"
+                        ? "✓ Asegurado"
+                        : leonesMagic.compactTop4.kind === "magic"
+                        ? `M# ${leonesMagic.compactTop4.display}`
+                        : leonesMagic.compactTop4.kind === "eliminated"
+                        ? "✗ Eliminado"
+                        : leonesMagic.compactTop4.display === "COM"
+                        ? "Comodín"
+                        : leonesMagic.compactTop4.display}
+                    </span>
+                  </span>
+
+                  <span>
+                    <span className="text-slate-400">1° Lugar: </span>
+                    <span className="font-semibold text-slate-200">
+                      {formatShortMilestoneValue(
+                        leonesMagic.milestones.firstPlace
+                      )}
+                    </span>
+                  </span>
+
+                  <span>
+                    <span className="text-slate-400">Top 6: </span>
+                    <span className="font-semibold text-slate-200">
+                      {formatShortMilestoneValue(leonesMagic.milestones.top6)}
+                    </span>
+                  </span>
+
+                  {leonesMagic.milestones.top4.status === "alive" &&
+                    leonesMagic.milestones.top4.probableDateLabel && (
+                      <span>
+                        <span className="text-slate-400">Prob. Top 4: </span>
+                        <span className="font-semibold text-emerald-400">
+                          {leonesMagic.milestones.top4.probableDateLabel}
+                        </span>
+                      </span>
+                    )}
+                </div>
+              </div>
+
+              <Link
+                href="/standings?tab=magic"
+                className="inline-flex items-center space-x-1 text-xs font-mono font-semibold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors shrink-0"
+              >
+                <span>Ver ruta y escenarios</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+
+          <StandingsTable
+            standings={standings}
+            showPythagorean={false}
+            magicByTeamId={magicNumbers.byTeamId}
+          />
         </section>
       </main>
     </div>

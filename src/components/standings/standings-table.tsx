@@ -3,12 +3,34 @@
 import { useState } from "react";
 import Image from "next/image";
 import { TeamStanding } from "@/types/sports";
+import { CompactMagicBadge, TeamMagicNumbers } from "@/types/magic-numbers";
 import { Trophy, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StandingsTableProps {
   standings: TeamStanding[];
   showPythagorean?: boolean;
+  magicByTeamId?: Record<number, TeamMagicNumbers>;
+}
+
+function getMagicBadgeClass(
+  badge: CompactMagicBadge,
+  isCaracas: boolean
+): string {
+  if (badge.kind === "clinched") {
+    return "bg-emerald-950/75 text-emerald-400 border border-emerald-700/40";
+  }
+  if (badge.kind === "eliminated") {
+    return "bg-rose-950/45 text-rose-400/75 border border-rose-900/40";
+  }
+  if (badge.kind === "elimination") {
+    return badge.display === "COM"
+      ? "bg-amber-950/75 text-amber-300 border border-amber-700/40"
+      : "bg-rose-950/60 text-amber-400 border border-rose-800/40";
+  }
+  return isCaracas
+    ? "bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/40 font-bold"
+    : "text-slate-200 font-semibold";
 }
 
 function getStreakBadgeClass(streak: string): string {
@@ -25,8 +47,10 @@ function getStreakBadgeClass(streak: string): string {
 export function StandingsTable({
   standings,
   showPythagorean = true,
+  magicByTeamId,
 }: StandingsTableProps) {
   const [expandedTeamId, setExpandedTeamId] = useState<number | null>(null);
+  const showMagic = Boolean(magicByTeamId);
 
   if (!standings || standings.length === 0) {
     return (
@@ -56,21 +80,33 @@ export function StandingsTable({
 
       {/* ── VISTA MÓVIL ESENCIAL + FILA EXPANDIBLE (< sm) ── */}
       <div className="block sm:hidden">
-        <div className="bg-[#070B19]/80 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px] grid grid-cols-12 py-2 px-3 text-center">
+        <div className="bg-[#070B19]/80 text-slate-400 font-mono tabular-nums border-b border-[#1E2B4D] text-[10px] grid grid-cols-12 py-2 px-3 text-center">
           <span className="col-span-1">#</span>
-          <span className="col-span-5 text-left font-sans font-semibold">EQUIPO</span>
+          <span
+            className={cn(
+              "text-left font-sans font-semibold",
+              showMagic ? "col-span-4" : "col-span-5"
+            )}
+          >
+            EQUIPO
+          </span>
           <span className="col-span-1">JJ</span>
           <span className="col-span-1 text-slate-200 font-bold">G</span>
           <span className="col-span-1 text-slate-200 font-bold">P</span>
           <span className="col-span-2 text-[#FDB827] font-bold">PCT</span>
           <span className="col-span-1">DIF</span>
+          {showMagic && (
+            <span className="col-span-1 text-[#FDB827] font-bold">M#</span>
+          )}
         </div>
 
-        <div className="divide-y divide-[#1E2B4D]/50 font-mono text-xs">
+        <div className="divide-y divide-[#1E2B4D]/50 font-mono tabular-nums text-xs">
           {standings.map((team, idx) => {
             const isCaracas = team.teamId === 695;
             const isClassified = idx < 5;
             const isExpanded = expandedTeamId === team.teamId;
+            const magicInfo = magicByTeamId?.[team.teamId];
+            const badge = magicInfo?.compactTop4;
 
             return (
               <div key={team.teamId} className="flex flex-col">
@@ -98,7 +134,12 @@ export function StandingsTable({
                   </span>
 
                   {/* Equipo */}
-                  <div className="col-span-5 flex items-center space-x-2 truncate pr-1">
+                  <div
+                    className={cn(
+                      "flex items-center space-x-1.5 min-w-0 pr-1",
+                      showMagic ? "col-span-4" : "col-span-5"
+                    )}
+                  >
                     <div className="w-5 h-5 relative shrink-0">
                       <Image
                         src={team.logoUrl}
@@ -111,6 +152,13 @@ export function StandingsTable({
                     <span className={cn("truncate text-xs font-sans", isCaracas ? "text-[#FDB827] font-bold" : "text-slate-200")}>
                       {team.teamName}
                     </span>
+                    {showMagic && (
+                      isExpanded ? (
+                        <ChevronUp className="w-3 h-3 text-[#FDB827] shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3 h-3 text-slate-500 shrink-0" />
+                      )
+                    )}
                   </div>
 
                   {/* Métricas Principales */}
@@ -120,14 +168,37 @@ export function StandingsTable({
                   <span className="col-span-2 text-center font-bold text-[#FDB827]">
                     {team.pct.toFixed(3).replace(/^0+/, "")}
                   </span>
-                  <div className="col-span-1 flex items-center justify-center space-x-0.5 text-slate-400 text-[11px]">
-                    <span>{team.gamesBack}</span>
-                    {isExpanded ? (
-                      <ChevronUp className="w-3 h-3 text-[#FDB827]" />
-                    ) : (
-                      <ChevronDown className="w-3 h-3 text-slate-500" />
-                    )}
-                  </div>
+                  {showMagic ? (
+                    <>
+                      <span className="col-span-1 text-center text-slate-400 text-[11px]">
+                        {team.gamesBack}
+                      </span>
+                      <span className="col-span-1 flex items-center justify-center">
+                        {badge ? (
+                          <span
+                            title={badge.tooltip}
+                            className={cn(
+                              "px-1 py-0.5 rounded text-[10px] leading-none",
+                              getMagicBadgeClass(badge, isCaracas)
+                            )}
+                          >
+                            {badge.display}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 text-[10px]">—</span>
+                        )}
+                      </span>
+                    </>
+                  ) : (
+                    <div className="col-span-1 flex items-center justify-center space-x-0.5 text-slate-400 text-[11px]">
+                      <span>{team.gamesBack}</span>
+                      {isExpanded ? (
+                        <ChevronUp className="w-3 h-3 text-[#FDB827]" />
+                      ) : (
+                        <ChevronDown className="w-3 h-3 text-slate-500" />
+                      )}
+                    </div>
+                  )}
                 </button>
 
                 {/* Sub-tarjeta de Detalles al Expandir */}
@@ -183,6 +254,27 @@ export function StandingsTable({
                       </div>
                     </div>
 
+                    {magicInfo && (
+                      <div className="p-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D]/60 flex items-center justify-between gap-2">
+                        <span className="text-[10px] text-slate-400 font-sans">
+                          M# Top 4 · Rango {magicInfo.bestPossibleRank}°–{magicInfo.worstPossibleRank}°
+                        </span>
+                        <span className="font-mono font-bold text-[#FDB827]">
+                          {magicInfo.milestones.top4.status === "clinched"
+                            ? "✓ Asegurado"
+                            : magicInfo.milestones.top4.status === "eliminated"
+                            ? `Top 6: ${
+                                magicInfo.milestones.top6.status === "clinched"
+                                  ? "Comodín"
+                                  : magicInfo.milestones.top6.status === "eliminated"
+                                  ? "Eliminado"
+                                  : `E${magicInfo.milestones.top6.eliminationNumber}`
+                              }`
+                            : `M# ${magicInfo.milestones.top4.magicNumber}`}
+                        </span>
+                      </div>
+                    )}
+
                     {showPythagorean && (
                       <div className="p-2 rounded-lg bg-[#002D62]/20 border border-sky-500/30 flex items-center justify-between text-sky-300">
                         <span>Pitagórico Esperado (xW-xL):</span>
@@ -211,6 +303,14 @@ export function StandingsTable({
               <th className="py-3 px-3 font-semibold text-center text-slate-200">P</th>
               <th className="py-3 px-3 font-semibold text-center text-[#FDB827]">PCT</th>
               <th className="py-3 px-3 font-semibold text-center">DIF</th>
+              {showMagic && (
+                <th
+                  className="py-3 px-3 font-semibold text-center text-[#FDB827]"
+                  title="Número Mágico para Top 4 Directo (o Eliminación en Top 6)"
+                >
+                  M#
+                </th>
+              )}
               <th className="py-3 px-3 font-semibold text-center">CA</th>
               <th className="py-3 px-3 font-semibold text-center">CP</th>
               <th className="py-3 px-3 font-semibold text-center">+/-</th>
@@ -234,12 +334,13 @@ export function StandingsTable({
             {standings.map((team, idx) => {
               const isCaracas = team.teamId === 695;
               const isClassified = idx < 5;
+              const badge = magicByTeamId?.[team.teamId]?.compactTop4;
 
               return (
                 <tr
                   key={team.teamId}
                   className={cn(
-                    "transition-colors font-mono",
+                    "transition-colors font-mono tabular-nums",
                     isCaracas
                       ? "bg-[#002D62]/30 hover:bg-[#002D62]/45 font-semibold text-slate-100"
                       : "hover:bg-[#131E3D]/50 text-slate-300",
@@ -285,6 +386,23 @@ export function StandingsTable({
                   <td className="py-3 px-3 text-center text-slate-300">
                     {team.gamesBack}
                   </td>
+                  {showMagic && (
+                    <td className="py-3 px-3 text-center">
+                      {badge ? (
+                        <span
+                          title={badge.tooltip}
+                          className={cn(
+                            "inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-[11px]",
+                            getMagicBadgeClass(badge, isCaracas)
+                          )}
+                        >
+                          {badge.display}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500">—</span>
+                      )}
+                    </td>
+                  )}
                   <td className="py-3 px-3 text-center">{team.runsScored}</td>
                   <td className="py-3 px-3 text-center">{team.runsAllowed}</td>
                   <td

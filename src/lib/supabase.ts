@@ -6,7 +6,10 @@ import {
   ACTIVE_SEASON,
   getPlayerHeadshotUrl,
 } from "./constants";
-import { isDayGame, getVenezuelanToday } from "./utils";
+import { isDayGame, getVenezuelanDate, getVenezuelanToday } from "./utils";
+import fullCalendarData from "@/data/lvbp_full_calendar_2026_27.json";
+import { FullCalendarGame } from "@/types/calendar";
+import { DatedScheduledGame, PlayedRegularGame } from "@/types/magic-numbers";
 import {
   computeFallback5050ParkFactor,
   resolveCanonicalVenueId,
@@ -1546,6 +1549,141 @@ export async function getScheduledGames(
     console.warn("Error al consultar juegos programados canónicos:", err);
     return [];
   }
+}
+
+export interface MagicNumbersContext {
+  season: number;
+  todayDate: string;
+  standings: TeamStanding[];
+  playedGames: PlayedRegularGame[];
+  scheduledGames: DatedScheduledGame[];
+  remainingPairs: [number, number][];
+}
+
+/**
+ * Obtiene el contexto completo para el cálculo de números mágicos en ronda regular:
+ * standings oficiales, juegos finalizados y calendario pendiente normalizado a hora VET,
+ * con respaldo automático del calendario oficial 2026-27 cuando el feed viene incompleto.
+ */
+export async function getMagicNumbersContext(
+  season = ACTIVE_SEASON
+): Promise<MagicNumbersContext> {
+  const [standings, canonicalGames] = await Promise.all([
+    getStandings(season, "regular"),
+    getCanonicalSeasonGames(season, "regular"),
+  ]);
+
+  const todayDate = getVenezuelanToday().dateString;
+  const lvbpTeamSet = new Set(LVBP_TEAM_IDS);
+
+  const playedGames: PlayedRegularGame[] = [];
+  const scheduledGames: DatedScheduledGame[] = [];
+
+  for (const g of canonicalGames) {
+    const homeTeamId = Number(g.home_team_id);
+    const awayTeamId = Number(g.away_team_id);
+    if (!lvbpTeamSet.has(homeTeamId) || !lvbpTeamSet.has(awayTeamId) || homeTeamId === awayTeamId) {
+      continue;
+    }
+
+    const date =
+      getVenezuelanDate(g.game_date, g.game_datetime) || (g.game_date || "").slice(0, 10);
+    if (!date) continue;
+
+    if (isFinalizedGameStatus(g.status)) {
+      playedGames.push({
+        date,
+        homeTeamId,
+        awayTeamId,
+        homeScore: Number(g.home_score ?? 0),
+        awayScore: Number(g.away_score ?? 0),
+      });
+    } else {
+      const normalizedStatus = (g.status || "").trim().toLowerCase();
+      if (
+        normalizedStatus === "scheduled" ||
+        normalizedStatus === "pre-game" ||
+        normalizedStatus === "warmup" ||
+        isLiveGameStatus(g.status)
+      ) {
+        scheduledGames.push({ date, homeTeamId, awayTeamId });
+      }
+    }
+  }
+
+  const expectedRem = Math.round(
+    standings.reduce((acc, s) => acc + Math.max(0, 56 - s.gamesPlayed), 0) / 2
+  );
+
+  if (season === 2026 && expectedRem > 0 && scheduledGames.length < expectedRem * 0.7) {
+    const existingKeyCounts = new Map<string, number>();
+    const bumpKey = (date: string, homeTeamId: number, awayTeamId: number) => {
+      const key = `${date}|${homeTeamId}|${awayTeamId}`;
+      existingKeyCounts.set(key, (existingKeyCounts.get(key) ?? 0) + 1);
+    };
+
+    for (const pg of playedGames) bumpKey(pg.date, pg.homeTeamId, pg.awayTeamId);
+    for (const sg of scheduledGames) bumpKey(sg.date, sg.homeTeamId, sg.awayTeamId);
+
+    const capByTeam = new Map<number, number>();
+    for (const s of standings) {
+      capByTeam.set(s.teamId, Math.max(0, 56 - s.gamesPlayed));
+    }
+
+    const remCountByTeam = new Map<number, number>();
+    for (const sg of scheduledGames) {
+      remCountByTeam.set(sg.homeTeamId, (remCountByTeam.get(sg.homeTeamId) ?? 0) + 1);
+      remCountByTeam.set(sg.awayTeamId, (remCountByTeam.get(sg.awayTeamId) ?? 0) + 1);
+    }
+
+    const calendarGames = [
+      ...(((fullCalendarData as { games?: FullCalendarGame[] }).games || []) as FullCalendarGame[]),
+    ].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    for (const calGame of calendarGames) {
+      if (calGame.isExhibition) continue;
+      const gameDate = (calGame.date || "").slice(0, 10);
+      if (!gameDate || gameDate < todayDate) continue;
+
+      const homeTeamId = Number(calGame.homeTeamId);
+      const awayTeamId = Number(calGame.awayTeamId);
+      if (
+        !lvbpTeamSet.has(homeTeamId) ||
+        !lvbpTeamSet.has(awayTeamId) ||
+        homeTeamId === awayTeamId
+      ) {
+        continue;
+      }
+
+      const key = `${gameDate}|${homeTeamId}|${awayTeamId}`;
+      const existingCount = existingKeyCounts.get(key) ?? 0;
+      if (existingCount > 0) {
+        existingKeyCounts.set(key, existingCount - 1);
+        continue;
+      }
+
+      const homeRem = remCountByTeam.get(homeTeamId) ?? 0;
+      const awayRem = remCountByTeam.get(awayTeamId) ?? 0;
+      const homeCap = capByTeam.get(homeTeamId) ?? 0;
+      const awayCap = capByTeam.get(awayTeamId) ?? 0;
+      if (homeRem >= homeCap || awayRem >= awayCap) continue;
+
+      scheduledGames.push({ date: gameDate, homeTeamId, awayTeamId });
+      remCountByTeam.set(homeTeamId, homeRem + 1);
+      remCountByTeam.set(awayTeamId, awayRem + 1);
+    }
+  }
+
+  scheduledGames.sort((a, b) => a.date.localeCompare(b.date));
+
+  return {
+    season,
+    todayDate,
+    standings,
+    playedGames,
+    scheduledGames,
+    remainingPairs: scheduledGames.map((g) => [g.homeTeamId, g.awayTeamId]),
+  };
 }
 
 /**
