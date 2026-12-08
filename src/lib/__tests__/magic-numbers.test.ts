@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fullCalendarData from "@/data/lvbp_full_calendar_2026_27.json";
+import { FullCalendarGame } from "@/types/calendar";
 import { TeamStanding } from "@/types/sports";
 import { DatedScheduledGame, PlayedRegularGame } from "@/types/magic-numbers";
 import {
@@ -405,7 +407,152 @@ function runTests() {
     assert.equal(completedReport.byTeamId[694].compactTop4.display, "✗");
   }
 
-  console.log("ALL MAGIC NUMBERS TESTS PASSED (7 suites)");
+  // 8. Flujo máximo por calendario (snapshot real 2026-12-07 + scheduleClinched + scheduleEliminated + escenarios/duelos/rendimiento)
+  {
+    const lvbp20261207Standings: TeamStanding[] = [
+      makeStanding(695, "Leones del Caracas", "CAR", 25, 16, 20, 1550),       // 41 JJ, 15 rem
+      makeStanding(699, "Tigres de Aragua", "ARA", 24, 17, 15, 1540),         // 41 JJ, 15 rem
+      makeStanding(693, "Cardenales de Lara", "LAR", 23, 19, 10, 1530),       // 42 JJ, 14 rem
+      makeStanding(698, "Tiburones de La Guaira", "LAG", 21, 21, 0, 1500),    // 42 JJ, 14 rem
+      makeStanding(696, "Navegantes del Magallanes", "MAG", 21, 21, 0, 1500), // 42 JJ, 14 rem
+      makeStanding(694, "Caribes de Anzoátegui", "ORI", 19, 21, -5, 1490),    // 40 JJ, 16 rem
+      makeStanding(692, "Águilas del Zulia", "ZUL", 18, 26, -15, 1470),       // 44 JJ, 12 rem
+      makeStanding(697, "Bravos de Margarita", "MAR", 16, 26, -25, 1450),     // 42 JJ, 14 rem
+    ];
+
+    const calendarGames = ((fullCalendarData as { games?: FullCalendarGame[] }).games || [])
+      .filter((g) => !g.isExhibition && (g.date || "").slice(0, 10) >= "2026-12-07")
+      .map((g) => ({
+        date: g.date.slice(0, 10),
+        homeTeamId: Number(g.homeTeamId),
+        awayTeamId: Number(g.awayTeamId),
+      }));
+
+    const t0 = performance.now();
+    const liveReport = computeMagicNumbersReport({
+      season: 2026,
+      standings: lvbp20261207Standings,
+      playedGames: [],
+      scheduledGames: calendarGames,
+      todayDate: "2026-12-07",
+      nSimulations: 2000,
+    });
+    const runtimeMs = performance.now() - t0;
+
+    assert.ok(runtimeMs < 250, `Expected computeMagicNumbersReport < 250ms, got ${runtimeMs.toFixed(1)}ms`);
+
+    const car = liveReport.byTeamId[695];
+    assert.equal(car.milestones.firstPlace.scheduleWinsToClinch, 14);
+    assert.equal(car.milestones.top4.scheduleWinsToClinch, 9);
+    assert.equal(car.milestones.top4.scheduleSavings, 2);
+    assert.equal(car.milestones.top5.scheduleWinsToClinch, 7);
+    assert.equal(car.milestones.top5.scheduleSavings, 4);
+    assert.equal(car.milestones.top6.scheduleWinsToClinch, 5);
+
+    const ara = liveReport.byTeamId[699];
+    assert.equal(ara.milestones.firstPlace.scheduleWinsToClinch, 15);
+    assert.equal(ara.milestones.firstPlace.selfControlled, true);
+
+    const lag = liveReport.byTeamId[698];
+    assert.equal(lag.milestones.top4.scheduleWinsToClinch, 13);
+    assert.equal(lag.milestones.top4.selfControlled, true);
+
+    const mag = liveReport.byTeamId[696];
+    assert.equal(mag.milestones.top4.scheduleWinsToClinch, 13);
+    assert.equal(mag.milestones.top4.selfControlled, true);
+
+    // Escenarios de cierre, duelos directos y choques entre rivales
+    assert.ok(car.finishScenarios.length > 0, "CAR debe tener finishScenarios");
+    const liveReportRepeat = computeMagicNumbersReport({
+      season: 2026,
+      standings: lvbp20261207Standings,
+      playedGames: [],
+      scheduledGames: calendarGames,
+      todayDate: "2026-12-07",
+      nSimulations: 2000,
+    });
+    assert.deepEqual(liveReportRepeat.byTeamId[695].finishScenarios, car.finishScenarios);
+    assert.deepEqual(liveReportRepeat, liveReport);
+
+    const carVsMagDirect = car.directMatchups.filter((d) => d.opponentAbbr === "MAG");
+    assert.equal(carVsMagDirect.length, 2);
+    assert.ok(car.rivalClashes.totalMutualGames > 0);
+    assert.ok(car.rivalClashes.upcomingClashes.length > 0);
+
+    // Caso schedule-clinched: M# clásico = 1, pero los rivales top 4 juegan entre sí
+    const schedClinchedStandings: TeamStanding[] = [
+      makeStanding(695, "Leones del Caracas", "CAR", 38, 16, 40),       // max=40, M4 clásico = 38+1-38 = 1
+      makeStanding(699, "Tigres de Aragua", "ARA", 36, 18, 25),         // max=38
+      makeStanding(693, "Cardenales de Lara", "LAR", 36, 18, 20),       // max=38
+      makeStanding(698, "Tiburones de La Guaira", "LAG", 36, 18, 15),   // max=38
+      makeStanding(696, "Navegantes del Magallanes", "MAG", 36, 18, 10),// max=38
+      makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 34, -30),   // max=22
+      makeStanding(692, "Águilas del Zulia", "ZUL", 20, 34, -35),       // max=22
+      makeStanding(697, "Bravos de Margarita", "MAR", 20, 34, -45),     // max=22
+    ];
+    const schedClinchedExact: DatedScheduledGame[] = [
+      { date: "2026-12-26", homeTeamId: 695, awayTeamId: 694 }, // CAR-ORI
+      { date: "2026-12-26", homeTeamId: 699, awayTeamId: 693 }, // ARA-LAR (bloquea que ambos lleguen a 38)
+      { date: "2026-12-26", homeTeamId: 698, awayTeamId: 696 }, // LAG-MAG (bloquea que ambos lleguen a 38)
+      { date: "2026-12-26", homeTeamId: 692, awayTeamId: 697 }, // ZUL-MAR
+      { date: "2026-12-27", homeTeamId: 695, awayTeamId: 692 }, // CAR-ZUL
+      { date: "2026-12-27", homeTeamId: 699, awayTeamId: 697 }, // ARA-MAR
+      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ORI
+      { date: "2026-12-27", homeTeamId: 698, awayTeamId: 696 }, // LAG-MAG
+    ];
+    const schedClinchedReport = computeMagicNumbersReport({
+      season: 2026,
+      standings: schedClinchedStandings,
+      playedGames: [],
+      scheduledGames: schedClinchedExact,
+      todayDate: "2026-12-26",
+      nSimulations: 0,
+    });
+    const carSchedClinched = schedClinchedReport.byTeamId[695].milestones.top4;
+    assert.equal(carSchedClinched.status, "clinched");
+    assert.equal(carSchedClinched.scheduleClinched, true);
+    assert.equal(carSchedClinched.magicNumber, 0);
+    assert.equal(carSchedClinched.scheduleWinsToClinch, 0);
+
+    // Caso schedule-eliminated: E# ingenuo = 1, pero MAG vs LAG garantiza 4 equipos con >= 37W > MAR maxWins(36)
+    const schedElimStandings: TeamStanding[] = [
+      makeStanding(693, "Cardenales de Lara", "LAR", 37, 17, 45),
+      makeStanding(695, "Leones del Caracas", "CAR", 37, 17, 40),
+      makeStanding(699, "Tigres de Aragua", "ARA", 37, 17, 35),
+      makeStanding(696, "Navegantes del Magallanes", "MAG", 36, 18, 20),
+      makeStanding(698, "Tiburones de La Guaira", "LAG", 36, 18, 15),
+      makeStanding(697, "Bravos de Margarita", "MAR", 34, 20, 5), // max=36, gateRival=MAG(36) -> E4=36+1-36=1
+      makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 34, -70),
+      makeStanding(692, "Águilas del Zulia", "ZUL", 20, 34, -90),
+    ];
+    const schedElimGames: DatedScheduledGame[] = [
+      { date: "2026-12-26", homeTeamId: 693, awayTeamId: 695 }, // LAR-CAR
+      { date: "2026-12-26", homeTeamId: 699, awayTeamId: 694 }, // ARA-ORI
+      { date: "2026-12-26", homeTeamId: 696, awayTeamId: 698 }, // MAG-LAG (uno llega a 37W)
+      { date: "2026-12-26", homeTeamId: 697, awayTeamId: 692 }, // MAR-ZUL
+      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ORI
+      { date: "2026-12-27", homeTeamId: 695, awayTeamId: 692 }, // CAR-ZUL
+      { date: "2026-12-27", homeTeamId: 699, awayTeamId: 697 }, // ARA-MAR
+      { date: "2026-12-27", homeTeamId: 696, awayTeamId: 698 }, // MAG-LAG
+    ];
+    const schedElimReport = computeMagicNumbersReport({
+      season: 2026,
+      standings: schedElimStandings,
+      playedGames: [],
+      scheduledGames: schedElimGames,
+      todayDate: "2026-12-26",
+      nSimulations: 0,
+    });
+    const marSchedElim = schedElimReport.byTeamId[697].milestones.top4;
+    assert.equal(marSchedElim.status, "eliminated");
+    assert.equal(marSchedElim.scheduleEliminated, true);
+    assert.equal(marSchedElim.magicNumber, null);
+    assert.equal(marSchedElim.eliminationNumber, 0);
+
+    console.log(`Suite 8 runtimeMs=${runtimeMs.toFixed(1)}ms`);
+  }
+
+  console.log("ALL MAGIC NUMBERS TESTS PASSED (8 suites)");
 }
 
 runTests();

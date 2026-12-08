@@ -27,6 +27,54 @@ export interface H2HRecord {
   ownsTiebreaker: boolean;
 }
 
+export interface FinishRecordScenario {
+  label: string; // e.g. "11-4 o mejor", "9-6", "8-7", "7-8", "6-9 o peor"
+  minWins: number;
+  maxWins: number;
+  projectedFinalRecord: string; // e.g. "34-22" or "36-20+"
+  firstPlaceProb: number; // 0.0 - 1.0
+  top4Prob: number;
+  top5Prob: number;
+  top6Prob: number;
+  guaranteedFirst: boolean;
+  guaranteedTop4: boolean;
+  guaranteedTop6: boolean;
+}
+
+export interface DirectMatchupGame {
+  date: string; // YYYY-MM-DD (VET)
+  dateLabel: string; // e.g. "12 Dic"
+  opponentId: number;
+  opponentName: string;
+  opponentAbbr: string;
+  opponentLogoUrl: string;
+  opponentRecord: string; // e.g. "21-21"
+  isHome: boolean;
+  h2hSummary: string; // e.g. "3-3"
+  impactMilestones: MilestoneKey[]; // e.g. ["top4", "top5"]
+  swingNote: string; // e.g. "Triunfo recorta -2 al M# vs MAG"
+}
+
+export interface RivalClashGame {
+  date: string; // YYYY-MM-DD (VET)
+  dateLabel: string; // e.g. "8 Dic"
+  homeTeamId: number;
+  homeAbbr: string;
+  homeRecord: string;
+  awayTeamId: number;
+  awayAbbr: string;
+  awayRecord: string;
+  preferredLoserAbbr: string;
+  preferredWinnerAbbr: string;
+  benefitNote: string; // e.g. "Conviene derrota de MAG (ayuda en Top 4)"
+}
+
+export interface RivalClashesSummary {
+  contenderAbbrs: string[];
+  totalMutualGames: number;
+  upcomingClashes: RivalClashGame[]; // up to 8 next chronological rival clashes
+}
+
 export interface MilestoneMagicInfo {
   key: MilestoneKey;
   label: string; // "1° Lugar" | "Top 4 Directo" | "Top 5 Localía Comodín" | "Top 6 Postemporada"
@@ -36,6 +84,10 @@ export interface MilestoneMagicInfo {
   magicNumber: number | null; // null when eliminated; 0 when clinched; >= 1 when alive
   eliminationNumber: number | null; // null when clinched; 0 when eliminated; >= 1 when alive
   h2hAdjustedMagicNumber: number | null; // magicNumber - 1 when ownsTiebreaker && alive, else null
+  scheduleWinsToClinch: number | null;
+  scheduleSavings: number;
+  scheduleClinched: boolean;
+  scheduleEliminated: boolean;
   keyRival: {
     teamId: number;
     teamName: string;
@@ -92,6 +144,9 @@ export interface TeamMagicNumbers {
   worstPossibleRank: number;
   milestones: Record<MilestoneKey, MilestoneMagicInfo>;
   compactTop4: CompactMagicBadge;
+  finishScenarios: FinishRecordScenario[];
+  directMatchups: DirectMatchupGame[];
+  rivalClashes: RivalClashesSummary;
 }
 
 export interface MagicNumbersReport {

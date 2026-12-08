@@ -18,6 +18,9 @@ import {
   Flag,
   ShieldCheck,
   Info,
+  Swords,
+  GitCompareArrows,
+  TrendingUp,
 } from "lucide-react";
 
 interface MagicNumbersCardProps {
@@ -30,6 +33,13 @@ const MILESTONE_ORDER: MilestoneKey[] = [
   "top5",
   "top6",
 ];
+
+const MILESTONE_TAG_LABELS: Record<MilestoneKey, string> = {
+  firstPlace: "1°",
+  top4: "Top 4",
+  top5: "Top 5",
+  top6: "Top 6",
+};
 
 function getCompactCellClass(
   info: MilestoneMagicInfo,
@@ -75,6 +85,26 @@ function formatProbableDateDisplay(
   return { text: "Improbable", muted: true, isImprobable: true };
 }
 
+function formatScenarioProb(prob: number, guaranteed: boolean): {
+  text: string;
+  tone: "guaranteed" | "high" | "mid" | "zero";
+} {
+  if (guaranteed) {
+    return { text: "✓ 100%", tone: "guaranteed" };
+  }
+  const rounded = Math.round(prob * 100);
+  if (prob <= 0) {
+    return { text: "0%", tone: "zero" };
+  }
+  if (rounded === 0) {
+    return { text: "<1%", tone: "mid" };
+  }
+  if (rounded >= 75) {
+    return { text: `${rounded}%`, tone: "high" };
+  }
+  return { text: `${rounded}%`, tone: "mid" };
+}
+
 function formatTodayDateLabel(asOfDate: string): string {
   const parts = asOfDate.split("-");
   if (parts.length !== 3) return asOfDate;
@@ -102,6 +132,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
   const defaultTeamId =
     report.byTeamId[695]?.teamId ?? report.teams[0]?.teamId ?? 695;
   const [selectedTeamId, setSelectedTeamId] = useState<number>(defaultTeamId);
+  const [showAllMatchups, setShowAllMatchups] = useState<boolean>(false);
 
   if (!report.teams || report.teams.length === 0) {
     return (
@@ -116,7 +147,15 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
     report.teams.find((t) => t.teamId === selectedTeamId) ??
     report.teams[0];
 
+  const handleSelectTeam = (teamId: number) => {
+    setSelectedTeamId(teamId);
+    setShowAllMatchups(false);
+  };
+
   const todayLabel = formatTodayDateLabel(report.asOfDate);
+  const visibleMatchups = showAllMatchups
+    ? selectedTeam.directMatchups
+    : selectedTeam.directMatchups.slice(0, 6);
 
   return (
     <div className="space-y-6">
@@ -230,7 +269,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => setSelectedTeamId(team.teamId)}
+                onClick={() => handleSelectTeam(team.teamId)}
                 className={cn(
                   "flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 border",
                   isSelected
@@ -383,47 +422,75 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   </span>
                 </div>
 
-                {/* Número Mágico y Eliminación */}
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <div className="flex items-baseline gap-2.5">
-                    {isClinched ? (
-                      <span className="text-2xl font-bold font-mono text-emerald-400">
-                        ✓ Asegurado
-                      </span>
-                    ) : isEliminated ? (
-                      <span className="text-2xl font-bold font-mono text-rose-400">
-                        ✗ Eliminado
-                      </span>
-                    ) : (
-                      <>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-[11px] font-mono uppercase text-slate-400">
-                            M#
+                {/* Número Mágico, Requisito por Calendario y Eliminación */}
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      {isClinched ? (
+                        <div>
+                          <span className="text-2xl font-bold font-mono text-emerald-400">
+                            ✓ Asegurado
                           </span>
-                          <span className="text-3xl font-bold font-mono tabular-nums text-[#FDB827]">
-                            {info.magicNumber}
-                          </span>
-                        </div>
-                        {info.h2hAdjustedMagicNumber !== null &&
-                          info.h2h?.ownsTiebreaker && (
-                            <span
-                              title={`Con la serie particular asegurada, ${info.h2hAdjustedMagicNumber} combinaciones bastan`}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/40 text-[10px] font-mono font-bold text-emerald-400"
-                            >
-                              <ShieldCheck className="w-3 h-3" />
-                              <span>-1 en empate directo</span>
+                          {info.scheduleClinched && (
+                            <span className="block text-[11px] font-mono text-emerald-300/90 mt-0.5">
+                              Asegurado por calendario
                             </span>
                           )}
-                      </>
+                        </div>
+                      ) : isEliminated ? (
+                        <span className="text-2xl font-bold font-mono text-rose-400">
+                          ✗ Eliminado
+                        </span>
+                      ) : (
+                        <>
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-[11px] font-mono uppercase text-slate-400">
+                              M#
+                            </span>
+                            <span className="text-3xl font-bold font-mono tabular-nums text-[#FDB827]">
+                              {info.magicNumber}
+                            </span>
+                          </div>
+                          {info.h2hAdjustedMagicNumber !== null &&
+                            info.h2h?.ownsTiebreaker && (
+                              <span
+                                title={`Con la serie particular asegurada, ${info.h2hAdjustedMagicNumber} combinaciones bastan`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/40 text-[10px] font-mono font-bold text-emerald-400"
+                              >
+                                <ShieldCheck className="w-3 h-3" />
+                                <span>-1 en empate directo</span>
+                              </span>
+                            )}
+                        </>
+                      )}
+                    </div>
+
+                    {isAlive && info.eliminationNumber !== null && (
+                      <div className="text-xs font-mono tabular-nums text-slate-300">
+                        <span className="text-slate-400">E#: </span>
+                        <span className="font-bold text-amber-400">
+                          {info.eliminationNumber}
+                        </span>
+                      </div>
                     )}
                   </div>
 
-                  {isAlive && info.eliminationNumber !== null && (
-                    <div className="text-xs font-mono tabular-nums text-slate-300">
-                      <span className="text-slate-400">E#: </span>
-                      <span className="font-bold text-amber-400">
-                        {info.eliminationNumber}
+                  {/* Métrica exacta por calendario restante */}
+                  {isAlive && info.scheduleWinsToClinch !== null && (
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#131E3D] border border-[#1E2B4D] text-slate-100 font-semibold">
+                        <span>{info.scheduleWinsToClinch}G por calendario</span>
                       </span>
+                      {info.scheduleSavings > 0 && (
+                        <span
+                          title={`Los duelos directos y choques entre rivales reducen en ${info.scheduleSavings} el M# clásico (${info.magicNumber})`}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-700/40 text-sky-300 font-semibold"
+                        >
+                          <span>
+                            -{info.scheduleSavings} por choques entre rivales
+                          </span>
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -516,6 +583,330 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         })}
       </section>
 
+      {/* NUEVA SECCIÓN 1: Escenarios de Cierre — Posibles Resultados de Rivales */}
+      {!report.isSeasonCompleted && selectedTeam.finishScenarios.length > 0 && (
+        <section
+          aria-label="Escenarios de cierre"
+          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-lg"
+        >
+          <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center space-x-2">
+              <TrendingUp className="w-4 h-4 text-[#FDB827] shrink-0" />
+              <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
+                Escenarios de Cierre — Posibles Resultados de Rivales
+              </h3>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-slate-400">
+              {selectedTeam.teamName} · {selectedTeam.gamesRemaining} juegos
+              restantes
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[500px]">
+              <thead>
+                <tr className="bg-[#070B19]/70 text-slate-400 font-mono border-b border-[#1E2B4D] text-[11px]">
+                  <th className="py-2.5 px-3 sm:px-4 font-semibold">CIERRE</th>
+                  <th className="py-2.5 px-2.5 sm:px-3 font-semibold text-center">
+                    RÉCORD FINAL
+                  </th>
+                  <th className="py-2.5 px-2.5 sm:px-3 font-semibold text-center">
+                    1° LUGAR
+                  </th>
+                  <th className="py-2.5 px-2.5 sm:px-3 font-semibold text-center text-[#FDB827]">
+                    TOP 4 DIRECTO
+                  </th>
+                  <th className="py-2.5 px-3 sm:px-4 font-semibold text-center">
+                    TOP 6+
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1E2B4D]/50 font-mono tabular-nums">
+                {selectedTeam.finishScenarios.map((sc) => {
+                  const first = formatScenarioProb(
+                    sc.firstPlaceProb,
+                    sc.guaranteedFirst
+                  );
+                  const top4 = formatScenarioProb(
+                    sc.top4Prob,
+                    sc.guaranteedTop4
+                  );
+                  const top6 = formatScenarioProb(
+                    sc.top6Prob,
+                    sc.guaranteedTop6
+                  );
+
+                  return (
+                    <tr
+                      key={sc.label}
+                      className="hover:bg-[#131E3D]/40 transition-colors"
+                    >
+                      <td className="py-2.5 px-3 sm:px-4 font-semibold text-slate-100">
+                        {sc.label}
+                      </td>
+                      <td className="py-2.5 px-2.5 sm:px-3 text-center text-slate-300">
+                        {sc.projectedFinalRecord}
+                      </td>
+                      <td className="py-2.5 px-2.5 sm:px-3 text-center">
+                        <span
+                          className={cn(
+                            "inline-block px-2 py-0.5 rounded text-[11px] font-semibold",
+                            first.tone === "guaranteed"
+                              ? "bg-emerald-950/75 text-emerald-400 border border-emerald-700/40 font-bold"
+                              : first.tone === "high"
+                              ? "text-[#FDB827] font-bold"
+                              : first.tone === "zero"
+                              ? "text-slate-500"
+                              : "text-slate-300"
+                          )}
+                        >
+                          {first.text}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-2.5 sm:px-3 text-center">
+                        <span
+                          className={cn(
+                            "inline-block px-2 py-0.5 rounded text-[11px] font-semibold",
+                            top4.tone === "guaranteed"
+                              ? "bg-emerald-950/75 text-emerald-400 border border-emerald-700/40 font-bold"
+                              : top4.tone === "high"
+                              ? "text-[#FDB827] font-bold"
+                              : top4.tone === "zero"
+                              ? "text-slate-500"
+                              : "text-slate-200"
+                          )}
+                        >
+                          {top4.text}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 sm:px-4 text-center">
+                        <span
+                          className={cn(
+                            "inline-block px-2 py-0.5 rounded text-[11px] font-semibold",
+                            top6.tone === "guaranteed"
+                              ? "bg-emerald-950/75 text-emerald-400 border border-emerald-700/40 font-bold"
+                              : top6.tone === "high"
+                              ? "text-emerald-300 font-bold"
+                              : top6.tone === "zero"
+                              ? "text-slate-500"
+                              : "text-slate-200"
+                          )}
+                        >
+                          {top6.text}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="px-3.5 sm:px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1E2B4D] text-[11px] text-slate-400">
+            Los porcentajes ya incluyen el efecto de todos los duelos directos y
+            choques entre rivales en el calendario restante.
+          </div>
+        </section>
+      )}
+
+      {/* NUEVA SECCIÓN 2: Duelos Directos y Choques Entre Rivales */}
+      {!report.isSeasonCompleted &&
+        (selectedTeam.directMatchups.length > 0 ||
+          selectedTeam.rivalClashes.upcomingClashes.length > 0) && (
+          <section
+            aria-label="Duelos directos y choques entre rivales"
+            className="space-y-3"
+          >
+            <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider px-0.5">
+              Duelos Directos y Choques Entre Rivales
+            </h3>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Panel Izquierdo — Duelos Directos del Equipo Seleccionado */}
+              <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden flex flex-col">
+                <div className="p-3.5 sm:px-4 border-b border-[#1E2B4D] flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <Swords className="w-4 h-4 text-[#FDB827] shrink-0" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-100 truncate">
+                      Duelos Directos de {selectedTeam.teamAbbr} (Impacto -2 en
+                      M#)
+                    </h4>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-[#131E3D] border border-[#1E2B4D] text-[10px] font-mono tabular-nums font-bold text-[#FDB827] shrink-0">
+                    {selectedTeam.directMatchups.length}{" "}
+                    {selectedTeam.directMatchups.length === 1
+                      ? "duelo"
+                      : "duelos"}
+                  </span>
+                </div>
+
+                {selectedTeam.directMatchups.length === 0 ? (
+                  <div className="p-5 text-xs text-slate-400">
+                    Sin duelos directos pendientes ante contendientes en este
+                    tramo.
+                  </div>
+                ) : (
+                  <>
+                    <div className="divide-y divide-[#1E2B4D]/60 flex-1">
+                      {visibleMatchups.map((g, idx) => (
+                        <div
+                          key={`${g.date}-${g.opponentId}-${idx}`}
+                          className="p-3 sm:px-4 flex flex-col gap-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center space-x-2.5 min-w-0">
+                              <span className="text-[11px] font-mono tabular-nums text-slate-400 w-12 shrink-0">
+                                {g.dateLabel}
+                              </span>
+                              <span className="text-[10px] font-mono uppercase text-slate-400 shrink-0">
+                                {g.isHome ? "vs" : "@"}
+                              </span>
+                              <div className="w-5 h-5 relative shrink-0">
+                                <Image
+                                  src={g.opponentLogoUrl}
+                                  alt={g.opponentName}
+                                  width={20}
+                                  height={20}
+                                  className="object-contain"
+                                />
+                              </div>
+                              <span className="text-xs font-bold text-slate-100 truncate">
+                                {g.opponentAbbr}{" "}
+                                <span className="font-mono tabular-nums font-normal text-slate-400">
+                                  ({g.opponentRecord})
+                                </span>
+                              </span>
+                            </div>
+
+                            <span className="text-[11px] font-mono tabular-nums text-slate-300 shrink-0">
+                              H2H {g.h2hSummary}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pl-14">
+                            <span className="text-[11px] text-sky-300">
+                              {g.swingNote}
+                            </span>
+                            {g.impactMilestones.length > 0 && (
+                              <div className="flex items-center gap-1">
+                                {g.impactMilestones.map((mk) => (
+                                  <span
+                                    key={mk}
+                                    className="px-1.5 py-0.2 rounded bg-[#131E3D] border border-[#1E2B4D] text-[10px] font-mono text-slate-300"
+                                  >
+                                    {MILESTONE_TAG_LABELS[mk]}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {selectedTeam.directMatchups.length > 6 && (
+                      <div className="p-2.5 border-t border-[#1E2B4D] bg-[#070B19]/50 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setShowAllMatchups((prev) => !prev)}
+                          className="text-[11px] font-mono font-semibold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors"
+                        >
+                          {showAllMatchups
+                            ? "Ver menos"
+                            : `Ver todos (${selectedTeam.directMatchups.length})`}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {/* Panel Derecho — Choques Clave Entre Rivales */}
+              <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden flex flex-col">
+                <div className="p-3.5 sm:px-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <GitCompareArrows className="w-4 h-4 text-sky-400 shrink-0" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-100 truncate">
+                      Choques Clave Entre Rivales (Derrotas Garantizadas)
+                    </h4>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                    {selectedTeam.rivalClashes.totalMutualGames} choques
+                    directos
+                  </span>
+                </div>
+
+                {selectedTeam.rivalClashes.contenderAbbrs.length > 0 && (
+                  <div className="px-3.5 sm:px-4 py-2 bg-[#070B19]/60 border-b border-[#1E2B4D] text-[11px] font-mono text-slate-400">
+                    Contendientes monitoreados:{" "}
+                    <span className="text-slate-200 font-semibold">
+                      {selectedTeam.rivalClashes.contenderAbbrs.join(", ")}
+                    </span>
+                  </div>
+                )}
+
+                {selectedTeam.rivalClashes.upcomingClashes.length === 0 ? (
+                  <div className="p-5 text-xs text-slate-400">
+                    Sin choques directos pendientes entre rivales clave.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#1E2B4D]/60 flex-1">
+                    {selectedTeam.rivalClashes.upcomingClashes.map(
+                      (clash, idx) => (
+                        <div
+                          key={`${clash.date}-${clash.awayTeamId}-${clash.homeTeamId}-${idx}`}
+                          className="p-3 sm:px-4 flex flex-col gap-1"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center space-x-2.5 min-w-0">
+                              <span className="text-[11px] font-mono tabular-nums text-slate-400 w-12 shrink-0">
+                                {clash.dateLabel}
+                              </span>
+                              <span className="font-mono tabular-nums font-bold text-slate-100 truncate">
+                                <span
+                                  className={
+                                    clash.preferredLoserAbbr === clash.awayAbbr
+                                      ? "text-amber-300"
+                                      : "text-slate-100"
+                                  }
+                                >
+                                  {clash.awayAbbr}
+                                </span>{" "}
+                                <span className="text-[10px] font-normal text-slate-400">
+                                  ({clash.awayRecord})
+                                </span>{" "}
+                                <span className="text-slate-500 font-normal">
+                                  @
+                                </span>{" "}
+                                <span
+                                  className={
+                                    clash.preferredLoserAbbr === clash.homeAbbr
+                                      ? "text-amber-300"
+                                      : "text-slate-100"
+                                  }
+                                >
+                                  {clash.homeAbbr}
+                                </span>{" "}
+                                <span className="text-[10px] font-normal text-slate-400">
+                                  ({clash.homeRecord})
+                                </span>
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="pl-14 text-[11px] text-emerald-300/90">
+                            {clash.benefitNote}
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
       {/* Tabla Comparativa de las 8 Franquicias */}
       <section className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-xl">
         <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -563,7 +954,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 return (
                   <tr
                     key={team.teamId}
-                    onClick={() => setSelectedTeamId(team.teamId)}
+                    onClick={() => handleSelectTeam(team.teamId)}
                     className={cn(
                       "cursor-pointer transition-colors",
                       isSelected
@@ -619,20 +1010,41 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </td>
                     {MILESTONE_ORDER.map((mKey) => {
                       const m = team.milestones[mKey];
+                      const showScheduleSub =
+                        m.status === "alive" &&
+                        m.scheduleWinsToClinch !== null &&
+                        m.scheduleSavings > 0;
+                      const cellTooltipParts: string[] = [];
+                      if (showScheduleSub) {
+                        cellTooltipParts.push(
+                          `${m.scheduleWinsToClinch}G por calendario (-${m.scheduleSavings} vs M# clásico ${m.magicNumber})`
+                        );
+                      }
+                      if (m.h2hAdjustedMagicNumber !== null) {
+                        cellTooltipParts.push(
+                          `Con desempate H2H: ${m.h2hAdjustedMagicNumber}`
+                        );
+                      }
+
                       return (
                         <td
                           key={mKey}
                           className={cn(
-                            "py-3 px-2.5 text-center",
+                            "py-2.5 px-2.5 text-center",
                             getCompactCellClass(m, isCaracas)
                           )}
                           title={
-                            m.h2hAdjustedMagicNumber !== null
-                              ? `Con desempate H2H: ${m.h2hAdjustedMagicNumber}`
+                            cellTooltipParts.length > 0
+                              ? cellTooltipParts.join(" · ")
                               : undefined
                           }
                         >
-                          {formatMilestoneCell(m)}
+                          <span>{formatMilestoneCell(m)}</span>
+                          {showScheduleSub && (
+                            <span className="block text-[10px] font-normal text-sky-400 leading-tight">
+                              {m.scheduleWinsToClinch}G
+                            </span>
+                          )}
                         </td>
                       );
                     })}
@@ -676,7 +1088,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               <button
                 key={team.teamId}
                 type="button"
-                onClick={() => setSelectedTeamId(team.teamId)}
+                onClick={() => handleSelectTeam(team.teamId)}
                 className={cn(
                   "w-full text-left p-3 space-y-2 transition-colors",
                   isSelected
@@ -723,56 +1135,42 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 </div>
 
                 <div className="grid grid-cols-6 gap-1 text-center font-mono tabular-nums text-[11px] pt-1">
-                  <div>
-                    <span className="block text-[9px] text-slate-400">1°</span>
-                    <span
-                      className={getCompactCellClass(
-                        team.milestones.firstPlace,
-                        isCaracas
-                      )}
-                    >
-                      {formatMilestoneCell(team.milestones.firstPlace)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[9px] text-[#FDB827]">
-                      TOP 4
-                    </span>
-                    <span
-                      className={getCompactCellClass(
-                        team.milestones.top4,
-                        isCaracas
-                      )}
-                    >
-                      {formatMilestoneCell(team.milestones.top4)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[9px] text-slate-400">
-                      TOP 5
-                    </span>
-                    <span
-                      className={getCompactCellClass(
-                        team.milestones.top5,
-                        isCaracas
-                      )}
-                    >
-                      {formatMilestoneCell(team.milestones.top5)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[9px] text-slate-400">
-                      TOP 6
-                    </span>
-                    <span
-                      className={getCompactCellClass(
-                        team.milestones.top6,
-                        isCaracas
-                      )}
-                    >
-                      {formatMilestoneCell(team.milestones.top6)}
-                    </span>
-                  </div>
+                  {MILESTONE_ORDER.map((mKey) => {
+                    const m = team.milestones[mKey];
+                    const showScheduleSub =
+                      m.status === "alive" &&
+                      m.scheduleWinsToClinch !== null &&
+                      m.scheduleSavings > 0;
+                    const shortHeader =
+                      mKey === "firstPlace"
+                        ? "1°"
+                        : mKey === "top4"
+                        ? "TOP 4"
+                        : mKey === "top5"
+                        ? "TOP 5"
+                        : "TOP 6";
+
+                    return (
+                      <div key={mKey}>
+                        <span
+                          className={cn(
+                            "block text-[9px]",
+                            mKey === "top4" ? "text-[#FDB827]" : "text-slate-400"
+                          )}
+                        >
+                          {shortHeader}
+                        </span>
+                        <span className={getCompactCellClass(m, isCaracas)}>
+                          {formatMilestoneCell(m)}
+                        </span>
+                        {showScheduleSub && (
+                          <span className="block text-[9px] text-sky-400 leading-none mt-0.5">
+                            {m.scheduleWinsToClinch}G
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                   <div>
                     <span className="block text-[9px] text-slate-400">
                       E# 6°
@@ -813,7 +1211,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 <strong className="text-slate-200 font-mono">M#:</strong>{" "}
                 Combinación mínima de victorias propias y derrotas del rival
                 clave para asegurar el puesto (calendario regular de{" "}
-                {report.totalSeasonGames} juegos).
+                {report.totalSeasonGames} juegos). El indicador{" "}
+                <strong className="text-sky-400 font-mono">G</strong> muestra
+                las victorias propias suficientes garantizadas por los choques
+                directos entre rivales.
               </p>
               <p>
                 <strong className="text-slate-200 font-mono">E#:</strong>{" "}

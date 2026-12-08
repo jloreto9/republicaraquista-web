@@ -146,7 +146,11 @@ export default async function DashboardPage() {
                       {leonesMagic.compactTop4.kind === "clinched"
                         ? "✓ Asegurado"
                         : leonesMagic.compactTop4.kind === "magic"
-                        ? `M# ${leonesMagic.compactTop4.display}`
+                        ? leonesMagic.milestones.top4.scheduleWinsToClinch !==
+                            null &&
+                          leonesMagic.milestones.top4.scheduleSavings > 0
+                          ? `M# ${leonesMagic.compactTop4.display} (${leonesMagic.milestones.top4.scheduleWinsToClinch}G por calendario)`
+                          : `M# ${leonesMagic.compactTop4.display}`
                         : leonesMagic.compactTop4.kind === "eliminated"
                         ? "✗ Eliminado"
                         : leonesMagic.compactTop4.display === "COM"
