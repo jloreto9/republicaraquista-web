@@ -442,26 +442,64 @@ function runTests() {
     assert.ok(runtimeMs < 250, `Expected computeMagicNumbersReport < 250ms, got ${runtimeMs.toFixed(1)}ms`);
 
     const car = liveReport.byTeamId[695];
+    assert.equal(car.milestones.firstPlace.magicNumber, 14);
+    assert.equal(car.milestones.firstPlace.classicMagicNumber, 15);
     assert.equal(car.milestones.firstPlace.scheduleWinsToClinch, 14);
+    assert.equal(car.milestones.firstPlace.scheduleSavings, 1);
+
+    assert.equal(car.milestones.top4.magicNumber, 9);
+    assert.equal(car.milestones.top4.classicMagicNumber, 11);
     assert.equal(car.milestones.top4.scheduleWinsToClinch, 9);
     assert.equal(car.milestones.top4.scheduleSavings, 2);
+    assert.equal(car.compactTop4.display, "9");
+
+    assert.equal(car.milestones.top5.magicNumber, 7);
+    assert.equal(car.milestones.top5.classicMagicNumber, 11);
     assert.equal(car.milestones.top5.scheduleWinsToClinch, 7);
     assert.equal(car.milestones.top5.scheduleSavings, 4);
+
+    assert.equal(car.milestones.top6.magicNumber, 5);
+    assert.equal(car.milestones.top6.classicMagicNumber, 6);
     assert.equal(car.milestones.top6.scheduleWinsToClinch, 5);
+    assert.equal(car.milestones.top6.scheduleSavings, 1);
 
     const ara = liveReport.byTeamId[699];
+    assert.equal(ara.milestones.firstPlace.magicNumber, 15);
     assert.equal(ara.milestones.firstPlace.scheduleWinsToClinch, 15);
     assert.equal(ara.milestones.firstPlace.selfControlled, true);
 
+    const lar = liveReport.byTeamId[693];
+    assert.equal(lar.milestones.firstPlace.scheduleWinsToClinch, null);
+    assert.ok(lar.milestones.firstPlace.magicNumber! < lar.milestones.firstPlace.classicMagicNumber!);
+    assert.ok(lar.milestones.firstPlace.scheduleSavings > 0);
+
     const lag = liveReport.byTeamId[698];
+    assert.equal(lag.milestones.top4.magicNumber, 13);
     assert.equal(lag.milestones.top4.scheduleWinsToClinch, 13);
     assert.equal(lag.milestones.top4.selfControlled, true);
 
     const mag = liveReport.byTeamId[696];
+    assert.equal(mag.milestones.top4.magicNumber, 13);
     assert.equal(mag.milestones.top4.scheduleWinsToClinch, 13);
     assert.equal(mag.milestones.top4.selfControlled, true);
 
-    // Escenarios de cierre, duelos directos y choques entre rivales
+    // Per-cutoff earliestPossibleDate: CAR Top 4 y Top 5 no se retrasan por choque de AllowedAhead
+    assert.ok(car.milestones.top4.earliestPossibleDate !== null && car.milestones.top4.earliestPossibleDate <= "2026-12-14");
+    assert.ok(car.milestones.top5.earliestPossibleDate !== null && car.milestones.top5.earliestPossibleDate <= "2026-12-12");
+
+    // E# acotado por calendario (MAR/ZUL Top 6) y en fixture 2026-12-07
+    const mar = liveReport.byTeamId[697];
+    assert.ok(
+      mar.milestones.top6.eliminationNumber! <= mar.milestones.top6.classicEliminationNumber!,
+      "E# por calendario nunca debe superar al clásico"
+    );
+    const zulLive = liveReport.byTeamId[692];
+    assert.ok(
+      zulLive.milestones.top6.eliminationNumber! < zulLive.milestones.top6.classicEliminationNumber!,
+      `ZUL E6 por calendario (${zulLive.milestones.top6.eliminationNumber}) debe ser menor que clásico (${zulLive.milestones.top6.classicEliminationNumber})`
+    );
+
+    // Escenarios de cierre, duelos directos y choques entre rivales (excluyendo no contendientes como MAR de CAR)
     assert.ok(car.finishScenarios.length > 0, "CAR debe tener finishScenarios");
     const liveReportRepeat = computeMagicNumbersReport({
       season: 2026,
@@ -476,6 +514,7 @@ function runTests() {
 
     const carVsMagDirect = car.directMatchups.filter((d) => d.opponentAbbr === "MAG");
     assert.equal(carVsMagDirect.length, 2);
+    assert.ok(!car.rivalClashes.contenderAbbrs.includes("MAR"), "CAR no debe incluir 8° lugar MAR como contendiente");
     assert.ok(car.rivalClashes.totalMutualGames > 0);
     assert.ok(car.rivalClashes.upcomingClashes.length > 0);
 

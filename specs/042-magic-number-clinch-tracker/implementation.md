@@ -1,8 +1,8 @@
 # Informe de Implementación y Verificación 042: Rastreador de Números Mágicos, Eliminación y Escenarios de Clasificación LVBP
 
 **Slug:** `042-magic-number-clinch-tracker`  
-**Fecha:** 2026-12-07  
-**Estado:** Implementado y Verificado — Fase 1 y Fase 2 (Converged)
+**Fecha:** 2026-12-09  
+**Estado:** Implementado y Verificado — Fase 1, Fase 2 y Fase 3 (Converged)
 
 ---
 
@@ -61,3 +61,18 @@
   - `0` conteos de iteraciones en cadenas de UI (`3000` únicamente como argumento de código en `standings/page.tsx:53`).
   - `0` referencias o imports de Monte Carlo en `standings-table.tsx`.
   - Artesanía limpia verificada (sin eyebrow chips ni tarjetas anidadas).
+
+### Fase 3 — Unificación de `M#` y `E#` al Calendario Completo, Fechas por Hito y Acotación de Rivales (2026-12-09)
+- **Correcciones clave aplicadas:**
+  - Unificación de `magicNumber` (`computeScheduleMagicNumberFlat` + `computeScheduleWinsToClinchFlat`) y `eliminationNumber` (`computeScheduleElimNumberFlat`) directamente sobre el calendario completo cuando `hasCompleteSchedule === true`, preservando `classicMagicNumber` y `classicEliminationNumber` como referencia secundaria.
+  - Reescritura de `computeEarliestPossibleDatesForTeam` por corte (`k`) independiente con zona permitida `allowedAhead` (`top k-1` rivales), evitando que rivales clave pierdan artificialmente contra equipos fuera del corte.
+  - Ampliación de la guardia de flujo máximo dentro de `runScheduleSimulations` a `SCHEDULE_CHECK_MAGIC_GUARD = 6`.
+  - Acotación de `buildDirectMatchupsAndRivalClashes` a los contendientes reales de la carrera activa del equipo (excluyendo equipos rezagados fuera de la pelea).
+  - Actualización de `magic-numbers-card.tsx`, `standings-table.tsx` y `src/app/page.tsx` para mostrar el `M#` unificado por calendario con la etiqueta secundaria `Clásico: X (-Y por calendario)` cuando aplica.
+- **Evidencia observada tras la edición final:**
+  - **Suites TS (`npx --no-install tsx src/lib/__tests__/*.test.ts`):** `20/20` pasando (`magic-numbers.test.ts`: `Suite 8 runtimeMs=174.5ms`, `ALL MAGIC NUMBERS TESTS PASSED (8 suites)`).
+  - **Suites MJS (`node --test test/*.test.mjs`):** `4/4` pasando (`MJS_EXIT=0`).
+  - **ESLint (`npx eslint` sobre los 10 archivos de Spec 042):** `ESLINT_EXIT=0`.
+  - **Typecheck (`npx tsc --noEmit`):** `0` errores en archivos de Spec 042 (8 errores preexistentes únicamente en archivos ajenos).
+  - **Build (`npm run build`):** Next.js 16.3.6 (Turbopack) compilado en `11.1s`, `19/19` páginas estáticas en `3.1s`, `BUILD_EXIT=0`.
+  - **Verificación empírica en vivo (2026-12-09, `runtimeMs = 204.9ms` / `146.7ms`):** `CAR (26-16)`: `M1 = 13` (clásico `14`), `M4 = 8` (clásico `9`, `early4 = 14 Dic`, `prob4 = 18 Dic`), `M5 = 6` (clásico `9`), `M6 = 4` (clásico `5`), `contenders = ['ARA', 'LAR', 'LAG', 'MAG', 'ORI']`, `direct = 10`, `mutual = 19`; `ZUL E6 = 11` (clásico `12`), `MAR E6 = 9` (clásico `10`). Temporada 2025: `isSeasonCompleted = true`, `4` clasificados Top 4, `0` escenarios futuros.

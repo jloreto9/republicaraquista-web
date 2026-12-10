@@ -466,7 +466,15 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </div>
 
                     {isAlive && info.eliminationNumber !== null && (
-                      <div className="text-xs font-mono tabular-nums text-slate-300">
+                      <div
+                        className="text-xs font-mono tabular-nums text-slate-300"
+                        title={
+                          info.classicEliminationNumber !== null &&
+                          info.eliminationNumber < info.classicEliminationNumber
+                            ? `Por calendario: E#${info.eliminationNumber} (clásico: E#${info.classicEliminationNumber})`
+                            : undefined
+                        }
+                      >
                         <span className="text-slate-400">E#: </span>
                         <span className="font-bold text-amber-400">
                           {info.eliminationNumber}
@@ -475,24 +483,22 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     )}
                   </div>
 
-                  {/* Métrica exacta por calendario restante */}
-                  {isAlive && info.scheduleWinsToClinch !== null && (
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#131E3D] border border-[#1E2B4D] text-slate-100 font-semibold">
-                        <span>{info.scheduleWinsToClinch}G por calendario</span>
-                      </span>
-                      {info.scheduleSavings > 0 && (
+                  {/* Comparativa contra cálculo clásico por pares cuando el calendario recorta el M# */}
+                  {isAlive &&
+                    info.scheduleSavings > 0 &&
+                    info.classicMagicNumber !== null && (
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
                         <span
-                          title={`Los duelos directos y choques entre rivales reducen en ${info.scheduleSavings} el M# clásico (${info.magicNumber})`}
+                          title={`El cálculo clásico sin cruces es ${info.classicMagicNumber}; los duelos directos y choques entre rivales reducen en ${info.scheduleSavings} el requisito real`}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-700/40 text-sky-300 font-semibold"
                         >
                           <span>
-                            -{info.scheduleSavings} por choques entre rivales
+                            Clásico: {info.classicMagicNumber} (-
+                            {info.scheduleSavings} por calendario)
                           </span>
                         </span>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
                 </div>
 
                 {/* Rival Clave + Serie Particular H2H */}
@@ -1010,14 +1016,14 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </td>
                     {MILESTONE_ORDER.map((mKey) => {
                       const m = team.milestones[mKey];
-                      const showScheduleSub =
-                        m.status === "alive" &&
-                        m.scheduleWinsToClinch !== null &&
-                        m.scheduleSavings > 0;
                       const cellTooltipParts: string[] = [];
-                      if (showScheduleSub) {
+                      if (
+                        m.status === "alive" &&
+                        m.scheduleSavings > 0 &&
+                        m.classicMagicNumber !== null
+                      ) {
                         cellTooltipParts.push(
-                          `${m.scheduleWinsToClinch}G por calendario (-${m.scheduleSavings} vs M# clásico ${m.magicNumber})`
+                          `Clásico: ${m.classicMagicNumber} (-${m.scheduleSavings} por calendario)`
                         );
                       }
                       if (m.h2hAdjustedMagicNumber !== null) {
@@ -1030,7 +1036,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         <td
                           key={mKey}
                           className={cn(
-                            "py-2.5 px-2.5 text-center",
+                            "py-3 px-2.5 text-center",
                             getCompactCellClass(m, isCaracas)
                           )}
                           title={
@@ -1039,12 +1045,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                               : undefined
                           }
                         >
-                          <span>{formatMilestoneCell(m)}</span>
-                          {showScheduleSub && (
-                            <span className="block text-[10px] font-normal text-sky-400 leading-tight">
-                              {m.scheduleWinsToClinch}G
-                            </span>
-                          )}
+                          {formatMilestoneCell(m)}
                         </td>
                       );
                     })}
@@ -1137,10 +1138,6 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 <div className="grid grid-cols-6 gap-1 text-center font-mono tabular-nums text-[11px] pt-1">
                   {MILESTONE_ORDER.map((mKey) => {
                     const m = team.milestones[mKey];
-                    const showScheduleSub =
-                      m.status === "alive" &&
-                      m.scheduleWinsToClinch !== null &&
-                      m.scheduleSavings > 0;
                     const shortHeader =
                       mKey === "firstPlace"
                         ? "1°"
@@ -1163,11 +1160,6 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         <span className={getCompactCellClass(m, isCaracas)}>
                           {formatMilestoneCell(m)}
                         </span>
-                        {showScheduleSub && (
-                          <span className="block text-[9px] text-sky-400 leading-none mt-0.5">
-                            {m.scheduleWinsToClinch}G
-                          </span>
-                        )}
                       </div>
                     );
                   })}
@@ -1208,13 +1200,13 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             <Info className="w-3.5 h-3.5 text-[#FDB827] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p>
-                <strong className="text-slate-200 font-mono">M#:</strong>{" "}
-                Combinación mínima de victorias propias y derrotas del rival
-                clave para asegurar el puesto (calendario regular de{" "}
-                {report.totalSeasonGames} juegos). El indicador{" "}
-                <strong className="text-sky-400 font-mono">G</strong> muestra
-                las victorias propias suficientes garantizadas por los choques
-                directos entre rivales.
+                <strong className="text-slate-200 font-mono">
+                  M# (por Calendario):
+                </strong>{" "}
+                Combinación real mínima de victorias propias y derrotas ajenas
+                considerando los duelos directos y los choques pendientes entre
+                rivales (calendario regular de {report.totalSeasonGames}{" "}
+                juegos).
               </p>
               <p>
                 <strong className="text-slate-200 font-mono">E#:</strong>{" "}

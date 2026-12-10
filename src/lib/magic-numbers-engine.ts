@@ -791,6 +791,54 @@ function computeScheduleWinsToClinchFlat(
   return lo;
 }
 
+function computeScheduleMagicNumberFlat(
+  teamIdx: number,
+  cutoffRank: number,
+  currentWins: Int32Array,
+  remByTeam: Int32Array,
+  pairFlat: Int32Array,
+  n: number,
+  rawMagic: number
+): number {
+  const T_A = currentWins[teamIdx] + remByTeam[teamIdx];
+  const elig: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (i !== teamIdx && currentWins[i] + remByTeam[i] >= T_A) {
+      elig.push(i);
+    }
+  }
+  if (elig.length < cutoffRank) {
+    return Math.min(rawMagic, remByTeam[teamIdx]);
+  }
+
+  const subsets = getCombinations(elig, cutoffRank);
+  let maxGap = 0;
+  for (let sIdx = 0; sIdx < subsets.length; sIdx++) {
+    const U = subsets[sIdx];
+    if (!canSubsetBlockTeamFlat(U, cutoffRank, teamIdx, T_A, 0, n, currentWins, remByTeam, pairFlat, true)) {
+      continue;
+    }
+    let hi = T_A;
+    for (let i = 0; i < cutoffRank; i++) {
+      const pot = currentWins[U[i]] + remByTeam[U[i]];
+      if (pot > hi) hi = pot;
+    }
+    let lo = T_A;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (canSubsetBlockTeamFlat(U, cutoffRank, teamIdx, mid, 0, n, currentWins, remByTeam, pairFlat, true)) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const gap = lo + 1 - T_A;
+    if (gap > maxGap) maxGap = gap;
+  }
+
+  return maxGap > 0 ? Math.min(rawMagic, remByTeam[teamIdx] + maxGap) : rawMagic;
+}
+
 /**
  * Búsqueda binaria de las victorias mínimas propias necesarias para asegurar el top `cutoffRank`
  * considerando la estructura exacta del calendario. Retorna `null` si ni ganando todo se asegura.
@@ -1022,6 +1070,172 @@ function isScheduleEliminatedFromTopKFlat(
   return true;
 }
 
+function canKeepSubsetBelowThresholdWithALossesFlat(
+  B: number[],
+  keepCount: number,
+  T: number,
+  forcedToB: number,
+  teamIdx: number,
+  n: number,
+  currentWins: Int32Array,
+  pairFlat: Int32Array
+): boolean {
+  if (forcedToB <= 0) {
+    return canKeepSubsetBelowThresholdFlat(B, keepCount, T, n, currentWins, pairFlat);
+  }
+
+  let totalRoom = 0;
+  for (let i = 0; i < keepCount; i++) {
+    const b = B[i];
+    if (currentWins[b] > T) return false;
+    const r = T - currentWins[b];
+    ekRoom[i] = r;
+    totalRoom += r;
+  }
+
+  let mpCount = 0;
+  let mutB = 0;
+  for (let i = 0; i < keepCount; i++) {
+    const bOff = B[i] * n;
+    for (let j = i + 1; j < keepCount; j++) {
+      const cnt = pairFlat[bOff + B[j]];
+      if (cnt > 0) {
+        ekPairI[mpCount] = i;
+        ekPairJ[mpCount] = j;
+        ekPairCnt[mpCount] = cnt;
+        mpCount++;
+        mutB += cnt;
+      }
+    }
+  }
+
+  const totalNeed = mutB + forcedToB;
+  if (totalRoom < totalNeed) return false;
+  if (totalNeed === 0) return true;
+
+  const SRC = 0;
+  const SNK = 1;
+  const ALOSS = 2;
+  const bStart = 3;
+  const pairStart = bStart + keepCount;
+  const vCount = pairStart + mpCount;
+  const teamOffset = teamIdx * n;
+
+  if (vCount <= 64) {
+    ekCap.fill(0, 0, vCount * vCount);
+    ekCap[SRC * vCount + ALOSS] = forcedToB;
+    for (let i = 0; i < keepCount; i++) {
+      const directB = pairFlat[teamOffset + B[i]];
+      if (directB > 0) ekCap[ALOSS * vCount + (bStart + i)] = directB;
+      if (ekRoom[i] > 0) ekCap[(bStart + i) * vCount + SNK] = ekRoom[i];
+    }
+    for (let p = 0; p < mpCount; p++) {
+      const pNode = pairStart + p;
+      const cnt = ekPairCnt[p];
+      ekCap[SRC * vCount + pNode] = cnt;
+      ekCap[pNode * vCount + (bStart + ekPairI[p])] = cnt;
+      ekCap[pNode * vCount + (bStart + ekPairJ[p])] = cnt;
+    }
+    return edmondsKarpFlat(vCount, SRC, SNK) === totalNeed;
+  }
+
+  const cap = createZeroMatrix(vCount);
+  cap[SRC][ALOSS] = forcedToB;
+  for (let i = 0; i < keepCount; i++) {
+    const directB = pairFlat[teamOffset + B[i]];
+    if (directB > 0) cap[ALOSS][bStart + i] = directB;
+    if (ekRoom[i] > 0) cap[bStart + i][SNK] = ekRoom[i];
+  }
+  for (let p = 0; p < mpCount; p++) {
+    const pNode = pairStart + p;
+    const cnt = ekPairCnt[p];
+    cap[SRC][pNode] = cnt;
+    cap[pNode][bStart + ekPairI[p]] = cnt;
+    cap[pNode][bStart + ekPairJ[p]] = cnt;
+  }
+  return edmondsKarpMaxFlow(cap, SRC, SNK) === totalNeed;
+}
+
+function canSurviveWithLossesFlat(
+  teamIdx: number,
+  cutoffRank: number,
+  lA: number,
+  currentWins: Int32Array,
+  remByTeam: Int32Array,
+  pairFlat: Int32Array,
+  n: number
+): boolean {
+  const keepCount = n - cutoffRank;
+  if (keepCount <= 0) return true;
+
+  const T = currentWins[teamIdx] + Math.max(0, remByTeam[teamIdx] - lA);
+  const teamOffset = teamIdx * n;
+  let totalDirectA = 0;
+  const elig: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (i === teamIdx) continue;
+    totalDirectA += pairFlat[teamOffset + i];
+    if (currentWins[i] <= T) elig.push(i);
+  }
+  if (elig.length < keepCount) return false;
+
+  const subsets = getCombinations(elig, keepCount);
+  for (let sIdx = 0; sIdx < subsets.length; sIdx++) {
+    const B = subsets[sIdx];
+    let directInB = 0;
+    for (let i = 0; i < keepCount; i++) {
+      directInB += pairFlat[teamOffset + B[i]];
+    }
+    const directNotB = totalDirectA - directInB;
+    const forcedToB = Math.max(0, lA - directNotB);
+    if (
+      canKeepSubsetBelowThresholdWithALossesFlat(
+        B,
+        keepCount,
+        T,
+        forcedToB,
+        teamIdx,
+        n,
+        currentWins,
+        pairFlat
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function computeScheduleElimNumberFlat(
+  teamIdx: number,
+  cutoffRank: number,
+  currentWins: Int32Array,
+  remByTeam: Int32Array,
+  pairFlat: Int32Array,
+  n: number,
+  rawElim: number
+): number {
+  const maxRem = remByTeam[teamIdx];
+  if (isScheduleEliminatedFromTopKFlat(teamIdx, cutoffRank, currentWins, remByTeam, pairFlat, n)) {
+    return 0;
+  }
+  if (maxRem <= 0 || canSurviveWithLossesFlat(teamIdx, cutoffRank, maxRem, currentWins, remByTeam, pairFlat, n)) {
+    return rawElim;
+  }
+
+  let lo = 1;
+  let hi = maxRem;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (!canSurviveWithLossesFlat(teamIdx, cutoffRank, mid, currentWins, remByTeam, pairFlat, n)) {
+      hi = mid;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return Math.min(rawElim, lo);
+}
+
 /**
  * Determina mediante flujo máximo si es matemáticamente imposible que `teamIdx`
  * termine en el Top `cutoffRank` aun ganando todos sus juegos restantes.
@@ -1174,6 +1388,7 @@ function buildMinPathText(
   meta: MilestoneMeta,
   status: MilestoneStatus,
   magicNumber: number | null,
+  classicMagicNumber: number | null,
   h2hAdjustedMagicNumber: number | null,
   keyRivalAbbr: string | null,
   gamesRemaining: number,
@@ -1191,10 +1406,10 @@ function buildMinPathText(
   if (status === "eliminated" || magicNumber === null) {
     return `Sin opción matemática para ${meta.shortLabel}`;
   }
-  if (scheduleWinsToClinch !== null && scheduleSavings > 0) {
+  if (scheduleWinsToClinch !== null && scheduleSavings > 0 && classicMagicNumber !== null) {
     const winPhrase =
       scheduleWinsToClinch === 1 ? "1 victoria propia asegura" : `${scheduleWinsToClinch} victorias propias aseguran`;
-    return `Controla su destino: ${winPhrase} ${meta.shortLabel} (los duelos directos y choques entre rivales recortan ${scheduleSavings} del M# clásico ${magicNumber}).`;
+    return `Controla su destino: ${winPhrase} ${meta.shortLabel} (clásico: ${classicMagicNumber}, -${scheduleSavings} por duelos directos y choques entre rivales).`;
   }
   if (selfControlled) {
     const targetWins = scheduleWinsToClinch ?? magicNumber;
@@ -1210,10 +1425,14 @@ function buildMinPathText(
   }
   const neededRivalLosses = Math.max(1, magicNumber - gamesRemaining);
   const lossLabel = neededRivalLosses === 1 ? "derrota de rivales" : "derrotas de rivales";
+  const savingsSuffix =
+    scheduleSavings > 0 && classicMagicNumber !== null
+      ? ` (clásico: ${classicMagicNumber}, -${scheduleSavings} por duelos directos y choques entre rivales)`
+      : "";
   if (gamesRemaining <= 0) {
-    return `No le restan juegos; requiere ${neededRivalLosses} ${lossLabel}`;
+    return `No le restan juegos; requiere ${neededRivalLosses} ${lossLabel}${savingsSuffix}`;
   }
-  return `Requiere ganar sus ${gamesRemaining} juegos y ${neededRivalLosses} ${lossLabel}`;
+  return `Requiere ganar sus ${gamesRemaining} juegos y ${neededRivalLosses} ${lossLabel}${savingsSuffix}`;
 }
 
 function buildCompactTop4Badge(
@@ -1231,8 +1450,8 @@ function buildCompactTop4Badge(
   }
   if (top4.status === "alive" && top4.magicNumber !== null) {
     const schedSuffix =
-      top4.scheduleWinsToClinch !== null && top4.scheduleSavings > 0
-        ? ` (${top4.scheduleWinsToClinch}G por calendario)`
+      top4.scheduleSavings > 0 && top4.classicMagicNumber !== null
+        ? ` por calendario (clásico: ${top4.classicMagicNumber}, -${top4.scheduleSavings} por choques entre rivales)`
         : "";
     return {
       display: String(top4.magicNumber),
@@ -1255,10 +1474,14 @@ function buildCompactTop4Badge(
     };
   }
   const eNum = top6.eliminationNumber ?? 0;
+  const elimClassicSuffix =
+    top6.classicEliminationNumber !== null && eNum < top6.classicEliminationNumber
+      ? ` por calendario (clásico: ${top6.classicEliminationNumber})`
+      : "";
   return {
     display: `E${eNum}`,
     kind: "elimination",
-    tooltip: `Sin opción al Top 4 directo; número de eliminación ${eNum} para el Top 6`,
+    tooltip: `Sin opción al Top 4 directo; número de eliminación ${eNum}${elimClassicSuffix} para el Top 6`,
   };
 }
 
@@ -1309,11 +1532,7 @@ function computeEarliestPossibleDatesForTeam(
   hasCompleteSchedule: boolean
 ): (string | null)[] {
   const results: (string | null)[] = new Array(aliveCutoffs.length).fill(null);
-  let remainingToFind = 0;
-  for (let m = 0; m < aliveCutoffs.length; m++) {
-    if (aliveCutoffs[m] !== null) remainingToFind++;
-  }
-  if (remainingToFind === 0 || daySchedules.length === 0) return results;
+  if (daySchedules.length === 0) return results;
 
   const n = teams.length;
   const simWins = new Int32Array(n);
@@ -1321,45 +1540,84 @@ function computeEarliestPossibleDatesForTeam(
   const simRem = new Int32Array(baseRem);
   const simPairFlat = new Int32Array(basePairFlat);
 
-  for (let i = 0; i < n; i++) {
-    simWins[i] = teams[i].wins;
-    simLosses[i] = teams[i].losses;
-  }
+  for (let m = 0; m < aliveCutoffs.length; m++) {
+    const cutoff = aliveCutoffs[m];
+    if (cutoff === null) continue;
 
-  for (const day of daySchedules) {
-    for (const g of day.games) {
-      const hIdx = teamIndexById.get(g.homeTeamId);
-      const aIdx = teamIndexById.get(g.awayTeamId);
-      if (hIdx === undefined || aIdx === undefined) continue;
+    for (let i = 0; i < n; i++) {
+      simWins[i] = teams[i].wins;
+      simLosses[i] = teams[i].losses;
+    }
+    simRem.set(baseRem);
+    simPairFlat.set(basePairFlat);
 
-      if (simRem[hIdx] > 0) simRem[hIdx]--;
-      if (simRem[aIdx] > 0) simRem[aIdx]--;
-      const haIdx = hIdx * n + aIdx;
-      const ahIdx = aIdx * n + hIdx;
-      if (simPairFlat[haIdx] > 0) simPairFlat[haIdx]--;
-      if (simPairFlat[ahIdx] > 0) simPairFlat[ahIdx]--;
-
-      if (hIdx === teamIdx) {
-        simWins[hIdx]++;
-        simLosses[aIdx]++;
-      } else if (aIdx === teamIdx) {
-        simWins[aIdx]++;
-        simLosses[hIdx]++;
-      } else {
-        const cmp = compareMagicRivalIdx(hIdx, aIdx, simWins, simLosses, teams);
-        if (cmp <= 0) {
-          simLosses[hIdx]++;
-          simWins[aIdx]++;
-        } else {
-          simLosses[aIdx]++;
-          simWins[hIdx]++;
-        }
-      }
+    const allowedAhead = new Set<number>();
+    const rivalOrder: number[] = [];
+    for (let i = 0; i < n; i++) {
+      if (i !== teamIdx) rivalOrder.push(i);
     }
 
-    for (let m = 0; m < aliveCutoffs.length; m++) {
-      const cutoff = aliveCutoffs[m];
-      if (cutoff === null || results[m] !== null) continue;
+    for (const day of daySchedules) {
+      allowedAhead.clear();
+      if (cutoff > 1) {
+        rivalOrder.sort((a, b) => compareMagicRivalIdx(a, b, simWins, simLosses, teams));
+        for (let r = 0; r < cutoff - 1 && r < rivalOrder.length; r++) {
+          allowedAhead.add(rivalOrder[r]);
+        }
+      }
+
+      for (const g of day.games) {
+        const hIdx = teamIndexById.get(g.homeTeamId);
+        const aIdx = teamIndexById.get(g.awayTeamId);
+        if (hIdx === undefined || aIdx === undefined) continue;
+
+        if (simRem[hIdx] > 0) simRem[hIdx]--;
+        if (simRem[aIdx] > 0) simRem[aIdx]--;
+        const haIdx = hIdx * n + aIdx;
+        const ahIdx = aIdx * n + hIdx;
+        if (simPairFlat[haIdx] > 0) simPairFlat[haIdx]--;
+        if (simPairFlat[ahIdx] > 0) simPairFlat[ahIdx]--;
+
+        if (hIdx === teamIdx) {
+          simWins[hIdx]++;
+          simLosses[aIdx]++;
+        } else if (aIdx === teamIdx) {
+          simWins[aIdx]++;
+          simLosses[hIdx]++;
+        } else {
+          const hAllowed = allowedAhead.has(hIdx);
+          const aAllowed = allowedAhead.has(aIdx);
+          if (hAllowed && !aAllowed) {
+            simWins[hIdx]++;
+            simLosses[aIdx]++;
+          } else if (aAllowed && !hAllowed) {
+            simWins[aIdx]++;
+            simLosses[hIdx]++;
+          } else {
+            const cmp = compareMagicRivalIdx(hIdx, aIdx, simWins, simLosses, teams);
+            if (!hAllowed && !aAllowed) {
+              // Ambos son amenazas de corte: pierde el de mayor potencial
+              if (cmp <= 0) {
+                simLosses[hIdx]++;
+                simWins[aIdx]++;
+              } else {
+                simLosses[aIdx]++;
+                simWins[hIdx]++;
+              }
+            } else {
+              // Ambos ya están en la zona permitida (top k-1): gana el de mayor potencial
+              if (cmp <= 0) {
+                simWins[hIdx]++;
+                simLosses[aIdx]++;
+              } else {
+                simWins[aIdx]++;
+                simLosses[hIdx]++;
+              }
+            }
+          }
+        }
+      }
+
       if (
         isClinchSatisfiedFlat(
           teamIdx,
@@ -1373,16 +1631,9 @@ function computeEarliestPossibleDatesForTeam(
         )
       ) {
         results[m] = day.date;
-        remainingToFind--;
-        for (let m2 = m + 1; m2 < aliveCutoffs.length; m2++) {
-          if (aliveCutoffs[m2] !== null && results[m2] === null) {
-            results[m2] = day.date;
-            remainingToFind--;
-          }
-        }
+        break;
       }
     }
-    if (remainingToFind === 0) break;
   }
 
   return results;
@@ -1882,14 +2133,31 @@ function buildDirectMatchupsAndRivalClashes(
 ): { directMatchups: DirectMatchupGame[]; rivalClashes: RivalClashesSummary } {
   const team = teams[teamIdx];
   const myMilestones = milestonesByTeam[teamIdx];
+  const keyRivalIds = new Set<number>();
+  const primaryKeys: MilestoneKey[] =
+    team.currentRank <= 5 ? ["firstPlace", "top4", "top5"] : ["top4", "top5", "top6"];
+  for (const mk of primaryKeys) {
+    const kr = myMilestones[mk].keyRival?.teamId;
+    if (myMilestones[mk].status === "alive" && kr) {
+      keyRivalIds.add(kr);
+    }
+  }
 
-  // Identificar rivales contendientes no eliminados relevantes para el equipo
+  // Acotar contendientes a los rivales reales de la carrera activa del equipo
   const contenderIndices: number[] = [];
   for (let j = 0; j < teams.length; j++) {
     if (j === teamIdx) continue;
+    const rival = teams[j];
     const rivalTop6 = baseMilestoneStatus[j][3];
     const rivalMaxWins = getMaxWins(baseWins[j], baseLosses[j]);
-    if (rivalTop6 !== "eliminated" && rivalMaxWins >= team.wins) {
+    if (rivalTop6 === "eliminated" || rivalMaxWins < team.wins) continue;
+
+    const isKeyRival = keyRivalIds.has(rival.teamId);
+    const inRace =
+      team.currentRank <= 5
+        ? rival.currentRank <= 6 || milestonesByTeam[j].top4.clinchProbability >= 0.05 || isKeyRival
+        : rival.currentRank >= 4 || isKeyRival;
+    if (inRace) {
       contenderIndices.push(j);
     }
   }
@@ -2196,7 +2464,7 @@ function runScheduleSimulations(ctx: SimulationContext): void {
           const rawMagic = simMaxW[keyIdx] + 1 - wI;
           if (rawMagic <= 0) {
             clinchedDayBuf[slot] = dIdx;
-          } else if (hasCompleteSchedule && k > 1 && rawMagic <= 2) {
+          } else if (hasCompleteSchedule && k > 1 && rawMagic <= SCHEDULE_CHECK_MAGIC_GUARD) {
             // O(k^2) quick check: if top-k rivals in dayOrder can all reach wI even losing all mutual games inside top-k, they block i
             let collected = 0;
             for (let p = 0; p < n && collected < k; p++) {
@@ -2404,8 +2672,14 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
   const baseMagicNumbers: (number | null)[][] = Array.from({ length: n }, () =>
     new Array<number | null>(MILESTONE_META.length)
   );
+  const baseClassicMagicNumbers: (number | null)[][] = Array.from({ length: n }, () =>
+    new Array<number | null>(MILESTONE_META.length).fill(null)
+  );
   const baseElimNumbers: (number | null)[][] = Array.from({ length: n }, () =>
     new Array<number | null>(MILESTONE_META.length)
+  );
+  const baseClassicElimNumbers: (number | null)[][] = Array.from({ length: n }, () =>
+    new Array<number | null>(MILESTONE_META.length).fill(null)
   );
   const baseKeyRivalIdx: (number | null)[][] = Array.from({ length: n }, () =>
     new Array<number | null>(MILESTONE_META.length)
@@ -2446,11 +2720,15 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         if (team.currentRank <= k) {
           baseMilestoneStatus[i][m] = "clinched";
           baseMagicNumbers[i][m] = 0;
+          baseClassicMagicNumbers[i][m] = 0;
           baseElimNumbers[i][m] = null;
+          baseClassicElimNumbers[i][m] = null;
         } else {
           baseMilestoneStatus[i][m] = "eliminated";
           baseMagicNumbers[i][m] = null;
+          baseClassicMagicNumbers[i][m] = null;
           baseElimNumbers[i][m] = 0;
+          baseClassicElimNumbers[i][m] = 0;
         }
         continue;
       }
@@ -2458,7 +2736,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
       if (keyIdx === null) {
         baseMilestoneStatus[i][m] = "clinched";
         baseMagicNumbers[i][m] = 0;
+        baseClassicMagicNumbers[i][m] = 0;
         baseElimNumbers[i][m] = null;
+        baseClassicElimNumbers[i][m] = null;
         continue;
       }
 
@@ -2469,7 +2749,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
       if (rawMagic <= 0) {
         baseMilestoneStatus[i][m] = "clinched";
         baseMagicNumbers[i][m] = 0;
+        baseClassicMagicNumbers[i][m] = 0;
         baseElimNumbers[i][m] = null;
+        baseClassicElimNumbers[i][m] = null;
         if (hasCompleteSchedule) {
           baseScheduleWins[i][m] = 0;
         }
@@ -2481,7 +2763,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         if (sw === 0) {
           baseMilestoneStatus[i][m] = "clinched";
           baseMagicNumbers[i][m] = 0;
+          baseClassicMagicNumbers[i][m] = rawMagic;
           baseElimNumbers[i][m] = null;
+          baseClassicElimNumbers[i][m] = null;
           baseScheduleWins[i][m] = 0;
           baseScheduleClinched[i][m] = true;
           continue;
@@ -2489,31 +2773,56 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         if (rawElim <= 0) {
           baseMilestoneStatus[i][m] = "eliminated";
           baseMagicNumbers[i][m] = null;
+          baseClassicMagicNumbers[i][m] = null;
           baseElimNumbers[i][m] = 0;
+          baseClassicElimNumbers[i][m] = 0;
           continue;
         }
-        if (sw === null && isScheduleEliminatedFromTopKFlat(i, k, baseWins, baseRem, basePairFlat, n)) {
+        const schedElim = computeScheduleElimNumberFlat(
+          i,
+          k,
+          baseWins,
+          baseRem,
+          basePairFlat,
+          n,
+          rawElim
+        );
+        if (schedElim === 0) {
           baseMilestoneStatus[i][m] = "eliminated";
           baseMagicNumbers[i][m] = null;
+          baseClassicMagicNumbers[i][m] = null;
           baseElimNumbers[i][m] = 0;
+          baseClassicElimNumbers[i][m] = rawElim;
           baseScheduleEliminated[i][m] = true;
           continue;
         }
 
+        const effectiveMagic =
+          sw !== null
+            ? sw
+            : computeScheduleMagicNumberFlat(i, k, baseWins, baseRem, basePairFlat, n, rawMagic);
+        const effectiveElim = Math.min(rawElim, schedElim);
+
         baseMilestoneStatus[i][m] = "alive";
-        baseMagicNumbers[i][m] = rawMagic;
-        baseElimNumbers[i][m] = rawElim;
+        baseMagicNumbers[i][m] = effectiveMagic;
+        baseClassicMagicNumbers[i][m] = rawMagic;
+        baseElimNumbers[i][m] = effectiveElim;
+        baseClassicElimNumbers[i][m] = rawElim;
         baseScheduleWins[i][m] = sw;
-        baseScheduleSavings[i][m] = sw !== null ? Math.max(0, rawMagic - sw) : 0;
+        baseScheduleSavings[i][m] = Math.max(0, rawMagic - effectiveMagic);
       } else {
         if (rawElim <= 0) {
           baseMilestoneStatus[i][m] = "eliminated";
           baseMagicNumbers[i][m] = null;
+          baseClassicMagicNumbers[i][m] = null;
           baseElimNumbers[i][m] = 0;
+          baseClassicElimNumbers[i][m] = 0;
         } else {
           baseMilestoneStatus[i][m] = "alive";
           baseMagicNumbers[i][m] = rawMagic;
+          baseClassicMagicNumbers[i][m] = rawMagic;
           baseElimNumbers[i][m] = rawElim;
+          baseClassicElimNumbers[i][m] = rawElim;
         }
       }
     }
@@ -2690,7 +2999,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
       const meta = MILESTONE_META[m];
       const status = baseMilestoneStatus[i][m];
       const magicNumber = baseMagicNumbers[i][m];
+      const classicMagicNumber = baseClassicMagicNumbers[i][m];
       const eliminationNumber = baseElimNumbers[i][m];
+      const classicEliminationNumber = baseClassicElimNumbers[i][m];
       const scheduleWinsToClinch = baseScheduleWins[i][m];
       const scheduleSavings = baseScheduleSavings[i][m];
       const scheduleClinched = baseScheduleClinched[i][m];
@@ -2783,6 +3094,7 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         meta,
         status,
         magicNumber,
+        classicMagicNumber,
         h2hAdjustedMagicNumber,
         keyRival?.teamAbbr ?? null,
         gamesRemaining,
@@ -2799,7 +3111,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         cutoffRank: meta.cutoffRank,
         status,
         magicNumber,
+        classicMagicNumber,
         eliminationNumber,
+        classicEliminationNumber,
         h2hAdjustedMagicNumber,
         scheduleWinsToClinch,
         scheduleSavings,

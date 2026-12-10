@@ -270,9 +270,6 @@ export function StandingsTable({
                                   ? "Eliminado"
                                   : `E${magicInfo.milestones.top6.eliminationNumber}`
                               }`
-                            : magicInfo.milestones.top4.scheduleWinsToClinch !== null &&
-                              magicInfo.milestones.top4.scheduleSavings > 0
-                            ? `M# ${magicInfo.milestones.top4.magicNumber} (${magicInfo.milestones.top4.scheduleWinsToClinch}G cal.)`
                             : `M# ${magicInfo.milestones.top4.magicNumber}`}
                         </span>
                       </div>

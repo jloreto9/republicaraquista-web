@@ -81,8 +81,10 @@ export interface MilestoneMagicInfo {
   shortLabel: string; // "1° Lugar" | "Top 4" | "Top 5" | "Top 6"
   cutoffRank: 1 | 4 | 5 | 6;
   status: MilestoneStatus;
-  magicNumber: number | null; // null when eliminated; 0 when clinched; >= 1 when alive
-  eliminationNumber: number | null; // null when clinched; 0 when eliminated; >= 1 when alive
+  magicNumber: number | null; // null when eliminated; 0 when clinched; >= 1 when alive (schedule-exact when full schedule available)
+  classicMagicNumber: number | null; // pairwise 56 + 1 - W - L_rival reference
+  eliminationNumber: number | null; // null when clinched; 0 when eliminated; >= 1 when alive (schedule-exact when full schedule available)
+  classicEliminationNumber: number | null; // pairwise elimination reference
   h2hAdjustedMagicNumber: number | null; // magicNumber - 1 when ownsTiebreaker && alive, else null
   scheduleWinsToClinch: number | null;
   scheduleSavings: number;
