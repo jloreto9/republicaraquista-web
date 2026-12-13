@@ -66,6 +66,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>("batting");
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,6 +108,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
     const controller = new AbortController();
     setLoadingDetail(true);
     setDetailError(null);
+    setPhotoFailed(false);
     fetch(`/api/history/players/${encodeURIComponent(selectedId)}`, {
       signal: controller.signal,
     })
@@ -241,32 +243,46 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
             <>
               {/* Cabecera Bio */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2.5">
-                    <User className="w-5 h-5 text-[#FDB827]" />
-                    <h2 className="text-lg sm:text-xl font-bold text-slate-100">
-                      {p.full_name || p.player_id}
-                    </h2>
-                    {p.position && (
-                      <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-xs font-mono text-[#FDB827]">
-                        {p.position}
-                      </span>
+                <div className="flex items-start gap-3.5">
+                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#070B19] border border-[#1E2B4D] shrink-0 flex items-center justify-center">
+                    {!photoFailed ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`/api/history/players/${encodeURIComponent(p.player_id)}/photo`}
+                        alt={p.full_name || p.player_id}
+                        className="w-full h-full object-cover object-top"
+                        onError={() => setPhotoFailed(true)}
+                      />
+                    ) : (
+                      <User className="w-6 h-6 text-[#FDB827]" />
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                    {(p.birth_city || p.birth_country) && (
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                        {[p.birth_city, p.birth_state, p.birth_country].filter(Boolean).join(", ")}
-                      </span>
-                    )}
-                    {p.birth_date && <span>Nacimiento: {p.birth_date}</span>}
-                    {(p.bats || p.throws) && (
-                      <span>B/L: {p.bats || "—"} / {p.throws || "—"}</span>
-                    )}
-                    {(p.height || p.weight) && (
-                      <span>{[p.height, p.weight].filter(Boolean).join(" • ")}</span>
-                    )}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-100">
+                        {p.full_name || p.player_id}
+                      </h2>
+                      {p.position && (
+                        <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-xs font-mono text-[#FDB827]">
+                          {p.position}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                      {(p.birth_city || p.birth_country) && (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                          {[p.birth_city, p.birth_state, p.birth_country].filter(Boolean).join(", ")}
+                        </span>
+                      )}
+                      {p.birth_date && <span>Nacimiento: {p.birth_date}</span>}
+                      {(p.bats || p.throws) && (
+                        <span>B/L: {p.bats || "—"} / {p.throws || "—"}</span>
+                      )}
+                      {(p.height || p.weight) && (
+                        <span>{[p.height, p.weight].filter(Boolean).join(" • ")}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="text-right font-mono text-xs text-slate-400">
