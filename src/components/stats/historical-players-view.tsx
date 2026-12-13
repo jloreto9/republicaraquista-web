@@ -1,0 +1,517 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Search, Loader2, User, Calendar, MapPin, History } from "lucide-react";
+import { HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
+
+interface HistoricalPlayerSummary {
+  player_id: string;
+  full_name: string | null;
+  birth_date: string | null;
+  birth_city: string | null;
+  birth_state: string | null;
+  birth_country: string | null;
+  bats: string | null;
+  throws: string | null;
+  height: string | null;
+  weight: string | null;
+  position: string | null;
+  first_season: string | null;
+  last_season: string | null;
+}
+
+interface HistoricalPlayerDetail {
+  player: HistoricalPlayerSummary;
+  batting: Array<Record<string, unknown>>;
+  pitching: Array<Record<string, unknown>>;
+  fielding: Array<Record<string, unknown>>;
+  mlb: Array<Record<string, unknown>>;
+  gamelogs: Array<Record<string, unknown>>;
+  splits: Array<Record<string, unknown>>;
+  vs: Array<Record<string, unknown>>;
+}
+
+type DetailTab = "batting" | "pitching" | "fielding" | "mlb" | "gamelogs" | "splits";
+
+const PHASE_LABEL: Record<string, string> = {
+  "09": "Regular",
+  "08": "Round Robin",
+  "03": "Playoff",
+  "02": "Comodín",
+  "01": "Semifinal",
+  "00": "Final",
+};
+
+function fmtVal(v: unknown, digits?: number): string {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof digits === "number") {
+    const n = Number(v);
+    if (Number.isFinite(n)) {
+      const s = n.toFixed(digits);
+      return digits === 3 && n < 1 ? s.replace(/^0/, "") : s;
+    }
+  }
+  return String(v);
+}
+
+export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: string }) {
+  const [query, setQuery] = useState("");
+  const [seasonFilter, setSeasonFilter] = useState("");
+  const [results, setResults] = useState<HistoricalPlayerSummary[]>([]);
+  const [loadingList, setLoadingList] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+
+  const [selectedId, setSelectedId] = useState<string | null>(initialPlayerId ?? null);
+  const [detail, setDetail] = useState<HistoricalPlayerDetail | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<DetailTab>("batting");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoadingList(true);
+      setListError(null);
+      try {
+        const qs = new URLSearchParams({ limit: "30", offset: "0" });
+        if (query.trim()) qs.set("q", query.trim());
+        if (seasonFilter) qs.set("season", seasonFilter);
+        const res = await fetch(`/api/history/players?${qs.toString()}`, {
+          signal: controller.signal,
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || "No se pudo consultar el archivo histórico");
+        }
+        setResults(json.items || []);
+        if (!selectedId && json.items?.length > 0 && !initialPlayerId) {
+          setSelectedId(json.items[0].player_id);
+        }
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setListError(err instanceof Error ? err.message : "Error de conexión");
+        }
+      } finally {
+        setLoadingList(false);
+      }
+    }, 250);
+
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [query, seasonFilter, initialPlayerId, selectedId]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const controller = new AbortController();
+    setLoadingDetail(true);
+    setDetailError(null);
+    fetch(`/api/history/players/${encodeURIComponent(selectedId)}`, {
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || "No se pudo cargar el jugador");
+        }
+        setDetail(json);
+        if ((json.batting?.length || 0) > 0) setActiveTab("batting");
+        else if ((json.pitching?.length || 0) > 0) setActiveTab("pitching");
+        else if ((json.mlb?.length || 0) > 0) setActiveTab("mlb");
+        else setActiveTab("batting");
+      })
+      .catch((err) => {
+        if ((err as Error).name !== "AbortError") {
+          setDetailError(err instanceof Error ? err.message : "Error al cargar ficha");
+        }
+      })
+      .finally(() => setLoadingDetail(false));
+
+    return () => controller.abort();
+  }, [selectedId]);
+
+  const p = detail?.player;
+
+  return (
+    <div className="space-y-5">
+      {/* Barra de Búsqueda Histórica */}
+      <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar pelotero histórico por nombre (ej. Baudilio, Vitico, Cabrera, Vizquel)..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#070B19] border border-[#1E2B4D] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FDB827]/60"
+          />
+        </div>
+        <div className="flex items-center gap-2 bg-[#070B19] border border-[#1E2B4D] rounded-lg px-3 py-2">
+          <Calendar className="w-4 h-4 text-[#FDB827] shrink-0" />
+          <select
+            value={seasonFilter}
+            onChange={(e) => setSeasonFilter(e.target.value)}
+            aria-label="Filtrar por temporada histórica"
+            className="bg-transparent text-xs font-mono font-bold text-slate-200 focus:outline-none cursor-pointer"
+          >
+            <option value="" className="bg-[#070B19]">Todas las temporadas (1946–2026)</option>
+            {HISTORICAL_SEASONS.filter((y) => y <= 2025).map((yr) => {
+              const code = yr === 1946 ? "1946" : formatSeason(yr);
+              return (
+                <option key={yr} value={code} className="bg-[#070B19]">
+                  {code}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+      </div>
+
+      {/* Grilla Resultados + Ficha */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Lista de Jugadores */}
+        <div className="lg:col-span-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#1E2B4D] flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <History className="w-3.5 h-3.5 text-[#FDB827]" />
+              Archivo Histórico ({results.length})
+            </span>
+            {loadingList && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FDB827]" />}
+          </div>
+
+          {listError && (
+            <div className="p-4 text-xs text-rose-400">{listError}</div>
+          )}
+
+          {!listError && results.length === 0 && !loadingList && (
+            <div className="p-6 text-center text-xs text-slate-400">
+              No se encontraron peloteros con ese criterio.
+            </div>
+          )}
+
+          <div className="divide-y divide-[#1E2B4D]/70 max-h-[600px] overflow-y-auto">
+            {results.map((item) => {
+              const active = item.player_id === selectedId;
+              return (
+                <button
+                  key={item.player_id}
+                  type="button"
+                  onClick={() => setSelectedId(item.player_id)}
+                  className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#152347] border-l-2 border-[#FDB827]"
+                      : "hover:bg-[#111C38]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-slate-100 truncate">
+                      {item.full_name || item.player_id}
+                    </span>
+                    <span className="text-[11px] font-mono text-[#FDB827] shrink-0">
+                      {item.position || "—"}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                    <span>
+                      {item.first_season || "?"} – {item.last_season || "?"}
+                    </span>
+                    <span>{item.birth_country || ""}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Ficha del Jugador Seleccionado */}
+        <div className="lg:col-span-8 rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 space-y-4">
+          {loadingDetail && (
+            <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-400 font-mono">
+              <Loader2 className="w-4 h-4 animate-spin text-[#FDB827]" />
+              Cargando trayectoria histórica...
+            </div>
+          )}
+
+          {detailError && (
+            <div className="p-4 text-xs text-rose-400">{detailError}</div>
+          )}
+
+          {!loadingDetail && !detailError && p && (
+            <>
+              {/* Cabecera Bio */}
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2.5">
+                    <User className="w-5 h-5 text-[#FDB827]" />
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-100">
+                      {p.full_name || p.player_id}
+                    </h2>
+                    {p.position && (
+                      <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-xs font-mono text-[#FDB827]">
+                        {p.position}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                    {(p.birth_city || p.birth_country) && (
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                        {[p.birth_city, p.birth_state, p.birth_country].filter(Boolean).join(", ")}
+                      </span>
+                    )}
+                    {p.birth_date && <span>Nacimiento: {p.birth_date}</span>}
+                    {(p.bats || p.throws) && (
+                      <span>B/L: {p.bats || "—"} / {p.throws || "—"}</span>
+                    )}
+                    {(p.height || p.weight) && (
+                      <span>{[p.height, p.weight].filter(Boolean).join(" • ")}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right font-mono text-xs text-slate-400">
+                  <div className="text-slate-200 font-bold">
+                    {p.first_season || "—"} → {p.last_season || "—"}
+                  </div>
+                  <div>ID: {p.player_id}</div>
+                </div>
+              </div>
+
+              {/* Pestañas de Trayectoria */}
+              <div className="flex flex-wrap gap-1.5 border-b border-[#1E2B4D] pb-2">
+                {[
+                  { id: "batting" as DetailTab, label: `Bateo LVBP (${detail?.batting.length || 0})` },
+                  { id: "pitching" as DetailTab, label: `Pitcheo LVBP (${detail?.pitching.length || 0})` },
+                  { id: "fielding" as DetailTab, label: `Fildeo LVBP (${detail?.fielding.length || 0})` },
+                  { id: "mlb" as DetailTab, label: `Grandes Ligas (${detail?.mlb.length || 0})` },
+                  { id: "gamelogs" as DetailTab, label: `Bitácora (${detail?.gamelogs.length || 0})` },
+                  { id: "splits" as DetailTab, label: `Splits / VS (${(detail?.splits.length || 0) + (detail?.vs.length || 0)})` },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveTab(t.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      activeTab === t.id
+                        ? "bg-[#FDB827] text-[#070B19]"
+                        : "bg-[#070B19] text-slate-300 border border-[#1E2B4D] hover:border-[#FDB827]/40"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tab Bateo */}
+              {activeTab === "batting" && (
+                <div className="overflow-x-auto">
+                  {detail.batting.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-4">Sin registros de bateo en LVBP.</p>
+                  ) : (
+                    <table className="w-full text-xs font-mono text-left">
+                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                        <tr>
+                          <th className="py-2 pr-3">Temp</th>
+                          <th className="py-2 pr-3">Eq</th>
+                          <th className="py-2 pr-3">Fase</th>
+                          <th className="py-2 pr-2 text-right">JJ</th>
+                          <th className="py-2 pr-2 text-right">AB</th>
+                          <th className="py-2 pr-2 text-right">R</th>
+                          <th className="py-2 pr-2 text-right">H</th>
+                          <th className="py-2 pr-2 text-right">2B</th>
+                          <th className="py-2 pr-2 text-right">3B</th>
+                          <th className="py-2 pr-2 text-right">HR</th>
+                          <th className="py-2 pr-2 text-right">RBI</th>
+                          <th className="py-2 pr-2 text-right">BB</th>
+                          <th className="py-2 pr-2 text-right">SO</th>
+                          <th className="py-2 pr-2 text-right">AVG</th>
+                          <th className="py-2 text-right">OPS</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                        {detail.batting.map((r, i) => (
+                          <tr key={i} className="hover:bg-[#111C38]">
+                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                            <td className="py-1.5 pr-3 text-slate-400">{PHASE_LABEL[String(r.phase)] || fmtVal(r.phase)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.ab)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.r)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.doubles)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.triples)}</td>
+                            <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.hr)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.rbi)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.avg, 3)}</td>
+                            <td className="py-1.5 text-right">{fmtVal(r.ops, 3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
+
+              {/* Tab Pitcheo */}
+              {activeTab === "pitching" && (
+                <div className="overflow-x-auto">
+                  {detail.pitching.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-4">Sin registros de pitcheo en LVBP.</p>
+                  ) : (
+                    <table className="w-full text-xs font-mono text-left">
+                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                        <tr>
+                          <th className="py-2 pr-3">Temp</th>
+                          <th className="py-2 pr-3">Eq</th>
+                          <th className="py-2 pr-3">Fase</th>
+                          <th className="py-2 pr-2 text-right">G-P</th>
+                          <th className="py-2 pr-2 text-right">ERA</th>
+                          <th className="py-2 pr-2 text-right">JJ</th>
+                          <th className="py-2 pr-2 text-right">SV</th>
+                          <th className="py-2 pr-2 text-right">IP</th>
+                          <th className="py-2 pr-2 text-right">H</th>
+                          <th className="py-2 pr-2 text-right">BB</th>
+                          <th className="py-2 pr-2 text-right">SO</th>
+                          <th className="py-2 text-right">WHIP</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                        {detail.pitching.map((r, i) => (
+                          <tr key={i} className="hover:bg-[#111C38]">
+                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                            <td className="py-1.5 pr-3 text-slate-400">{PHASE_LABEL[String(r.phase)] || fmtVal(r.phase)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.w)}-{fmtVal(r.l)}</td>
+                            <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.era, 2)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.sv)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.ip_str)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
+                            <td className="py-1.5 text-right">{fmtVal(r.whip, 2)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
+
+              {/* Tab Fildeo */}
+              {activeTab === "fielding" && (
+                <div className="overflow-x-auto">
+                  {detail.fielding.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-4">Sin registros de fildeo disponibles.</p>
+                  ) : (
+                    <table className="w-full text-xs font-mono text-left">
+                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                        <tr>
+                          <th className="py-2 pr-3">Temp</th>
+                          <th className="py-2 pr-3">Eq</th>
+                          <th className="py-2 pr-3">Pos</th>
+                          <th className="py-2 pr-2 text-right">JJ</th>
+                          <th className="py-2 pr-2 text-right">INN</th>
+                          <th className="py-2 pr-2 text-right">PO</th>
+                          <th className="py-2 pr-2 text-right">A</th>
+                          <th className="py-2 pr-2 text-right">E</th>
+                          <th className="py-2 pr-2 text-right">DP</th>
+                          <th className="py-2 text-right">%FIL</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                        {detail.fielding.map((r, i) => (
+                          <tr key={i} className="hover:bg-[#111C38]">
+                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                            <td className="py-1.5 pr-3">{fmtVal(r.pos)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.inn_str)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.po)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.a)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.e)}</td>
+                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.dp)}</td>
+                            <td className="py-1.5 text-right">{fmtVal(r.pct, 3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
+
+              {/* Tab MLB */}
+              {activeTab === "mlb" && (
+                <div className="space-y-2 text-xs font-mono">
+                  {detail.mlb.length === 0 ? (
+                    <p className="text-slate-400 py-4">Sin registros en Grandes Ligas.</p>
+                  ) : (
+                    detail.mlb.map((r, i) => (
+                      <div key={i} className="p-2.5 rounded bg-[#070B19] border border-[#1E2B4D] flex flex-wrap gap-x-4 gap-y-1">
+                        <span className="text-[#FDB827] font-bold">{fmtVal(r.season)} • {fmtVal(r.team_code)} ({fmtVal(r.league)})</span>
+                        <span className="text-slate-400 uppercase">{fmtVal(r.category)} {r.pos ? `(${r.pos})` : ""}</span>
+                        <span className="text-slate-300 truncate">{JSON.stringify(r.stats)}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {/* Tab Bitácora */}
+              {activeTab === "gamelogs" && (
+                <div className="space-y-2 text-xs font-mono">
+                  {detail.gamelogs.length === 0 ? (
+                    <p className="text-slate-400 py-4">
+                      Aún sin bitácora detallada (se carga en la Etapa 2 o desde boxscores).
+                    </p>
+                  ) : (
+                    detail.gamelogs.slice(0, 50).map((r, i) => (
+                      <div key={i} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D] flex flex-wrap justify-between gap-2">
+                        <span>{fmtVal(r.game_date)} • {fmtVal(r.team_code)} vs {fmtVal(r.opponent)} ({fmtVal(r.result)})</span>
+                        <span className="text-slate-400">{fmtVal(r.role)}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {/* Tab Splits/VS */}
+              {activeTab === "splits" && (
+                <div className="space-y-2 text-xs font-mono">
+                  {detail.splits.length === 0 && detail.vs.length === 0 ? (
+                    <p className="text-slate-400 py-4">
+                      Splits situacionales y duelos VS pendientes de la Etapa 2.
+                    </p>
+                  ) : (
+                    <>
+                      {detail.splits.slice(0, 30).map((r, i) => (
+                        <div key={`s-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D]">
+                          <span className="text-[#FDB827]">{fmtVal(r.season)} • {fmtVal(r.split_group)} → {fmtVal(r.split_key)}: </span>
+                          <span className="text-slate-300">{JSON.stringify(r.stats)}</span>
+                        </div>
+                      ))}
+                      {detail.vs.slice(0, 30).map((r, i) => (
+                        <div key={`v-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D]">
+                          <span className="text-emerald-400">{fmtVal(r.season)} • VS {fmtVal(r.opponent_key)}: </span>
+                          <span className="text-slate-300">{JSON.stringify(r.stats)}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+
+          {!loadingDetail && !detailError && !p && (
+            <div className="py-12 text-center text-xs text-slate-400">
+              Selecciona un pelotero del archivo para ver su trayectoria completa.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

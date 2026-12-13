@@ -117,7 +117,26 @@ export const UPCOMING_SEASON = 2026; // 2026-2027
 // Temporadas con datos reales verificados en Supabase
 export const AVAILABLE_SEASONS = [2026, 2025];
 
+// Temporadas disponibles en el archivo histórico LVBP (1946 a 2026)
+export const HISTORICAL_SEASONS: number[] = Array.from(
+  { length: 2026 - 1946 + 1 },
+  (_, idx) => 2026 - idx
+);
+
+export const HISTORICAL_SUPPORTED_PATHS = [
+  "/standings",
+  "/individuales",
+  "/colectivas",
+  "/jugadores",
+];
+
+export function supportsHistoricalSeasons(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return HISTORICAL_SUPPORTED_PATHS.some((prefix) => pathname.startsWith(prefix));
+}
+
 export const SEASON_LABELS: Record<number, string> = {
+  1946: "1946",
   2025: "2025-26",
   2026: "2026-27",
 };

@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { getTeam, ACTIVE_SEASON } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import {
+  getTeam,
+  ACTIVE_SEASON,
+  formatSeason,
+  supportsHistoricalSeasons,
+} from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
 import { ChevronDown } from "lucide-react";
 import { ShareButton } from "./share-button";
@@ -18,7 +24,11 @@ export function Header({
   title,
   subtitle = "Estadísticas y Seguimiento en Vivo • LVBP",
 }: HeaderProps) {
-  const { season, setSeason } = useSeason();
+  const pathname = usePathname();
+  const { season, setSeason, availableSeasons, historicalSeasons } = useSeason();
+  const showHistorical = supportsHistoricalSeasons(pathname);
+  const seasonOptions = showHistorical ? historicalSeasons : availableSeasons;
+  const displaySeason = seasonOptions.includes(season) ? season : ACTIVE_SEASON;
   const caracas = getTeam(695);
 
   return (
@@ -45,17 +55,16 @@ export function Header({
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <div className="relative flex items-center">
             <select
-              value={season}
+              value={displaySeason}
               onChange={(e) => setSeason(Number(e.target.value))}
               aria-label="Seleccionar temporada LVBP"
               className="appearance-none bg-transparent text-slate-200 font-mono text-[11px] font-bold pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer"
             >
-              <option value={2026} className="bg-[#070B19] text-slate-200">
-                2026-27 (En Curso)
-              </option>
-              <option value={2025} className="bg-[#070B19] text-slate-200">
-                2025-26
-              </option>
+              {seasonOptions.map((yr) => (
+                <option key={yr} value={yr} className="bg-[#070B19] text-slate-200">
+                  {yr === 2026 ? "2026-27 (En Curso)" : formatSeason(yr)}
+                </option>
+              ))}
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-0 pointer-events-none opacity-80" />
           </div>

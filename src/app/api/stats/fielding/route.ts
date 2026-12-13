@@ -6,6 +6,11 @@ import {
   parseStatsDateRange,
 } from "@/lib/supabase";
 import { getActiveSeason } from "@/lib/constants";
+import {
+  getHistoricalFieldingStats,
+  isHistoricalArchiveSeason,
+  isHistoryApiConfigured,
+} from "@/lib/lvbp-history-api";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +40,32 @@ export async function GET(request: NextRequest) {
     const minTc = searchParams.get("min_tc")
       ? parseInt(searchParams.get("min_tc")!, 10)
       : 0;
+
+    if (isHistoricalArchiveSeason(season) && isHistoryApiConfigured()) {
+      const { stats, teamGamesMap, teamWinPctMap, maxGames } =
+        await getHistoricalFieldingStats(season, phase, teamId, limit, minTc);
+      return NextResponse.json(
+        {
+          success: true,
+          season,
+          phase,
+          team_id: teamId,
+          startDate,
+          endDate,
+          count: stats.length,
+          maxGames,
+          teamGamesMap,
+          teamWinPctMap,
+          data: stats,
+        },
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        }
+      );
+    }
 
     const [stats, { teamGamesMap, teamWinPctMap, maxGames }] = await Promise.all([
       getFieldingStats(season, phase, teamId, limit, minTc, startDate, endDate),

@@ -1,12 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { ACTIVE_SEASON, AVAILABLE_SEASONS } from "@/lib/constants";
+import { ACTIVE_SEASON, AVAILABLE_SEASONS, HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
 
 interface SeasonContextType {
   season: number;
   setSeason: (season: number) => void;
   availableSeasons: number[];
+  historicalSeasons: number[];
   seasonLabel: string;
 }
 
@@ -14,6 +15,7 @@ const SeasonContext = createContext<SeasonContextType>({
   season: ACTIVE_SEASON,
   setSeason: () => {},
   availableSeasons: AVAILABLE_SEASONS,
+  historicalSeasons: HISTORICAL_SEASONS,
   seasonLabel: "2026-27",
 });
 
@@ -27,7 +29,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = parseInt(stored, 10);
-        if (AVAILABLE_SEASONS.includes(parsed)) {
+        if (HISTORICAL_SEASONS.includes(parsed)) {
           setSeasonState(parsed);
           document.cookie = `rc_season=${parsed}; path=/; max-age=31536000; SameSite=Lax`;
         }
@@ -38,7 +40,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSeason = (newSeason: number) => {
-    if (!AVAILABLE_SEASONS.includes(newSeason)) return;
+    if (!HISTORICAL_SEASONS.includes(newSeason)) return;
     setSeasonState(newSeason);
     try {
       localStorage.setItem(STORAGE_KEY, String(newSeason));
@@ -48,7 +50,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const seasonLabel = `${season}-${String(season + 1).slice(-2)}`;
+  const seasonLabel = formatSeason(season);
 
   return (
     <SeasonContext.Provider
@@ -56,6 +58,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
         season,
         setSeason,
         availableSeasons: AVAILABLE_SEASONS,
+        historicalSeasons: HISTORICAL_SEASONS,
         seasonLabel,
       }}
     >

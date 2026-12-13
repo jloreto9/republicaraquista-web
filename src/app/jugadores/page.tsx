@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { Header } from "@/components/layout/header";
-import { PlayerSplitsView } from "@/components/stats/splits/player-splits-view";
-import { getActiveSeason, AVAILABLE_SEASONS } from "@/lib/constants";
+import { JugadoresHub } from "@/components/stats/jugadores-hub";
+import { getActiveSeason, HISTORICAL_SEASONS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -27,9 +27,16 @@ export default async function JugadoresPage({ searchParams }: JugadoresPageProps
       ? parseInt(resolvedParams.season, 10)
       : NaN;
   const season =
-    Number.isFinite(seasonRaw) && AVAILABLE_SEASONS.includes(seasonRaw)
+    Number.isFinite(seasonRaw) && HISTORICAL_SEASONS.includes(seasonRaw)
       ? seasonRaw
       : activeSeason;
+
+  const initialMode =
+    resolvedParams.mode === "historical" || typeof resolvedParams.hid === "string"
+      ? "historical"
+      : "modern";
+  const initialHistoricalId =
+    typeof resolvedParams.hid === "string" ? resolvedParams.hid : undefined;
 
   const playerRaw =
     typeof resolvedParams.player === "string"
@@ -57,11 +64,12 @@ export default async function JugadoresPage({ searchParams }: JugadoresPageProps
             </div>
           }
         >
-          <PlayerSplitsView
+          <JugadoresHub
             initialPlayerId={initialPlayerId}
             initialType={initialType}
             season={season}
-            syncUrl={true}
+            initialMode={initialMode}
+            initialHistoricalId={initialHistoricalId}
           />
         </Suspense>
       </main>

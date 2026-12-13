@@ -13,6 +13,7 @@ import { PlayerSplitsView } from "@/components/stats/splits/player-splits-view";
 import { StatheadIndividualSearch } from "@/components/stats/stathead-individual-search";
 import { Flame, Target, Shield, Loader2, Sparkles, Zap, Trophy, Search, ArrowUpRight } from "lucide-react";
 import { useSeason } from "@/context/season-context";
+import { HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
 
 interface IndividualesViewProps {
   initialBattingStats: BattingStats[];
@@ -379,8 +380,11 @@ export function IndividualesView({
             }}
             className="bg-transparent text-[#FDB827] text-xs font-bold font-mono focus:outline-none cursor-pointer"
           >
-            <option value={2026} className="bg-[#070B19] text-slate-200">2026-27 (En Curso)</option>
-            <option value={2025} className="bg-[#070B19] text-slate-200">2025-26</option>
+            {HISTORICAL_SEASONS.map((yr) => (
+              <option key={yr} value={yr} className="bg-[#070B19] text-slate-200">
+                {yr === 2026 ? "2026-27 (En Curso)" : formatSeason(yr)}
+              </option>
+            ))}
           </select>
         </div>
       </div>
