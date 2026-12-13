@@ -364,8 +364,11 @@ export async function getHistoricalBattingStats(
 ) {
   const seasonCode = toArchiveSeasonCode(season);
   const phaseCode = toArchivePhaseCode(phase);
-  const qs = new URLSearchParams({ limit: "1000", offset: "0" });
-  if (phaseCode) qs.set("phase", phaseCode);
+  const qs = new URLSearchParams({
+    limit: "1000",
+    offset: "0",
+    phase: phaseCode || "all",
+  });
 
   const [resp, maps] = await Promise.all([
     fetchHistoryJson<RawPaginated<Record<string, unknown>>>(
@@ -384,10 +387,17 @@ export async function getHistoricalBattingStats(
     if (targetTeamId !== null && info.teamId !== targetTeamId) continue;
 
     const h = num(r.h);
+    const bb = num(r.bb);
+    const hbp = num(r.hbp);
+    const sf = num(r.sf);
+    const sh = num(r.sh);
+    const pa = r.pa !== null && r.pa !== undefined ? num(r.pa) : ab + bb + hbp + sf + sh;
     const doubles = num(r.doubles);
     const triples = num(r.triples);
     const hr = num(r.hr);
     const avg = ab > 0 ? num(r.avg, h / ab) : 0;
+    const obpDen = ab + bb + hbp + sf;
+    const obp = num(r.obp, obpDen > 0 ? (h + bb + hbp) / obpDen : 0);
     const slg = ab > 0 ? num(r.slg, (h + doubles + 2 * triples + 3 * hr) / ab) : 0;
     const pidRaw = String(r.player_id || "");
     const numericPid = stableNumericId(pidRaw);
@@ -402,26 +412,26 @@ export async function getHistoricalBattingStats(
       teamLogo: info.logoUrl,
       games: num(r.g),
       atBats: ab,
-      plateAppearances: num(r.pa),
-      pa: num(r.pa),
+      plateAppearances: pa,
+      pa,
       runs: num(r.r),
       hits: h,
       doubles,
       triples,
       homeRuns: hr,
       rbi: num(r.rbi),
-      walks: num(r.bb),
+      walks: bb,
       strikeouts: num(r.so),
       stolenBases: num(r.sb),
       caughtStealing: num(r.cs),
       gidp: num(r.gdp),
-      hbp: num(r.hbp),
-      sf: num(r.sf),
-      sh: num(r.sh),
+      hbp,
+      sf,
+      sh,
       avg,
-      obp: num(r.obp),
+      obp,
       slg,
-      ops: num(r.ops, num(r.obp) + slg),
+      ops: num(r.ops, obp + slg),
       iso: Math.max(0, slg - avg),
       babip: num(r.babip),
     });
@@ -440,8 +450,11 @@ export async function getHistoricalPitchingStats(
 ) {
   const seasonCode = toArchiveSeasonCode(season);
   const phaseCode = toArchivePhaseCode(phase);
-  const qs = new URLSearchParams({ limit: "1000", offset: "0" });
-  if (phaseCode) qs.set("phase", phaseCode);
+  const qs = new URLSearchParams({
+    limit: "1000",
+    offset: "0",
+    phase: phaseCode || "all",
+  });
 
   const [resp, maps] = await Promise.all([
     fetchHistoryJson<RawPaginated<Record<string, unknown>>>(
@@ -509,8 +522,11 @@ export async function getHistoricalFieldingStats(
 ) {
   const seasonCode = toArchiveSeasonCode(season);
   const phaseCode = toArchivePhaseCode(phase);
-  const qs = new URLSearchParams({ limit: "1000", offset: "0" });
-  if (phaseCode) qs.set("phase", phaseCode);
+  const qs = new URLSearchParams({
+    limit: "1000",
+    offset: "0",
+    phase: phaseCode || "all",
+  });
 
   const [resp, maps] = await Promise.all([
     fetchHistoryJson<RawPaginated<Record<string, unknown>>>(
