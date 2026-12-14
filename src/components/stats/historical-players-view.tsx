@@ -342,7 +342,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
       setLoadingList(true);
       setListError(null);
       try {
-        const qs = new URLSearchParams({ limit: "30", offset: "0" });
+        const qs = new URLSearchParams({ limit: "30", offset: "0", v: "2" });
         if (query.trim()) qs.set("q", query.trim());
         if (seasonFilter) qs.set("season", seasonFilter);
         const res = await fetch(`/api/history/players?${qs.toString()}`, {
@@ -352,9 +352,13 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
         if (!res.ok || !json.success) {
           throw new Error(json.error || "No se pudo consultar el archivo histórico");
         }
-        setResults(json.items || []);
-        if (!selectedId && json.items?.length > 0 && !initialPlayerId) {
-          setSelectedId(json.items[0].player_id);
+        const cleanItems = (json.items || []).filter(
+          (item: HistoricalPlayerSummary) =>
+            !/^\d+$/.test(String(item.full_name || item.player_id || "").trim())
+        );
+        setResults(cleanItems);
+        if (!selectedId && cleanItems.length > 0 && !initialPlayerId) {
+          setSelectedId(cleanItems[0].player_id);
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {

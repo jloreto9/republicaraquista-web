@@ -23,13 +23,16 @@ export async function GET(request: NextRequest) {
       limit: Number.isFinite(limit) ? limit : 30,
       offset: Number.isFinite(offset) ? offset : 0,
     });
+    const cleanItems = (data.items || []).filter(
+      (item) => !/^\d+$/.test((item.full_name || item.player_id || "").trim())
+    );
 
     return NextResponse.json(
-      { success: true, ...data },
+      { success: true, ...data, items: cleanItems, count: cleanItems.length },
       {
         status: 200,
         headers: {
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
         },
       }
     );
