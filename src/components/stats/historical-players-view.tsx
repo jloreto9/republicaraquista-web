@@ -40,7 +40,7 @@ interface HistoricalPlayerDetail {
   vs: Array<Record<string, unknown>>;
 }
 
-type DetailTab = "batting" | "pitching" | "fielding" | "mlb" | "gamelogs" | "splits";
+type DetailTab = "batting" | "pitching" | "fielding" | "gamelogs" | "splits";
 
 const PHASE_LABEL: Record<string, string> = {
   "09": "Regular",
@@ -404,7 +404,6 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
         setDetail(json);
         if ((json.batting?.length || 0) > 0) setActiveTab("batting");
         else if ((json.pitching?.length || 0) > 0) setActiveTab("pitching");
-        else if ((json.mlb?.length || 0) > 0) setActiveTab("mlb");
         else setActiveTab("batting");
       })
       .catch((err) => {
@@ -584,7 +583,6 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                   { id: "batting" as DetailTab, label: `Bateo LVBP (${detail?.batting.length || 0})` },
                   { id: "pitching" as DetailTab, label: `Pitcheo LVBP (${detail?.pitching.length || 0})` },
                   { id: "fielding" as DetailTab, label: `Fildeo LVBP (${detail?.fielding.length || 0})` },
-                  { id: "mlb" as DetailTab, label: `Grandes Ligas (${detail?.mlb.length || 0})` },
                   { id: "gamelogs" as DetailTab, label: `Bitácora (${detail?.gamelogs.length || 0})` },
                   { id: "splits" as DetailTab, label: `Splits / VS (${(detail?.splits.length || 0) + (detail?.vs.length || 0)})` },
                 ].map((t) => (
@@ -798,23 +796,6 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                             </tbody>
                           </table>
                         </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {/* Tab MLB */}
-              {activeTab === "mlb" && (
-                <div className="space-y-2 text-xs font-mono">
-                  {detail.mlb.length === 0 ? (
-                    <p className="text-slate-400 py-4">Sin registros en Grandes Ligas.</p>
-                  ) : (
-                    detail.mlb.map((r, i) => (
-                      <div key={i} className="p-2.5 rounded bg-[#070B19] border border-[#1E2B4D] flex flex-wrap gap-x-4 gap-y-1">
-                        <span className="text-[#FDB827] font-bold">{fmtVal(r.season)} • {fmtVal(r.team_code)} ({fmtVal(r.league)})</span>
-                        <span className="text-slate-400 uppercase">{fmtVal(r.category)} {r.pos ? `(${r.pos})` : ""}</span>
-                        <span className="text-slate-300 truncate">{JSON.stringify(r.stats)}</span>
                       </div>
                     ))
                   )}
