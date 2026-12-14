@@ -23,7 +23,7 @@ interface PlayerGeneralStatsCardProps {
   profile: PlayerSplitsProfile;
 }
 
-type ColumnView = "all" | "traditional" | "advanced";
+export type ColumnView = "all" | "traditional" | "advanced";
 type GameLogLimit = "7" | "15" | "all";
 
 interface TableRowItem<T> {
@@ -93,7 +93,7 @@ function PlusStatBadge({
   );
 }
 
-function ColumnViewToggle({
+export function ColumnViewToggle({
   columnView,
   onChange,
   ariaLabel,
@@ -130,7 +130,7 @@ function ColumnViewToggle({
   );
 }
 
-function PlusStatsLegend({ isPitcher = false }: { isPitcher?: boolean }) {
+export function PlusStatsLegend({ isPitcher = false }: { isPitcher?: boolean }) {
   return (
     <div className="px-4 py-2 bg-[#070B19]/40 border-b border-[#1E2B4D]/70 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
       <span className="text-slate-300 font-semibold mr-1">
@@ -154,7 +154,7 @@ function PlusStatsLegend({ isPitcher = false }: { isPitcher?: boolean }) {
   );
 }
 
-function formatRate3(val?: number): string {
+export function formatRate3(val?: number): string {
   if (typeof val !== "number" || !Number.isFinite(val)) return ".000";
   if (val >= 1.0) return val.toFixed(3);
   return val.toFixed(3).replace(/^0(?=\.)/, "");
@@ -489,7 +489,7 @@ function SeasonTeamCell({
   );
 }
 
-function BattingSeasonTable({
+export function BattingSeasonTable({
   rows,
   totalRow,
   totalLabel,
@@ -669,7 +669,7 @@ function BattingSeasonTable({
   );
 }
 
-function PitchingSeasonTable({
+export function PitchingSeasonTable({
   rows,
   totalRow,
   totalLabel,

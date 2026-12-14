@@ -1,8 +1,17 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Loader2, User, Calendar, MapPin, History } from "lucide-react";
-import { HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
+import { Search, Loader2, User, MapPin, History, BarChart3, Trophy } from "lucide-react";
+import { getTeam } from "@/lib/constants";
+import { BattingStats, PitchingStats } from "@/types/sports";
+import {
+  BattingSeasonTable,
+  ColumnView,
+  ColumnViewToggle,
+  formatRate3,
+  PitchingSeasonTable,
+  PlusStatsLegend,
+} from "@/components/stats/splits/player-general-stats-card";
 
 interface HistoricalPlayerSummary {
   player_id: string;
@@ -100,6 +109,206 @@ function groupRowsByPhase(rows: Array<Record<string, unknown>>) {
   return ordered;
 }
 
+const HIST_TO_ACTIVE_ABBR: Record<string, { id: number; abbr: string; name: string }> = {
+  LEO: { id: 695, abbr: "CAR", name: "Leones del Caracas" },
+  CAR: { id: 695, abbr: "CAR", name: "Leones del Caracas" },
+  MAG: { id: 696, abbr: "MAG", name: "Navegantes del Magallanes" },
+  TIB: { id: 698, abbr: "LAG", name: "Tiburones de La Guaira" },
+  LAG: { id: 698, abbr: "LAG", name: "Tiburones de La Guaira" },
+  TIG: { id: 699, abbr: "ARA", name: "Tigres de Aragua" },
+  ARA: { id: 699, abbr: "ARA", name: "Tigres de Aragua" },
+  CDL: { id: 693, abbr: "LAR", name: "Cardenales de Lara" },
+  LAR: { id: 693, abbr: "LAR", name: "Cardenales de Lara" },
+  AGU: { id: 692, abbr: "ZUL", name: "Águilas del Zulia" },
+  ZUL: { id: 692, abbr: "ZUL", name: "Águilas del Zulia" },
+  ANZ: { id: 694, abbr: "ORI", name: "Caribes de Anzoátegui" },
+  ORI: { id: 694, abbr: "ORI", name: "Caribes de Anzoátegui" },
+  BRA: { id: 697, abbr: "MAR", name: "Bravos de Margarita" },
+  MAR: { id: 697, abbr: "MAR", name: "Bravos de Margarita" },
+};
+
+function num(v: unknown): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function resolveHistTeam(rawTeam: unknown) {
+  const clean = String(rawTeam ?? "").replace(/[^\p{L}\p{N}]/gu, "").toUpperCase();
+  const mapped = HIST_TO_ACTIVE_ABBR[clean];
+  if (mapped) {
+    const team = getTeam(mapped.id);
+    return {
+      teamId: mapped.id,
+      teamAbbr: mapped.abbr,
+      teamName: mapped.name,
+      teamLogo: team?.logoUrl || "",
+    };
+  }
+  return {
+    teamId: 0,
+    teamAbbr: clean || "—",
+    teamName: clean || "LVBP",
+    teamLogo: "",
+  };
+}
+
+function toHistoricalBattingStats(r: Record<string, unknown>, playerName: string): BattingStats {
+  const t = resolveHistTeam(r.team_code);
+  const ab = num(r.ab);
+  const h = num(r.h);
+  const doubles = num(r.doubles);
+  const triples = num(r.triples);
+  const hr = num(r.hr);
+  const bb = num(r.bb);
+  const hbp = num(r.hbp);
+  const sf = num(r.sf);
+  const sh = num(r.sh);
+  const so = num(r.so);
+  const pa = num(r.pa) || ab + bb + hbp + sf + sh;
+  const avg = r.avg !== null && r.avg !== undefined ? num(r.avg) : ab > 0 ? h / ab : 0;
+  const obpDen = ab + bb + hbp + sf;
+  const obp = r.obp !== null && r.obp !== undefined ? num(r.obp) : obpDen > 0 ? (h + bb + hbp) / obpDen : 0;
+  const tb = num(r.tb) || h + doubles + 2 * triples + 3 * hr;
+  const slg = r.slg !== null && r.slg !== undefined ? num(r.slg) : ab > 0 ? tb / ab : 0;
+  const ops = r.ops !== null && r.ops !== undefined ? num(r.ops) : obp + slg;
+  const iso = Math.max(0, slg - avg);
+  const babipDen = ab - so - hr + sf;
+  const babip = r.babip !== null && r.babip !== undefined ? num(r.babip) : babipDen > 0 ? (h - hr) / babipDen : 0;
+
+  return {
+    playerId: 0,
+    playerName,
+    playerAvatar: "",
+    teamId: t.teamId,
+    teamName: t.teamName,
+    teamAbbr: t.teamAbbr,
+    teamLogo: t.teamLogo,
+    games: num(r.g),
+    atBats: ab,
+    plateAppearances: pa,
+    pa,
+    runs: num(r.r),
+    hits: h,
+    doubles,
+    triples,
+    homeRuns: hr,
+    rbi: num(r.rbi),
+    walks: bb,
+    strikeouts: so,
+    stolenBases: num(r.sb),
+    caughtStealing: num(r.cs),
+    gidp: num(r.gdp),
+    hbp,
+    sf,
+    sh,
+    avg,
+    obp,
+    slg,
+    ops,
+    iso,
+    babip,
+  };
+}
+
+function sumBattingTotals(items: BattingStats[]): BattingStats | null {
+  if (items.length === 0) return null;
+  let games = 0, ab = 0, pa = 0, runs = 0, hits = 0, doubles = 0, triples = 0, hr = 0, rbi = 0, bb = 0, so = 0, sb = 0, cs = 0, hbp = 0, sf = 0, sh = 0;
+  for (const s of items) {
+    games += s.games; ab += s.atBats; pa += s.plateAppearances ?? s.pa ?? 0;
+    runs += s.runs; hits += s.hits; doubles += s.doubles; triples += s.triples;
+    hr += s.homeRuns; rbi += s.rbi; bb += s.walks; so += s.strikeouts;
+    sb += s.stolenBases; cs += s.caughtStealing; hbp += s.hbp ?? 0; sf += s.sf ?? 0; sh += s.sh ?? 0;
+  }
+  const singles = hits - doubles - triples - hr;
+  const tb = singles + 2 * doubles + 3 * triples + 4 * hr;
+  const avg = ab > 0 ? hits / ab : 0;
+  const obpDen = ab + bb + hbp + sf;
+  const obp = obpDen > 0 ? (hits + bb + hbp) / obpDen : 0;
+  const slg = ab > 0 ? tb / ab : 0;
+  const ops = obp + slg;
+  const iso = Math.max(0, slg - avg);
+  const babipDen = ab - so - hr + sf;
+  const babip = babipDen > 0 ? (hits - hr) / babipDen : 0;
+  return {
+    playerId: 0, playerName: "", playerAvatar: "", teamId: 0, teamName: "LVBP", teamAbbr: "LVBP", teamLogo: "",
+    games, atBats: ab, plateAppearances: pa, pa, runs, hits, doubles, triples, homeRuns: hr, rbi, walks: bb,
+    strikeouts: so, stolenBases: sb, caughtStealing: cs, hbp, sf, sh, avg, obp, slg, ops, iso, babip,
+  };
+}
+
+function toHistoricalPitchingStats(r: Record<string, unknown>, playerName: string): PitchingStats {
+  const t = resolveHistTeam(r.team_code);
+  const outs = num(r.outs);
+  const ip = outs / 3;
+  const h = num(r.h);
+  const er = num(r.er);
+  const bb = num(r.bb);
+  const so = num(r.so);
+  const hr = num(r.hr);
+  const hbp = num(r.hbp);
+  const era = r.era !== null && r.era !== undefined ? num(r.era) : ip > 0 ? (er * 9) / ip : 0;
+  const whip = r.whip !== null && r.whip !== undefined ? num(r.whip) : ip > 0 ? (bb + h) / ip : 0;
+  const kPer9 = ip > 0 ? (so * 9) / ip : 0;
+  const bbPer9 = ip > 0 ? (bb * 9) / ip : 0;
+  const kToBb = bb > 0 ? so / bb : so;
+  const fip = ip > 0 ? (13 * hr + 3 * (bb + hbp) - 2 * so) / ip + 3.2 : undefined;
+
+  return {
+    playerId: 0,
+    playerName,
+    playerAvatar: "",
+    teamId: t.teamId,
+    teamName: t.teamName,
+    teamAbbr: t.teamAbbr,
+    teamLogo: t.teamLogo,
+    games: num(r.g),
+    gamesStarted: num(r.gs),
+    inningsPitched: ip,
+    inningsDisplay: String(r.ip_str ?? `${Math.floor(outs / 3)}.${outs % 3}`),
+    hits: h,
+    runs: num(r.r),
+    earnedRuns: er,
+    walks: bb,
+    strikeouts: so,
+    homeRuns: hr,
+    hbp,
+    era,
+    whip,
+    kPer9,
+    bbPer9,
+    kToBb,
+    saves: num(r.sv),
+    wins: num(r.w),
+    losses: num(r.l),
+    fip,
+  };
+}
+
+function sumPitchingTotals(items: PitchingStats[]): PitchingStats | null {
+  if (items.length === 0) return null;
+  let games = 0, gs = 0, totalOuts = 0, hits = 0, runs = 0, er = 0, bb = 0, so = 0, hr = 0, hbp = 0, sv = 0, w = 0, l = 0;
+  for (const s of items) {
+    games += s.games; gs += s.gamesStarted;
+    const parts = String(s.inningsDisplay || "0.0").split(".");
+    totalOuts += num(parts[0]) * 3 + num(parts[1] || 0);
+    hits += s.hits; runs += s.runs; er += s.earnedRuns; bb += s.walks; so += s.strikeouts;
+    hr += s.homeRuns; hbp += s.hbp ?? 0; sv += s.saves ?? 0; w += s.wins ?? 0; l += s.losses ?? 0;
+  }
+  const ip = totalOuts / 3;
+  return {
+    playerId: 0, playerName: "", playerAvatar: "", teamId: 0, teamName: "LVBP", teamAbbr: "LVBP", teamLogo: "",
+    games, gamesStarted: gs, inningsPitched: ip, inningsDisplay: `${Math.floor(totalOuts / 3)}.${totalOuts % 3}`,
+    hits, runs, earnedRuns: er, walks: bb, strikeouts: so, homeRuns: hr, hbp,
+    era: ip > 0 ? (er * 9) / ip : 0,
+    whip: ip > 0 ? (bb + hits) / ip : 0,
+    kPer9: ip > 0 ? (so * 9) / ip : 0,
+    bbPer9: ip > 0 ? (bb * 9) / ip : 0,
+    kToBb: bb > 0 ? so / bb : so,
+    fip: ip > 0 ? (13 * hr + 3 * (bb + hbp) - 2 * so) / ip + 3.2 : undefined,
+    saves: sv, wins: w, losses: l,
+  };
+}
+
 function fmtVal(v: unknown, digits?: number): string {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof digits === "number") {
@@ -124,6 +333,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>("batting");
+  const [columnView, setColumnView] = useState<ColumnView>("all");
   const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
@@ -377,112 +587,150 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
               {/* Tab Bateo */}
               {activeTab === "batting" && (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {detail.batting.length === 0 ? (
                     <p className="text-xs text-slate-400 py-4">Sin registros de bateo en LVBP.</p>
                   ) : (
-                    groupRowsByPhase(detail.batting).map((section) => (
-                      <div key={section.phase} className="space-y-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
-                          {section.title}
-                        </h3>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-xs font-mono text-left">
-                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
-                              <tr>
-                                <th className="py-2 pr-3">Temp</th>
-                                <th className="py-2 pr-3">Eq</th>
-                                <th className="py-2 pr-2 text-right">JJ</th>
-                                <th className="py-2 pr-2 text-right">AB</th>
-                                <th className="py-2 pr-2 text-right">R</th>
-                                <th className="py-2 pr-2 text-right">H</th>
-                                <th className="py-2 pr-2 text-right">2B</th>
-                                <th className="py-2 pr-2 text-right">3B</th>
-                                <th className="py-2 pr-2 text-right">HR</th>
-                                <th className="py-2 pr-2 text-right">RBI</th>
-                                <th className="py-2 pr-2 text-right">BB</th>
-                                <th className="py-2 pr-2 text-right">SO</th>
-                                <th className="py-2 pr-2 text-right">AVG</th>
-                                <th className="py-2 text-right">OPS</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
-                              {section.rows.map((r, i) => (
-                                <tr key={i} className="hover:bg-[#111C38]">
-                                  <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
-                                  <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.ab)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.r)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.doubles)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.triples)}</td>
-                                  <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.hr)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.rbi)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.avg, 3)}</td>
-                                  <td className="py-1.5 text-right">{fmtVal(r.ops, 3)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                    groupRowsByPhase(detail.batting).map((section) => {
+                      const adapted = section.rows.map((r) => ({
+                        raw: r,
+                        stats: toHistoricalBattingStats(r, formatShortPlayerName(p.full_name)),
+                      }));
+                      const totalRow = sumBattingTotals(adapted.map((a) => a.stats));
+                      const distinctSeasons = new Set(section.rows.map((r) => String(r.season ?? ""))).size;
+                      const isRegular = section.phase === "09";
+                      return (
+                        <div
+                          key={section.phase}
+                          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm"
+                        >
+                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2">
+                              {isRegular ? (
+                                <BarChart3 className="w-4 h-4 text-[#FDB827] shrink-0" />
+                              ) : (
+                                <Trophy className="w-4 h-4 text-[#FDB827] shrink-0" />
+                              )}
+                              <div>
+                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                                  {isRegular ? "Estadísticas Generales por Temporada" : section.title}
+                                </h3>
+                                <p className="text-[11px] text-slate-400">
+                                  {isRegular
+                                    ? "Temporada Regular LVBP (Historial completo) • Métricas tradicionales y avanzadas"
+                                    : `${section.title} LVBP • Desempeño histórico por temporada`}
+                                </p>
+                              </div>
+                            </div>
+                            <ColumnViewToggle
+                              columnView={columnView}
+                              onChange={setColumnView}
+                              ariaLabel={`Vista de columnas ${section.title}`}
+                            />
+                          </div>
+
+                          {totalRow && (
+                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+                              <span className="text-[#FDB827] font-semibold">
+                                {isRegular ? "De por vida" : section.title} LVBP ({distinctSeasons} temp.)
+                              </span>
+                              {" • "}
+                              {totalRow.games} JJ • {totalRow.hits} H • {totalRow.homeRuns} HR • {totalRow.rbi} CI •{" "}
+                              {formatRate3(totalRow.avg)} AVG • {formatRate3(totalRow.ops)} OPS
+                            </div>
+                          )}
+
+                          {isRegular && columnView !== "traditional" && <PlusStatsLegend isPitcher={false} />}
+
+                          <BattingSeasonTable
+                            rows={adapted.map((a, idx) => ({
+                              key: `${String(a.raw.season)}-${String(a.raw.team_code)}-${idx}`,
+                              label: String(a.raw.season ?? "—"),
+                              stats: a.stats,
+                            }))}
+                            totalRow={totalRow}
+                            totalLabel={`Total ${section.title} LVBP (${distinctSeasons} temp.)`}
+                            columnView={columnView}
+                            firstColumnHeader="TEMPORADA"
+                          />
                         </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               )}
 
               {/* Tab Pitcheo */}
               {activeTab === "pitching" && (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {detail.pitching.length === 0 ? (
                     <p className="text-xs text-slate-400 py-4">Sin registros de pitcheo en LVBP.</p>
                   ) : (
-                    groupRowsByPhase(detail.pitching).map((section) => (
-                      <div key={section.phase} className="space-y-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
-                          {section.title}
-                        </h3>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-xs font-mono text-left">
-                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
-                              <tr>
-                                <th className="py-2 pr-3">Temp</th>
-                                <th className="py-2 pr-3">Eq</th>
-                                <th className="py-2 pr-2 text-right">G-P</th>
-                                <th className="py-2 pr-2 text-right">ERA</th>
-                                <th className="py-2 pr-2 text-right">JJ</th>
-                                <th className="py-2 pr-2 text-right">SV</th>
-                                <th className="py-2 pr-2 text-right">IP</th>
-                                <th className="py-2 pr-2 text-right">H</th>
-                                <th className="py-2 pr-2 text-right">BB</th>
-                                <th className="py-2 pr-2 text-right">SO</th>
-                                <th className="py-2 text-right">WHIP</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
-                              {section.rows.map((r, i) => (
-                                <tr key={i} className="hover:bg-[#111C38]">
-                                  <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
-                                  <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.w)}-{fmtVal(r.l)}</td>
-                                  <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.era, 2)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.sv)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.ip_str)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
-                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
-                                  <td className="py-1.5 text-right">{fmtVal(r.whip, 2)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                    groupRowsByPhase(detail.pitching).map((section) => {
+                      const adapted = section.rows.map((r) => ({
+                        raw: r,
+                        stats: toHistoricalPitchingStats(r, formatShortPlayerName(p.full_name)),
+                      }));
+                      const totalRow = sumPitchingTotals(adapted.map((a) => a.stats));
+                      const distinctSeasons = new Set(section.rows.map((r) => String(r.season ?? ""))).size;
+                      const isRegular = section.phase === "09";
+                      return (
+                        <div
+                          key={section.phase}
+                          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm"
+                        >
+                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2">
+                              {isRegular ? (
+                                <BarChart3 className="w-4 h-4 text-[#FDB827] shrink-0" />
+                              ) : (
+                                <Trophy className="w-4 h-4 text-[#FDB827] shrink-0" />
+                              )}
+                              <div>
+                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                                  {isRegular ? "Estadísticas Generales por Temporada" : section.title}
+                                </h3>
+                                <p className="text-[11px] text-slate-400">
+                                  {isRegular
+                                    ? "Temporada Regular LVBP (Historial completo) • Métricas tradicionales y avanzadas"
+                                    : `${section.title} LVBP • Desempeño histórico por temporada`}
+                                </p>
+                              </div>
+                            </div>
+                            <ColumnViewToggle
+                              columnView={columnView}
+                              onChange={setColumnView}
+                              ariaLabel={`Vista de columnas ${section.title}`}
+                            />
+                          </div>
+
+                          {totalRow && (
+                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+                              <span className="text-[#FDB827] font-semibold">
+                                {isRegular ? "De por vida" : section.title} LVBP ({distinctSeasons} temp.)
+                              </span>
+                              {" • "}
+                              {totalRow.games} JJ • {totalRow.inningsDisplay} IP • {totalRow.strikeouts} SO •{" "}
+                              {totalRow.era.toFixed(2)} ERA • {totalRow.whip.toFixed(2)} WHIP
+                            </div>
+                          )}
+
+                          {isRegular && columnView !== "traditional" && <PlusStatsLegend isPitcher={true} />}
+
+                          <PitchingSeasonTable
+                            rows={adapted.map((a, idx) => ({
+                              key: `${String(a.raw.season)}-${String(a.raw.team_code)}-${idx}`,
+                              label: String(a.raw.season ?? "—"),
+                              stats: a.stats,
+                            }))}
+                            totalRow={totalRow}
+                            totalLabel={`Total ${section.title} LVBP (${distinctSeasons} temp.)`}
+                            columnView={columnView}
+                            firstColumnHeader="TEMPORADA"
+                          />
                         </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               )}
