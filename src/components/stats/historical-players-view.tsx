@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Loader2, User, MapPin, History, BarChart3, Trophy } from "lucide-react";
-import { getTeam } from "@/lib/constants";
+import { Search, Loader2, User, Calendar, MapPin, History, BarChart3, Trophy } from "lucide-react";
+import { HISTORICAL_SEASONS, formatSeason, getTeam } from "@/lib/constants";
 import { BattingStats, PitchingStats } from "@/types/sports";
 import {
   BattingSeasonTable,
