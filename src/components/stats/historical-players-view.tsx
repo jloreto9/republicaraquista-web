@@ -42,6 +42,64 @@ const PHASE_LABEL: Record<string, string> = {
   "00": "Final",
 };
 
+const PHASE_ORDER = ["09", "02", "03", "08", "01", "00"] as const;
+
+const PHASE_SECTION_TITLE: Record<string, string> = {
+  "09": "Temporada Regular",
+  "02": "Comodín",
+  "03": "Playoff",
+  "08": "Round Robin",
+  "01": "Semifinal",
+  "00": "Serie Final",
+};
+
+const NAME_CONNECTORS = new Set(["de", "del", "la", "las", "los", "san"]);
+const NAME_SUFFIXES = new Set(["jr", "jr.", "sr", "sr.", "ii", "iii", "iv"]);
+
+function formatShortPlayerName(fullName: string | null | undefined): string {
+  const raw = (fullName || "").trim();
+  if (!raw) return "";
+  const tokens = raw
+    .split(/\s+/)
+    .filter((t) => {
+      const low = t.toLowerCase();
+      return !NAME_CONNECTORS.has(low) && !NAME_SUFFIXES.has(low);
+    });
+  if (tokens.length <= 2) return tokens.join(" ") || raw;
+  return `${tokens[0]} ${tokens[2]}`;
+}
+
+function groupRowsByPhase(rows: Array<Record<string, unknown>>) {
+  const buckets = new Map<string, Array<Record<string, unknown>>>();
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const phase = String(r.phase ?? "09").trim() || "09";
+    const teamRaw = String(r.team_code ?? "").trim();
+    const teamClean = teamRaw.replace(/[^\p{L}\p{N}]/gu, "");
+    const pos = String(r.pos ?? "").trim();
+    const dedupeKey = `${String(r.season ?? "")}|${teamClean}|${phase}|${pos}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    const list = buckets.get(phase) ?? [];
+    list.push({ ...r, team_code: teamClean || teamRaw });
+    buckets.set(phase, list);
+  }
+  const ordered: Array<{ phase: string; title: string; rows: Array<Record<string, unknown>> }> = [];
+  for (const ph of PHASE_ORDER) {
+    const list = buckets.get(ph);
+    if (list && list.length > 0) {
+      ordered.push({ phase: ph, title: PHASE_SECTION_TITLE[ph] || ph, rows: list });
+      buckets.delete(ph);
+    }
+  }
+  for (const [ph, list] of buckets.entries()) {
+    if (list.length > 0) {
+      ordered.push({ phase: ph, title: PHASE_SECTION_TITLE[ph] || ph, rows: list });
+    }
+  }
+  return ordered;
+}
+
 function fmtVal(v: unknown, digits?: number): string {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof digits === "number") {
@@ -208,7 +266,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-100 truncate">
-                      {item.full_name || item.player_id}
+                      {formatShortPlayerName(item.full_name) || item.player_id}
                     </span>
                     <span className="text-[11px] font-mono text-[#FDB827] shrink-0">
                       {item.position || "—"}
@@ -249,7 +307,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={`/api/history/players/${encodeURIComponent(p.player_id)}/photo`}
-                        alt={p.full_name || p.player_id}
+                        alt={formatShortPlayerName(p.full_name) || "Jugador"}
                         className="w-full h-full object-cover object-top"
                         onError={() => setPhotoFailed(true)}
                       />
@@ -260,7 +318,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <h2 className="text-lg sm:text-xl font-bold text-slate-100">
-                        {p.full_name || p.player_id}
+                        {formatShortPlayerName(p.full_name) || "Jugador"}
                       </h2>
                       {p.position && (
                         <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-xs font-mono text-[#FDB827]">
@@ -289,7 +347,6 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                   <div className="text-slate-200 font-bold">
                     {p.first_season || "—"} → {p.last_season || "—"}
                   </div>
-                  <div>ID: {p.player_id}</div>
                 </div>
               </div>
 
@@ -320,140 +377,163 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
               {/* Tab Bateo */}
               {activeTab === "batting" && (
-                <div className="overflow-x-auto">
+                <div className="space-y-6">
                   {detail.batting.length === 0 ? (
                     <p className="text-xs text-slate-400 py-4">Sin registros de bateo en LVBP.</p>
                   ) : (
-                    <table className="w-full text-xs font-mono text-left">
-                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
-                        <tr>
-                          <th className="py-2 pr-3">Temp</th>
-                          <th className="py-2 pr-3">Eq</th>
-                          <th className="py-2 pr-3">Fase</th>
-                          <th className="py-2 pr-2 text-right">JJ</th>
-                          <th className="py-2 pr-2 text-right">AB</th>
-                          <th className="py-2 pr-2 text-right">R</th>
-                          <th className="py-2 pr-2 text-right">H</th>
-                          <th className="py-2 pr-2 text-right">2B</th>
-                          <th className="py-2 pr-2 text-right">3B</th>
-                          <th className="py-2 pr-2 text-right">HR</th>
-                          <th className="py-2 pr-2 text-right">RBI</th>
-                          <th className="py-2 pr-2 text-right">BB</th>
-                          <th className="py-2 pr-2 text-right">SO</th>
-                          <th className="py-2 pr-2 text-right">AVG</th>
-                          <th className="py-2 text-right">OPS</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
-                        {detail.batting.map((r, i) => (
-                          <tr key={i} className="hover:bg-[#111C38]">
-                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
-                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
-                            <td className="py-1.5 pr-3 text-slate-400">{PHASE_LABEL[String(r.phase)] || fmtVal(r.phase)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.ab)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.r)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.doubles)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.triples)}</td>
-                            <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.hr)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.rbi)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.avg, 3)}</td>
-                            <td className="py-1.5 text-right">{fmtVal(r.ops, 3)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    groupRowsByPhase(detail.batting).map((section) => (
+                      <div key={section.phase} className="space-y-2">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
+                          {section.title}
+                        </h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-xs font-mono text-left">
+                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                              <tr>
+                                <th className="py-2 pr-3">Temp</th>
+                                <th className="py-2 pr-3">Eq</th>
+                                <th className="py-2 pr-2 text-right">JJ</th>
+                                <th className="py-2 pr-2 text-right">AB</th>
+                                <th className="py-2 pr-2 text-right">R</th>
+                                <th className="py-2 pr-2 text-right">H</th>
+                                <th className="py-2 pr-2 text-right">2B</th>
+                                <th className="py-2 pr-2 text-right">3B</th>
+                                <th className="py-2 pr-2 text-right">HR</th>
+                                <th className="py-2 pr-2 text-right">RBI</th>
+                                <th className="py-2 pr-2 text-right">BB</th>
+                                <th className="py-2 pr-2 text-right">SO</th>
+                                <th className="py-2 pr-2 text-right">AVG</th>
+                                <th className="py-2 text-right">OPS</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                              {section.rows.map((r, i) => (
+                                <tr key={i} className="hover:bg-[#111C38]">
+                                  <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                                  <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.ab)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.r)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.doubles)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.triples)}</td>
+                                  <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.hr)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.rbi)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.avg, 3)}</td>
+                                  <td className="py-1.5 text-right">{fmtVal(r.ops, 3)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
               )}
 
               {/* Tab Pitcheo */}
               {activeTab === "pitching" && (
-                <div className="overflow-x-auto">
+                <div className="space-y-6">
                   {detail.pitching.length === 0 ? (
                     <p className="text-xs text-slate-400 py-4">Sin registros de pitcheo en LVBP.</p>
                   ) : (
-                    <table className="w-full text-xs font-mono text-left">
-                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
-                        <tr>
-                          <th className="py-2 pr-3">Temp</th>
-                          <th className="py-2 pr-3">Eq</th>
-                          <th className="py-2 pr-3">Fase</th>
-                          <th className="py-2 pr-2 text-right">G-P</th>
-                          <th className="py-2 pr-2 text-right">ERA</th>
-                          <th className="py-2 pr-2 text-right">JJ</th>
-                          <th className="py-2 pr-2 text-right">SV</th>
-                          <th className="py-2 pr-2 text-right">IP</th>
-                          <th className="py-2 pr-2 text-right">H</th>
-                          <th className="py-2 pr-2 text-right">BB</th>
-                          <th className="py-2 pr-2 text-right">SO</th>
-                          <th className="py-2 text-right">WHIP</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
-                        {detail.pitching.map((r, i) => (
-                          <tr key={i} className="hover:bg-[#111C38]">
-                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
-                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
-                            <td className="py-1.5 pr-3 text-slate-400">{PHASE_LABEL[String(r.phase)] || fmtVal(r.phase)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.w)}-{fmtVal(r.l)}</td>
-                            <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.era, 2)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.sv)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.ip_str)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
-                            <td className="py-1.5 text-right">{fmtVal(r.whip, 2)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    groupRowsByPhase(detail.pitching).map((section) => (
+                      <div key={section.phase} className="space-y-2">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
+                          {section.title}
+                        </h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-xs font-mono text-left">
+                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                              <tr>
+                                <th className="py-2 pr-3">Temp</th>
+                                <th className="py-2 pr-3">Eq</th>
+                                <th className="py-2 pr-2 text-right">G-P</th>
+                                <th className="py-2 pr-2 text-right">ERA</th>
+                                <th className="py-2 pr-2 text-right">JJ</th>
+                                <th className="py-2 pr-2 text-right">SV</th>
+                                <th className="py-2 pr-2 text-right">IP</th>
+                                <th className="py-2 pr-2 text-right">H</th>
+                                <th className="py-2 pr-2 text-right">BB</th>
+                                <th className="py-2 pr-2 text-right">SO</th>
+                                <th className="py-2 text-right">WHIP</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                              {section.rows.map((r, i) => (
+                                <tr key={i} className="hover:bg-[#111C38]">
+                                  <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                                  <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.w)}-{fmtVal(r.l)}</td>
+                                  <td className="py-1.5 pr-2 text-right font-bold">{fmtVal(r.era, 2)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.sv)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.ip_str)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.h)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.bb)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.so)}</td>
+                                  <td className="py-1.5 text-right">{fmtVal(r.whip, 2)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
               )}
 
               {/* Tab Fildeo */}
               {activeTab === "fielding" && (
-                <div className="overflow-x-auto">
+                <div className="space-y-6">
                   {detail.fielding.length === 0 ? (
                     <p className="text-xs text-slate-400 py-4">Sin registros de fildeo disponibles.</p>
                   ) : (
-                    <table className="w-full text-xs font-mono text-left">
-                      <thead className="text-slate-400 border-b border-[#1E2B4D]">
-                        <tr>
-                          <th className="py-2 pr-3">Temp</th>
-                          <th className="py-2 pr-3">Eq</th>
-                          <th className="py-2 pr-3">Pos</th>
-                          <th className="py-2 pr-2 text-right">JJ</th>
-                          <th className="py-2 pr-2 text-right">INN</th>
-                          <th className="py-2 pr-2 text-right">PO</th>
-                          <th className="py-2 pr-2 text-right">A</th>
-                          <th className="py-2 pr-2 text-right">E</th>
-                          <th className="py-2 pr-2 text-right">DP</th>
-                          <th className="py-2 text-right">%FIL</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
-                        {detail.fielding.map((r, i) => (
-                          <tr key={i} className="hover:bg-[#111C38]">
-                            <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
-                            <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
-                            <td className="py-1.5 pr-3">{fmtVal(r.pos)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.inn_str)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.po)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.a)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.e)}</td>
-                            <td className="py-1.5 pr-2 text-right">{fmtVal(r.dp)}</td>
-                            <td className="py-1.5 text-right">{fmtVal(r.pct, 3)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    groupRowsByPhase(detail.fielding).map((section) => (
+                      <div key={section.phase} className="space-y-2">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
+                          {section.title}
+                        </h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-xs font-mono text-left">
+                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                              <tr>
+                                <th className="py-2 pr-3">Temp</th>
+                                <th className="py-2 pr-3">Eq</th>
+                                <th className="py-2 pr-3">Pos</th>
+                                <th className="py-2 pr-2 text-right">JJ</th>
+                                <th className="py-2 pr-2 text-right">INN</th>
+                                <th className="py-2 pr-2 text-right">PO</th>
+                                <th className="py-2 pr-2 text-right">A</th>
+                                <th className="py-2 pr-2 text-right">E</th>
+                                <th className="py-2 pr-2 text-right">DP</th>
+                                <th className="py-2 text-right">%FIL</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                              {section.rows.map((r, i) => (
+                                <tr key={i} className="hover:bg-[#111C38]">
+                                  <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
+                                  <td className="py-1.5 pr-3 text-[#FDB827]">{fmtVal(r.team_code)}</td>
+                                  <td className="py-1.5 pr-3">{fmtVal(r.pos)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.g)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.inn_str)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.po)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.a)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.e)}</td>
+                                  <td className="py-1.5 pr-2 text-right">{fmtVal(r.dp)}</td>
+                                  <td className="py-1.5 text-right">{fmtVal(r.pct, 3)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
               )}
