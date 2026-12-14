@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, Loader2, User, Calendar, MapPin, History, BarChart3, Trophy } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Search, Loader2, User, Calendar, MapPin, BarChart3, Trophy } from "lucide-react";
 import { HISTORICAL_SEASONS, formatSeason, getTeam } from "@/lib/constants";
 import { BattingStats, PitchingStats } from "@/types/sports";
 import {
@@ -335,6 +335,18 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   const [activeTab, setActiveTab] = useState<DetailTab>("batting");
   const [columnView, setColumnView] = useState<ColumnView>("all");
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -409,23 +421,81 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
   return (
     <div className="space-y-5">
-      {/* Barra de Búsqueda Histórica */}
+      {/* Barra de Búsqueda Histórica con Autocompletado */}
       <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div ref={searchRef} className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setSearchOpen(true)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSearchOpen(true);
+            }}
             placeholder="Buscar pelotero histórico por nombre (ej. Baudilio, Vitico, Cabrera, Vizquel)..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#070B19] border border-[#1E2B4D] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FDB827]/60"
+            className="w-full pl-9 pr-9 py-2 rounded-lg bg-[#070B19] border border-[#1E2B4D] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FDB827]/60"
           />
+          {loadingList && (
+            <Loader2 className="w-4 h-4 animate-spin text-[#FDB827] absolute right-3 top-1/2 -translate-y-1/2" />
+          )}
+
+          {searchOpen && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-[#0D152B] border border-[#1E2B4D] shadow-2xl overflow-hidden">
+              {listError ? (
+                <div className="p-3 text-xs text-rose-400">{listError}</div>
+              ) : results.length === 0 && !loadingList ? (
+                <div className="p-4 text-center text-xs text-slate-400">
+                  No se encontraron peloteros con ese criterio.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#1E2B4D]/70 max-h-80 overflow-y-auto">
+                  {results.map((item) => {
+                    const active = item.player_id === selectedId;
+                    return (
+                      <button
+                        key={item.player_id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(item.player_id);
+                          setSearchOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#152347] border-l-2 border-[#FDB827]"
+                            : "hover:bg-[#111C38]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-slate-100 truncate">
+                            {formatShortPlayerName(item.full_name) || item.player_id}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#FDB827] shrink-0">
+                            {item.position || "—"}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                          <span>
+                            {item.first_season || "?"} – {item.last_season || "?"}
+                          </span>
+                          <span>{item.birth_country || ""}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2 bg-[#070B19] border border-[#1E2B4D] rounded-lg px-3 py-2">
           <Calendar className="w-4 h-4 text-[#FDB827] shrink-0" />
           <select
             value={seasonFilter}
-            onChange={(e) => setSeasonFilter(e.target.value)}
+            onChange={(e) => {
+              setSeasonFilter(e.target.value);
+              setSearchOpen(true);
+            }}
             aria-label="Filtrar por temporada histórica"
             className="bg-transparent text-xs font-mono font-bold text-slate-200 focus:outline-none cursor-pointer"
           >
@@ -442,64 +512,8 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
         </div>
       </div>
 
-      {/* Grilla Resultados + Ficha */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Lista de Jugadores */}
-        <div className="lg:col-span-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#1E2B4D] flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <History className="w-3.5 h-3.5 text-[#FDB827]" />
-              Archivo Histórico ({results.length})
-            </span>
-            {loadingList && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FDB827]" />}
-          </div>
-
-          {listError && (
-            <div className="p-4 text-xs text-rose-400">{listError}</div>
-          )}
-
-          {!listError && results.length === 0 && !loadingList && (
-            <div className="p-6 text-center text-xs text-slate-400">
-              No se encontraron peloteros con ese criterio.
-            </div>
-          )}
-
-          <div className="divide-y divide-[#1E2B4D]/70 max-h-[600px] overflow-y-auto">
-            {results.map((item) => {
-              const active = item.player_id === selectedId;
-              return (
-                <button
-                  key={item.player_id}
-                  type="button"
-                  onClick={() => setSelectedId(item.player_id)}
-                  className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#152347] border-l-2 border-[#FDB827]"
-                      : "hover:bg-[#111C38]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-100 truncate">
-                      {formatShortPlayerName(item.full_name) || item.player_id}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#FDB827] shrink-0">
-                      {item.position || "—"}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                    <span>
-                      {item.first_season || "?"} – {item.last_season || "?"}
-                    </span>
-                    <span>{item.birth_country || ""}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Ficha del Jugador Seleccionado */}
-        <div className="lg:col-span-8 rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 space-y-4">
+      {/* Ficha del Jugador Seleccionado (Ancho completo) */}
+      <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 space-y-4">
           {loadingDetail && (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-400 font-mono">
               <Loader2 className="w-4 h-4 animate-spin text-[#FDB827]" />
@@ -855,11 +869,10 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
           {!loadingDetail && !detailError && !p && (
             <div className="py-12 text-center text-xs text-slate-400">
-              Selecciona un pelotero del archivo para ver su trayectoria completa.
+              Usa el buscador superior para seleccionar un pelotero y ver su trayectoria completa.
             </div>
           )}
         </div>
-      </div>
     </div>
   );
 }
