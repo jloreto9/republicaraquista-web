@@ -1,5 +1,4 @@
-import { GameProjection, ValueAssessment, OddsFormat } from "@/types/probabilidades";
-import { formatOdds } from "@/lib/probabilidades-engine";
+import { GameProjection } from "@/types/probabilidades";
 
 /**
  * Pre-carga una imagen desde una URL con timeout seguro
@@ -46,7 +45,7 @@ function drawRoundedRect(
 }
 
 /**
- * Genera la Tarjeta Gráfica HD en Canvas HTML5 para Líneas & Probabilidades (Tipster)
+ * Genera la Tarjeta Gráfica HD en Canvas HTML5 para Probabilidades
  * Soporta dos formatos:
  * - 'square': 2400 x 2400 px (1:1, Twitter / Feed Instagram)
  * - 'story': 1080 x 1920 px (9:16, Instagram Stories / Estados de WhatsApp)
@@ -54,10 +53,7 @@ function drawRoundedRect(
 export async function generateProbabilidadesCardBlob(
   dateStr: string,
   projections: GameProjection[],
-  topPicks: ValueAssessment[],
-  mispricedAlerts: ValueAssessment[],
-  format: "square" | "story" = "square",
-  oddsFormat: OddsFormat = "american"
+  format: "square" | "story" = "square"
 ): Promise<Blob | null> {
   const isSquare = format === "square";
   const width = isSquare ? 2400 : 1080;
@@ -94,7 +90,6 @@ export async function generateProbabilidadesCardBlob(
   const [appLogo] = await Promise.all([appLogoPromise, ...logoPromises]);
 
   // Factor de escala según formato
-  const scale = isSquare ? 1.0 : 0.45;
   const marginX = isSquare ? 90 : 40;
 
   // ── 3. Cabecera (Header) ──
@@ -116,47 +111,18 @@ export async function generateProbabilidadesCardBlob(
   // Título Principal
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `900 ${isSquare ? 56 : 30}px 'Inter', sans-serif`;
-  ctx.fillText("LÍNEAS & PROBABILIDADES", textStartX, headerY + (isSquare ? 85 : 48));
+  ctx.fillText("PROBABILIDADES", textStartX, headerY + (isSquare ? 85 : 48));
 
   // Subtítulo con fecha y liga
   ctx.fillStyle = "#94A3B8";
   ctx.font = `${isSquare ? 28 : 16}px 'Inter', sans-serif`;
   ctx.fillText(
-    `LVBP • Jornada ${dateStr} • Modelos FIP + Parques • Cuotas de Mercado`,
+    `LVBP • Jornada ${dateStr} • Modelos FIP + Parques`,
     textStartX,
     headerY + (isSquare ? 122 : 70)
   );
 
-  // Badge de Cuotas Desfasadas si existen
-  let currentY = headerY + (isSquare ? 160 : 95);
-
-  if (mispricedAlerts.length > 0) {
-    const bannerH = isSquare ? 100 : 60;
-    const bannerW = width - marginX * 2;
-
-    ctx.fillStyle = "rgba(253, 184, 39, 0.12)";
-    drawRoundedRect(ctx, marginX, currentY, bannerW, bannerH, 16);
-    ctx.fill();
-
-    ctx.strokeStyle = "rgba(253, 184, 39, 0.5)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "#FDB827";
-    ctx.font = `bold ${isSquare ? 32 : 18}px 'Inter', sans-serif`;
-    ctx.fillText("⚡ ALERTA DE CUOTA DESFASADA / MERCADO INEFICIENTE:", marginX + (isSquare ? 30 : 16), currentY + (isSquare ? 42 : 26));
-
-    const alertSample = mispricedAlerts[0];
-    ctx.fillStyle = "#E2E8F0";
-    ctx.font = `${isSquare ? 26 : 14}px 'Inter', sans-serif`;
-    ctx.fillText(
-      `${alertSample.label} en ${alertSample.sportsbookName} paga a ${formatOdds(alertSample.marketOdds, oddsFormat)} (Justa: ${formatOdds(alertSample.fairOdds, oddsFormat)}) ➔ +${alertSample.evPercent}% EV`,
-      marginX + (isSquare ? 30 : 16),
-      currentY + (isSquare ? 78 : 48)
-    );
-
-    currentY += bannerH + (isSquare ? 35 : 20);
-  }
+  const currentY = headerY + (isSquare ? 160 : 95);
 
   // ── 4. Renderizado de las Tarjetas de Partido ──
   if (projections.length === 0) {
@@ -194,7 +160,7 @@ export async function generateProbabilidadesCardBlob(
       drawRoundedRect(ctx, marginX, cardY, cardW, cardH, 16);
       ctx.fill();
 
-      ctx.strokeStyle = game.topPick?.rating === "mispriced" ? "rgba(253, 184, 39, 0.4)" : "#1E2B4D";
+      ctx.strokeStyle = "#1E2B4D";
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -235,89 +201,42 @@ export async function generateProbabilidadesCardBlob(
       homeRowY
     );
 
-    // ── Bloque Probabilidades del Modelo (Centro) ──
-    const centerColX = marginX + cardW * (isSquare ? 0.42 : 0.44);
+      // ── Bloque Probabilidades del Modelo (Centro) ──
+      const centerColX = marginX + cardW * (isSquare ? 0.42 : 0.44);
 
-    ctx.fillStyle = "#64748B";
-    ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
-    ctx.fillText("PROB. MODELO (JUSTA)", centerColX, cardY + cardH * 0.22);
+      ctx.fillStyle = "#64748B";
+      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
+      ctx.fillText("PROB. DE VICTORIA", centerColX, cardY + cardH * 0.22);
 
-    // Prob Away
-    ctx.fillStyle = game.model.awayWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
-    ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
-    ctx.fillText(
-      `${(game.model.awayWinProb * 100).toFixed(1)}% (${formatOdds(game.model.fairAwayDecimal, oddsFormat)})`,
-      centerColX,
-      awayRowY
-    );
-
-    // Prob Home
-    ctx.fillStyle = game.model.homeWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
-    ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
-    ctx.fillText(
-      `${(game.model.homeWinProb * 100).toFixed(1)}% (${formatOdds(game.model.fairHomeDecimal, oddsFormat)})`,
-      centerColX,
-      homeRowY
-    );
-
-    // ── Bloque Mercado & Mejor Cuota (Columna Derecha) ──
-    const rightColX = marginX + cardW * (isSquare ? 0.68 : 0.72);
-
-    ctx.fillStyle = "#64748B";
-    ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
-    ctx.fillText("MEJOR CUOTA MERCADO", rightColX, cardY + cardH * 0.22);
-
-    // Mejor Cuota Away
-    if (game.bestOdds.hasMarketOdds && game.bestOdds.bestAwayMl) {
-      ctx.fillStyle = "#10B981"; // Verde esmeralda
-      ctx.font = `bold ${isSquare ? 26 : 15}px 'Inter', sans-serif`;
+      // Prob Away
+      ctx.fillStyle = game.model.awayWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
+      ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
       ctx.fillText(
-        `${formatOdds(game.bestOdds.bestAwayMl.odds, oddsFormat)} (${game.bestOdds.bestAwayMl.sportsbookName.slice(0, 8)})`,
-        rightColX,
+        `${(game.model.awayWinProb * 100).toFixed(1)}%`,
+        centerColX,
         awayRowY
       );
-    } else {
-      ctx.fillStyle = "#64748B";
-      ctx.font = `italic ${isSquare ? 22 : 12}px 'Inter', sans-serif`;
-      ctx.fillText("Línea por abrir", rightColX, awayRowY);
-    }
 
-    // Mejor Cuota Home
-    if (game.bestOdds.hasMarketOdds && game.bestOdds.bestHomeMl) {
-      ctx.fillStyle = "#10B981";
-      ctx.font = `bold ${isSquare ? 26 : 15}px 'Inter', sans-serif`;
+      // Prob Home
+      ctx.fillStyle = game.model.homeWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
+      ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
       ctx.fillText(
-        `${formatOdds(game.bestOdds.bestHomeMl.odds, oddsFormat)} (${game.bestOdds.bestHomeMl.sportsbookName.slice(0, 8)})`,
-        rightColX,
+        `${(game.model.homeWinProb * 100).toFixed(1)}%`,
+        centerColX,
         homeRowY
       );
-    } else {
+
+      const rightColX = marginX + cardW * (isSquare ? 0.68 : 0.72);
+
       ctx.fillStyle = "#64748B";
-      ctx.font = `italic ${isSquare ? 22 : 12}px 'Inter', sans-serif`;
-      ctx.fillText("Línea por abrir", rightColX, homeRowY);
-    }
-
-    // ── Badge de Pick Recomendado (+EV) ──
-    if (game.bestOdds.hasMarketOdds && game.topPick && game.topPick.evPercent >= 4.0) {
-      const isMis = game.topPick.rating === "mispriced";
-      const badgeW = isSquare ? 240 : 120;
-      const badgeH = isSquare ? 50 : 28;
-      const badgeX = marginX + cardW - badgeW - (isSquare ? 25 : 12);
-      const badgeY = cardY + (cardH - badgeH) / 2;
-
-      ctx.fillStyle = isMis ? "#FDB827" : "#10B981";
-      drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 8);
-      ctx.fill();
-
-      ctx.fillStyle = "#070B19";
-      ctx.font = `900 ${isSquare ? 22 : 11}px 'Inter', sans-serif`;
-      ctx.textAlign = "center";
-      const badgeText = isMis ? `⚡ +${game.topPick.evPercent}% EV` : `VALOR +${game.topPick.evPercent}%`;
-      ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH * 0.68);
-      ctx.textAlign = "left"; // Restaurar
+      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
+      ctx.fillText("CARRERAS PROYECTADAS", rightColX, cardY + cardH * 0.22);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = `bold ${isSquare ? 26 : 15}px 'Inter', sans-serif`;
+      ctx.fillText(game.model.awayExpectedRuns.toFixed(1), rightColX, awayRowY);
+      ctx.fillText(game.model.homeExpectedRuns.toFixed(1), rightColX, homeRowY);
     }
   }
-}
 
   // ── 5. Pie de Página (Footer Oficial y Disclaimer) ──
   const footerY1 = height - (isSquare ? 65 : 42);
@@ -327,16 +246,11 @@ export async function generateProbabilidadesCardBlob(
   ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
   ctx.fillText("REPÚBLICA CARAQUISTA • @republicaraquista • Jorge Leonardo Loreto", marginX, footerY1);
 
-  const rightText = "Benchmarks: JuegaEnLínea • Betcris • SellaTuParley • Apuestas Royal";
-  ctx.textAlign = "right";
-  ctx.fillText(rightText, width - marginX, footerY1);
-
-  // Línea 2: Disclaimer de fines informativos y juego responsable
   ctx.fillStyle = "#475569";
   ctx.font = `italic ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
   ctx.textAlign = "center";
   ctx.fillText(
-    "Fines estrictamente informativos y de modelado estadístico • Cuotas de referencia • Juego Responsable (+18)",
+    "Estimaciones estadísticas del modelo",
     width / 2,
     footerY2
   );

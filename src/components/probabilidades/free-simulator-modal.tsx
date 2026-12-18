@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import {
-  LVBP_TEAMS,
   LVBP_TEAM_IDS,
   getTeam,
 } from "@/lib/constants";
@@ -11,25 +10,16 @@ import {
   LVBP_PARK_FACTORS,
   DEFAULT_STARTING_ROTATIONS,
   projectMatchup,
-  probToDecimal,
-  probToAmerican,
-  formatOdds,
-  americanToDecimal,
-  calculateEv,
-  calculateKellyStake,
-  evaluateRating,
 } from "@/lib/probabilidades-engine";
-import { ProbablePitcher, ParkFactor, OddsFormat } from "@/types/probabilidades";
-import { X, Sparkles, TrendingUp, RefreshCw } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ProbablePitcher, ParkFactor } from "@/types/probabilidades";
+import { X, Sparkles } from "lucide-react";
 
 interface FreeSimulatorModalProps {
   isOpen: boolean;
   onClose: () => void;
-  oddsFormat: OddsFormat;
 }
 
-export function FreeSimulatorModal({ isOpen, onClose, oddsFormat }: FreeSimulatorModalProps) {
+export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps) {
   const [homeId, setHomeId] = useState<number>(695); // Caracas
   const [awayId, setAwayId] = useState<number>(696); // Magallanes
   const [stadiumKey, setStadiumKey] = useState<string>("Estadio Universitario de Caracas");
@@ -80,23 +70,10 @@ export function FreeSimulatorModal({ isOpen, onClose, oddsFormat }: FreeSimulato
       inningsPitched: 42.0,
     };
 
-  // Cuotas de mercado simuladas/editables en el simulador
-  const [testHomeOdds, setTestHomeOdds] = useState<number>(1.85);
-  const [testAwayOdds, setTestAwayOdds] = useState<number>(1.95);
-
   if (!isOpen) return null;
 
   // Ejecución de la proyección multi-factor
   const model = projectMatchup(homeId, awayId, homePitcher, awayPitcher, park);
-
-  const evHome = calculateEv(model.homeWinProb, testHomeOdds);
-  const evAway = calculateEv(model.awayWinProb, testAwayOdds);
-
-  const ratingHome = evaluateRating(evHome);
-  const ratingAway = evaluateRating(evAway);
-
-  const kellyHome = calculateKellyStake(model.homeWinProb, testHomeOdds);
-  const kellyAway = calculateKellyStake(model.awayWinProb, testAwayOdds);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
@@ -269,7 +246,7 @@ export function FreeSimulatorModal({ isOpen, onClose, oddsFormat }: FreeSimulato
         {/* ── Resultados de la Proyección ── */}
         <div className="mt-4 p-4 rounded-xl bg-[#070B19] border border-[#1E2B4D] space-y-3">
           <div className="flex items-center justify-between text-xs font-bold text-slate-300">
-            <span>Resultados Proyectados del Modelo</span>
+            <span>Probabilidades de victoria y carreras proyectadas</span>
             <span className="font-mono text-[#FDB827]">
               Total Carreras: {model.totalExpectedRuns.toFixed(1)} ({awayPitcher.name} vs {homePitcher.name})
             </span>
@@ -282,12 +259,6 @@ export function FreeSimulatorModal({ isOpen, onClose, oddsFormat }: FreeSimulato
               <div className="text-2xl font-black text-white mt-1">
                 {(model.awayWinProb * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#FDB827] font-mono mt-0.5 font-bold">
-                Cuota Justa: {formatOdds(model.fairAwayDecimal, oddsFormat)}
-                <span className="text-[10px] text-slate-400 font-normal ml-1">
-                  ({oddsFormat === "american" ? model.fairAwayDecimal.toFixed(2) : formatOdds(model.fairAwayDecimal, "american")})
-                </span>
-              </div>
               <div className="text-[11px] text-slate-400 mt-1">
                 xR: <strong>{model.awayExpectedRuns.toFixed(2)}</strong> carreras
               </div>
@@ -298,103 +269,8 @@ export function FreeSimulatorModal({ isOpen, onClose, oddsFormat }: FreeSimulato
               <div className="text-2xl font-black text-white mt-1">
                 {(model.homeWinProb * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-[#FDB827] font-mono mt-0.5 font-bold">
-                Cuota Justa: {formatOdds(model.fairHomeDecimal, oddsFormat)}
-                <span className="text-[10px] text-slate-400 font-normal ml-1">
-                  ({oddsFormat === "american" ? model.fairHomeDecimal.toFixed(2) : formatOdds(model.fairHomeDecimal, "american")})
-                </span>
-              </div>
               <div className="text-[11px] text-slate-400 mt-1">
                 xR: <strong>{model.homeExpectedRuns.toFixed(2)}</strong> carreras
-              </div>
-            </div>
-          </div>
-
-          {/* Probador de Cuota de Mercado & Cálculo de +EV y Kelly */}
-          <div className="mt-3 pt-3 border-t border-[#1E2B4D] grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Prueba Away */}
-            <div className="p-3 rounded-lg bg-[#0D152B] border border-[#1E2B4D] space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Cuota Mercado ({awayTeam.abbreviation}):</span>
-                <input
-                  type="text"
-                  value={formatOdds(testAwayOdds, oddsFormat)}
-                  onChange={(e) => {
-                    const val = e.target.value.trim();
-                    if (oddsFormat === "american") {
-                      const parsed = parseInt(val.replace("+", ""), 10);
-                      if (!isNaN(parsed) && Math.abs(parsed) >= 100) {
-                        setTestAwayOdds(americanToDecimal(parsed));
-                      }
-                    } else {
-                      const parsed = parseFloat(val);
-                      if (!isNaN(parsed) && parsed > 1.0) setTestAwayOdds(parsed);
-                    }
-                  }}
-                  className="w-18 px-1.5 py-0.5 text-center font-bold font-mono rounded bg-[#070B19] border border-[#1E2B4D] text-xs text-white"
-                />
-              </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#1E2B4D]/60">
-                <span className="text-slate-400">Expected Value:</span>
-                <span
-                  className={cn(
-                    "font-black px-1.5 py-0.5 rounded text-[11px]",
-                    ratingAway === "mispriced"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                      : ratingAway === "value"
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : "text-slate-400"
-                  )}
-                >
-                  {evAway > 0 ? `+${evAway}% EV` : `${evAway}% EV`}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Quarter-Kelly:</span>
-                <span className="font-bold text-[#FDB827]">{kellyAway}% bankroll</span>
-              </div>
-            </div>
-
-            {/* Prueba Home */}
-            <div className="p-3 rounded-lg bg-[#0D152B] border border-[#1E2B4D] space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Cuota Mercado ({homeTeam.abbreviation}):</span>
-                <input
-                  type="text"
-                  value={formatOdds(testHomeOdds, oddsFormat)}
-                  onChange={(e) => {
-                    const val = e.target.value.trim();
-                    if (oddsFormat === "american") {
-                      const parsed = parseInt(val.replace("+", ""), 10);
-                      if (!isNaN(parsed) && Math.abs(parsed) >= 100) {
-                        setTestHomeOdds(americanToDecimal(parsed));
-                      }
-                    } else {
-                      const parsed = parseFloat(val);
-                      if (!isNaN(parsed) && parsed > 1.0) setTestHomeOdds(parsed);
-                    }
-                  }}
-                  className="w-18 px-1.5 py-0.5 text-center font-bold font-mono rounded bg-[#070B19] border border-[#1E2B4D] text-xs text-white"
-                />
-              </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#1E2B4D]/60">
-                <span className="text-slate-400">Expected Value:</span>
-                <span
-                  className={cn(
-                    "font-black px-1.5 py-0.5 rounded text-[11px]",
-                    ratingHome === "mispriced"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                      : ratingHome === "value"
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : "text-slate-400"
-                  )}
-                >
-                  {evHome > 0 ? `+${evHome}% EV` : `${evHome}% EV`}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Quarter-Kelly:</span>
-                <span className="font-bold text-[#FDB827]">{kellyHome}% bankroll</span>
               </div>
             </div>
           </div>
