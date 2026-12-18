@@ -1,79 +1,56 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { GameProjection, ValueAssessment, OddsFormat } from "@/types/probabilidades";
+import Image from "next/image";
+import { GameProjection } from "@/types/probabilidades";
 import { generateProbabilidadesCardBlob } from "@/lib/probabilidades-card-canvas";
-import { X, Download, Loader2, Image as ImageIcon, Share2 } from "lucide-react";
+import { X, Download, Loader2, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ExportCardModalProps {
-  isOpen: boolean;
   onClose: () => void;
   dateStr: string;
   projections: GameProjection[];
-  topPicks: ValueAssessment[];
-  mispricedAlerts: ValueAssessment[];
-  oddsFormat: OddsFormat;
 }
 
 export function ExportCardModal({
-  isOpen,
   onClose,
   dateStr,
   projections,
-  topPicks,
-  mispricedAlerts,
-  oddsFormat,
 }: ExportCardModalProps) {
   const [format, setFormat] = useState<"square" | "story">("square");
-  const [loading, setLoading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [blob, setBlob] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState<{
+    format: "square" | "story";
+    url: string | null;
+  } | null>(null);
 
   useEffect(() => {
-    if (!isOpen) {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-      setBlob(null);
-      return;
-    }
-
-    let isMounted = true;
-    setLoading(true);
-
-    generateProbabilidadesCardBlob(
-      dateStr,
-      projections,
-      topPicks,
-      mispricedAlerts,
-      format,
-      oddsFormat
-    ).then((b) => {
-      if (!isMounted) return;
-      if (b) {
-        const url = URL.createObjectURL(b);
-        setPreviewUrl(url);
-        setBlob(b);
-      }
-      setLoading(false);
-    });
-
+    let active = true;
+    let url: string | null = null;
+    generateProbabilidadesCardBlob(dateStr, projections, format)
+      .then((blob) => {
+        if (!active) return;
+        url = blob ? URL.createObjectURL(blob) : null;
+        setPreview({ format, url });
+      })
+      .catch(() => {
+        if (active) setPreview({ format, url: null });
+      });
     return () => {
-      isMounted = false;
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      active = false;
+      if (url) URL.revokeObjectURL(url);
     };
-  }, [isOpen, format, dateStr, projections, topPicks, mispricedAlerts, oddsFormat]);
+  }, [format, dateStr, projections]);
 
-  if (!isOpen) return null;
+  const loading = preview?.format !== format;
+  const previewUrl = loading ? null : preview?.url;
 
   const handleDownload = () => {
-    if (!blob) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `republicaraquista_lineas_${dateStr}_${format}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (!previewUrl) return;
+    const link = document.createElement("a");
+    link.href = previewUrl;
+    link.download = `republicaraquista_probabilidades_${dateStr}_${format}.png`;
+    link.click();
   };
 
   return (
@@ -87,7 +64,7 @@ export function ExportCardModal({
             </span>
             <div>
               <h2 className="text-base sm:text-lg font-extrabold text-white">
-                Exportar Tarjeta de Picks en Alta Definición
+                Exportar tarjeta de probabilidades
               </h2>
               <p className="text-xs text-slate-400">
                 Gráfica profesional optimizada para difusión en redes sociales (300 DPI).
@@ -106,7 +83,10 @@ export function ExportCardModal({
         <div className="mt-4 flex items-center justify-center">
           <div className="p-1 rounded-xl bg-[#070B19] border border-[#1E2B4D] flex space-x-1">
             <button
-              onClick={() => setFormat("square")}
+              onClick={() => {
+                if (format !== "square") setPreview(null);
+                setFormat("square");
+              }}
               className={cn(
                 "px-4 py-2 rounded-lg text-xs font-bold transition-all",
                 format === "square"
@@ -117,7 +97,10 @@ export function ExportCardModal({
               Cuadrado 1:1 (Twitter / Feed)
             </button>
             <button
-              onClick={() => setFormat("story")}
+              onClick={() => {
+                if (format !== "story") setPreview(null);
+                setFormat("story");
+              }}
               className={cn(
                 "px-4 py-2 rounded-lg text-xs font-bold transition-all",
                 format === "story"
@@ -138,11 +121,14 @@ export function ExportCardModal({
               <span>Renderizando tarjeta HD en Canvas 300 DPI...</span>
             </div>
           ) : previewUrl ? (
-            <img
+            <Image
+              unoptimized
+              width={format === "story" ? 1080 : 2400}
+              height={format === "story" ? 1920 : 2400}
               src={previewUrl}
               alt="Previsualización de Tarjeta de Probabilidades"
               className={cn(
-                "max-h-[420px] object-contain rounded-lg shadow-xl border border-slate-800",
+                "h-auto w-auto max-h-[420px] max-w-full object-contain rounded-lg shadow-xl border border-slate-800",
                 format === "story" ? "aspect-[9/16]" : "aspect-square"
               )}
             />
@@ -165,11 +151,11 @@ export function ExportCardModal({
               Cancelar
             </button>
             <button
-              disabled={loading || !blob}
+              disabled={!previewUrl}
               onClick={handleDownload}
               className={cn(
                 "flex items-center space-x-1.5 px-4 py-2 rounded-xl font-bold transition-all shadow-md",
-                loading || !blob
+                !previewUrl
                   ? "bg-slate-700 text-slate-400 cursor-not-allowed"
                   : "bg-[#FDB827] text-[#070B19] hover:bg-[#E5A520]"
               )}

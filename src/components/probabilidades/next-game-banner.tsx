@@ -8,19 +8,15 @@ import {
   Clock,
   Tv,
   ArrowRight,
-  TrendingUp,
   Sparkles,
 } from "lucide-react";
-import { NextScheduledGameSummary, OddsFormat, GameProjection } from "@/types/probabilidades";
-import { formatOdds } from "@/lib/probabilidades-engine";
+import { NextScheduledGameSummary, GameProjection } from "@/types/probabilidades";
 import { getTeam } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
 interface NextGameBannerProps {
   nextGame?: NextScheduledGameSummary;
   currentDate: string;
   onSelectDate: (date: string) => void;
-  oddsFormat: OddsFormat;
   caracasProjection?: GameProjection;
 }
 
@@ -28,7 +24,6 @@ export function NextGameBanner({
   nextGame,
   currentDate,
   onSelectDate,
-  oddsFormat,
   caracasProjection,
 }: NextGameBannerProps) {
   if (!nextGame) return null;
@@ -51,23 +46,9 @@ export function NextGameBanner({
 
   // Extraer métricas del modelo si la proyección actual corresponde a Caracas
   const isCaracasHome = nextGame.isHome;
-  const caracasWinProb = caracasProjection
-    ? isCaracasHome
-      ? caracasProjection.model.homeWinProb
-      : caracasProjection.model.awayWinProb
-    : 0.545;
-
-  const caracasFairOddsDecimal = caracasProjection
-    ? isCaracasHome
-      ? caracasProjection.model.fairHomeDecimal
-      : caracasProjection.model.fairAwayDecimal
-    : 1.83;
-
-  const opponentFairOddsDecimal = caracasProjection
-    ? isCaracasHome
-      ? caracasProjection.model.fairAwayDecimal
-      : caracasProjection.model.fairHomeDecimal
-    : 2.10;
+  const caracasWinProb = isCaracasHome
+    ? caracasProjection?.model.homeWinProb
+    : caracasProjection?.model.awayWinProb;
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0D152B] via-[#091024] to-[#070B19] border border-[#FDB827]/30 p-4 sm:p-5 shadow-xl">
@@ -174,39 +155,14 @@ export function NextGameBanner({
 
         {/* ── Columna Derecha: Proyección Rápida y Acciones ── */}
         <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#1E2B4D]">
-          {/* Métricas Rápidas del Modelo */}
-          <div className="flex items-center space-x-3 bg-[#070B19]/80 border border-[#1E2B4D] rounded-xl px-3.5 py-2">
-            <div className="text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Win Prob CAR
-              </span>
-              <span className="text-sm font-black text-emerald-400 font-mono">
+          {caracasWinProb !== undefined && (
+            <div className="rounded-xl border border-[#1E2B4D] bg-[#070B19]/80 px-3.5 py-2 text-center">
+              <span className="block text-[10px] font-bold uppercase text-slate-400">Probabilidad de victoria de Leones</span>
+              <span className="font-mono text-sm font-black text-emerald-400">
                 {(caracasWinProb * 100).toFixed(1)}%
               </span>
             </div>
-
-            <div className="h-6 w-px bg-slate-800" />
-
-            <div className="text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Línea Justa
-              </span>
-              <span className="text-sm font-black text-[#FDB827] font-mono">
-                {formatOdds(caracasFairOddsDecimal, oddsFormat)}
-              </span>
-            </div>
-
-            <div className="h-6 w-px bg-slate-800" />
-
-            <div className="text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Rival
-              </span>
-              <span className="text-sm font-bold text-slate-300 font-mono">
-                {formatOdds(opponentFairOddsDecimal, oddsFormat)}
-              </span>
-            </div>
-          </div>
+          )}
 
           {/* Botones de Navegación y Sincronización */}
           <div className="flex items-center space-x-2 w-full sm:w-auto">
