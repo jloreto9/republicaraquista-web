@@ -117,7 +117,7 @@ export async function generateProbabilidadesCardBlob(
   ctx.fillStyle = "#94A3B8";
   ctx.font = `${isSquare ? 28 : 16}px 'Inter', sans-serif`;
   ctx.fillText(
-    `LVBP • Jornada ${dateStr} • Modelos FIP + Parques`,
+    `LVBP • Jornada ${dateStr} • Modelo por equipo y estadio`,
     textStartX,
     headerY + (isSquare ? 122 : 70)
   );
@@ -180,9 +180,10 @@ export async function generateProbabilidadesCardBlob(
     ctx.fillStyle = "#94A3B8";
     ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
     ctx.fillText(
-      `${game.awayPitcher.name} (${game.awayPitcher.throws}) • FIP ${game.awayPitcher.fip.toFixed(2)}`,
+      game.awayProbableStarter ? `Abridor probable: ${game.awayProbableStarter}` : "Sin abridor verificado",
       marginX + (isSquare ? 190 : 105),
-      awayRowY
+      awayRowY,
+      cardW * (isSquare ? 0.29 : 0.27)
     );
 
     // Local (Home)
@@ -196,9 +197,10 @@ export async function generateProbabilidadesCardBlob(
     ctx.fillStyle = "#94A3B8";
     ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
     ctx.fillText(
-      `${game.homePitcher.name} (${game.homePitcher.throws}) • FIP ${game.homePitcher.fip.toFixed(2)}`,
+      game.homeProbableStarter ? `Abridor probable: ${game.homeProbableStarter}` : "Sin abridor verificado",
       marginX + (isSquare ? 190 : 105),
-      homeRowY
+      homeRowY,
+      cardW * (isSquare ? 0.29 : 0.27)
     );
 
       // ── Bloque Probabilidades del Modelo (Centro) ──

@@ -12,7 +12,6 @@ interface GameProbabilityCardProps {
 
 export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
   const [showDetails, setShowDetails] = useState(false);
-  const [showPitcherStats, setShowPitcherStats] = useState(false);
 
   const homeWinPct = (game.model.homeWinProb * 100).toFixed(1);
   const awayWinPct = (game.model.awayWinProb * 100).toFixed(1);
@@ -72,13 +71,9 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
                   ({game.awayTeamAbbr})
                 </span>
               </div>
-              <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-                <span className="font-semibold text-slate-300">{game.awayPitcher.name}</span>
-                <span className="text-[10px] font-mono text-slate-400">({game.awayPitcher.throws})</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-[#1E2B4D] text-[#FDB827] font-mono">
-                  FIP {game.awayPitcher.fip.toFixed(2)}
-                </span>
-              </div>
+              <p className="mt-0.5 text-xs text-slate-400">
+                {game.awayProbableStarter ? `Abridor probable: ${game.awayProbableStarter}` : "Sin abridor verificado"}
+              </p>
             </div>
           </div>
 
@@ -112,13 +107,9 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
                   {game.homeTeamName}
                 </span>
               </div>
-              <div className="text-xs text-slate-400 flex items-center md:justify-end gap-1.5 mt-0.5">
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-[#1E2B4D] text-[#FDB827] font-mono">
-                  FIP {game.homePitcher.fip.toFixed(2)}
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">({game.homePitcher.throws})</span>
-                <span className="font-semibold text-slate-300">{game.homePitcher.name}</span>
-              </div>
+              <p className="mt-0.5 text-xs text-slate-400">
+                {game.homeProbableStarter ? `Abridor probable: ${game.homeProbableStarter}` : "Sin abridor verificado"}
+              </p>
             </div>
 
             <div className="relative w-12 h-12 rounded-xl bg-[#070B19] border border-[#1E2B4D] p-1 flex items-center justify-center shrink-0">
@@ -169,14 +160,6 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
             <span>Más probabilidades del modelo</span>
             {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
-
-          <button
-            onClick={() => setShowPitcherStats(!showPitcherStats)}
-            className="flex items-center space-x-1 text-slate-400 hover:text-[#FDB827] transition-colors"
-          >
-            <span>Duelo Monticular (K/9, BB/9, WHIP)</span>
-            {showPitcherStats ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
         </div>
 
         {/* Desglose Secundario Expandible */}
@@ -212,37 +195,6 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
                 <span className="font-bold text-slate-200">
                   {(game.model.underProb * 100).toFixed(1)}%
                 </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Desglose de Abridores Expandible */}
-        {showPitcherStats && (
-          <div className="mt-3 p-3.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-            {/* Away Starter */}
-            <div className="p-2.5 rounded-lg bg-[#0D152B] border border-[#1E2B4D]">
-              <div className="font-bold text-slate-200 mb-1">
-                {game.awayPitcher.name} ({game.awayTeamAbbr})
-              </div>
-              <div className="grid grid-cols-4 gap-1 text-[11px] text-center text-slate-300">
-                <div>ERA: <strong className="text-white">{game.awayPitcher.era.toFixed(2)}</strong></div>
-                <div>FIP: <strong className="text-[#FDB827]">{game.awayPitcher.fip.toFixed(2)}</strong></div>
-                <div>WHIP: <strong className="text-white">{game.awayPitcher.whip.toFixed(2)}</strong></div>
-                <div>K/9: <strong className="text-white">{game.awayPitcher.k9.toFixed(1)}</strong></div>
-              </div>
-            </div>
-
-            {/* Home Starter */}
-            <div className="p-2.5 rounded-lg bg-[#0D152B] border border-[#1E2B4D]">
-              <div className="font-bold text-slate-200 mb-1">
-                {game.homePitcher.name} ({game.homeTeamAbbr})
-              </div>
-              <div className="grid grid-cols-4 gap-1 text-[11px] text-center text-slate-300">
-                <div>ERA: <strong className="text-white">{game.homePitcher.era.toFixed(2)}</strong></div>
-                <div>FIP: <strong className="text-[#FDB827]">{game.homePitcher.fip.toFixed(2)}</strong></div>
-                <div>WHIP: <strong className="text-white">{game.homePitcher.whip.toFixed(2)}</strong></div>
-                <div>K/9: <strong className="text-white">{game.homePitcher.k9.toFixed(1)}</strong></div>
               </div>
             </div>
           </div>

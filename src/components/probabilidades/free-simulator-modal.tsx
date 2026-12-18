@@ -8,10 +8,9 @@ import {
 } from "@/lib/constants";
 import {
   LVBP_PARK_FACTORS,
-  DEFAULT_STARTING_ROTATIONS,
   projectMatchup,
 } from "@/lib/probabilidades-engine";
-import { ProbablePitcher, ParkFactor } from "@/types/probabilidades";
+import { ParkFactor } from "@/types/probabilidades";
 import { X, Sparkles } from "lucide-react";
 
 interface FreeSimulatorModalProps {
@@ -28,52 +27,10 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
   const awayTeam = getTeam(awayId);
   const park: ParkFactor = LVBP_PARK_FACTORS[stadiumKey] || Object.values(LVBP_PARK_FACTORS)[0];
 
-  const homePitchers = DEFAULT_STARTING_ROTATIONS[homeId] || [];
-  const awayPitchers = DEFAULT_STARTING_ROTATIONS[awayId] || [];
-
-  const [selectedHomePitcherId, setSelectedHomePitcherId] = useState<number>(
-    homePitchers[0]?.id || 0
-  );
-  const [selectedAwayPitcherId, setSelectedAwayPitcherId] = useState<number>(
-    awayPitchers[0]?.id || 0
-  );
-
-  const homePitcher: ProbablePitcher =
-    homePitchers.find((p) => p.id === selectedHomePitcherId) ||
-    homePitchers[0] || {
-      id: 9991,
-      name: "Abridor Local",
-      teamId: homeId,
-      teamAbbr: homeTeam.abbreviation,
-      throws: "R",
-      era: 3.8,
-      fip: 3.6,
-      whip: 1.25,
-      k9: 7.5,
-      bb9: 2.8,
-      inningsPitched: 45.0,
-    };
-
-  const awayPitcher: ProbablePitcher =
-    awayPitchers.find((p) => p.id === selectedAwayPitcherId) ||
-    awayPitchers[0] || {
-      id: 9992,
-      name: "Abridor Visitante",
-      teamId: awayId,
-      teamAbbr: awayTeam.abbreviation,
-      throws: "R",
-      era: 4.0,
-      fip: 3.9,
-      whip: 1.3,
-      k9: 7.2,
-      bb9: 3.0,
-      inningsPitched: 42.0,
-    };
-
   if (!isOpen) return null;
 
   // Ejecución de la proyección multi-factor
-  const model = projectMatchup(homeId, awayId, homePitcher, awayPitcher, park);
+  const model = projectMatchup(homeId, awayId, park);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
@@ -92,7 +49,7 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                Selecciona cualquier par de equipos, abridores y estadio para proyectar líneas matemáticas.
+                Selecciona los equipos y el estadio para proyectar el partido sin datos de abridores.
               </p>
             </div>
           </div>
@@ -104,7 +61,7 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
           </button>
         </div>
 
-        {/* ── Selectores de Equipos y Abridores ── */}
+        {/* ── Selectores de equipos ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           {/* Visitante (Away) */}
           <div className="p-3.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] space-y-3">
@@ -127,12 +84,7 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
               <label className="text-[11px] text-slate-400 block mb-1">Franquicia:</label>
               <select
                 value={awayId}
-                onChange={(e) => {
-                  const id = parseInt(e.target.value, 10);
-                  setAwayId(id);
-                  const firstPitcher = DEFAULT_STARTING_ROTATIONS[id]?.[0]?.id || 0;
-                  setSelectedAwayPitcherId(firstPitcher);
-                }}
+                onChange={(e) => setAwayId(Number(e.target.value))}
                 className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#FDB827]"
               >
                 {LVBP_TEAM_IDS.map((id) => {
@@ -143,21 +95,6 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
                     </option>
                   );
                 })}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[11px] text-slate-400 block mb-1">Lanzador Abridor:</label>
-              <select
-                value={selectedAwayPitcherId}
-                onChange={(e) => setSelectedAwayPitcherId(parseInt(e.target.value, 10))}
-                className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#FDB827]"
-              >
-                {awayPitchers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.throws}) • FIP {p.fip.toFixed(2)} • ERA {p.era.toFixed(2)}
-                  </option>
-                ))}
               </select>
             </div>
           </div>
@@ -183,12 +120,7 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
               <label className="text-[11px] text-slate-400 block mb-1">Franquicia:</label>
               <select
                 value={homeId}
-                onChange={(e) => {
-                  const id = parseInt(e.target.value, 10);
-                  setHomeId(id);
-                  const firstPitcher = DEFAULT_STARTING_ROTATIONS[id]?.[0]?.id || 0;
-                  setSelectedHomePitcherId(firstPitcher);
-                }}
+                onChange={(e) => setHomeId(Number(e.target.value))}
                 className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#FDB827]"
               >
                 {LVBP_TEAM_IDS.map((id) => {
@@ -199,21 +131,6 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
                     </option>
                   );
                 })}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[11px] text-slate-400 block mb-1">Lanzador Abridor:</label>
-              <select
-                value={selectedHomePitcherId}
-                onChange={(e) => setSelectedHomePitcherId(parseInt(e.target.value, 10))}
-                className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#FDB827]"
-              >
-                {homePitchers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.throws}) • FIP {p.fip.toFixed(2)} • ERA {p.era.toFixed(2)}
-                  </option>
-                ))}
               </select>
             </div>
           </div>
@@ -248,7 +165,7 @@ export function FreeSimulatorModal({ isOpen, onClose }: FreeSimulatorModalProps)
           <div className="flex items-center justify-between text-xs font-bold text-slate-300">
             <span>Probabilidades de victoria y carreras proyectadas</span>
             <span className="font-mono text-[#FDB827]">
-              Total Carreras: {model.totalExpectedRuns.toFixed(1)} ({awayPitcher.name} vs {homePitcher.name})
+              Total Carreras: {model.totalExpectedRuns.toFixed(1)}
             </span>
           </div>
 
