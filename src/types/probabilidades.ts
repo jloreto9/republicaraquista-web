@@ -118,13 +118,9 @@ export interface GameProjection {
   stadium: string;
   city: string;
   parkFactor: ParkFactor;
-  homePitcher: ProbablePitcher;
-  awayPitcher: ProbablePitcher;
-  oddsByBook: Record<SportsbookId, SportsbookOdds>;
-  bestOdds: BestOddsSummary;
+  homeProbableStarter?: string;
+  awayProbableStarter?: string;
   model: ModelProbabilities;
-  assessments: ValueAssessment[];
-  topPick?: ValueAssessment;
   isOfficialCalendarGame?: boolean;
 }
 
@@ -141,14 +137,11 @@ export interface NextScheduledGameSummary {
   daysUntil: number;
 }
 
-export interface TipsterDailyCard {
+export interface DailyProjectionCard {
   date: string;
   season: number;
   totalGames: number;
   projections: GameProjection[];
-  topPicks: ValueAssessment[];
-  mispricedAlerts: ValueAssessment[];
-  hasLiveMarketOdds?: boolean;
   isCalendarScheduled?: boolean;
   calendarEventSummary?: string;
   isRestDay?: boolean;

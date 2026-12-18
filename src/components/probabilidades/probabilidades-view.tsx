@@ -1,12 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { getSampleDailyCard } from "@/lib/probabilidades-engine";
-import { useSearchParams } from "next/navigation";
-import {
-  getNextScheduledLeagueDate,
-  SEASON_START_DATE,
-} from "@/lib/calendar-service";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { DailyProjectionCard } from "@/types/probabilidades";
 import { ProbabilidadesHeader } from "@/components/probabilidades/probabilidades-header";
 import { NextGameBanner } from "@/components/probabilidades/next-game-banner";
 import { GameProbabilityCard } from "@/components/probabilidades/game-probability-card";
@@ -14,33 +10,15 @@ import { FreeSimulatorModal } from "@/components/probabilidades/free-simulator-m
 import { ExportCardModal } from "@/components/probabilidades/export-card-modal";
 import { Info, ArrowRight } from "lucide-react";
 
-export function ProbabilidadesView() {
-  const searchParams = useSearchParams();
-  const urlDate = searchParams?.get("date");
-  return <ProbabilidadesJornada key={urlDate} initialDate={urlDate} />;
-}
-
-function ProbabilidadesJornada({ initialDate }: { initialDate?: string | null }) {
-  // Obtener la fecha inicial de la jornada respetando el huso horario oficial de Venezuela (VET: UTC-4)
-  const defaultInitialDate = useMemo(() => {
-    try {
-      const now = new Date();
-      // Desplazamiento explícito a hora de Venezuela (UTC-4) para evitar saltos prematuros de fecha en juegos nocturnos
-      const vetDate = new Date(now.getTime() - 4 * 60 * 60 * 1000);
-      const today = vetDate.toISOString().split("T")[0];
-      return getNextScheduledLeagueDate(today);
-    } catch {
-      return SEASON_START_DATE || "2026-10-12";
-    }
-  }, []);
-
-  const [currentDate, setCurrentDate] = useState<string>(
-    initialDate || defaultInitialDate || "2026-10-12"
-  );
+export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
+  const router = useRouter();
+  const currentDate = card.date;
+  const setCurrentDate = (date: string) => {
+    router.push(`/probabilidades?${new URLSearchParams({ date })}`, { scroll: false });
+  };
 
   const [simulatorOpen, setSimulatorOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const card = useMemo(() => getSampleDailyCard(currentDate), [currentDate]);
   const nextGame = card.nextScheduledGame;
 
   // Mostrar la proyección del banner solo si corresponde al partido anunciado.
@@ -130,9 +108,14 @@ function ProbabilidadesJornada({ initialDate }: { initialDate?: string | null })
               </span>
             </div>
             <span className="text-xs text-slate-400 hidden sm:inline">
-              Fórmulas: Poisson / Skellam • FIP + Parques
+              Modelo por equipo, bullpen, estadio y localía
             </span>
           </div>
+
+          <p className="px-1 text-xs text-slate-400">
+            Las proyecciones se calculan sin estadísticas de abridores. Los nombres que figuran como
+            probables provienen de la cartelera oficial.
+          </p>
 
           <div className="grid grid-cols-1 gap-4">
             {card.projections.map((game) => (

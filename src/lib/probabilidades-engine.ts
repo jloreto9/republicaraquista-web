@@ -8,7 +8,7 @@ import {
   ValueAssessment,
   BestOddsSummary,
   GameProjection,
-  TipsterDailyCard,
+  DailyProjectionCard,
   EvRating,
   OddsFormat,
   NextScheduledGameSummary,
@@ -207,55 +207,6 @@ export function resolveParkFactor(stadiumName?: string): ParkFactor {
   return LVBP_PARK_FACTORS[stadiumName] || DEFAULT_PARK_FACTOR;
 }
 
-// ── Rotación de Abridores Proyectados por Equipo ──
-export const DEFAULT_STARTING_ROTATIONS: Record<number, ProbablePitcher[]> = {
-  695: [
-    { id: 605330, name: "Erick Leal", teamId: 695, teamAbbr: "CAR", throws: "R", era: 4.55, fip: 4.35, whip: 1.34, k9: 7.8, bb9: 3.1, inningsPitched: 46.0 },
-    { id: 646242, name: "Jhonathan Díaz", teamId: 695, teamAbbr: "CAR", throws: "L", era: 3.65, fip: 3.50, whip: 1.20, k9: 8.5, bb9: 2.7, inningsPitched: 45.0 },
-    { id: 518553, name: "Jhoulys Chacín", teamId: 695, teamAbbr: "CAR", throws: "R", era: 4.40, fip: 4.20, whip: 1.30, k9: 7.0, bb9: 2.9, inningsPitched: 48.0 },
-    { id: 672712, name: "Luis Palacios", teamId: 695, teamAbbr: "CAR", throws: "L", era: 4.10, fip: 3.95, whip: 1.28, k9: 7.2, bb9: 2.8, inningsPitched: 42.0 },
-    { id: 672804, name: "Jesús Vargas", teamId: 695, teamAbbr: "CAR", throws: "R", era: 4.70, fip: 4.45, whip: 1.38, k9: 6.6, bb9: 3.2, inningsPitched: 40.0 },
-    { id: 672580, name: "Albert Suárez", teamId: 695, teamAbbr: "CAR", throws: "R", era: 3.80, fip: 3.65, whip: 1.25, k9: 8.0, bb9: 2.5, inningsPitched: 30.0 },
-  ],
-  696: [
-    { id: 502674, name: "Yohander Méndez", teamId: 696, teamAbbr: "MAG", throws: "L", era: 3.55, fip: 3.42, whip: 1.22, k9: 8.1, bb9: 2.9, inningsPitched: 48.0 },
-    { id: 660821, name: "Nivaldo Rodríguez", teamId: 696, teamAbbr: "MAG", throws: "R", era: 3.82, fip: 3.70, whip: 1.26, k9: 7.8, bb9: 2.7, inningsPitched: 45.0 },
-    { id: 448855, name: "Junior Guerra", teamId: 696, teamAbbr: "MAG", throws: "R", era: 4.35, fip: 4.15, whip: 1.35, k9: 7.0, bb9: 3.4, inningsPitched: 42.0 },
-    { id: 650382, name: "Ricardo Sánchez", teamId: 696, teamAbbr: "MAG", throws: "L", era: 4.05, fip: 3.90, whip: 1.28, k9: 7.4, bb9: 3.0, inningsPitched: 39.2 },
-  ],
-  698: [
-    { id: 620982, name: "Ricardo Pinto", teamId: 698, teamAbbr: "LAG", throws: "R", era: 3.18, fip: 3.05, whip: 1.16, k9: 8.5, bb9: 2.4, inningsPitched: 54.0 },
-    { id: 661265, name: "Yoennis Yera", teamId: 698, teamAbbr: "LAG", throws: "L", era: 3.60, fip: 3.48, whip: 1.23, k9: 7.9, bb9: 2.6, inningsPitched: 45.0 },
-    { id: 670060, name: "Miguel Romero", teamId: 698, teamAbbr: "LAG", throws: "R", era: 3.95, fip: 3.80, whip: 1.29, k9: 7.6, bb9: 2.9, inningsPitched: 43.1 },
-    { id: 622066, name: "Tyler Alexander", teamId: 698, teamAbbr: "LAG", throws: "L", era: 3.75, fip: 3.62, whip: 1.25, k9: 7.5, bb9: 2.5, inningsPitched: 40.0 },
-    { id: 622663, name: "David Reyes", teamId: 698, teamAbbr: "LAG", throws: "R", era: 3.88, fip: 3.75, whip: 1.27, k9: 7.1, bb9: 2.6, inningsPitched: 46.0 },
-  ],
-  693: [
-    { id: 666721, name: "Máximo Castillo", teamId: 693, teamAbbr: "LAR", throws: "R", era: 3.05, fip: 2.92, whip: 1.12, k9: 8.9, bb9: 2.0, inningsPitched: 56.0 },
-    { id: 468480, name: "Raúl Rivero", teamId: 693, teamAbbr: "LAR", throws: "R", era: 3.72, fip: 3.60, whip: 1.24, k9: 6.8, bb9: 2.5, inningsPitched: 47.0 },
-    { id: 677644, name: "Brayan Pérez", teamId: 693, teamAbbr: "LAR", throws: "L", era: 3.85, fip: 3.72, whip: 1.26, k9: 7.3, bb9: 2.8, inningsPitched: 38.0 },
-    { id: 486790, name: "Néstor Molina", teamId: 693, teamAbbr: "LAR", throws: "R", era: 4.25, fip: 4.10, whip: 1.34, k9: 6.4, bb9: 2.8, inningsPitched: 40.0 },
-  ],
-  699: [
-    { id: 453056, name: "Guillermo Moscoso", teamId: 699, teamAbbr: "ARA", throws: "R", era: 4.02, fip: 3.95, whip: 1.30, k9: 6.9, bb9: 2.8, inningsPitched: 44.0 },
-    { id: 664069, name: "Ben Braymer", teamId: 699, teamAbbr: "ARA", throws: "L", era: 3.90, fip: 3.78, whip: 1.27, k9: 7.5, bb9: 3.0, inningsPitched: 41.0 },
-    { id: 671040, name: "José E. Martínez", teamId: 699, teamAbbr: "ARA", throws: "R", era: 4.35, fip: 4.20, whip: 1.35, k9: 7.1, bb9: 3.2, inningsPitched: 37.0 },
-  ],
-  692: [
-    { id: 683515, name: "Jorge Tavárez", teamId: 692, teamAbbr: "ZUL", throws: "R", era: 3.50, fip: 3.40, whip: 1.21, k9: 8.2, bb9: 2.7, inningsPitched: 50.0 },
-    { id: 606213, name: "Eudis Idrogo", teamId: 692, teamAbbr: "ZUL", throws: "L", era: 4.30, fip: 4.22, whip: 1.36, k9: 6.6, bb9: 3.3, inningsPitched: 40.0 },
-  ],
-  694: [
-    { id: 650828, name: "Luis Escobar", teamId: 694, teamAbbr: "ORI", throws: "R", era: 4.65, fip: 4.45, whip: 1.42, k9: 7.5, bb9: 3.6, inningsPitched: 42.0 },
-    { id: 620978, name: "Liarvis Breto", teamId: 694, teamAbbr: "ORI", throws: "L", era: 4.45, fip: 4.30, whip: 1.38, k9: 7.2, bb9: 3.4, inningsPitched: 39.0 },
-    { id: 664030, name: "David Richardson", teamId: 694, teamAbbr: "ORI", throws: "R", era: 4.80, fip: 4.60, whip: 1.45, k9: 7.0, bb9: 3.8, inningsPitched: 38.0 },
-  ],
-  697: [
-    { id: 605397, name: "Osmer Morales", teamId: 697, teamAbbr: "MAR", throws: "R", era: 2.85, fip: 2.75, whip: 1.10, k9: 9.2, bb9: 2.2, inningsPitched: 57.0 },
-    { id: 467094, name: "Félix Doubront", teamId: 697, teamAbbr: "MAR", throws: "L", era: 3.45, fip: 3.35, whip: 1.20, k9: 8.0, bb9: 2.6, inningsPitched: 51.0 },
-  ],
-};
-
 // ── Rendimiento Base de Equipos en LVBP (Anotadas/Permitidas/ELO) ──
 interface TeamSeasonBasics {
   rPerGame: number;
@@ -420,35 +371,29 @@ export function generateMispricingExplanation(
 export function projectMatchup(
   homeTeamId: number,
   awayTeamId: number,
-  homeStarter: ProbablePitcher,
-  awayStarter: ProbablePitcher,
   park: ParkFactor
 ): ModelProbabilities {
   const homeBasics = TEAM_BASICS[homeTeamId] || { rPerGame: 5.0, raPerGame: 5.0, bullpenFip: 4.15, elo: 1500 };
   const awayBasics = TEAM_BASICS[awayTeamId] || { rPerGame: 5.0, raPerGame: 5.0, bullpenFip: 4.15, elo: 1500 };
 
-  // 1. Delta del Abridor (ponderado a 4.5 entradas)
-  const homeSpDelta = ((homeStarter.fip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
-  const awaySpDelta = ((awayStarter.fip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
-
-  // 2. Delta del Bullpen (ponderado a 4.5 entradas)
+  // 1. Delta del Bullpen (ponderado a 4.5 entradas)
   const homeBpDelta = ((homeBasics.bullpenFip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
   const awayBpDelta = ((awayBasics.bullpenFip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
 
-  // 3. Ventaja de Localía (+35 ELO -> ~3.2% ventaja de carreras)
+  // 2. Ventaja de Localía (+35 ELO -> ~3.2% ventaja de carreras)
   const homeFieldAdvantage = 1.032;
   const awayFieldDisadvantage = 0.968;
 
-  // 4. Carreras Esperadas Proyectadas (xR)
+  // 3. Carreras Esperadas Proyectadas (xR)
   const homeExpected =
     homeBasics.rPerGame *
-    (1 + awaySpDelta + awayBpDelta) *
+    (1 + awayBpDelta) *
     park.runFactor *
     homeFieldAdvantage;
 
   const awayExpected =
     awayBasics.rPerGame *
-    (1 + homeSpDelta + homeBpDelta) *
+    (1 + homeBpDelta) *
     park.runFactor *
     awayFieldDisadvantage;
 
@@ -456,7 +401,7 @@ export function projectMatchup(
   const aExp = Number(Math.max(2.0, awayExpected).toFixed(2));
   const totalExp = Number((hExp + aExp).toFixed(1));
 
-  // 5. Simulación Bivariada Poisson/Skellam para Moneyline, Runline y Totals
+  // 4. Simulación Bivariada Poisson/Skellam para Moneyline, Runline y Totals
   const maxScore = 18;
   let homeWinCount = 0;
   let awayWinCount = 0;
@@ -817,7 +762,7 @@ export function evaluateAssessments(
  * - Si es fecha sin juegos dentro de temporada: Día de descanso oficial (sin juegos inventados).
  * - Si hay juegos: Carga exactamente todos los encuentros oficiales de la liga para esa fecha.
  */
-export function getSampleDailyCard(dateStr = "2026-10-12"): TipsterDailyCard {
+export function getDailyProjectionCard(dateStr: string): DailyProjectionCard {
   const isPre = isDateBeforeSeason(dateStr);
   const calEvent = getGameForDate(dateStr);
   const nextGame = getNextScheduledGame(dateStr);
@@ -845,9 +790,6 @@ export function getSampleDailyCard(dateStr = "2026-10-12"): TipsterDailyCard {
       season: 2026,
       totalGames: 0,
       projections: [],
-      topPicks: [],
-      mispricedAlerts: [],
-      hasLiveMarketOdds: false,
       isCalendarScheduled: false,
       isRestDay: false,
       isPreSeason: true,
@@ -867,9 +809,6 @@ export function getSampleDailyCard(dateStr = "2026-10-12"): TipsterDailyCard {
       season: 2026,
       totalGames: 0,
       projections: [],
-      topPicks: [],
-      mispricedAlerts: [],
-      hasLiveMarketOdds: false,
       isCalendarScheduled: false,
       isRestDay: true,
       isPreSeason: false,
@@ -884,53 +823,6 @@ export function getSampleDailyCard(dateStr = "2026-10-12"): TipsterDailyCard {
     const homeTeam = getTeam(g.homeTeamId);
     const awayTeam = getTeam(g.awayTeamId);
     const park = resolveParkFactor(g.stadium);
-
-    const homePitchers = DEFAULT_STARTING_ROTATIONS[g.homeTeamId] || [];
-    const awayPitchers = DEFAULT_STARTING_ROTATIONS[g.awayTeamId] || [];
-
-    const homePitcher = homePitchers[0] || {
-      id: 9900 + g.homeTeamId,
-      name: `Abridor ${homeTeam.name.replace(/Leones del |Navegantes del |Tiburones de |Cardenales de |Tigres de |Águilas del |Caribes de |Bravos de /i, "")}`,
-      teamId: g.homeTeamId,
-      teamAbbr: homeTeam.abbreviation,
-      throws: "R",
-      era: 3.95,
-      fip: 3.85,
-      whip: 1.28,
-      k9: 7.8,
-      bb9: 2.9,
-      inningsPitched: 45.0,
-    };
-
-    const awayPitcher = awayPitchers[0] || {
-      id: 9900 + g.awayTeamId,
-      name: `Abridor ${awayTeam.name.replace(/Leones del |Navegantes del |Tiburones de |Cardenales de |Tigres de |Águilas del |Caribes de |Bravos de /i, "")}`,
-      teamId: g.awayTeamId,
-      teamAbbr: awayTeam.abbreviation,
-      throws: "R",
-      era: 4.10,
-      fip: 4.05,
-      whip: 1.32,
-      k9: 7.2,
-      bb9: 3.1,
-      inningsPitched: 42.0,
-    };
-
-    const model = projectMatchup(g.homeTeamId, g.awayTeamId, homePitcher, awayPitcher, park);
-    const oddsByBook = generateRealisticOdds(model, homeTeam.abbreviation, awayTeam.abbreviation);
-    const bestOdds = extractBestOdds(oddsByBook);
-
-    const assessments = evaluateAssessments(
-      model,
-      oddsByBook,
-      homeTeam.abbreviation,
-      awayTeam.abbreviation,
-      homePitcher,
-      awayPitcher,
-      park
-    );
-
-    const topPick = assessments.find((a) => a.rating === "mispriced") || assessments[0] || undefined;
 
     return {
       gameId: g.gameId,
@@ -950,29 +842,15 @@ export function getSampleDailyCard(dateStr = "2026-10-12"): TipsterDailyCard {
       stadium: g.stadium,
       city: g.city,
       parkFactor: park,
-      homePitcher,
-      awayPitcher,
-      oddsByBook,
-      bestOdds,
-      model,
-      assessments,
-      topPick,
+      model: projectMatchup(g.homeTeamId, g.awayTeamId, park),
     };
   });
-
-  const allAssessments = projections.flatMap((p) => p.assessments);
-  const mispricedAlerts = allAssessments.filter((a) => a.rating === "mispriced");
-  const topPicks = allAssessments.filter((a) => a.evPercent >= 5.0).slice(0, 4);
-  const hasLiveMarketOdds = projections.some((p) => p.bestOdds.hasMarketOdds);
 
   return {
     date: dateStr,
     season: 2026,
     totalGames: projections.length,
     projections,
-    topPicks,
-    mispricedAlerts,
-    hasLiveMarketOdds,
     isCalendarScheduled: true,
     calendarEventSummary: calEvent?.summary,
     isRestDay: false,
