@@ -3235,7 +3235,7 @@
       {
         "gameId": "lvbp-2026-12-20-car-lar",
         "date": "2026-12-20",
-        "time": "1:00 PM",
+        "time": "2:00 PM",
         "awayTeamId": 695,
         "awayTeamName": "Leones del Caracas",
         "awayTeamAbbr": "CAR",
@@ -3265,7 +3265,7 @@
       {
         "gameId": "lvbp-2026-12-20-anz-mag",
         "date": "2026-12-20",
-        "time": "5:30 PM",
+        "time": "6:00 PM",
         "awayTeamId": 694,
         "awayTeamName": "Caribes de Anzoátegui",
         "awayTeamAbbr": "ANZ",
@@ -3439,7 +3439,7 @@
       {
         "gameId": "lvbp-2026-12-26-lag-lar",
         "date": "2026-12-26",
-        "time": "5:00 PM",
+        "time": "6:00 PM",
         "awayTeamId": 698,
         "awayTeamName": "Tiburones de La Guaira",
         "awayTeamAbbr": "LAG",
@@ -3486,7 +3486,7 @@
       {
         "gameId": "lvbp-2026-12-27-car-zul",
         "date": "2026-12-27",
-        "time": "1:00 PM",
+        "time": "5:30 PM",
         "awayTeamId": 695,
         "awayTeamName": "Leones del Caracas",
         "awayTeamAbbr": "CAR",
@@ -3501,7 +3501,7 @@
       {
         "gameId": "lvbp-2026-12-27-lag-lar",
         "date": "2026-12-27",
-        "time": "4:00 PM",
+        "time": "5:30 PM",
         "awayTeamId": 698,
         "awayTeamName": "Tiburones de La Guaira",
         "awayTeamAbbr": "LAG",
@@ -3531,7 +3531,7 @@
       {
         "gameId": "lvbp-2026-12-27-ara-mag",
         "date": "2026-12-27",
-        "time": "7:00 PM",
+        "time": "5:30 PM",
         "awayTeamId": 699,
         "awayTeamName": "Tigres de Aragua",
         "awayTeamAbbr": "ARA",
@@ -6694,7 +6694,7 @@
     {
       "gameId": "lvbp-2026-12-20-car-lar",
       "date": "2026-12-20",
-      "time": "1:00 PM",
+      "time": "2:00 PM",
       "awayTeamId": 695,
       "awayTeamName": "Leones del Caracas",
       "awayTeamAbbr": "CAR",
@@ -6725,7 +6725,7 @@
     {
       "gameId": "lvbp-2026-12-20-anz-mag",
       "date": "2026-12-20",
-      "time": "5:30 PM",
+      "time": "6:00 PM",
       "awayTeamId": 694,
       "awayTeamName": "Caribes de Anzoátegui",
       "awayTeamAbbr": "ANZ",
@@ -6892,7 +6892,7 @@
     {
       "gameId": "lvbp-2026-12-26-lag-lar",
       "date": "2026-12-26",
-      "time": "5:00 PM",
+      "time": "6:00 PM",
       "awayTeamId": 698,
       "awayTeamName": "Tiburones de La Guaira",
       "awayTeamAbbr": "LAG",
@@ -6954,7 +6954,7 @@
     {
       "gameId": "lvbp-2026-12-27-lag-lar",
       "date": "2026-12-27",
-      "time": "4:00 PM",
+      "time": "5:30 PM",
       "awayTeamId": 698,
       "awayTeamName": "Tiburones de La Guaira",
       "awayTeamAbbr": "LAG",
@@ -6984,7 +6984,7 @@
     {
       "gameId": "lvbp-2026-12-27-ara-mag",
       "date": "2026-12-27",
-      "time": "7:00 PM",
+      "time": "5:30 PM",
       "awayTeamId": 699,
       "awayTeamName": "Tigres de Aragua",
       "awayTeamAbbr": "ARA",

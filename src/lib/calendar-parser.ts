@@ -285,6 +285,39 @@ export function getPrimaryBroadcastBadge(trans?: string): string {
 }
 
 /**
+ * Formatea una fecha/hora ISO UTC de MLB Stats API a hora local de Venezuela (America/Caracas, UTC-4),
+ * con el formato usado por el calendario (ej. "2:00 PM").
+ * Retorna undefined si la hora no está definida o está marcada como TBD.
+ */
+export function formatVenezuelanTimeDisplay(
+  isoDatetime?: string | null,
+  startTimeTBD = false
+): string | undefined {
+  if (!isoDatetime || startTimeTBD) return undefined;
+  const parsed = new Date(isoDatetime);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Caracas",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+      .format(parsed)
+      .replace(/\s+/g, " ")
+      .trim();
+  } catch {
+    // Fallback defensivo UTC-4 (Venezuela no usa horario de verano)
+    const vet = new Date(parsed.getTime() - 4 * 3600 * 1000);
+    const h24 = vet.getUTCHours();
+    const min = String(vet.getUTCMinutes()).padStart(2, "0");
+    const period = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
+    return `${h12}:${min} ${period}`;
+  }
+}
+
+/**
  * Cruza los eventos del calendario con los resultados oficiales de MLB Stats API y Supabase.
  * Implementa una arquitectura dual de alta resiliencia:
  * 1. Soporte completo de Dobles Carteleras (Doubleheaders):
@@ -369,6 +402,10 @@ export async function attachSupabaseResults(
               caracasScore,
               opponentScore,
               won: caracasScore > opponentScore,
+              timeDisplay: formatVenezuelanTimeDisplay(
+                g.gameDate,
+                Boolean(g.status?.startTimeTBD)
+              ),
             };
 
             // Indexar por fecha programada
@@ -512,6 +549,20 @@ export async function attachSupabaseResults(
       };
     }
 
+    // Sincronizar hora oficial de juegos programados desde MLB Stats API (UTC -> VET)
+    const scheduledMlbMatch =
+      mlbScheduledGames.find(
+        (g) => g.opponentId === event.opponentId && g.isHome === event.isHome
+      ) || mlbScheduledGames[0];
+    const eventWithOfficialTime =
+      scheduledMlbMatch?.timeDisplay
+        ? {
+            ...event,
+            timeDisplay: scheduledMlbMatch.timeDisplay,
+            isTimePending: false,
+          }
+        : event;
+
     // CASO 3: Fallback con Supabase
     const matchingSbGames = supabaseGames.filter((g) => {
       const gVetDate = getVenezuelanDate(g.game_date, g.game_datetime);
@@ -523,7 +574,7 @@ export async function attachSupabaseResults(
       return isCaracas;
     });
 
-    if (matchingSbGames.length === 0) return event;
+    if (matchingSbGames.length === 0) return eventWithOfficialTime;
 
     const completedSbGames = matchingSbGames.filter((g) =>
       ["final", "completed", "completed early", "game over"].includes((g.status || "").toLowerCase())
@@ -563,7 +614,7 @@ export async function attachSupabaseResults(
       const oppScore = isHomeFirst ? aScore : hScore;
 
       return {
-        ...event,
+        ...eventWithOfficialTime,
         isDoubleHeader: true,
         doubleHeaderGames,
         result: {
@@ -588,7 +639,7 @@ export async function attachSupabaseResults(
       const oppScore = isHomeSb ? aScore : hScore;
 
       return {
-        ...event,
+        ...eventWithOfficialTime,
         result: {
           isCompleted: true,
           status: g.status || "Final",
@@ -607,7 +658,7 @@ export async function attachSupabaseResults(
     );
     if (postponedSb) {
       return {
-        ...event,
+        ...eventWithOfficialTime,
         result: {
           isCompleted: false,
           status: "Pospuesto",
@@ -623,7 +674,7 @@ export async function attachSupabaseResults(
       };
     }
 
-    return event;
+    return eventWithOfficialTime;
   });
 }
 
