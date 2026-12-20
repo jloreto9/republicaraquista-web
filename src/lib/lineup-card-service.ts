@@ -433,6 +433,12 @@ function resolveTimeDisplay(
   gameNumber: number,
   startTimeTBD?: boolean
 ): string {
+  // Priorizar siempre la hora oficial en vivo de MLB Stats API (UTC -> VET)
+  if (!startTimeTBD && gameDateIso) {
+    const vetTime = formatVetTimeFromIso(gameDateIso);
+    if (vetTime) return vetTime;
+  }
+
   if (calEvent?.isDoubleHeader && Array.isArray(calEvent.doubleHeaderGames)) {
     const dhMatch = calEvent.doubleHeaderGames.find(
       (dh) => Number(dh?.gameNumber) === gameNumber
@@ -444,11 +450,6 @@ function resolveTimeDisplay(
 
   if (calEvent?.timeDisplay && !calEvent.isTimePending) {
     return calEvent.timeDisplay;
-  }
-
-  if (!startTimeTBD && gameDateIso) {
-    const vetTime = formatVetTimeFromIso(gameDateIso);
-    if (vetTime) return vetTime;
   }
 
   return "7:00 PM";
