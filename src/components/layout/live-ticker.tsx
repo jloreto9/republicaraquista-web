@@ -7,7 +7,7 @@ import { TickerGame, TickerResponse } from "@/types/ticker";
 import { useSeason } from "@/context/season-context";
 
 export function LiveTicker() {
-  const { season } = useSeason();
+  const { modernSeason: season } = useSeason();
   const router = useRouter();
   const [games, setGames] = useState<TickerGame[]>([]);
   const [dateLabel, setDateLabel] = useState<string>("Jornada LVBP");

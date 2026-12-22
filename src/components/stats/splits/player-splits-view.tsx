@@ -33,7 +33,7 @@ import {
   ListOrdered,
   BatteryCharging,
 } from "lucide-react";
-import { getMlbFallbackHeadshotUrl } from "@/lib/constants";
+import { getMlbFallbackHeadshotUrl, resolveModernSeason } from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
 
 interface PlayerSplitsViewProps {
@@ -60,10 +60,11 @@ export function PlayerSplitsView({
 }: PlayerSplitsViewProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { season: globalSeason, setSeason: setGlobalSeason } = useSeason();
+  const { modernSeason: globalSeason, setSeason: setGlobalSeason } = useSeason();
+  const safeSeasonProp = resolveModernSeason(seasonProp);
 
-  const [activeSeason, setActiveSeason] = useState<number>(seasonProp);
-  const [prevSeasonProp, setPrevSeasonProp] = useState<number>(seasonProp);
+  const [activeSeason, setActiveSeason] = useState<number>(safeSeasonProp);
+  const [prevSeasonProp, setPrevSeasonProp] = useState<number>(safeSeasonProp);
   const [prevGlobalSeason, setPrevGlobalSeason] = useState<number>(globalSeason);
 
   const [playerType, setPlayerType] = useState<"batter" | "pitcher">(initialType);
@@ -97,9 +98,9 @@ export function PlayerSplitsView({
   const selectorRef = useRef<HTMLDivElement>(null);
 
   // Sincronización de props entrantes durante render (patrón oficial React 19)
-  if (seasonProp !== prevSeasonProp) {
-    setPrevSeasonProp(seasonProp);
-    setActiveSeason(seasonProp);
+  if (safeSeasonProp !== prevSeasonProp) {
+    setPrevSeasonProp(safeSeasonProp);
+    setActiveSeason(safeSeasonProp);
   }
   if (globalSeason !== prevGlobalSeason) {
     setPrevGlobalSeason(globalSeason);
@@ -113,11 +114,11 @@ export function PlayerSplitsView({
 
   // Sincronizar SeasonContext con el parámetro de URL en /jugadores
   useEffect(() => {
-    if (syncUrl && seasonProp !== globalSeason) {
-      setGlobalSeason(seasonProp);
+    if (syncUrl && safeSeasonProp !== globalSeason) {
+      setGlobalSeason(safeSeasonProp);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [syncUrl, seasonProp]);
+  }, [syncUrl, safeSeasonProp]);
 
   // Cerrar desplegable al hacer clic fuera
   useEffect(() => {

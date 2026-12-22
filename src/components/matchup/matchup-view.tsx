@@ -14,7 +14,12 @@ import {
   Loader2,
 } from "lucide-react";
 import { BattingStats, PitchingStats } from "@/types/sports";
-import { LVBP_TEAMS, formatSeason, getMlbFallbackHeadshotUrl } from "@/lib/constants";
+import {
+  LVBP_TEAMS,
+  formatSeason,
+  getMlbFallbackHeadshotUrl,
+  resolveModernSeason,
+} from "@/lib/constants";
 import {
   compareBatters,
   comparePitchers,
@@ -83,8 +88,9 @@ export function MatchupView({
   initialPitchers,
   season = 2026,
 }: MatchupViewProps) {
-  const { season: globalSeason } = useSeason();
-  const initialSeason = globalSeason || season;
+  const { modernSeason: globalSeason } = useSeason();
+  const safePropSeason = resolveModernSeason(season);
+  const initialSeason = resolveModernSeason(globalSeason, safePropSeason);
 
   const [compareType, setCompareType] = useState<"Bateadores" | "Lanzadores">(
     "Bateadores"
@@ -97,7 +103,7 @@ export function MatchupView({
   const [phase2, setPhase2] = useState<string>("R");
   const [team2, setTeam2] = useState<string>("all"); // Toda la liga
 
-  const [prevGlobalSeason, setPrevGlobalSeason] = useState<number>(globalSeason);
+  const [prevGlobalSeason, setPrevGlobalSeason] = useState<number>(initialSeason);
 
   const [selectedPlayer1Id, setSelectedPlayer1Id] = useState<number | null>(
     null
@@ -109,10 +115,11 @@ export function MatchupView({
   const [isCardModalOpen, setIsCardModalOpen] = useState<boolean>(false);
 
   // Sincronización con selector global de temporada durante render (patrón React 19)
-  if (globalSeason !== prevGlobalSeason) {
-    setPrevGlobalSeason(globalSeason);
-    setSeason1(globalSeason);
-    setSeason2(globalSeason);
+  const effectiveGlobalSeason = resolveModernSeason(globalSeason, safePropSeason);
+  if (effectiveGlobalSeason !== prevGlobalSeason) {
+    setPrevGlobalSeason(effectiveGlobalSeason);
+    setSeason1(effectiveGlobalSeason);
+    setSeason2(effectiveGlobalSeason);
     setSelectedPlayer1Id(null);
     setSelectedPlayer2Id(null);
   }
@@ -120,15 +127,15 @@ export function MatchupView({
   // Caché cliente en useRef precargada con los pools iniciales
   const cacheRef = useRef<Map<string, PoolData>>(
     new Map<string, PoolData>([
-      [`Bateadores-${season}-R`, initialBatters],
-      [`Lanzadores-${season}-R`, initialPitchers],
+      [`Bateadores-${safePropSeason}-R`, initialBatters],
+      [`Lanzadores-${safePropSeason}-R`, initialPitchers],
     ])
   );
 
   // Estado reactivo espejo de los pools resueltos (evita leer refs en render)
   const [poolsByKey, setPoolsByKey] = useState<Record<string, PoolData>>(() => ({
-    [`Bateadores-${season}-R`]: initialBatters,
-    [`Lanzadores-${season}-R`]: initialPitchers,
+    [`Bateadores-${safePropSeason}-R`]: initialBatters,
+    [`Lanzadores-${safePropSeason}-R`]: initialPitchers,
   }));
   const [fetchErrors, setFetchErrors] = useState<Record<string, string>>({});
 
@@ -459,7 +466,7 @@ export function MatchupView({
                 <select
                   aria-label="Temporada del Jugador 1"
                   value={season1}
-                  onChange={(e) => setSeason1(Number(e.target.value))}
+                  onChange={(e) => setSeason1(resolveModernSeason(Number(e.target.value), safePropSeason))}
                   className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-mono text-slate-200 rounded px-2 py-1 outline-none focus:border-[#FDB827]"
                 >
                   {SEASONS.map((s) => (
@@ -553,7 +560,7 @@ export function MatchupView({
                 <select
                   aria-label="Temporada del Jugador 2"
                   value={season2}
-                  onChange={(e) => setSeason2(Number(e.target.value))}
+                  onChange={(e) => setSeason2(resolveModernSeason(Number(e.target.value), safePropSeason))}
                   className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-mono text-slate-200 rounded px-2 py-1 outline-none focus:border-[#38BDF8]"
                 >
                   {SEASONS.map((s) => (

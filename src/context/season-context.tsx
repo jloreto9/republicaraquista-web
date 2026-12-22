@@ -1,10 +1,19 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { ACTIVE_SEASON, AVAILABLE_SEASONS, HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import {
+  ACTIVE_SEASON,
+  AVAILABLE_SEASONS,
+  HISTORICAL_SEASONS,
+  formatSeason,
+  resolveModernSeason,
+  resolveSeasonForPath,
+} from "@/lib/constants";
 
 interface SeasonContextType {
   season: number;
+  modernSeason: number;
   setSeason: (season: number) => void;
   availableSeasons: number[];
   historicalSeasons: number[];
@@ -13,6 +22,7 @@ interface SeasonContextType {
 
 const SeasonContext = createContext<SeasonContextType>({
   season: ACTIVE_SEASON,
+  modernSeason: ACTIVE_SEASON,
   setSeason: () => {},
   availableSeasons: AVAILABLE_SEASONS,
   historicalSeasons: HISTORICAL_SEASONS,
@@ -22,7 +32,8 @@ const SeasonContext = createContext<SeasonContextType>({
 const STORAGE_KEY = "republicaraquista_season";
 
 export function SeasonProvider({ children }: { children: React.ReactNode }) {
-  const [season, setSeasonState] = useState<number>(ACTIVE_SEASON);
+  const pathname = usePathname();
+  const [rawSeason, setRawSeasonState] = useState<number>(ACTIVE_SEASON);
 
   useEffect(() => {
     try {
@@ -30,7 +41,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         const parsed = parseInt(stored, 10);
         if (HISTORICAL_SEASONS.includes(parsed)) {
-          setSeasonState(parsed);
+          setRawSeasonState(parsed);
           document.cookie = `rc_season=${parsed}; path=/; max-age=31536000; SameSite=Lax`;
         }
       }
@@ -41,7 +52,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
 
   const setSeason = (newSeason: number) => {
     if (!HISTORICAL_SEASONS.includes(newSeason)) return;
-    setSeasonState(newSeason);
+    setRawSeasonState(newSeason);
     try {
       localStorage.setItem(STORAGE_KEY, String(newSeason));
       document.cookie = `rc_season=${newSeason}; path=/; max-age=31536000; SameSite=Lax`;
@@ -50,12 +61,15 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const season = resolveSeasonForPath(rawSeason, pathname);
+  const modernSeason = resolveModernSeason(rawSeason);
   const seasonLabel = formatSeason(season);
 
   return (
     <SeasonContext.Provider
       value={{
         season,
+        modernSeason,
         setSeason,
         availableSeasons: AVAILABLE_SEASONS,
         historicalSeasons: HISTORICAL_SEASONS,

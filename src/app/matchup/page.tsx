@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function MatchupPage() {
   const activeSeason = await getActiveSeason();
   const [batters, pitchers] = await Promise.all([
-    getBattingStats(activeSeason, "R", "all", 200, 0),
-    getPitchingStats(activeSeason, "R", "all", 200, 0),
+    getBattingStats(activeSeason, "R", "all", 500, 0),
+    getPitchingStats(activeSeason, "R", "all", 500, 0),
   ]);
 
   return (

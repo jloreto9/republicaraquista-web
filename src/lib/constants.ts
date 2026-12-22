@@ -135,6 +135,35 @@ export function supportsHistoricalSeasons(pathname: string | null | undefined): 
   return HISTORICAL_SUPPORTED_PATHS.some((prefix) => pathname.startsWith(prefix));
 }
 
+export function resolveModernSeason(
+  season: number | null | undefined,
+  fallback: number = ACTIVE_SEASON
+): number {
+  if (typeof season === "number" && Number.isFinite(season) && AVAILABLE_SEASONS.includes(season)) {
+    return season;
+  }
+  return AVAILABLE_SEASONS.includes(fallback) ? fallback : ACTIVE_SEASON;
+}
+
+export function resolveSeasonForPath(
+  season: number | null | undefined,
+  pathname: string | null | undefined,
+  fallback: number = ACTIVE_SEASON
+): number {
+  const safeFallback = resolveModernSeason(fallback);
+  if (supportsHistoricalSeasons(pathname)) {
+    if (
+      typeof season === "number" &&
+      Number.isFinite(season) &&
+      HISTORICAL_SEASONS.includes(season)
+    ) {
+      return season;
+    }
+    return safeFallback;
+  }
+  return resolveModernSeason(season, safeFallback);
+}
+
 export const SEASON_LABELS: Record<number, string> = {
   1946: "1946",
   2025: "2025-26",

@@ -44,7 +44,7 @@ function normalizeText(value: string): string {
 
 export function PlayerQuickSearch({ compact = false, className }: PlayerQuickSearchProps) {
   const router = useRouter();
-  const { season } = useSeason();
+  const { modernSeason: season } = useSeason();
 
   const mounted = useSyncExternalStore(
     emptySubscribe,
