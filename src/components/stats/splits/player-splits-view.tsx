@@ -4,12 +4,14 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
+  PlayerLeverageResult,
   PlayerSplitsProfile,
   PlayerSelectorItem,
 } from "@/types/player-splits";
 import { SplitTableGroup } from "./split-table-group";
 import { PlayerGeneralStatsCard } from "./player-general-stats-card";
 import { LeverageSplitsCard } from "./leverage-splits-card";
+import { SplitSummaryCard } from "./split-summary-card";
 import {
   Search,
   Users,
@@ -83,6 +85,11 @@ export function PlayerSplitsView({
     key: string;
     profile: PlayerSplitsProfile | null;
   }>({ key: "", profile: null });
+  const [leverageState, setLeverageState] = useState<{
+    key: string;
+    data: PlayerLeverageResult | null;
+    errorMsg: string | null;
+  }>({ key: "", data: null, errorMsg: null });
 
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [showCountMatrix, setShowCountMatrix] = useState<boolean>(false);
@@ -218,6 +225,61 @@ export function PlayerSplitsView({
   const profile =
     profileRequestKey && profileState.key === profileRequestKey
       ? profileState.profile
+      : null;
+
+  // Cargar una sola vez el desglose PBP (Leverage + cruces platoon x RISP) para compartir entre tarjetas
+  useEffect(() => {
+    if (!profileRequestKey || !effectivePlayerId) return;
+
+    let isMounted = true;
+    const controller = new AbortController();
+
+    fetch(
+      `/api/stats/player-leverage?player_id=${effectivePlayerId}&type=${playerType}&season=${activeSeason}`,
+      { signal: controller.signal }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!isMounted) return;
+        if (json?.success && json.leverage) {
+          setLeverageState({
+            key: profileRequestKey,
+            data: json.leverage,
+            errorMsg: null,
+          });
+        } else {
+          setLeverageState({
+            key: profileRequestKey,
+            data: null,
+            errorMsg: "No se pudo calcular el desglose de presión (LI) para este jugador.",
+          });
+        }
+      })
+      .catch((err) => {
+        if (!isMounted || (err instanceof Error && err.name === "AbortError")) return;
+        console.error("Error cargando Leverage Splits:", err);
+        setLeverageState({
+          key: profileRequestKey,
+          data: null,
+          errorMsg: "Error de conexión al calcular Leverage Index.",
+        });
+      });
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [profileRequestKey, effectivePlayerId, playerType, activeSeason]);
+
+  const leverageLoading =
+    Boolean(profileRequestKey) && leverageState.key !== profileRequestKey;
+  const leverageData =
+    profileRequestKey && leverageState.key === profileRequestKey
+      ? leverageState.data
+      : null;
+  const leverageError =
+    profileRequestKey && leverageState.key === profileRequestKey
+      ? leverageState.errorMsg
       : null;
 
   // Filtrar lista de jugadores sin acentos en bateadores y lanzadores
@@ -553,6 +615,14 @@ export function PlayerSplitsView({
           {/* Ficha Superior Estilo Baseball-Reference: Stats Generales, Defensivo y Bitácora */}
           <PlayerGeneralStatsCard profile={profile} />
 
+          {/* Tarjeta Resumen de Splits tipo StatMuse (splits reales + cruces PBP platoon × RISP) */}
+          <SplitSummaryCard
+            profile={profile}
+            leverageData={leverageData}
+            leverageLoading={leverageLoading}
+            leverageError={leverageError}
+          />
+
           {/* Tarjeta de LOB Tracker si el bateador la tiene disponible */}
           {profile.lobStats && (
             <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -778,6 +848,9 @@ export function PlayerSplitsView({
                 season={profile.season}
                 lateCloseBatterRows={profile.lateCloseSplits}
                 lateClosePitcherRows={profile.pitcherLateCloseSplits}
+                externalData={leverageData}
+                externalLoading={leverageLoading}
+                externalError={leverageError}
               />
             )}
 

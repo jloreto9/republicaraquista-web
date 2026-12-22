@@ -19,10 +19,13 @@ import {
   outsToInningsDisplay,
 } from "./player-splits-service";
 import {
+  CrossSplitKey,
   LeverageTier,
   PlayerLeverageRow,
   PitcherLeverageRow,
   PlayerLeverageResult,
+  PlayerSplitRow,
+  PitcherSplitRow,
 } from "@/types/player-splits";
 
 export const LEVERAGE_THRESHOLDS = {
@@ -98,6 +101,135 @@ const TIER_SPECS: TierSpec[] = [
   { tier: "mid", splitName: "Presión Media (0.85 – 1.50)", badge: "Presión Media" },
   { tier: "low", splitName: "Baja Presión (LI < 0.85)", badge: "Baja Presión" },
 ];
+
+interface CrossSplitSpec {
+  key: CrossSplitKey;
+  handCode: "L" | "R";
+  batterSplitName: string;
+  batterBadge: string;
+  pitcherSplitName: string;
+  pitcherBadge: string;
+}
+
+const CROSS_SPLIT_SPECS: CrossSplitSpec[] = [
+  {
+    key: "vs_l_risp",
+    handCode: "L",
+    batterSplitName: "vs Zurdos con RISP",
+    batterBadge: "vs LHP · RISP",
+    pitcherSplitName: "vs Zurdos con RISP",
+    pitcherBadge: "vs LHB · RISP",
+  },
+  {
+    key: "vs_r_risp",
+    handCode: "R",
+    batterSplitName: "vs Derechos con RISP",
+    batterBadge: "vs RHP · RISP",
+    pitcherSplitName: "vs Derechos con RISP",
+    pitcherBadge: "vs RHB · RISP",
+  },
+];
+
+function accumulateBatterPlay(
+  acc: BatterTierAcc,
+  eventType: string,
+  rbi: number
+): void {
+  if (!isNonPaEvent(eventType)) {
+    acc.pa += 1;
+    switch (eventType) {
+      case "single":
+        acc.ab += 1;
+        acc.h += 1;
+        break;
+      case "double":
+        acc.ab += 1;
+        acc.h += 1;
+        acc.doubles += 1;
+        break;
+      case "triple":
+        acc.ab += 1;
+        acc.h += 1;
+        acc.triples += 1;
+        break;
+      case "home_run":
+        acc.ab += 1;
+        acc.h += 1;
+        acc.hr += 1;
+        break;
+      case "walk":
+      case "intent_walk":
+        acc.bb += 1;
+        break;
+      case "hit_by_pitch":
+        acc.hbp += 1;
+        break;
+      case "sac_fly":
+      case "sac_fly_double_play":
+        acc.sf += 1;
+        break;
+      case "sac_bunt":
+      case "sac_bunt_double_play":
+        acc.sh += 1;
+        break;
+      case "catcher_interf":
+        break;
+      case "strikeout":
+      case "strikeout_double_play":
+        acc.ab += 1;
+        acc.so += 1;
+        break;
+      default:
+        acc.ab += 1;
+        break;
+    }
+  }
+  acc.rbi += rbi;
+}
+
+function accumulatePitcherPlay(
+  acc: PitcherTierAcc,
+  eventType: string,
+  outsOnPlay: number
+): void {
+  acc.outs += outsOnPlay;
+  if (!isNonPaEvent(eventType)) {
+    acc.bf += 1;
+    switch (eventType) {
+      case "single":
+      case "double":
+      case "triple":
+        acc.ab += 1;
+        acc.h += 1;
+        break;
+      case "home_run":
+        acc.ab += 1;
+        acc.h += 1;
+        acc.hr += 1;
+        break;
+      case "walk":
+      case "intent_walk":
+        acc.bb += 1;
+        break;
+      case "hit_by_pitch":
+        break;
+      case "sac_fly":
+      case "sac_fly_double_play":
+      case "sac_bunt":
+      case "sac_bunt_double_play":
+      case "catcher_interf":
+        break;
+      case "strikeout":
+      case "strikeout_double_play":
+        acc.ab += 1;
+        acc.so += 1;
+        break;
+      default:
+        acc.ab += 1;
+        break;
+    }
+  }
+}
 
 interface BatterTierAcc {
   gamesSet: Set<number | string>;
@@ -198,6 +330,14 @@ export function aggregatePlaysByLeverage(
     high: createEmptyPitcherAcc(),
     mid: createEmptyPitcherAcc(),
     low: createEmptyPitcherAcc(),
+  };
+  const crossBatterBuckets: Record<CrossSplitKey, BatterTierAcc> = {
+    vs_l_risp: createEmptyBatterAcc(),
+    vs_r_risp: createEmptyBatterAcc(),
+  };
+  const crossPitcherBuckets: Record<CrossSplitKey, PitcherTierAcc> = {
+    vs_l_risp: createEmptyPitcherAcc(),
+    vs_r_risp: createEmptyPitcherAcc(),
   };
 
   const playerGameIds = new Set<number | string>();
@@ -350,6 +490,9 @@ export function aggregatePlaysByLeverage(
 
       const tier = classifyLeverageTier(li);
       const eventType = String(result.eventType || "").toLowerCase();
+      const isRisp = baseStateBefore >= 2;
+      const pitchHand = String(matchup.pitchHand?.code || "").toUpperCase();
+      const batSide = String(matchup.batSide?.code || "").toUpperCase();
 
       if (type === "batter") {
         const isBatter = Number(matchup.batter?.id) === playerId;
@@ -369,57 +512,8 @@ export function aggregatePlaysByLeverage(
 
         if (isBatter) {
           const acc = batterBuckets[tier];
-          if (!isNonPaEvent(eventType)) {
-            acc.pa += 1;
-            switch (eventType) {
-              case "single":
-                acc.ab += 1;
-                acc.h += 1;
-                break;
-              case "double":
-                acc.ab += 1;
-                acc.h += 1;
-                acc.doubles += 1;
-                break;
-              case "triple":
-                acc.ab += 1;
-                acc.h += 1;
-                acc.triples += 1;
-                break;
-              case "home_run":
-                acc.ab += 1;
-                acc.h += 1;
-                acc.hr += 1;
-                break;
-              case "walk":
-              case "intent_walk":
-                acc.bb += 1;
-                break;
-              case "hit_by_pitch":
-                acc.hbp += 1;
-                break;
-              case "sac_fly":
-              case "sac_fly_double_play":
-                acc.sf += 1;
-                break;
-              case "sac_bunt":
-              case "sac_bunt_double_play":
-                acc.sh += 1;
-                break;
-              case "catcher_interf":
-                break;
-              case "strikeout":
-              case "strikeout_double_play":
-                acc.ab += 1;
-                acc.so += 1;
-                break;
-              default:
-                acc.ab += 1;
-                break;
-            }
-          }
-
-          acc.rbi += Number(result.rbi || 0);
+          const rbi = Number(result.rbi || 0);
+          accumulateBatterPlay(acc, eventType, rbi);
 
           const batterWpa = isBottom ? wpaHome : -wpaHome;
           acc.liSum += li;
@@ -428,6 +522,17 @@ export function aggregatePlaysByLeverage(
           totalLiSum += li;
           totalLiCount += 1;
           totalWpaSum += batterWpa;
+
+          if (isRisp && (pitchHand === "L" || pitchHand === "R")) {
+            const crossKey: CrossSplitKey =
+              pitchHand === "L" ? "vs_l_risp" : "vs_r_risp";
+            const crossAcc = crossBatterBuckets[crossKey];
+            crossAcc.gamesSet.add(gameKey);
+            accumulateBatterPlay(crossAcc, eventType, rbi);
+            crossAcc.liSum += li;
+            crossAcc.liCount += 1;
+            crossAcc.wpaSum += batterWpa;
+          }
         }
       } else {
         const isCurrentPitcher = Number(matchup.pitcher?.id) === playerId;
@@ -462,47 +567,26 @@ export function aggregatePlaysByLeverage(
           pitcherBuckets[tier].er += chargedEarnedRuns;
         }
 
+        if (isRisp && (batSide === "L" || batSide === "R")) {
+          const crossKey: CrossSplitKey =
+            batSide === "L" ? "vs_l_risp" : "vs_r_risp";
+          const crossAcc = crossPitcherBuckets[crossKey];
+          if (isCurrentPitcher || chargedRuns > 0) {
+            crossAcc.gamesSet.add(gameKey);
+            if (boxPitcherStart) {
+              crossAcc.startsSet.add(gameKey);
+            }
+          }
+          if (chargedRuns > 0) {
+            crossAcc.r += chargedRuns;
+            crossAcc.er += chargedEarnedRuns;
+          }
+        }
+
         if (isCurrentPitcher) {
           const acc = pitcherBuckets[tier];
           const outsOnPlay = Math.max(0, outsAtEnd - outsBefore);
-          acc.outs += outsOnPlay;
-
-          if (!isNonPaEvent(eventType)) {
-            acc.bf += 1;
-            switch (eventType) {
-              case "single":
-              case "double":
-              case "triple":
-                acc.ab += 1;
-                acc.h += 1;
-                break;
-              case "home_run":
-                acc.ab += 1;
-                acc.h += 1;
-                acc.hr += 1;
-                break;
-              case "walk":
-              case "intent_walk":
-                acc.bb += 1;
-                break;
-              case "hit_by_pitch":
-                break;
-              case "sac_fly":
-              case "sac_fly_double_play":
-              case "sac_bunt":
-              case "sac_bunt_double_play":
-              case "catcher_interf":
-                break;
-              case "strikeout":
-              case "strikeout_double_play":
-                acc.ab += 1;
-                acc.so += 1;
-                break;
-              default:
-                acc.ab += 1;
-                break;
-            }
-          }
+          accumulatePitcherPlay(acc, eventType, outsOnPlay);
 
           const pitcherWpa = isBottom ? -wpaHome : wpaHome;
           acc.liSum += li;
@@ -511,6 +595,16 @@ export function aggregatePlaysByLeverage(
           totalLiSum += li;
           totalLiCount += 1;
           totalWpaSum += pitcherWpa;
+
+          if (isRisp && (batSide === "L" || batSide === "R")) {
+            const crossKey: CrossSplitKey =
+              batSide === "L" ? "vs_l_risp" : "vs_r_risp";
+            const crossAcc = crossPitcherBuckets[crossKey];
+            accumulatePitcherPlay(crossAcc, eventType, outsOnPlay);
+            crossAcc.liSum += li;
+            crossAcc.liCount += 1;
+            crossAcc.wpaSum += pitcherWpa;
+          }
         }
       }
     }
@@ -565,6 +659,41 @@ export function aggregatePlaysByLeverage(
       };
     });
 
+    const crossBatterRows: PlayerSplitRow[] = CROSS_SPLIT_SPECS.map((spec) => {
+      const acc = crossBatterBuckets[spec.key];
+      const metrics = computeBatterFanGraphsMetrics(
+        acc.ab,
+        acc.h,
+        acc.doubles,
+        acc.triples,
+        acc.hr,
+        acc.bb,
+        acc.so,
+        acc.hbp,
+        acc.sf,
+        acc.pa
+      );
+      return {
+        splitName: spec.batterSplitName,
+        category: "situational",
+        badge: spec.batterBadge,
+        games: acc.gamesSet.size,
+        ...metrics,
+        ab: acc.ab,
+        r: acc.r,
+        h: acc.h,
+        doubles: acc.doubles,
+        triples: acc.triples,
+        hr: acc.hr,
+        rbi: acc.rbi,
+        bb: acc.bb,
+        so: acc.so,
+        hbp: acc.hbp,
+        sf: acc.sf,
+        sb: acc.sb,
+      };
+    });
+
     return {
       playerId,
       type,
@@ -576,6 +705,7 @@ export function aggregatePlaysByLeverage(
       totalWpaStr: formatSignedWpa(totalWpa),
       thresholds: { ...LEVERAGE_THRESHOLDS },
       batterRows,
+      crossSplits: { batterRows: crossBatterRows },
     };
   }
 
@@ -620,6 +750,38 @@ export function aggregatePlaysByLeverage(
     };
   });
 
+  const crossPitcherRows: PitcherSplitRow[] = CROSS_SPLIT_SPECS.map((spec) => {
+    const acc = crossPitcherBuckets[spec.key];
+    const ip = acc.outs / 3;
+    const metrics = computePitcherFanGraphsMetrics(
+      ip,
+      acc.h,
+      acc.er,
+      acc.bb,
+      acc.so,
+      acc.hr,
+      acc.bf,
+      acc.ab
+    );
+    return {
+      splitName: spec.pitcherSplitName,
+      category: "situational",
+      badge: spec.pitcherBadge,
+      games: acc.gamesSet.size,
+      starts: acc.startsSet.size,
+      ip,
+      ipDisplay: outsToInningsDisplay(acc.outs),
+      h: acc.h,
+      r: acc.r,
+      er: acc.er,
+      bb: acc.bb,
+      so: acc.so,
+      hr: acc.hr,
+      ...metrics,
+      eraAvailable: true,
+    };
+  });
+
   return {
     playerId,
     type,
@@ -631,6 +793,7 @@ export function aggregatePlaysByLeverage(
     totalWpaStr: formatSignedWpa(totalWpa),
     thresholds: { ...LEVERAGE_THRESHOLDS },
     pitcherRows,
+    crossSplits: { pitcherRows: crossPitcherRows },
   };
 }
 

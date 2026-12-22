@@ -18,6 +18,13 @@ export type SplitCategory =
 
 export type LeverageTier = "high" | "mid" | "low";
 
+export type CrossSplitKey = "vs_l_risp" | "vs_r_risp";
+
+export interface PlayerCrossSplits {
+  batterRows?: PlayerSplitRow[];
+  pitcherRows?: PitcherSplitRow[];
+}
+
 export interface PlayerSplitRow {
   splitName: string;
   category: SplitCategory;
@@ -114,6 +121,7 @@ export interface PlayerLeverageResult {
   };
   batterRows?: PlayerLeverageRow[];
   pitcherRows?: PitcherLeverageRow[];
+  crossSplits?: PlayerCrossSplits;
 }
 
 export interface PlayerBatterGameLog {

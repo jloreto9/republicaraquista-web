@@ -15,6 +15,9 @@ interface LeverageSplitsCardProps {
   season: number;
   lateCloseBatterRows?: PlayerSplitRow[];
   lateClosePitcherRows?: PitcherSplitRow[];
+  externalData?: PlayerLeverageResult | null;
+  externalLoading?: boolean;
+  externalError?: string | null;
 }
 
 function getTierBadgeStyle(tier: LeverageTier): string {
@@ -39,7 +42,11 @@ export function LeverageSplitsCard({
   season,
   lateCloseBatterRows = [],
   lateClosePitcherRows = [],
+  externalData,
+  externalLoading,
+  externalError,
 }: LeverageSplitsCardProps) {
+  const useExternal = externalLoading !== undefined;
   const requestKey = `${playerId}-${type}-${season}`;
   const [fetchState, setFetchState] = useState<{
     key: string;
@@ -52,6 +59,7 @@ export function LeverageSplitsCard({
   });
 
   useEffect(() => {
+    if (useExternal) return;
     let isMounted = true;
     const controller = new AbortController();
 
@@ -85,11 +93,11 @@ export function LeverageSplitsCard({
       isMounted = false;
       controller.abort();
     };
-  }, [playerId, type, season, requestKey]);
+  }, [useExternal, playerId, type, season, requestKey]);
 
-  const loading = fetchState.key !== requestKey;
-  const data = loading ? null : fetchState.data;
-  const errorMsg = loading ? null : fetchState.errorMsg;
+  const loading = useExternal ? Boolean(externalLoading) : fetchState.key !== requestKey;
+  const data = useExternal ? (loading ? null : externalData ?? null) : (loading ? null : fetchState.data);
+  const errorMsg = useExternal ? (loading ? null : externalError ?? null) : (loading ? null : fetchState.errorMsg);
 
   const isPitcher = type === "pitcher";
   const hasLateClose = isPitcher

@@ -420,6 +420,109 @@ function runTests() {
   assert.equal(withEraSplit.eraNum, 3.6);
   assert.equal(withEraSplit.eraAvailable, true);
 
+  // 7. Cross-splits (platoon × RISP) desde allPlays (incluye baseState=3: solo 3ra base)
+  const crossFeed = [
+    {
+      gamePk: 910001,
+      gameData: {
+        status: { abstractGameState: "Final", statusCode: "F" },
+      },
+      liveData: {
+        plays: {
+          allPlays: [
+            // Play 0: runner reaches 3B only (postOnThird=true)
+            {
+              about: { inning: 3, halfInning: "top", isComplete: true },
+              result: { event: "Triple", eventType: "triple", rbi: 0 },
+              matchup: {
+                batter: { id: teammateId },
+                pitcher: { id: pitcherIdA },
+                pitchHand: { code: "L" },
+                batSide: { code: "R" },
+                postOnThird: true,
+              },
+              count: { outs: 1 },
+              runners: [],
+            },
+            // Play 1: batterId faces LHP with runner on 3B only (baseState=3 -> RISP!) -> double, 1 RBI
+            {
+              about: { inning: 3, halfInning: "top", isComplete: true },
+              result: { event: "Double", eventType: "double", rbi: 1 },
+              matchup: {
+                batter: { id: batterId },
+                pitcher: { id: pitcherIdA },
+                pitchHand: { code: "L" },
+                batSide: { code: "R" },
+                postOnSecond: true,
+              },
+              count: { outs: 1 },
+              runners: [
+                {
+                  movement: { end: "score" },
+                  details: {
+                    runner: { id: teammateId },
+                    responsiblePitcher: { id: pitcherIdA },
+                    earned: true,
+                  },
+                },
+              ],
+            },
+            // Play 2: batterId faces RHP with runner on 2B (baseState=2 -> RISP!) -> strikeout
+            {
+              about: { inning: 3, halfInning: "top", isComplete: true },
+              result: { event: "Strikeout", eventType: "strikeout", rbi: 0 },
+              matchup: {
+                batter: { id: batterId },
+                pitcher: { id: pitcherIdB },
+                pitchHand: { code: "R" },
+                batSide: { code: "L" },
+                postOnFirst: true,
+              },
+              count: { outs: 2 },
+              runners: [],
+            },
+            // Play 3: batterId faces LHP with runner on 1B ONLY (baseState=1 -> NOT RISP!) -> single
+            {
+              about: { inning: 3, halfInning: "top", isComplete: true },
+              result: { event: "Single", eventType: "single", rbi: 0 },
+              matchup: {
+                batter: { id: batterId },
+                pitcher: { id: pitcherIdA },
+                pitchHand: { code: "L" },
+                batSide: { code: "R" },
+                postOnFirst: true,
+              },
+              count: { outs: 2 },
+              runners: [],
+            },
+          ],
+        },
+      },
+    },
+  ];
+
+  const crossBat = aggregatePlaysByLeverage(crossFeed, batterId, "batter", 2025);
+  const batVsLRisp = crossBat.crossSplits?.batterRows?.find((r) => r.badge === "vs LHP · RISP");
+  const batVsRRisp = crossBat.crossSplits?.batterRows?.find((r) => r.badge === "vs RHP · RISP");
+  assert.ok(batVsLRisp && batVsRRisp, "Deben existir filas crossSplits para bateador");
+  assert.equal(batVsLRisp.pa, 1, "baseState=3 (solo 3ra) debe contar como RISP y baseState=1 (solo 1ra) no");
+  assert.equal(batVsLRisp.h, 1);
+  assert.equal(batVsLRisp.doubles, 1);
+  assert.equal(batVsLRisp.rbi, 1);
+  assert.equal(batVsLRisp.avg, "1.000");
+  assert.equal(batVsRRisp.pa, 1);
+  assert.equal(batVsRRisp.so, 1);
+  assert.equal(batVsRRisp.avg, ".000");
+
+  const crossPit = aggregatePlaysByLeverage(crossFeed, pitcherIdA, "pitcher", 2025);
+  const pitVsRRisp = crossPit.crossSplits?.pitcherRows?.find((r) => r.badge === "vs RHB · RISP");
+  const pitVsLRisp = crossPit.crossSplits?.pitcherRows?.find((r) => r.badge === "vs LHB · RISP");
+  assert.ok(pitVsRRisp && pitVsLRisp, "Deben existir filas crossSplits para lanzador");
+  assert.equal(pitVsRRisp.bf, 1, "Solo el turno con baseState=3 cuenta para vs RHB · RISP");
+  assert.equal(pitVsRRisp.h, 1);
+  assert.equal(pitVsRRisp.er, 1);
+  assert.equal(pitVsLRisp.bf, 0);
+
   console.log("=== TODAS LAS PRUEBAS DE LEVERAGE Y SPLITS EXTENDIDOS PASARON ===");
 }
 
