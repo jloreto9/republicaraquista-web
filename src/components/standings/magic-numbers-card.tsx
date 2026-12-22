@@ -21,6 +21,8 @@ import {
   Swords,
   GitCompareArrows,
   TrendingUp,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 interface MagicNumbersCardProps {
@@ -133,6 +135,13 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
     report.byTeamId[695]?.teamId ?? report.teams[0]?.teamId ?? 695;
   const [selectedTeamId, setSelectedTeamId] = useState<number>(defaultTeamId);
   const [showAllMatchups, setShowAllMatchups] = useState<boolean>(false);
+  const [activeMobileMilestone, setActiveMobileMilestone] =
+    useState<MilestoneKey>("top4");
+  const [showScenariosMobile, setShowScenariosMobile] =
+    useState<boolean>(false);
+  const [showMatchupsMobile, setShowMatchupsMobile] = useState<boolean>(false);
+  const [showComparisonMobile, setShowComparisonMobile] =
+    useState<boolean>(false);
 
   if (!report.teams || report.teams.length === 0) {
     return (
@@ -156,9 +165,76 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
   const visibleMatchups = showAllMatchups
     ? selectedTeam.directMatchups
     : selectedTeam.directMatchups.slice(0, 6);
+  const stickyTop4Date = formatProbableDateDisplay(
+    selectedTeam.milestones.top4,
+    report.isSeasonCompleted
+  );
 
   return (
     <div className="space-y-6">
+      {/* Resumen Sticky Móvil (< md) */}
+      <div
+        aria-label="Resumen rápido del equipo seleccionado"
+        className="md:hidden sticky top-14 z-20 rounded-xl bg-[#070B19]/95 backdrop-blur border border-[#1E2B4D] px-3 py-2.5 shadow-lg"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-6 h-6 relative shrink-0">
+              <Image
+                src={selectedTeam.logoUrl}
+                alt={selectedTeam.teamName}
+                width={24}
+                height={24}
+                className="object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-100 leading-tight">
+                <span>{selectedTeam.teamAbbr}</span>
+                <span className="font-mono text-[#FDB827]">
+                  {selectedTeam.currentRank}°
+                </span>
+                <span className="font-mono text-slate-300 font-semibold">
+                  {selectedTeam.wins}-{selectedTeam.losses}
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-400 truncate">
+                {report.isSeasonCompleted
+                  ? "Temporada finalizada"
+                  : `Fecha probable Top 4: ${stickyTop4Date.text}`}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0 font-mono tabular-nums text-right">
+            <div>
+              <span className="block text-[9px] text-slate-400 uppercase">
+                M# Top 4
+              </span>
+              <span
+                className={cn(
+                  "text-xs font-bold",
+                  getCompactCellClass(
+                    selectedTeam.milestones.top4,
+                    selectedTeam.teamId === 695
+                  )
+                )}
+              >
+                {formatMilestoneCell(selectedTeam.milestones.top4)}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[9px] text-slate-400 uppercase">
+                E# Top 6
+              </span>
+              <span className="text-xs font-bold text-amber-400">
+                {formatEliminationCell(selectedTeam.milestones.top6)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Banner Escenario de Hoy (solo si hay alertas activas hoy) */}
       {report.todayScenarios.length > 0 && (
         <section
@@ -359,10 +435,36 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       </section>
 
       {/* 4 Tarjetas de Hitos de Clasificación (al nivel superior del grid, sin tarjetas dentro de tarjetas) */}
-      <section
-        aria-label="Hitos de clasificación"
-        className="grid grid-cols-1 md:grid-cols-2 gap-4"
-      >
+      <section aria-label="Hitos de clasificación" className="space-y-3">
+        {/* Chips de hito solo en móvil (< md) */}
+        <div
+          role="tablist"
+          aria-label="Seleccionar hito en móvil"
+          className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none"
+        >
+          {MILESTONE_ORDER.map((mKey) => {
+            const isActive = mKey === activeMobileMilestone;
+            return (
+              <button
+                key={mKey}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveMobileMilestone(mKey)}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors shrink-0",
+                  isActive
+                    ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
+                    : "bg-[#0D152B] text-slate-300 border-[#1E2B4D]"
+                )}
+              >
+                {MILESTONE_TAG_LABELS[mKey]}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {MILESTONE_ORDER.map((key) => {
           const info = selectedTeam.milestones[key];
           const isClinched = info.status === "clinched";
@@ -377,7 +479,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             <div
               key={key}
               className={cn(
-                "rounded-xl bg-[#0D152B] border p-4 sm:p-5 flex flex-col justify-between space-y-4 transition-colors",
+                "rounded-xl bg-[#0D152B] border p-4 sm:p-5 flex-col justify-between space-y-4 transition-colors",
+                key === activeMobileMilestone ? "flex" : "hidden md:flex",
                 isClinched
                   ? "border-emerald-500/35"
                   : isEliminated
@@ -587,6 +690,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             </div>
           );
         })}
+        </div>
       </section>
 
       {/* NUEVA SECCIÓN 1: Escenarios de Cierre — Posibles Resultados de Rivales */}
@@ -596,19 +700,38 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
           className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-lg"
         >
           <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-4 h-4 text-[#FDB827] shrink-0" />
-              <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
-                Escenarios de Cierre — Posibles Resultados de Rivales
-              </h3>
+            <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+              <div className="flex items-center space-x-2 min-w-0">
+                <TrendingUp className="w-4 h-4 text-[#FDB827] shrink-0" />
+                <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
+                  Escenarios de Cierre
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowScenariosMobile((v) => !v)}
+                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+              >
+                <span>{showScenariosMobile ? "Ocultar" : "Ver"}</span>
+                {showScenariosMobile ? (
+                  <ChevronUp className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                )}
+              </button>
             </div>
-            <span className="text-[11px] font-mono tabular-nums text-slate-400">
+            <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-slate-400">
               {selectedTeam.teamName} · {selectedTeam.gamesRemaining} juegos
               restantes
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div
+            className={cn(
+              "overflow-x-auto",
+              showScenariosMobile ? "block" : "hidden md:block"
+            )}
+          >
             <table className="w-full text-left text-xs min-w-[500px]">
               <thead>
                 <tr className="bg-[#070B19]/70 text-slate-400 font-mono border-b border-[#1E2B4D] text-[11px]">
@@ -708,7 +831,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             </table>
           </div>
 
-          <div className="px-3.5 sm:px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1E2B4D] text-[11px] text-slate-400">
+          <div
+            className={cn(
+              "px-3.5 sm:px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1E2B4D] text-[11px] text-slate-400",
+              showScenariosMobile ? "block" : "hidden md:block"
+            )}
+          >
             Los porcentajes ya incluyen el efecto de todos los duelos directos y
             choques entre rivales en el calendario restante.
           </div>
@@ -723,11 +851,30 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             aria-label="Duelos directos y choques entre rivales"
             className="space-y-3"
           >
-            <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider px-0.5">
-              Duelos Directos y Choques Entre Rivales
-            </h3>
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider">
+                Duelos Directos y Choques Entre Rivales
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowMatchupsMobile((v) => !v)}
+                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+              >
+                <span>{showMatchupsMobile ? "Ocultar" : "Ver cruces"}</span>
+                {showMatchupsMobile ? (
+                  <ChevronUp className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div
+              className={cn(
+                "grid-cols-1 lg:grid-cols-2 gap-4",
+                showMatchupsMobile ? "grid" : "hidden md:grid"
+              )}
+            >
               {/* Panel Izquierdo — Duelos Directos del Equipo Seleccionado */}
               <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden flex flex-col">
                 <div className="p-3.5 sm:px-4 border-b border-[#1E2B4D] flex items-center justify-between gap-2">
@@ -916,10 +1063,26 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       {/* Tabla Comparativa de las 8 Franquicias */}
       <section className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-xl">
         <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider">
-            Comparativa de Números Mágicos — 8 Franquicias
-          </h3>
-          <span className="text-[11px] font-mono text-slate-400">
+          <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider">
+              Comparativa de Números Mágicos — 8 Franquicias
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowComparisonMobile((v) => !v)}
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+            >
+              <span>
+                {showComparisonMobile ? "Ocultar tabla" : "Ver tabla completa"}
+              </span>
+              {showComparisonMobile ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+          <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
             Toca cualquier fila para inspeccionar su ruta
           </span>
         </div>
@@ -1076,7 +1239,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         </div>
 
         {/* Vista Móvil (< md) sin desborde en 390px */}
-        <div className="block md:hidden divide-y divide-[#1E2B4D]/60">
+        <div
+          className={cn(
+            "divide-y divide-[#1E2B4D]/60 md:hidden",
+            showComparisonMobile ? "block" : "hidden"
+          )}
+        >
           {report.teams.map((team) => {
             const isCaracas = team.teamId === 695;
             const isSelected = team.teamId === selectedTeam.teamId;
