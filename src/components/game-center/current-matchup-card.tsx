@@ -4,15 +4,18 @@ import Image from "next/image";
 import { GameCenterPlayerMatchup } from "@/types/game-center";
 import { getMlbFallbackHeadshotUrl } from "@/lib/constants";
 import { Crosshair } from "lucide-react";
+import { MatchupPlatoonStrip } from "./matchup-platoon-strip";
 
 interface CurrentMatchupCardProps {
   batter: GameCenterPlayerMatchup | null;
   pitcher: GameCenterPlayerMatchup | null;
+  season?: number;
 }
 
 export function CurrentMatchupCard({
   batter,
   pitcher,
+  season,
 }: CurrentMatchupCardProps) {
   if (!batter && !pitcher) {
     return null;
@@ -149,6 +152,8 @@ export function CurrentMatchupCard({
           </div>
         </div>
       </div>
+
+      <MatchupPlatoonStrip batter={batter} pitcher={pitcher} season={season} />
     </div>
   );
 }

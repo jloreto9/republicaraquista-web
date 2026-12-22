@@ -383,6 +383,7 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
             <CurrentMatchupCard
               batter={gameData.batter}
               pitcher={gameData.pitcher}
+              season={gameData.season}
             />
           </div>
 
