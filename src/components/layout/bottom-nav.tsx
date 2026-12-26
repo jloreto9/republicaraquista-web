@@ -20,7 +20,7 @@ interface BottomNavItem {
 
 const bottomNavItems: BottomNavItem[] = [
   { name: "Inicio", href: "/", icon: LayoutDashboard },
-  { name: "Game Center", href: "/game-center", icon: Tv },
+  { name: "En Vivo", href: "/game-center", icon: Tv },
   { name: "Posiciones", href: "/standings", icon: Trophy },
   { name: "Calendario", href: "/calendario", icon: Calendar },
   { name: "Más", href: "#menu", icon: Menu, isAction: true },
@@ -39,11 +39,16 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación inferior móvil"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070B19]/95 backdrop-blur-lg border-t border-[#1E2B4D] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_25px_rgba(0,0,0,0.6)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 landscape-compact-nav bg-[var(--surface-canvas)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <div className="flex items-center justify-around max-w-lg mx-auto">
         {bottomNavItems.map((item) => {
-          const isActive = !item.isAction && pathname === item.href;
+          const isActive =
+            !item.isAction &&
+            (item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href ||
+                pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
 
           if (item.isAction) {
@@ -52,13 +57,16 @@ export function BottomNav() {
                 key={item.name}
                 type="button"
                 onClick={handleOpenDrawer}
-                aria-label="Abrir menú de categorías completo"
-                className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-xl text-slate-400 hover:text-slate-100 active:scale-[0.92] transition-all group"
+                aria-label="Abrir menú completo de secciones"
+                className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors group"
               >
-                <div className="relative flex items-center justify-center p-1 rounded-lg group-hover:bg-[#0D152B]">
-                  <Icon className="w-5 h-5 transition-colors group-hover:text-[#FDB827]" />
+                <div className="flex items-center justify-center p-1 rounded-md group-hover:bg-[var(--surface-raised)] transition-colors">
+                  <Icon
+                    aria-hidden="true"
+                    className="w-5 h-5 group-hover:text-[var(--accent-gold)] transition-colors"
+                  />
                 </div>
-                <span className="text-[10px] font-mono tracking-tight mt-0.5 text-slate-400 group-hover:text-slate-200">
+                <span className="text-xs font-medium mt-0.5 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]">
                   {item.name}
                 </span>
               </button>
@@ -69,45 +77,44 @@ export function BottomNav() {
             <Link
               key={item.name}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-xl active:scale-[0.92] transition-all relative group",
+                "flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-md transition-colors relative group",
                 isActive
-                  ? "text-[#FDB827]"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "text-[var(--accent-gold)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               )}
             >
-              {/* Barra indicadora superior para item activo */}
               {isActive && (
-                <span className="absolute -top-1.5 w-7 h-0.5 rounded-full bg-[#FDB827] shadow-[0_0_8px_#FDB827]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 w-8 h-0.5 bg-[var(--accent-gold)]"
+                />
               )}
               <div
                 className={cn(
-                  "relative flex items-center justify-center p-1 rounded-lg transition-colors",
+                  "flex items-center justify-center p-1 rounded-md transition-colors",
                   isActive
-                    ? "bg-[#FDB827]/10"
-                    : "group-hover:bg-[#0D152B]"
+                    ? "bg-[var(--surface-row-caracas)]"
+                    : "group-hover:bg-[var(--surface-raised)]"
                 )}
               >
                 <Icon
+                  aria-hidden="true"
                   className={cn(
                     "w-5 h-5 transition-colors",
-                    isActive ? "text-[#FDB827]" : "text-slate-400 group-hover:text-slate-200"
+                    isActive
+                      ? "text-[var(--accent-gold)]"
+                      : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
                   )}
                 />
-                {/* Badge en vivo sutil para Game Center */}
-                {item.href === "/game-center" && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                )}
               </div>
               <span
                 className={cn(
-                  "text-[10px] font-mono tracking-tight mt-0.5",
+                  "text-xs mt-0.5",
                   isActive
-                    ? "font-bold text-[#FDB827]"
-                    : "text-slate-400 group-hover:text-slate-200"
+                    ? "font-semibold text-[var(--accent-gold)]"
+                    : "font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
                 )}
               >
                 {item.name}

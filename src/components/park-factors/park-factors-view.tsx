@@ -96,7 +96,7 @@ function getFactorBadgeClass(
   isStrikeout = false
 ): string {
   if (factor === null) {
-    return "text-slate-500 bg-[#070B19] border-[#1E2B4D]";
+    return "text-[#7F91BD] bg-[#070B19] border-[#1D2B4E]";
   }
   const idx = Math.round(factor * 100);
   if (idx >= 105) {
@@ -109,7 +109,7 @@ function getFactorBadgeClass(
       ? "text-[#FDB827] bg-[#FDB827]/15 border-[#FDB827]/40"
       : "text-cyan-300 bg-cyan-950/50 border-cyan-700/50";
   }
-  return "text-slate-200 bg-slate-800/60 border-slate-700/70";
+  return "text-[#F4F7FC] bg-[#121D3A] border-[#2A3D6B]";
 }
 
 function getBarColor(
@@ -273,11 +273,11 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
   return (
     <div className="space-y-6">
       {/* ── Barra de Control Superior ── */}
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-lg space-y-4">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Selector de Ventana Temporal */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-[#9BAAD0] mr-1 flex items-center gap-1.5">
               <Landmark className="w-3.5 h-3.5 text-[#FDB827]" />
               Muestra:
             </span>
@@ -288,10 +288,10 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                 disabled={loading}
                 onClick={() => handleScopeChange(opt.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border",
+                  "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors border cursor-pointer",
                   scope === opt.id
-                    ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold shadow-sm"
-                    : "bg-[#070B19] text-slate-300 border-[#1E2B4D] hover:text-slate-100 hover:border-slate-600"
+                    ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
+                    : "bg-[#070B19] text-[#9BAAD0] border-[#1D2B4E] hover:text-[#F4F7FC] hover:border-[#2A3D6B]"
                 )}
               >
                 {opt.label}
@@ -301,15 +301,15 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
 
           {/* Controles de Estabilización y Escala */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
               <button
                 type="button"
                 onClick={() => setCalcMode("stabilized")}
                 className={cn(
-                  "px-2.5 py-1 rounded text-[11px] font-bold transition-all",
+                  "px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer",
                   calcMode === "stabilized"
-                    ? "bg-[#FDB827] text-slate-950"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#FDB827] text-[#070B19]"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
                 title={`Aplica regresión bayesiana (k=${data.priorWeight} juegos) hacia la media de liga para proteger muestras cortas`}
               >
@@ -319,10 +319,10 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                 type="button"
                 onClick={() => setCalcMode("raw")}
                 className={cn(
-                  "px-2.5 py-1 rounded text-[11px] font-bold transition-all",
+                  "px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer",
                   calcMode === "raw"
-                    ? "bg-[#FDB827] text-slate-950"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#FDB827] text-[#070B19]"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
                 title="Factor empírico directo controlado por calidad de equipo sin regresión a la media"
               >
@@ -330,15 +330,15 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
               </button>
             </div>
 
-            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
               <button
                 type="button"
                 onClick={() => setScaleFormat("base100")}
                 className={cn(
-                  "px-2.5 py-1 rounded text-[11px] font-bold transition-all font-mono",
+                  "px-2.5 py-1 rounded text-xs font-semibold transition-colors tabular-data cursor-pointer",
                   scaleFormat === "base100"
-                    ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#121D3A] text-[#FDB827] border border-[#FDB827]/40"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 Base 100
@@ -347,10 +347,10 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                 type="button"
                 onClick={() => setScaleFormat("multiplier")}
                 className={cn(
-                  "px-2.5 py-1 rounded text-[11px] font-bold transition-all font-mono",
+                  "px-2.5 py-1 rounded text-xs font-semibold transition-colors tabular-data cursor-pointer",
                   scaleFormat === "multiplier"
-                    ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#121D3A] text-[#FDB827] border border-[#FDB827]/40"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 1.00x
@@ -360,17 +360,17 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
         </div>
 
         {/* Metadatos de la muestra consultada */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E2B4D]/70 text-[11px] text-slate-400 font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1D2B4E] text-xs text-[#9BAAD0] tabular-data">
           <div className="flex flex-wrap items-center gap-3">
             <span>
               Carreras:{" "}
-              <strong className="text-slate-200">{data.totalRunsGames} JJ</strong>{" "}
+              <strong className="text-[#F4F7FC]">{data.totalRunsGames} JJ</strong>{" "}
               ({data.runsSeasons.join(", ")})
             </span>
             <span>·</span>
             <span>
               Eventos Boxscore:{" "}
-              <strong className="text-slate-200">
+              <strong className="text-[#F4F7FC]">
                 {data.hasEventFactors
                   ? `${data.totalBoxscoreGames} JJ (${data.boxscoreSeasons.join(", ")})`
                   : "Solo disponible desde 2025"}
@@ -392,7 +392,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
         </div>
 
         {errorMsg && (
-          <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/50 rounded-lg px-3 py-2">
+          <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/50 rounded-md px-3 py-2">
             {errorMsg}
           </div>
         )}
@@ -482,24 +482,24 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
       )}
 
       {/* ── Tabla Principal de Factores de Parque ── */}
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl shadow-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#070B19]/60">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#121D3A]/60">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+            <h3 className="font-display text-base font-bold tracking-wide text-[#F4F7FC]">
               Índice Empírico por Estadio y Evento ({data.scopeLabel})
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-xs text-[#9BAAD0] mt-0.5">
               {scaleFormat === "base100"
                 ? "Referencia neutra = 100 (mayor a 100 favorece al bateo; menor a 100 al pitcheo)"
                 : "Referencia neutra = 1.00 (mayor a 1.00 favorece al bateo; menor a 1.00 al pitcheo)"}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[10px] font-mono">
+          <div className="flex items-center gap-3 text-xs tabular-data">
             <span className="inline-flex items-center gap-1 text-[#FDB827]">
               <span className="w-2 h-2 rounded-full bg-[#FDB827]" /> Bateo (≥ 105)
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-slate-400" /> Neutro (96–104)
+            <span className="inline-flex items-center gap-1 text-[#9BAAD0]">
+              <span className="w-2 h-2 rounded-full bg-[#7F91BD]" /> Neutro (96–104)
             </span>
             <span className="inline-flex items-center gap-1 text-cyan-300">
               <span className="w-2 h-2 rounded-full bg-cyan-400" /> Pitcheo (≤ 95)
@@ -507,17 +507,22 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Tabla de factores de parque por estadio LVBP"
+        >
           <table className="w-full text-left text-xs min-w-[920px]">
             <thead>
-              <tr className="border-b border-[#1E2B4D] bg-[#070B19]/80 text-slate-400 font-mono text-[11px]">
+              <tr className="border-b border-[#1D2B4E] bg-[#070B19] text-[#9BAAD0] text-[11px] font-semibold">
                 <th className="py-3 px-3 text-center w-9">#</th>
                 <th
                   onClick={() => handleSort("shortName")}
                   className="py-3 px-3 cursor-pointer hover:text-[#FDB827]"
                 >
                   <span className="inline-flex items-center gap-1">
-                    ESTADIO / DIMENSIONES <ArrowUpDown className="w-3 h-3" />
+                    Estadio / Dimensiones <ArrowUpDown className="w-3 h-3" />
                   </span>
                 </th>
                 <th
@@ -592,7 +597,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[#1D2B4E]/60">
               {sortedStadiums.map((s, idx) => {
                 const isMonumental = s.stadiumId === "monumental";
                 const rVal = getMetricValue(s.metrics.r, calcMode);
@@ -607,17 +612,17 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                   <tr
                     key={s.stadiumId}
                     className={cn(
-                      "hover:bg-white/[0.03] transition-colors",
+                      "hover:bg-[#121D3A]/60 transition-colors",
                       isMonumental &&
-                        "bg-[#FDB827]/[0.07] border-l-4 border-l-[#FDB827]"
+                        "bg-[#101C38] border-l-4 border-l-[#FDB827]"
                     )}
                   >
-                    <td className="py-3 px-3 text-center font-mono text-slate-400 font-bold">
+                    <td className="py-3 px-3 text-center tabular-data text-[#9BAAD0] font-bold">
                       {idx + 1}
                     </td>
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="relative w-7 h-7 rounded bg-[#070B19] border border-[#1E2B4D] p-1 shrink-0 flex items-center justify-center">
+                        <div className="relative w-7 h-7 rounded bg-[#070B19] border border-[#1D2B4E] p-1 shrink-0 flex items-center justify-center">
                           <Image
                             src={s.teamLogo || "/assets/logo.png"}
                             alt={s.teamName}
@@ -631,20 +636,20 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                             <span
                               className={cn(
                                 "font-bold text-xs",
-                                isMonumental ? "text-[#FDB827]" : "text-slate-100"
+                                isMonumental ? "text-[#FDB827]" : "text-[#F4F7FC]"
                               )}
                             >
                               {s.stadiumName}
                             </span>
                             {isMonumental && (
-                              <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30">
+                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
                                 CAR
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono flex items-center gap-2 mt-0.5">
+                          <div className="text-[11px] text-[#9BAAD0] flex items-center gap-2 mt-0.5 tabular-data">
                             <span className="inline-flex items-center gap-0.5">
-                              <MapPin className="w-2.5 h-2.5 text-slate-500" />
+                              <MapPin className="w-2.5 h-2.5 text-[#7F91BD]" />
                               {s.city}
                             </span>
                             <span>·</span>
@@ -656,26 +661,26 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-2 text-center font-mono text-slate-300">
+                    <td className="py-3 px-2 text-center tabular-data text-[#9BAAD0]">
                       {s.elevationMeters}
                     </td>
-                    <td className="py-3 px-2 text-center font-mono text-slate-300">
+                    <td className="py-3 px-2 text-center tabular-data text-[#9BAAD0]">
                       <div>{s.runsGames}</div>
                       {data.hasEventFactors &&
                         s.boxscoreGames > 0 &&
                         s.boxscoreGames !== s.runsGames && (
                           <div
-                            className="text-[9px] text-slate-500"
+                            className="text-[10px] text-[#7F91BD]"
                             title="Juegos disponibles con boxscore de eventos"
                           >
                             ({s.boxscoreGames} box)
                           </div>
                         )}
                     </td>
-                    <td className="py-3 px-2 text-center font-mono font-semibold text-slate-200">
+                    <td className="py-3 px-2 text-center tabular-data font-semibold text-[#F4F7FC]">
                       {s.runsPerGame.toFixed(2)}
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono bg-[#FDB827]/5">
+                    <td className="py-3 px-2.5 text-center tabular-data bg-[#FDB827]/5">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-bold text-xs min-w-[44px]",
@@ -685,7 +690,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(rVal, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -695,7 +700,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(hrVal, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -705,7 +710,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(hVal, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -715,7 +720,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(d2Val, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -725,7 +730,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(d3Val, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -735,7 +740,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                         {formatFactor(bbVal, scaleFormat)}
                       </span>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-mono">
+                    <td className="py-3 px-2.5 text-center tabular-data">
                       <span
                         className={cn(
                           "inline-block px-2 py-0.5 rounded border font-semibold text-xs min-w-[44px]",
@@ -753,7 +758,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
         </div>
 
         {data.alternateVenues.length > 0 && (
-          <div className="px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1E2B4D] text-[11px] text-slate-400 font-mono">
+          <div className="px-4 py-2.5 bg-[#070B19] border-t border-[#1D2B4E] text-xs text-[#9BAAD0] tabular-data">
             Plazas alternas con muestra mínima:{" "}
             {data.alternateVenues
               .map(
@@ -766,17 +771,17 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
       </div>
 
       {/* ── Gráfico Comparativo por Métrica ── */}
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1E2B4D] pb-3">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1D2B4E] pb-3">
           <div className="flex items-center space-x-2">
             <BarChart2 className="w-4 h-4 text-[#FDB827]" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+            <h4 className="font-display text-base font-bold tracking-wide text-[#F4F7FC]">
               Comparador Gráfico por Estadio — {METRIC_LABELS[chartMetric]}
             </h4>
           </div>
 
           <div className="flex items-center space-x-2">
-            <span className="text-xs text-slate-400 font-semibold">
+            <span className="text-xs text-[#9BAAD0] font-semibold">
               Indicador:
             </span>
             <select
@@ -784,7 +789,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
               onChange={(e) =>
                 setChartMetric(e.target.value as ParkFactorMetricKey)
               }
-              className="bg-[#070B19] border border-[#1E2B4D] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#FDB827]"
+              className="bg-[#070B19] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded-md px-2.5 py-1.5 outline-none focus:border-[#FDB827]"
             >
               {(Object.keys(METRIC_LABELS) as ParkFactorMetricKey[]).map(
                 (key) => {
@@ -810,7 +815,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#1E2B4D"
+                stroke="#1D2B4E"
                 horizontal={false}
               />
               <XAxis
@@ -818,24 +823,24 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
                 domain={
                   scaleFormat === "base100" ? [60, "auto"] : [0.6, "auto"]
                 }
-                tick={{ fill: "#94A3B8", fontSize: 11 }}
-                stroke="#1E2B4D"
+                tick={{ fill: "#9BAAD0", fontSize: 11 }}
+                stroke="#1D2B4E"
               />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={130}
-                tick={{ fill: "#E2E8F0", fontSize: 11, fontWeight: 600 }}
-                stroke="#1E2B4D"
+                tick={{ fill: "#F4F7FC", fontSize: 11, fontWeight: 600 }}
+                stroke="#1D2B4E"
               />
               <Tooltip
                 cursor={{ fill: "rgba(255,255,255,0.03)" }}
                 contentStyle={{
                   backgroundColor: "#070B19",
-                  borderColor: "#1E2B4D",
-                  borderRadius: "0.75rem",
+                  borderColor: "#2A3D6B",
+                  borderRadius: "6px",
                   fontSize: "12px",
-                  color: "#F1F5F9",
+                  color: "#F4F7FC",
                 }}
                 formatter={(value) => [
                   String(value),
@@ -852,16 +857,16 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
               />
               <ReferenceLine
                 x={neutralRef}
-                stroke="#94A3B8"
+                stroke="#9BAAD0"
                 strokeDasharray="4 4"
                 label={{
                   value: scaleFormat === "base100" ? "Neutro 100" : "1.00x",
-                  fill: "#94A3B8",
+                  fill: "#9BAAD0",
                   fontSize: 10,
                   position: "top",
                 }}
               />
-              <Bar dataKey="displayValue" radius={[0, 6, 6, 0]} barSize={22}>
+              <Bar dataKey="displayValue" radius={[0, 4, 4, 0]} barSize={22}>
                 {chartData.map((entry) => (
                   <Cell
                     key={entry.stadiumId}
@@ -879,11 +884,11 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
       </div>
 
       {/* ── Guía Metodológica ── */}
-      <div className="bg-[#0D152B]/60 border border-[#1E2B4D] rounded-xl overflow-hidden">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md overflow-hidden">
         <button
           type="button"
           onClick={() => setGlossaryOpen((prev) => !prev)}
-          className="w-full p-4 flex items-center justify-between text-left text-xs font-bold text-[#FDB827] hover:bg-white/[0.02]"
+          className="w-full p-4 flex items-center justify-between text-left text-xs font-bold text-[#FDB827] hover:bg-[#121D3A]/60 transition-colors cursor-pointer"
         >
           <div className="flex items-center space-x-2">
             <BookOpen className="w-4 h-4" />
@@ -891,16 +896,16 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
           </div>
           <ChevronDown
             className={cn(
-              "w-4 h-4 text-slate-400 transition-transform",
+              "w-4 h-4 text-[#9BAAD0] transition-transform",
               glossaryOpen && "rotate-180"
             )}
           />
         </button>
 
         {glossaryOpen && (
-          <div className="px-4 pb-4 pt-2 space-y-2.5 border-t border-[#1E2B4D]/60 text-xs text-slate-300 leading-relaxed">
+          <div className="px-4 pb-4 pt-2 space-y-2.5 border-t border-[#1D2B4E] text-xs text-[#9BAAD0] leading-relaxed">
             <p>
-              <strong className="text-slate-100">
+              <strong className="text-[#F4F7FC]">
                 Control por Calidad de Equipos (Local vs. Visita):
               </strong>{" "}
               En lugar de comparar promedios brutos (que confundirían un equipo
@@ -910,7 +915,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
               regular.
             </p>
             <p>
-              <strong className="text-slate-100">
+              <strong className="text-[#F4F7FC]">
                 Separación por Estadio Real (UCV vs. Macuto):
               </strong>{" "}
               Cada partido se agrupa por el estadio físico registrado en MLB
@@ -918,7 +923,7 @@ export function ParkFactorsView({ initialData }: ParkFactorsViewProps) {
               Estadio Universitario de Caracas y el Forum La Guaira de Macuto.
             </p>
             <p>
-              <strong className="text-slate-100">
+              <strong className="text-[#F4F7FC]">
                 Estabilización Bayesiana (k={data.priorWeight} juegos):
               </strong>{" "}
               Como una temporada de LVBP tiene ~28 juegos por parque, el modo
@@ -949,9 +954,9 @@ function KpiStadiumCard({
   accent: "gold" | "cyan";
 }) {
   return (
-    <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow-md flex flex-col justify-between">
+    <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
+        <span className="text-[11px] font-semibold text-[#9BAAD0] truncate">
           {title}
         </span>
         <Icon
@@ -964,15 +969,15 @@ function KpiStadiumCard({
       <div className="my-2 flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            "text-2xl font-black font-mono tracking-tight",
+            "font-display text-2xl font-bold tabular-data tracking-tight",
             accent === "gold" ? "text-[#FDB827]" : "text-cyan-300"
           )}
         >
           {value}
         </span>
-        <span className="text-[10px] font-mono text-slate-400">{subtitle}</span>
+        <span className="text-[11px] tabular-data text-[#9BAAD0]">{subtitle}</span>
       </div>
-      <div className="flex items-center gap-2 pt-1.5 border-t border-[#1E2B4D]/60">
+      <div className="flex items-center gap-2 pt-1.5 border-t border-[#1D2B4E]">
         <div className="relative w-5 h-5 rounded bg-[#070B19] p-0.5 shrink-0 flex items-center justify-center">
           <Image
             src={stadium.teamLogo || "/assets/logo.png"}
@@ -982,7 +987,7 @@ function KpiStadiumCard({
             className="object-contain"
           />
         </div>
-        <span className="text-xs font-semibold text-slate-100 truncate">
+        <span className="text-xs font-semibold text-[#F4F7FC] truncate">
           {stadium.shortName}
         </span>
       </div>

@@ -131,23 +131,23 @@ export function RadioPlayer() {
       <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 lg:left-auto lg:right-6 z-40 max-w-md ml-auto pointer-events-auto">
         {/* ── MODAL / TARJETA EXPANDIDA ── */}
         {isExpanded && (
-          <div className="mb-3 p-4 rounded-2xl bg-[#070B19]/95 backdrop-blur-xl border border-[#1E2B4D] shadow-[0_12px_40px_rgba(0,0,0,0.85)] animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="mb-3 p-4 rounded-md bg-[#0D152B] border border-[#2A3D6B]">
             {/* Cabecera del Panel */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#1E2B4D]/70">
+            <div className="flex items-center justify-between pb-3 border-b border-[#1D2B4E]">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FDB827]/15 border border-[#FDB827]/40 flex items-center justify-center text-[#FDB827]">
-                  <Radio className="w-4 h-4 animate-pulse" />
+                <div className="w-8 h-8 rounded-md bg-[#121D3A] border border-[#2A3D6B] flex items-center justify-center text-[#FDB827]">
+                  <Radio className={cn("w-4 h-4", isPlaying && "animate-pulse")} />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-100 uppercase tracking-wide">
+                    <span className="font-display text-sm font-bold text-[#F4F7FC] tracking-wide">
                       Circuito Radial Oficial
                     </span>
-                    <span className="inline-flex items-center px-1.5 py-0.2 text-[9px] font-bold rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30">
+                    <span className="inline-flex items-center px-1.5 py-0.2 text-[10px] font-bold rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/35">
                       LEONES
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs text-[#9BAAD0]">
                     Transmisión en vivo · Unión Radio
                   </p>
                 </div>
@@ -155,7 +155,7 @@ export function RadioPlayer() {
 
               <button
                 onClick={() => setIsExpanded(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#1E2B4D]/50 transition-colors"
+                className="p-1.5 rounded-md text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A] transition-colors cursor-pointer"
                 aria-label="Minimizar reproductor radial"
                 title="Minimizar"
               >
@@ -165,7 +165,7 @@ export function RadioPlayer() {
 
             {/* Selector de Emisoras */}
             <div className="my-3 space-y-1.5">
-              <span className="text-[10px] uppercase font-mono font-bold text-slate-400 tracking-wider">
+              <span className="text-xs font-semibold text-[#9BAAD0]">
                 Selecciona la Señal:
               </span>
               <div className="grid grid-cols-1 gap-1.5">
@@ -176,10 +176,10 @@ export function RadioPlayer() {
                       key={station.id}
                       onClick={() => handleStationChange(station)}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-xl text-left transition-all border text-xs",
+                        "flex items-center justify-between p-2.5 rounded-md text-left transition-colors border text-xs cursor-pointer",
                         isSelected
-                          ? "bg-[#1E2B4D]/80 border-[#FDB827]/50 text-slate-100 shadow-[0_0_15px_rgba(253,184,39,0.1)]"
-                          : "bg-[#0D152B]/60 border-[#1E2B4D]/40 text-slate-300 hover:bg-[#1E2B4D]/40 hover:text-slate-100"
+                          ? "bg-[#121D3A] border-[#FDB827]/60 text-[#F4F7FC]"
+                          : "bg-[#070B19] border-[#1D2B4E] text-[#9BAAD0] hover:bg-[#121D3A]/60 hover:text-[#F4F7FC]"
                       )}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -188,21 +188,21 @@ export function RadioPlayer() {
                             "w-2 h-2 rounded-full shrink-0",
                             isSelected
                               ? isPlaying
-                                ? "bg-[#FDB827] shadow-[0_0_8px_#FDB827] animate-pulse"
+                                ? "bg-[#FDB827] animate-pulse"
                                 : "bg-[#FDB827]"
-                              : "bg-slate-600"
+                              : "bg-[#7F91BD]"
                           )}
                         />
                         <div className="truncate">
                           <div className="font-semibold text-xs flex items-center gap-1.5">
                             <span>{station.name}</span>
                             {station.badge && (
-                              <span className="text-[8px] font-mono px-1 py-0.2 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30 font-semibold">
                                 {station.badge}
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[11px] text-[#9BAAD0] tabular-data">
                             {station.frequency}
                           </span>
                         </div>
@@ -218,22 +218,22 @@ export function RadioPlayer() {
             </div>
 
             {/* Control de Volumen y Estado */}
-            <div className="pt-2 border-t border-[#1E2B4D]/60 space-y-3">
+            <div className="pt-2 border-t border-[#1D2B4E] space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2 text-xs">
                   <span
                     className={cn(
                       "w-2 h-2 rounded-full",
                       status === "playing"
-                        ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                        ? "bg-emerald-400"
                         : status === "buffering"
-                        ? "bg-amber-400 animate-ping"
+                        ? "bg-amber-400 animate-pulse"
                         : status === "error"
                         ? "bg-rose-500"
-                        : "bg-slate-500"
+                        : "bg-[#7F91BD]"
                     )}
                   />
-                  <span className="text-[11px] font-mono text-slate-300">
+                  <span className="text-xs text-[#9BAAD0]">
                     {status === "playing"
                       ? "En el aire (Audio en Vivo)"
                       : status === "buffering"
@@ -248,14 +248,14 @@ export function RadioPlayer() {
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={toggleMute}
-                    className="p-1 rounded text-slate-400 hover:text-slate-100 transition-colors"
+                    className="p-1 rounded text-[#9BAAD0] hover:text-[#F4F7FC] transition-colors cursor-pointer"
                     aria-label={isMuted ? "Activar sonido" : "Silenciar"}
                     title={isMuted ? "Activar sonido" : "Silenciar"}
                   >
                     {isMuted || volume === 0 ? (
                       <VolumeX className="w-4 h-4 text-rose-400" />
                     ) : (
-                      <Volume2 className="w-4 h-4 text-slate-300" />
+                      <Volume2 className="w-4 h-4 text-[#9BAAD0]" />
                     )}
                   </button>
                   <input
@@ -265,7 +265,7 @@ export function RadioPlayer() {
                     step="0.05"
                     value={isMuted ? 0 : volume}
                     onChange={(e) => setVolume(parseFloat(e.target.value))}
-                    className="w-20 h-1.5 bg-[#1E2B4D] rounded-lg appearance-none cursor-pointer accent-[#FDB827]"
+                    className="w-20 h-1.5 bg-[#1D2B4E] rounded-md appearance-none cursor-pointer accent-[#FDB827]"
                     aria-label="Volumen del reproductor"
                   />
                 </div>
@@ -273,11 +273,11 @@ export function RadioPlayer() {
 
               {/* Mensaje de Error / Reintento */}
               {errorMessage && (
-                <div className="flex items-center justify-between p-2 rounded-lg bg-rose-950/40 border border-rose-500/30 text-[11px] text-rose-300">
+                <div className="flex items-center justify-between p-2 rounded-md bg-rose-950/40 border border-rose-500/30 text-xs text-rose-300">
                   <span>{errorMessage}</span>
                   <button
                     onClick={handleRetry}
-                    className="flex items-center gap-1 font-bold text-[#FDB827] hover:underline"
+                    className="flex items-center gap-1 font-bold text-[#FDB827] hover:underline cursor-pointer"
                   >
                     <RotateCw className="w-3 h-3" /> Reintentar
                   </button>
@@ -285,7 +285,7 @@ export function RadioPlayer() {
               )}
 
               {/* Pie con Enlace Oficial */}
-              <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400 font-mono">
+              <div className="flex items-center justify-between pt-1 text-xs text-[#9BAAD0]">
                 <span>Audio provisto por Unión Radio</span>
                 <a
                   href={currentStation.officialUrl}
@@ -304,41 +304,41 @@ export function RadioPlayer() {
         {/* ── BARRA / PÍLDORA COMPACTA FLOTANTE (MINI-PLAYER) ── */}
         <div
           className={cn(
-            "flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#070B19]/90 backdrop-blur-xl border border-[#1E2B4D] shadow-[0_8px_30px_rgba(0,0,0,0.7)] transition-all",
+            "flex items-center justify-between px-3.5 py-2 rounded-md bg-[#0D152B] border transition-colors",
             isPlaying
-              ? "border-[#FDB827]/50 shadow-[0_0_20px_rgba(253,184,39,0.18)]"
-              : "hover:border-slate-500/50"
+              ? "border-[#FDB827]/70"
+              : "border-[#1D2B4E] hover:border-[#2A3D6B]"
           )}
         >
           {/* Identidad y Estado de Emisora */}
           <button
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="flex items-center space-x-2.5 text-left min-w-0 flex-1 mr-2 group"
+            className="flex items-center space-x-2.5 text-left min-w-0 flex-1 mr-2 group cursor-pointer"
             aria-label="Abrir opciones de radio"
             title="Abrir opciones de radio"
           >
-            <div className="relative flex items-center justify-center w-8 h-8 rounded-xl bg-[#0D152B] border border-[#FDB827]/40 text-[#FDB827] shrink-0 group-hover:border-[#FDB827]">
+            <div className="relative flex items-center justify-center w-8 h-8 rounded-md bg-[#121D3A] border border-[#2A3D6B] text-[#FDB827] shrink-0 group-hover:border-[#FDB827]">
               <Radio className="w-4 h-4" />
               {isPlaying && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070B19] animate-pulse" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0D152B] animate-pulse" />
               )}
             </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-100 truncate group-hover:text-[#FDB827] transition-colors">
+                <span className="text-xs font-bold text-[#F4F7FC] truncate group-hover:text-[#FDB827] transition-colors">
                   {currentStation.name}
                 </span>
                 {isPlaying && (
-                  <span className="inline-flex items-center px-1.5 py-0.2 text-[8px] font-mono font-bold rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                  <span className="inline-flex items-center px-1.5 py-0.2 text-[10px] font-bold rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 shrink-0">
                     EN VIVO
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAD0]">
                 <span className="truncate">Circuito Radial Leones</span>
                 {isPlaying && (
-                  <span className="hidden sm:inline-block text-[#FDB827]">
+                  <span className="hidden sm:inline-block text-[#FDB827] tabular-data">
                     • 107.3 FM
                   </span>
                 )}
@@ -358,10 +358,10 @@ export function RadioPlayer() {
             <button
               onClick={togglePlay}
               className={cn(
-                "w-9 h-9 rounded-xl flex items-center justify-center transition-all",
+                "w-9 h-9 rounded-md flex items-center justify-center transition-colors cursor-pointer",
                 isPlaying
-                  ? "bg-[#FDB827] text-[#070B19] hover:bg-[#FDB827]/90 shadow-[0_0_12px_rgba(253,184,39,0.35)]"
-                  : "bg-[#1E2B4D] text-slate-100 hover:bg-[#253660] hover:text-[#FDB827]"
+                  ? "bg-[#FDB827] text-[#070B19] hover:bg-[#E5A31A]"
+                  : "bg-[#121D3A] border border-[#2A3D6B] text-[#F4F7FC] hover:text-[#FDB827]"
               )}
               aria-label={isPlaying ? "Pausar radio" : "Reproducir radio"}
               title={isPlaying ? "Pausar" : "Escuchar en vivo"}
@@ -377,7 +377,7 @@ export function RadioPlayer() {
 
             <button
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#1E2B4D]/60 transition-colors"
+              className="p-1.5 rounded-md text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A] transition-colors cursor-pointer"
               aria-label={
                 isExpanded
                   ? "Minimizar opciones de radio"

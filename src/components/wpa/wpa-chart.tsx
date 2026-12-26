@@ -12,7 +12,7 @@ export function WpaChart({ plays }: WpaChartProps) {
 
   if (!plays || plays.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+      <div className="h-64 flex items-center justify-center text-[#9BAAD0] text-sm">
         No hay datos de Win Expectancy disponibles para este partido.
       </div>
     );
@@ -65,14 +65,14 @@ export function WpaChart({ plays }: WpaChartProps) {
 
   return (
     <div className="relative w-full overflow-hidden flex flex-col">
-      <div className="flex items-center justify-between text-xs text-slate-400 mb-2 px-2">
+      <div className="flex items-center justify-between text-xs text-[#9BAAD0] mb-2 px-2">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-[#FDB827]/40 border border-[#FDB827]" />
-          <span className="text-slate-200 font-medium">Ventaja Leones (&gt;50%)</span>
+          <span className="text-[#F4F7FC] font-medium">Ventaja Leones (&gt;50%)</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-[#CE1141]/40 border border-[#CE1141]" />
-          <span className="text-slate-200 font-medium">Ventaja Rival (&lt;50%)</span>
+          <span className="text-[#F4F7FC] font-medium">Ventaja Rival (&lt;50%)</span>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ export function WpaChart({ plays }: WpaChartProps) {
               fill={hoverIndex === i ? "#FFFFFF" : p.y >= 0.5 ? "#FDB827" : "#CE1141"}
               stroke="#070B19"
               strokeWidth="1.5"
-              className="transition-all cursor-pointer"
+              className="transition-colors cursor-pointer"
               onMouseEnter={() => setHoverIndex(i)}
             />
           ))}
@@ -180,33 +180,33 @@ export function WpaChart({ plays }: WpaChartProps) {
 
       {/* Tooltip flotante con detalles de la jugada */}
       {activePlay && (
-        <div className="mt-3 p-3 rounded-lg bg-[#0D152B] border border-[#1E2B4D] shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div className="mt-3 p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <span className="px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] font-mono font-bold">
+            <span className="px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] tabular-data font-bold">
               {activePlay.isBottom ? "▼ Baja" : "▲ Alta"} {activePlay.inning}
             </span>
-            <span className="font-mono text-slate-300 font-semibold">{activePlay.outsBefore} Outs</span>
-            <span className="font-mono text-[#FDB827] tracking-wider">{activePlay.baseIcons}</span>
-            <span className="font-bold text-slate-100">{activePlay.scoreStr}</span>
+            <span className="tabular-data text-[#9BAAD0] font-semibold">{activePlay.outsBefore} Outs</span>
+            <span className="tabular-data text-[#FDB827] tracking-wider">{activePlay.baseIcons}</span>
+            <span className="font-bold text-[#F4F7FC] tabular-data">{activePlay.scoreStr}</span>
           </div>
 
-          <div className="flex-1 text-slate-200">
+          <div className="flex-1 text-[#F4F7FC]">
             <span className="font-semibold text-[#FDB827]">{activePlay.batter}</span> vs{" "}
-            <span className="text-slate-300">{activePlay.pitcher}</span>:{" "}
-            <span className="text-slate-300 italic">{activePlay.description}</span>
+            <span className="text-[#9BAAD0]">{activePlay.pitcher}</span>:{" "}
+            <span className="text-[#9BAAD0] italic">{activePlay.description}</span>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex flex-col items-end">
-              <span className="text-[10px] text-slate-400 uppercase">Prob. Leones</span>
-              <span className="font-bold font-mono text-sm text-slate-100">
+              <span className="text-[11px] text-[#9BAAD0]">Prob. Leones</span>
+              <span className="font-bold tabular-data text-sm text-[#F4F7FC]">
                 {(activePlay.wpAfter * 100).toFixed(1)}%
               </span>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] text-slate-400 uppercase">WPA Jugada</span>
+              <span className="text-[11px] text-[#9BAAD0]">WPA Jugada</span>
               <span
-                className={`font-bold font-mono text-sm ${
+                className={`font-bold tabular-data text-sm ${
                   activePlay.wpa >= 0 ? "text-emerald-400" : "text-rose-400"
                 }`}
               >
@@ -214,8 +214,8 @@ export function WpaChart({ plays }: WpaChartProps) {
               </span>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] text-slate-400 uppercase">Apalancamiento (LI)</span>
-              <span className="font-bold font-mono text-sm text-[#FDB827]">{activePlay.li.toFixed(2)}</span>
+              <span className="text-[11px] text-[#9BAAD0]">Apalancamiento (LI)</span>
+              <span className="font-bold tabular-data text-sm text-[#FDB827]">{activePlay.li.toFixed(2)}</span>
             </div>
           </div>
         </div>

@@ -1,8 +1,7 @@
 "use client";
 
 import { useRadio } from "@/context/radio-context";
-import { Radio, Tv, MapPin, Wind, Volume2, Play, Pause } from "lucide-react";
-import Image from "next/image";
+import { Radio, Tv, MapPin, Wind, Play, Pause } from "lucide-react";
 
 interface StadiumBroadcastTabProps {
   venue: string;
@@ -25,140 +24,147 @@ export function StadiumBroadcastTab({
     : "15,000+ espectadores";
 
   const fieldDimensions = isMonumental
-    ? "LF: 338 ft • CF: 407 ft • RF: 338 ft"
+    ? "LF: 338 ft · CF: 407 ft · RF: 338 ft"
     : isUniversitario
-    ? "LF: 347 ft • CF: 385 ft • RF: 347 ft"
-    : "LF: 330 ft • CF: 400 ft • RF: 330 ft";
+    ? "LF: 347 ft · CF: 385 ft · RF: 347 ft"
+    : "LF: 330 ft · CF: 400 ft · RF: 330 ft";
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* ── COLUMNA 1: ESTADIO & SEDE ── */}
-      <div className="p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl flex flex-col justify-between">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* Columna 1: Estadio y Sede */}
+      <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col justify-between">
         <div>
-          <div className="flex items-center space-x-2 pb-3 mb-4 border-b border-[#1E2B4D]">
-            <MapPin className="w-4 h-4 text-[#FDB827]" />
-            <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
-              Sede del Encuentro
+          <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#1D2B4E]">
+            <MapPin className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight">
+              Sede del encuentro
             </h3>
           </div>
 
           <div className="space-y-4">
             <div>
-              <p className="text-[11px] font-bold text-[#FDB827] uppercase tracking-wider">
-                PARQUE OFICIAL
+              <p className="text-xs font-semibold text-[#FDB827]">
+                Parque oficial
               </p>
-              <h4 className="text-lg font-bold text-slate-100 mt-0.5">
+              <h4 className="font-display text-xl font-bold text-[#F4F7FC] mt-0.5">
                 {venue}
               </h4>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-[13px] text-[#9BAAD0] mt-0.5">
                 {venueCity}, Venezuela
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3 rounded-xl bg-[#070B19] border border-[#1E2B4D]">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  CAPACIDAD
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+                <span className="text-xs font-semibold text-[#7F91BD] block">
+                  Capacidad
                 </span>
-                <span className="text-xs font-semibold text-slate-200 mt-1 block">
+                <span className="text-[13px] font-semibold text-[#F4F7FC] mt-1 block tabular-data">
                   {stadiumCapacity}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#070B19] border border-[#1E2B4D]">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  DIMENSIONES
+              <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+                <span className="text-xs font-semibold text-[#7F91BD] block">
+                  Dimensiones
                 </span>
-                <span className="text-xs font-semibold text-slate-200 mt-1 block font-mono">
+                <span className="text-[13px] font-semibold text-[#F4F7FC] mt-1 block tabular-data">
                   {fieldDimensions}
                 </span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] flex items-center space-x-3 text-xs text-slate-300">
-              <Wind className="w-4 h-4 text-sky-400 shrink-0" />
+            <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center gap-3 text-[13px] text-[#9BAAD0]">
+              <Wind className="w-4 h-4 text-[#5A98D4] shrink-0" aria-hidden="true" />
               <span>
-                Superficie de juego reglamentaria con estándares certificados por Major League Baseball.
+                Superficie de juego reglamentaria con estándares certificados por
+                Major League Baseball.
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── COLUMNA 2: TRANSMISIÓN (TV & CIRCUITO RADIAL) ── */}
-      <div className="p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl flex flex-col justify-between">
+      {/* Columna 2: Transmisión (TV y Circuito Radial) */}
+      <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col justify-between">
         <div>
-          <div className="flex items-center space-x-2 pb-3 mb-4 border-b border-[#1E2B4D]">
-            <Radio className="w-4 h-4 text-[#FDB827]" />
-            <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
-              Transmisión en Vivo
+          <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#1D2B4E]">
+            <Radio className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight">
+              Transmisión en vivo
             </h3>
           </div>
 
           <div className="space-y-4">
-            {/* Tarjeta de Radio en Vivo */}
-            <div className="p-4 rounded-xl bg-gradient-to-br from-[#121E42] to-[#0A1126] border border-[#FDB827]/40 shadow-lg">
+            <div className="p-4 rounded-md bg-[#101C38] border border-[#1D2B4E] border-l-[3px] border-l-[#FDB827]">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono font-bold text-[#FDB827] bg-[#FDB827]/15 px-2 py-0.5 rounded border border-[#FDB827]/30">
-                  CIRCUITO RADIAL OFICIAL
+                <span className="text-xs font-semibold text-[#FDB827]">
+                  Circuito Radial Oficial
                 </span>
-                <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="flex h-2 w-2 relative" aria-hidden="true">
+                  {isPlaying && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      isPlaying ? "bg-[#22C55E]" : "bg-[#7F91BD]"
+                    }`}
+                  />
                 </span>
               </div>
 
-              <h4 className="text-sm sm:text-base font-bold text-slate-100">
-                {currentStation.name} • {currentStation.frequency}
+              <h4 className="text-sm sm:text-base font-bold text-[#F4F7FC] tabular-data">
+                {currentStation.name} · {currentStation.frequency}
               </h4>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Voz oficial de los Leones del Caracas para toda Venezuela y el mundo.
+              <p className="text-[13px] text-[#9BAAD0] mt-0.5">
+                Voz oficial de los Leones del Caracas para toda Venezuela y el
+                mundo.
               </p>
 
               <button
+                type="button"
                 onClick={togglePlay}
-                className={`mt-3 w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all ${
+                className={`mt-3 w-full py-2.5 px-4 rounded-md font-bold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                   isPlaying
-                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30"
-                    : "bg-[#FDB827] text-[#070B19] hover:bg-amber-400 shadow-md"
+                    ? "bg-rose-500/15 text-[#F87171] border border-rose-500/40 hover:bg-rose-500/25"
+                    : "bg-[#FDB827] text-[#070B19] hover:bg-[#E5A31A]"
                 }`}
               >
                 {isPlaying ? (
                   <>
-                    <Pause className="w-4 h-4 fill-current" />
+                    <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
                     <span>Pausar Circuito Radial</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Sintonizar en Vivo ({currentStation.frequency})</span>
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    <span>Sintonizar en vivo ({currentStation.frequency})</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* Opciones de Televisión */}
             <div className="pt-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                SEÑAL DE TELEVISIÓN / STREAMING
+              <span className="text-xs font-semibold text-[#7F91BD] block mb-2">
+                Señal de televisión y streaming
               </span>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-lg bg-[#070B19] border border-[#1E2B4D] flex items-center space-x-2">
-                  <Tv className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="font-semibold text-slate-200">ByM Sport</span>
-                </div>
-                <div className="p-2.5 rounded-lg bg-[#070B19] border border-[#1E2B4D] flex items-center space-x-2">
-                  <Tv className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="font-semibold text-slate-200">BeisbolPlay</span>
-                </div>
-                <div className="p-2.5 rounded-lg bg-[#070B19] border border-[#1E2B4D] flex items-center space-x-2">
-                  <Tv className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="font-semibold text-slate-200">1Baseball</span>
-                </div>
-                <div className="p-2.5 rounded-lg bg-[#070B19] border border-[#1E2B4D] flex items-center space-x-2">
-                  <Tv className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="font-semibold text-slate-200">Televen / IVC</span>
-                </div>
+              <div className="grid grid-cols-2 gap-2 text-[13px]">
+                {["ByM Sport", "BeisbolPlay", "1Baseball", "Televen / IVC"].map(
+                  (channel) => (
+                    <div
+                      key={channel}
+                      className="p-2.5 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center gap-2"
+                    >
+                      <Tv
+                        className="w-3.5 h-3.5 text-[#7F91BD] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="font-semibold text-[#F4F7FC]">
+                        {channel}
+                      </span>
+                    </div>
+                  )
+                )}
               </div>
             </div>
           </div>

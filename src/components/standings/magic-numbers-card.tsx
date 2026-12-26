@@ -56,7 +56,7 @@ function getCompactCellClass(
   if (isCaracas || info.selfControlled) {
     return "text-[#FDB827] font-bold";
   }
-  return "text-slate-200 font-semibold";
+  return "text-[#F4F7FC] font-semibold";
 }
 
 function formatMilestoneCell(info: MilestoneMagicInfo): string {
@@ -145,7 +145,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
 
   if (!report.teams || report.teams.length === 0) {
     return (
-      <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs">
+      <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-xs">
         No hay datos disponibles para calcular los números mágicos.
       </div>
     );
@@ -175,7 +175,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       {/* Resumen Sticky Móvil (< md) */}
       <div
         aria-label="Resumen rápido del equipo seleccionado"
-        className="md:hidden sticky top-14 z-20 rounded-xl bg-[#070B19]/95 backdrop-blur border border-[#1E2B4D] px-3 py-2.5 shadow-lg"
+        className="md:hidden sticky top-14 z-20 rounded-md bg-[#070B19]/95 backdrop-blur border border-[#1D2B4E] px-3 py-2.5"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -189,16 +189,16 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-100 leading-tight">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#F4F7FC] leading-tight">
                 <span>{selectedTeam.teamAbbr}</span>
-                <span className="font-mono text-[#FDB827]">
+                <span className="tabular-data text-[#FDB827]">
                   {selectedTeam.currentRank}°
                 </span>
-                <span className="font-mono text-slate-300 font-semibold">
+                <span className="tabular-data text-[#9BAAD0] font-semibold">
                   {selectedTeam.wins}-{selectedTeam.losses}
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400 truncate">
+              <div className="text-[11px] text-[#9BAAD0] truncate">
                 {report.isSeasonCompleted
                   ? "Temporada finalizada"
                   : `Fecha probable Top 4: ${stickyTop4Date.text}`}
@@ -206,9 +206,9 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 font-mono tabular-nums text-right">
+          <div className="flex items-center gap-3 shrink-0 tabular-data text-right">
             <div>
-              <span className="block text-[9px] text-slate-400 uppercase">
+              <span className="block text-[9px] text-[#9BAAD0] uppercase">
                 M# Top 4
               </span>
               <span
@@ -224,7 +224,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               </span>
             </div>
             <div>
-              <span className="block text-[9px] text-slate-400 uppercase">
+              <span className="block text-[9px] text-[#9BAAD0] uppercase">
                 E# Top 6
               </span>
               <span className="text-xs font-bold text-amber-400">
@@ -239,21 +239,21 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       {report.todayScenarios.length > 0 && (
         <section
           aria-label="Escenario de hoy"
-          className="rounded-xl bg-[#0D152B] border border-[#FDB827]/40 overflow-hidden shadow-lg"
+          className="rounded-md bg-[#0D152B] border border-[#FDB827]/40 overflow-hidden"
         >
-          <div className="px-4 py-3 border-b border-[#1E2B4D] bg-[#131E3D]/70 flex items-center justify-between gap-3">
+          <div className="px-4 py-3 border-b border-[#1D2B4E] bg-[#121D3A]/70 flex items-center justify-between gap-3">
             <div className="flex items-center space-x-2">
               <Flag className="w-4 h-4 text-[#FDB827] shrink-0" />
-              <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100">
+              <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F4F7FC]">
                 Escenario de Hoy
               </h3>
             </div>
-            <span className="text-[11px] font-mono tabular-nums text-[#FDB827]">
+            <span className="text-[11px] tabular-data text-[#FDB827]">
               Jornada {todayLabel}
             </span>
           </div>
 
-          <div className="divide-y divide-[#1E2B4D]/60">
+          <div className="divide-y divide-[#1D2B4E]/60">
             {report.todayScenarios.map((scenario, idx) => {
               const isClinch = scenario.type === "clinch";
               return (
@@ -265,7 +265,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase",
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] tabular-data font-bold uppercase",
                           isClinch
                             ? "bg-emerald-950/80 text-emerald-400 border border-emerald-700/40"
                             : "bg-rose-950/80 text-rose-400 border border-rose-700/40"
@@ -280,18 +280,18 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                           {isClinch ? "Puede Asegurar Hoy" : "Riesgo de Eliminación"}
                         </span>
                       </span>
-                      <span className="text-xs font-bold text-slate-100">
+                      <span className="text-xs font-bold text-[#F4F7FC]">
                         {scenario.teamName}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] tabular-data text-[#9BAAD0]">
                         · {scenario.milestoneLabel}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed max-w-prose">
+                    <p className="text-xs text-[#9BAAD0] leading-relaxed max-w-prose">
                       {scenario.summary}
                     </p>
                     {scenario.conditions.length > 0 && (
-                      <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-[11px] text-slate-400 font-mono">
+                      <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-[11px] text-[#9BAAD0] tabular-data">
                         {scenario.conditions.map((cond, cIdx) => (
                           <li key={cIdx} className="flex items-center gap-1.5">
                             <span
@@ -314,15 +314,15 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       )}
 
       {/* Selector de Equipos + Resumen de Franquicia */}
-      <section className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 space-y-4">
+      <section className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
             <Target className="w-4 h-4 text-[#FDB827] shrink-0" />
-            <h2 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
+            <h2 className="text-xs sm:text-sm font-bold text-[#F4F7FC] uppercase tracking-wider">
               Ruta de Clasificación y Números Mágicos
             </h2>
           </div>
-          <span className="text-[11px] font-mono tabular-nums text-slate-400">
+          <span className="text-[11px] tabular-data text-[#9BAAD0]">
             {report.isSeasonCompleted
               ? `Temporada Completada · ${report.totalSeasonGames} JJ`
               : `Corte ${todayLabel} · ${report.remainingLeagueGames} juegos por disputar`}
@@ -347,12 +347,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 aria-selected={isSelected}
                 onClick={() => handleSelectTeam(team.teamId)}
                 className={cn(
-                  "flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 border",
+                  "flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors shrink-0 border",
                   isSelected
-                    ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] shadow-[0_0_12px_rgba(253,184,39,0.25)]"
+                    ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
                     : isCaracas
-                    ? "bg-[#002D62]/45 text-[#FDB827] border-[#FDB827]/40 hover:bg-[#002D62]/70"
-                    : "bg-[#070B19]/70 text-slate-300 border-[#1E2B4D] hover:border-slate-600 hover:text-slate-100"
+                    ? "bg-[#101C38] text-[#FDB827] border-[#FDB827]/40 hover:bg-[#121D3A]"
+                    : "bg-[#070B19]/70 text-[#9BAAD0] border-[#1D2B4E] hover:border-[#2A3D6B] hover:text-[#F4F7FC]"
                 )}
               >
                 <div className="w-4 h-4 relative shrink-0">
@@ -364,14 +364,14 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     className="object-contain"
                   />
                 </div>
-                <span className="font-mono tabular-nums">{team.teamAbbr}</span>
+                <span className="tabular-data">{team.teamAbbr}</span>
               </button>
             );
           })}
         </div>
 
         {/* Cabecera Resumen del Equipo Seleccionado (separada por línea de ritmo, sin tarjetas anidadas) */}
-        <div className="pt-4 border-t border-[#1E2B4D] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[#1D2B4E] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
             <div className="w-10 h-10 relative shrink-0">
               <Image
@@ -388,17 +388,17 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   "text-base sm:text-lg font-bold tracking-tight",
                   selectedTeam.teamId === 695
                     ? "text-[#FDB827]"
-                    : "text-slate-100"
+                    : "text-[#F4F7FC]"
                 )}
               >
                 {selectedTeam.teamName}
               </h3>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-slate-400">
-                <span className="text-slate-200 font-semibold">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-data text-[#9BAAD0]">
+                <span className="text-[#F4F7FC] font-semibold">
                   {selectedTeam.currentRank}° Lugar
                 </span>
                 <span>·</span>
-                <span className="text-slate-100 font-bold">
+                <span className="text-[#F4F7FC] font-bold">
                   {selectedTeam.wins}-{selectedTeam.losses}
                 </span>
                 <span>·</span>
@@ -407,22 +407,22 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-6 text-xs font-mono tabular-nums">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-6 text-xs tabular-data">
             <div>
-              <div className="text-[10px] font-sans uppercase tracking-wider text-slate-400">
+              <div className="text-[10px] font-sans uppercase tracking-wider text-[#9BAAD0]">
                 Juegos Restantes
               </div>
-              <div className="text-sm font-bold text-slate-100 mt-0.5">
+              <div className="text-sm font-bold text-[#F4F7FC] mt-0.5">
                 {selectedTeam.gamesRemaining}{" "}
-                <span className="text-[11px] font-normal text-slate-400">
+                <span className="text-[11px] font-normal text-[#9BAAD0]">
                   (Casa {selectedTeam.homeRemaining} / Visita{" "}
                   {selectedTeam.awayRemaining})
                 </span>
               </div>
             </div>
 
-            <div className="sm:pl-6 sm:border-l sm:border-[#1E2B4D]">
-              <div className="text-[10px] font-sans uppercase tracking-wider text-slate-400">
+            <div className="sm:pl-6 sm:border-l sm:border-[#1D2B4E]">
+              <div className="text-[10px] font-sans uppercase tracking-wider text-[#9BAAD0]">
                 Rango Posible
               </div>
               <div className="text-sm font-bold text-[#FDB827] mt-0.5">
@@ -452,10 +452,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 aria-selected={isActive}
                 onClick={() => setActiveMobileMilestone(mKey)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors shrink-0",
+                  "px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors shrink-0",
                   isActive
                     ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
-                    : "bg-[#0D152B] text-slate-300 border-[#1E2B4D]"
+                    : "bg-[#0D152B] text-[#9BAAD0] border-[#1D2B4E]"
                 )}
               >
                 {MILESTONE_TAG_LABELS[mKey]}
@@ -479,7 +479,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             <div
               key={key}
               className={cn(
-                "rounded-xl bg-[#0D152B] border p-4 sm:p-5 flex-col justify-between space-y-4 transition-colors",
+                "rounded-md bg-[#0D152B] border p-4 sm:p-5 flex-col justify-between space-y-4 transition-colors",
                 key === activeMobileMilestone ? "flex" : "hidden md:flex",
                 isClinched
                   ? "border-emerald-500/35"
@@ -487,18 +487,18 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   ? "border-rose-500/25 opacity-90"
                   : key === "top4"
                   ? "border-[#FDB827]/40"
-                  : "border-[#1E2B4D]"
+                  : "border-[#1D2B4E]"
               )}
             >
               {/* Cabecera del Hito */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100">
+                  <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F4F7FC]">
                     {info.label}
                   </h4>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1 text-[11px] font-mono font-semibold",
+                      "inline-flex items-center gap-1 text-[11px] tabular-data font-semibold",
                       isClinched
                         ? "text-emerald-400"
                         : isEliminated
@@ -531,26 +531,26 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     <div className="flex flex-wrap items-baseline gap-2.5">
                       {isClinched ? (
                         <div>
-                          <span className="text-2xl font-bold font-mono text-emerald-400">
+                          <span className="text-2xl font-bold tabular-data text-emerald-400">
                             ✓ Asegurado
                           </span>
                           {info.scheduleClinched && (
-                            <span className="block text-[11px] font-mono text-emerald-300/90 mt-0.5">
+                            <span className="block text-[11px] tabular-data text-emerald-300/90 mt-0.5">
                               Asegurado por calendario
                             </span>
                           )}
                         </div>
                       ) : isEliminated ? (
-                        <span className="text-2xl font-bold font-mono text-rose-400">
+                        <span className="text-2xl font-bold tabular-data text-rose-400">
                           ✗ Eliminado
                         </span>
                       ) : (
                         <>
                           <div className="flex items-baseline gap-1.5">
-                            <span className="text-[11px] font-mono uppercase text-slate-400">
+                            <span className="text-[11px] tabular-data uppercase text-[#9BAAD0]">
                               M#
                             </span>
-                            <span className="text-3xl font-bold font-mono tabular-nums text-[#FDB827]">
+                            <span className="text-3xl font-bold tabular-data text-[#FDB827]">
                               {info.magicNumber}
                             </span>
                           </div>
@@ -558,7 +558,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                             info.h2h?.ownsTiebreaker && (
                               <span
                                 title={`Con la serie particular asegurada, ${info.h2hAdjustedMagicNumber} combinaciones bastan`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/40 text-[10px] font-mono font-bold text-emerald-400"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/40 text-[10px] tabular-data font-bold text-emerald-400"
                               >
                                 <ShieldCheck className="w-3 h-3" />
                                 <span>-1 en empate directo</span>
@@ -570,7 +570,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
 
                     {isAlive && info.eliminationNumber !== null && (
                       <div
-                        className="text-xs font-mono tabular-nums text-slate-300"
+                        className="text-xs tabular-data text-[#9BAAD0]"
                         title={
                           info.classicEliminationNumber !== null &&
                           info.eliminationNumber < info.classicEliminationNumber
@@ -578,7 +578,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                             : undefined
                         }
                       >
-                        <span className="text-slate-400">E#: </span>
+                        <span className="text-[#9BAAD0]">E#: </span>
                         <span className="font-bold text-amber-400">
                           {info.eliminationNumber}
                         </span>
@@ -590,7 +590,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   {isAlive &&
                     info.scheduleSavings > 0 &&
                     info.classicMagicNumber !== null && (
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-data">
                         <span
                           title={`El cálculo clásico sin cruces es ${info.classicMagicNumber}; los duelos directos y choques entre rivales reducen en ${info.scheduleSavings} el requisito real`}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-700/40 text-sky-300 font-semibold"
@@ -606,14 +606,14 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
 
                 {/* Rival Clave + Serie Particular H2H */}
                 {info.keyRival && (
-                  <div className="text-xs text-slate-300 space-y-1">
+                  <div className="text-xs text-[#9BAAD0] space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span>
-                        <span className="text-slate-400">Rival clave: </span>
-                        <span className="font-semibold text-slate-100">
+                        <span className="text-[#9BAAD0]">Rival clave: </span>
+                        <span className="font-semibold text-[#F4F7FC]">
                           {info.keyRival.teamName}
                         </span>{" "}
-                        <span className="font-mono tabular-nums text-slate-400">
+                        <span className="tabular-data text-[#9BAAD0]">
                           ({info.keyRival.wins}-{info.keyRival.losses}, máx.{" "}
                           {info.keyRival.maxWins}G)
                         </span>
@@ -621,7 +621,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </div>
 
                     {info.h2h && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-slate-400">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-data text-[#9BAAD0]">
                         <span>
                           Serie {info.h2h.wins}-{info.h2h.losses}
                           {info.h2h.remaining > 0
@@ -643,30 +643,30 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               </div>
 
               {/* Fechas y Ruta Mínima */}
-              <div className="pt-3 border-t border-[#1E2B4D]/70 space-y-2.5">
+              <div className="pt-3 border-t border-[#1D2B4E]/70 space-y-2.5">
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-400">
-                      <Calendar className="w-3 h-3 text-slate-400" />
+                    <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#9BAAD0]">
+                      <Calendar className="w-3 h-3 text-[#9BAAD0]" />
                       <span>Fecha Probable</span>
                     </div>
                     <div
                       className={cn(
-                        "font-mono tabular-nums font-bold mt-0.5",
+                        "tabular-data font-bold mt-0.5",
                         isClinched
                           ? "text-emerald-400"
                           : probDate.isImprobable
                           ? "text-amber-400/90"
                           : probDate.muted
-                          ? "text-slate-500"
-                          : "text-slate-100"
+                          ? "text-[#7F91BD]"
+                          : "text-[#F4F7FC]"
                       )}
                     >
                       {probDate.text}
                       {isAlive &&
                         info.probableWindowLabel &&
                         info.probableDateLabel && (
-                          <span className="block text-[10px] font-normal text-slate-400">
+                          <span className="block text-[10px] font-normal text-[#9BAAD0]">
                             Ventana: {info.probableWindowLabel}
                           </span>
                         )}
@@ -674,16 +674,16 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   </div>
 
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                    <div className="text-[10px] uppercase tracking-wider text-[#9BAAD0]">
                       Más Temprana
                     </div>
-                    <div className="font-mono tabular-nums font-semibold text-slate-200 mt-0.5">
+                    <div className="tabular-data font-semibold text-[#F4F7FC] mt-0.5">
                       {info.earliestPossibleLabel ?? "—"}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400 leading-relaxed max-w-prose">
+                <p className="text-[11px] text-[#9BAAD0] leading-relaxed max-w-prose">
                   {info.minPathText}
                 </p>
               </div>
@@ -697,20 +697,20 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
       {!report.isSeasonCompleted && selectedTeam.finishScenarios.length > 0 && (
         <section
           aria-label="Escenarios de cierre"
-          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-lg"
+          className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden"
         >
-          <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-3.5 sm:p-4 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
               <div className="flex items-center space-x-2 min-w-0">
                 <TrendingUp className="w-4 h-4 text-[#FDB827] shrink-0" />
-                <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
+                <h3 className="text-xs sm:text-sm font-bold text-[#F4F7FC] uppercase tracking-wider truncate">
                   Escenarios de Cierre
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowScenariosMobile((v) => !v)}
-                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#1D2B4E] text-[11px] font-medium text-[#F4F7FC] shrink-0"
               >
                 <span>{showScenariosMobile ? "Ocultar" : "Ver"}</span>
                 {showScenariosMobile ? (
@@ -720,7 +720,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 )}
               </button>
             </div>
-            <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-slate-400">
+            <span className="hidden sm:inline text-[11px] tabular-data text-[#9BAAD0]">
               {selectedTeam.teamName} · {selectedTeam.gamesRemaining} juegos
               restantes
             </span>
@@ -734,7 +734,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
           >
             <table className="w-full text-left text-xs min-w-[500px]">
               <thead>
-                <tr className="bg-[#070B19]/70 text-slate-400 font-mono border-b border-[#1E2B4D] text-[11px]">
+                <tr className="bg-[#070B19]/70 text-[#9BAAD0] tabular-data border-b border-[#1D2B4E] text-[11px]">
                   <th className="py-2.5 px-3 sm:px-4 font-semibold">CIERRE</th>
                   <th className="py-2.5 px-2.5 sm:px-3 font-semibold text-center">
                     RÉCORD FINAL
@@ -750,7 +750,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2B4D]/50 font-mono tabular-nums">
+              <tbody className="divide-y divide-[#1D2B4E]/50 tabular-data">
                 {selectedTeam.finishScenarios.map((sc) => {
                   const first = formatScenarioProb(
                     sc.firstPlaceProb,
@@ -768,12 +768,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                   return (
                     <tr
                       key={sc.label}
-                      className="hover:bg-[#131E3D]/40 transition-colors"
+                      className="hover:bg-[#121D3A]/40 transition-colors"
                     >
-                      <td className="py-2.5 px-3 sm:px-4 font-semibold text-slate-100">
+                      <td className="py-2.5 px-3 sm:px-4 font-semibold text-[#F4F7FC]">
                         {sc.label}
                       </td>
-                      <td className="py-2.5 px-2.5 sm:px-3 text-center text-slate-300">
+                      <td className="py-2.5 px-2.5 sm:px-3 text-center text-[#9BAAD0]">
                         {sc.projectedFinalRecord}
                       </td>
                       <td className="py-2.5 px-2.5 sm:px-3 text-center">
@@ -785,8 +785,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                               : first.tone === "high"
                               ? "text-[#FDB827] font-bold"
                               : first.tone === "zero"
-                              ? "text-slate-500"
-                              : "text-slate-300"
+                              ? "text-[#7F91BD]"
+                              : "text-[#9BAAD0]"
                           )}
                         >
                           {first.text}
@@ -801,8 +801,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                               : top4.tone === "high"
                               ? "text-[#FDB827] font-bold"
                               : top4.tone === "zero"
-                              ? "text-slate-500"
-                              : "text-slate-200"
+                              ? "text-[#7F91BD]"
+                              : "text-[#F4F7FC]"
                           )}
                         >
                           {top4.text}
@@ -817,8 +817,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                               : top6.tone === "high"
                               ? "text-emerald-300 font-bold"
                               : top6.tone === "zero"
-                              ? "text-slate-500"
-                              : "text-slate-200"
+                              ? "text-[#7F91BD]"
+                              : "text-[#F4F7FC]"
                           )}
                         >
                           {top6.text}
@@ -833,7 +833,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
 
           <div
             className={cn(
-              "px-3.5 sm:px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1E2B4D] text-[11px] text-slate-400",
+              "px-3.5 sm:px-4 py-2.5 bg-[#070B19]/70 border-t border-[#1D2B4E] text-[11px] text-[#9BAAD0]",
               showScenariosMobile ? "block" : "hidden md:block"
             )}
           >
@@ -852,13 +852,13 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
             className="space-y-3"
           >
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider">
+              <h3 className="text-xs sm:text-sm font-bold text-[#F4F7FC] uppercase tracking-wider">
                 Duelos Directos y Choques Entre Rivales
               </h3>
               <button
                 type="button"
                 onClick={() => setShowMatchupsMobile((v) => !v)}
-                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+                className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[11px] font-medium text-[#F4F7FC] shrink-0"
               >
                 <span>{showMatchupsMobile ? "Ocultar" : "Ver cruces"}</span>
                 {showMatchupsMobile ? (
@@ -876,16 +876,16 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               )}
             >
               {/* Panel Izquierdo — Duelos Directos del Equipo Seleccionado */}
-              <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden flex flex-col">
-                <div className="p-3.5 sm:px-4 border-b border-[#1E2B4D] flex items-center justify-between gap-2">
+              <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden flex flex-col">
+                <div className="p-3.5 sm:px-4 border-b border-[#1D2B4E] flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2 min-w-0">
                     <Swords className="w-4 h-4 text-[#FDB827] shrink-0" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-100 truncate">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#F4F7FC] truncate">
                       Duelos Directos de {selectedTeam.teamAbbr} (Impacto -2 en
                       M#)
                     </h4>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-[#131E3D] border border-[#1E2B4D] text-[10px] font-mono tabular-nums font-bold text-[#FDB827] shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#121D3A] border border-[#1D2B4E] text-[10px] tabular-data font-bold text-[#FDB827] shrink-0">
                     {selectedTeam.directMatchups.length}{" "}
                     {selectedTeam.directMatchups.length === 1
                       ? "duelo"
@@ -894,13 +894,13 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 </div>
 
                 {selectedTeam.directMatchups.length === 0 ? (
-                  <div className="p-5 text-xs text-slate-400">
+                  <div className="p-5 text-xs text-[#9BAAD0]">
                     Sin duelos directos pendientes ante contendientes en este
                     tramo.
                   </div>
                 ) : (
                   <>
-                    <div className="divide-y divide-[#1E2B4D]/60 flex-1">
+                    <div className="divide-y divide-[#1D2B4E]/60 flex-1">
                       {visibleMatchups.map((g, idx) => (
                         <div
                           key={`${g.date}-${g.opponentId}-${idx}`}
@@ -908,10 +908,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center space-x-2.5 min-w-0">
-                              <span className="text-[11px] font-mono tabular-nums text-slate-400 w-12 shrink-0">
+                              <span className="text-[11px] tabular-data text-[#9BAAD0] w-12 shrink-0">
                                 {g.dateLabel}
                               </span>
-                              <span className="text-[10px] font-mono uppercase text-slate-400 shrink-0">
+                              <span className="text-[10px] tabular-data uppercase text-[#9BAAD0] shrink-0">
                                 {g.isHome ? "vs" : "@"}
                               </span>
                               <div className="w-5 h-5 relative shrink-0">
@@ -923,15 +923,15 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                                   className="object-contain"
                                 />
                               </div>
-                              <span className="text-xs font-bold text-slate-100 truncate">
+                              <span className="text-xs font-bold text-[#F4F7FC] truncate">
                                 {g.opponentAbbr}{" "}
-                                <span className="font-mono tabular-nums font-normal text-slate-400">
+                                <span className="tabular-data font-normal text-[#9BAAD0]">
                                   ({g.opponentRecord})
                                 </span>
                               </span>
                             </div>
 
-                            <span className="text-[11px] font-mono tabular-nums text-slate-300 shrink-0">
+                            <span className="text-[11px] tabular-data text-[#9BAAD0] shrink-0">
                               H2H {g.h2hSummary}
                             </span>
                           </div>
@@ -945,7 +945,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                                 {g.impactMilestones.map((mk) => (
                                   <span
                                     key={mk}
-                                    className="px-1.5 py-0.2 rounded bg-[#131E3D] border border-[#1E2B4D] text-[10px] font-mono text-slate-300"
+                                    className="px-1.5 py-0.2 rounded bg-[#121D3A] border border-[#1D2B4E] text-[10px] tabular-data text-[#9BAAD0]"
                                   >
                                     {MILESTONE_TAG_LABELS[mk]}
                                   </span>
@@ -958,11 +958,11 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </div>
 
                     {selectedTeam.directMatchups.length > 6 && (
-                      <div className="p-2.5 border-t border-[#1E2B4D] bg-[#070B19]/50 text-center">
+                      <div className="p-2.5 border-t border-[#1D2B4E] bg-[#070B19]/50 text-center">
                         <button
                           type="button"
                           onClick={() => setShowAllMatchups((prev) => !prev)}
-                          className="text-[11px] font-mono font-semibold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors"
+                          className="text-[11px] tabular-data font-semibold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors"
                         >
                           {showAllMatchups
                             ? "Ver menos"
@@ -975,35 +975,35 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               </div>
 
               {/* Panel Derecho — Choques Clave Entre Rivales */}
-              <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden flex flex-col">
-                <div className="p-3.5 sm:px-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden flex flex-col">
+                <div className="p-3.5 sm:px-4 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <div className="flex items-center space-x-2 min-w-0">
                     <GitCompareArrows className="w-4 h-4 text-sky-400 shrink-0" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-100 truncate">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#F4F7FC] truncate">
                       Choques Clave Entre Rivales (Derrotas Garantizadas)
                     </h4>
                   </div>
-                  <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                  <span className="text-[11px] tabular-data text-[#9BAAD0] shrink-0">
                     {selectedTeam.rivalClashes.totalMutualGames} choques
                     directos
                   </span>
                 </div>
 
                 {selectedTeam.rivalClashes.contenderAbbrs.length > 0 && (
-                  <div className="px-3.5 sm:px-4 py-2 bg-[#070B19]/60 border-b border-[#1E2B4D] text-[11px] font-mono text-slate-400">
+                  <div className="px-3.5 sm:px-4 py-2 bg-[#070B19]/60 border-b border-[#1D2B4E] text-[11px] tabular-data text-[#9BAAD0]">
                     Contendientes monitoreados:{" "}
-                    <span className="text-slate-200 font-semibold">
+                    <span className="text-[#F4F7FC] font-semibold">
                       {selectedTeam.rivalClashes.contenderAbbrs.join(", ")}
                     </span>
                   </div>
                 )}
 
                 {selectedTeam.rivalClashes.upcomingClashes.length === 0 ? (
-                  <div className="p-5 text-xs text-slate-400">
+                  <div className="p-5 text-xs text-[#9BAAD0]">
                     Sin choques directos pendientes entre rivales clave.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#1E2B4D]/60 flex-1">
+                  <div className="divide-y divide-[#1D2B4E]/60 flex-1">
                     {selectedTeam.rivalClashes.upcomingClashes.map(
                       (clash, idx) => (
                         <div
@@ -1012,35 +1012,35 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <div className="flex items-center space-x-2.5 min-w-0">
-                              <span className="text-[11px] font-mono tabular-nums text-slate-400 w-12 shrink-0">
+                              <span className="text-[11px] tabular-data text-[#9BAAD0] w-12 shrink-0">
                                 {clash.dateLabel}
                               </span>
-                              <span className="font-mono tabular-nums font-bold text-slate-100 truncate">
+                              <span className="tabular-data font-bold text-[#F4F7FC] truncate">
                                 <span
                                   className={
                                     clash.preferredLoserAbbr === clash.awayAbbr
                                       ? "text-amber-300"
-                                      : "text-slate-100"
+                                      : "text-[#F4F7FC]"
                                   }
                                 >
                                   {clash.awayAbbr}
                                 </span>{" "}
-                                <span className="text-[10px] font-normal text-slate-400">
+                                <span className="text-[10px] font-normal text-[#9BAAD0]">
                                   ({clash.awayRecord})
                                 </span>{" "}
-                                <span className="text-slate-500 font-normal">
+                                <span className="text-[#7F91BD] font-normal">
                                   @
                                 </span>{" "}
                                 <span
                                   className={
                                     clash.preferredLoserAbbr === clash.homeAbbr
                                       ? "text-amber-300"
-                                      : "text-slate-100"
+                                      : "text-[#F4F7FC]"
                                   }
                                 >
                                   {clash.homeAbbr}
                                 </span>{" "}
-                                <span className="text-[10px] font-normal text-slate-400">
+                                <span className="text-[10px] font-normal text-[#9BAAD0]">
                                   ({clash.homeRecord})
                                 </span>
                               </span>
@@ -1061,16 +1061,16 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         )}
 
       {/* Tabla Comparativa de las 8 Franquicias */}
-      <section className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-xl">
-        <div className="p-3.5 sm:p-4 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+        <div className="p-3.5 sm:p-4 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider">
+            <h3 className="text-xs sm:text-sm font-bold text-[#F4F7FC] uppercase tracking-wider">
               Comparativa de Números Mágicos — 8 Franquicias
             </h3>
             <button
               type="button"
               onClick={() => setShowComparisonMobile((v) => !v)}
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#1E2B4D] text-[11px] font-medium text-slate-200 shrink-0"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#1D2B4E] text-[11px] font-medium text-[#F4F7FC] shrink-0"
             >
               <span>
                 {showComparisonMobile ? "Ocultar tabla" : "Ver tabla completa"}
@@ -1082,7 +1082,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               )}
             </button>
           </div>
-          <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
+          <span className="hidden sm:inline text-[11px] tabular-data text-[#9BAAD0]">
             Toca cualquier fila para inspeccionar su ruta
           </span>
         </div>
@@ -1091,7 +1091,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[780px]">
             <thead>
-              <tr className="bg-[#070B19]/70 text-slate-400 font-mono border-b border-[#1E2B4D] text-[11px]">
+              <tr className="bg-[#070B19]/70 text-[#9BAAD0] tabular-data border-b border-[#1D2B4E] text-[11px]">
                 <th className="py-3 px-3 font-semibold text-center w-12">POS</th>
                 <th className="py-3 px-3 font-semibold">EQUIPO</th>
                 <th className="py-3 px-2.5 font-semibold text-center">G-P</th>
@@ -1111,7 +1111,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E2B4D]/50 font-mono tabular-nums">
+            <tbody className="divide-y divide-[#1D2B4E]/50 tabular-data">
               {report.teams.map((team) => {
                 const isCaracas = team.teamId === 695;
                 const isSelected = team.teamId === selectedTeam.teamId;
@@ -1127,10 +1127,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     className={cn(
                       "cursor-pointer transition-colors",
                       isSelected
-                        ? "bg-[#131E3D] text-slate-100"
+                        ? "bg-[#121D3A] text-[#F4F7FC]"
                         : isCaracas
-                        ? "bg-[#002D62]/30 hover:bg-[#002D62]/45 text-slate-100"
-                        : "hover:bg-[#131E3D]/50 text-slate-300",
+                        ? "bg-[#101C38] hover:bg-[#121D3A] text-[#F4F7FC]"
+                        : "hover:bg-[#121D3A]/50 text-[#9BAAD0]",
                       team.currentRank === 4 ? "border-b-2 border-[#FDB827]/35" : ""
                     )}
                   >
@@ -1141,8 +1141,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                           isSelected
                             ? "bg-[#FDB827] text-[#070B19]"
                             : team.currentRank <= 4
-                            ? "bg-[#1E2B4D] text-[#FDB827]"
-                            : "text-slate-400"
+                            ? "bg-[#1D2B4E] text-[#FDB827]"
+                            : "text-[#9BAAD0]"
                         )}
                       >
                         {team.currentRank}
@@ -1161,20 +1161,20 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         </div>
                         <span
                           className={
-                            isCaracas ? "text-[#FDB827]" : "text-slate-100"
+                            isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                           }
                         >
                           {team.teamName}
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-2.5 text-center font-bold text-slate-100">
+                    <td className="py-3 px-2.5 text-center font-bold text-[#F4F7FC]">
                       {team.wins}-{team.losses}
                     </td>
-                    <td className="py-3 px-2.5 text-center text-slate-300">
+                    <td className="py-3 px-2.5 text-center text-[#9BAAD0]">
                       {team.gamesRemaining}
                     </td>
-                    <td className="py-3 px-2.5 text-center text-slate-400">
+                    <td className="py-3 px-2.5 text-center text-[#9BAAD0]">
                       {team.bestPossibleRank}°–{team.worstPossibleRank}°
                     </td>
                     {MILESTONE_ORDER.map((mKey) => {
@@ -1224,8 +1224,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                             : probTop4.isImprobable
                             ? "text-amber-400/90"
                             : probTop4.muted
-                            ? "text-slate-500"
-                            : "text-slate-200"
+                            ? "text-[#7F91BD]"
+                            : "text-[#F4F7FC]"
                         )}
                       >
                         {probTop4.text}
@@ -1241,7 +1241,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         {/* Vista Móvil (< md) sin desborde en 390px */}
         <div
           className={cn(
-            "divide-y divide-[#1E2B4D]/60 md:hidden",
+            "divide-y divide-[#1D2B4E]/60 md:hidden",
             showComparisonMobile ? "block" : "hidden"
           )}
         >
@@ -1261,20 +1261,20 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 className={cn(
                   "w-full text-left p-3 space-y-2 transition-colors",
                   isSelected
-                    ? "bg-[#131E3D]"
+                    ? "bg-[#121D3A]"
                     : isCaracas
-                    ? "bg-[#002D62]/30"
-                    : "hover:bg-[#131E3D]/40"
+                    ? "bg-[#101C38]"
+                    : "hover:bg-[#121D3A]/40"
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2 min-w-0">
                     <span
                       className={cn(
-                        "inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-mono font-bold shrink-0",
+                        "inline-flex items-center justify-center w-5 h-5 rounded text-[10px] tabular-data font-bold shrink-0",
                         isSelected
                           ? "bg-[#FDB827] text-[#070B19]"
-                          : "bg-[#1E2B4D] text-slate-200"
+                          : "bg-[#1D2B4E] text-[#F4F7FC]"
                       )}
                     >
                       {team.currentRank}
@@ -1291,19 +1291,19 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     <span
                       className={cn(
                         "text-xs font-semibold truncate",
-                        isCaracas ? "text-[#FDB827]" : "text-slate-100"
+                        isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                       )}
                     >
                       {team.teamAbbr} · {team.wins}-{team.losses}
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                  <span className="text-[11px] tabular-data text-[#9BAAD0] shrink-0">
                     Rest: {team.gamesRemaining} · {team.bestPossibleRank}°–
                     {team.worstPossibleRank}°
                   </span>
                 </div>
 
-                <div className="grid grid-cols-6 gap-1 text-center font-mono tabular-nums text-[11px] pt-1">
+                <div className="grid grid-cols-6 gap-1 text-center tabular-data text-[11px] pt-1">
                   {MILESTONE_ORDER.map((mKey) => {
                     const m = team.milestones[mKey];
                     const shortHeader =
@@ -1320,7 +1320,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         <span
                           className={cn(
                             "block text-[9px]",
-                            mKey === "top4" ? "text-[#FDB827]" : "text-slate-400"
+                            mKey === "top4" ? "text-[#FDB827]" : "text-[#9BAAD0]"
                           )}
                         >
                           {shortHeader}
@@ -1332,7 +1332,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     );
                   })}
                   <div>
-                    <span className="block text-[9px] text-slate-400">
+                    <span className="block text-[9px] text-[#9BAAD0]">
                       E# 6°
                     </span>
                     <span className="text-amber-400 font-semibold">
@@ -1340,7 +1340,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[9px] text-slate-400">
+                    <span className="block text-[9px] text-[#9BAAD0]">
                       PROB 4°
                     </span>
                     <span
@@ -1350,7 +1350,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                           ? "text-emerald-400 font-bold"
                           : probTop4.isImprobable
                           ? "text-amber-400"
-                          : "text-slate-300"
+                          : "text-[#9BAAD0]"
                       )}
                     >
                       {probTop4.text}
@@ -1363,12 +1363,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
         </div>
 
         {/* Leyenda al pie */}
-        <div className="p-3.5 sm:px-4 bg-[#070B19]/70 border-t border-[#1E2B4D] flex flex-col gap-1.5 text-[11px] text-slate-400">
+        <div className="p-3.5 sm:px-4 bg-[#070B19]/70 border-t border-[#1D2B4E] flex flex-col gap-1.5 text-[11px] text-[#9BAAD0]">
           <div className="flex items-start gap-2">
             <Info className="w-3.5 h-3.5 text-[#FDB827] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p>
-                <strong className="text-slate-200 font-mono">
+                <strong className="text-[#F4F7FC] tabular-data">
                   M# (por Calendario):
                 </strong>{" "}
                 Combinación real mínima de victorias propias y derrotas ajenas
@@ -1377,10 +1377,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                 juegos).
               </p>
               <p>
-                <strong className="text-slate-200 font-mono">E#:</strong>{" "}
+                <strong className="text-[#F4F7FC] tabular-data">E#:</strong>{" "}
                 Derrotas propias + victorias del rival límite que dejan al
                 equipo sin opción matemática.{" "}
-                <strong className="text-slate-200 font-mono">H2H:</strong>{" "}
+                <strong className="text-[#F4F7FC] tabular-data">H2H:</strong>{" "}
                 Tener la serie particular ganada reduce en 1 juego el requisito
                 real en empate directo.
               </p>

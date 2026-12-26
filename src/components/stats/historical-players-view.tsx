@@ -42,15 +42,6 @@ interface HistoricalPlayerDetail {
 
 type DetailTab = "batting" | "pitching" | "fielding" | "gamelogs" | "splits";
 
-const PHASE_LABEL: Record<string, string> = {
-  "09": "Regular",
-  "08": "Round Robin",
-  "03": "Playoff",
-  "02": "Comodín",
-  "01": "Semifinal",
-  "00": "Final",
-};
-
 const PHASE_ORDER = ["09", "02", "03", "08", "01", "00"] as const;
 
 const PHASE_SECTION_TITLE: Record<string, string> = {
@@ -329,14 +320,21 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   const [listError, setListError] = useState<string | null>(null);
 
   const [selectedId, setSelectedId] = useState<string | null>(initialPlayerId ?? null);
-  const [detail, setDetail] = useState<HistoricalPlayerDetail | null>(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
+  const [detailState, setDetailState] = useState<{
+    loadedId: string | null;
+    detail: HistoricalPlayerDetail | null;
+    error: string | null;
+  }>({ loadedId: null, detail: null, error: null });
   const [activeTab, setActiveTab] = useState<DetailTab>("batting");
   const [columnView, setColumnView] = useState<ColumnView>("all");
-  const [photoFailed, setPhotoFailed] = useState(false);
+  const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+
+  const loadingDetail = Boolean(selectedId) && detailState.loadedId !== selectedId;
+  const detail = detailState.loadedId === selectedId ? detailState.detail : null;
+  const detailError = detailState.loadedId === selectedId ? detailState.error : null;
+  const photoFailed = Boolean(selectedId) && failedPhotoId === selectedId;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -390,9 +388,6 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   useEffect(() => {
     if (!selectedId) return;
     const controller = new AbortController();
-    setLoadingDetail(true);
-    setDetailError(null);
-    setPhotoFailed(false);
     fetch(`/api/history/players/${encodeURIComponent(selectedId)}`, {
       signal: controller.signal,
     })
@@ -401,17 +396,20 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
         if (!res.ok || !json.success) {
           throw new Error(json.error || "No se pudo cargar el jugador");
         }
-        setDetail(json);
+        setDetailState({ loadedId: selectedId, detail: json, error: null });
         if ((json.batting?.length || 0) > 0) setActiveTab("batting");
         else if ((json.pitching?.length || 0) > 0) setActiveTab("pitching");
         else setActiveTab("batting");
       })
       .catch((err) => {
         if ((err as Error).name !== "AbortError") {
-          setDetailError(err instanceof Error ? err.message : "Error al cargar ficha");
+          setDetailState({
+            loadedId: selectedId,
+            detail: null,
+            error: err instanceof Error ? err.message : "Error al cargar ficha",
+          });
         }
-      })
-      .finally(() => setLoadingDetail(false));
+      });
 
     return () => controller.abort();
   }, [selectedId]);
@@ -421,9 +419,9 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
   return (
     <div className="space-y-5">
       {/* Barra de Búsqueda Histórica con Autocompletado */}
-      <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+      <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
         <div ref={searchRef} className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#9BAAD0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -433,22 +431,22 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               setSearchOpen(true);
             }}
             placeholder="Buscar pelotero histórico por nombre (ej. Baudilio, Vitico, Cabrera, Vizquel)..."
-            className="w-full pl-9 pr-9 py-2 rounded-lg bg-[#070B19] border border-[#1E2B4D] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FDB827]/60"
+            className="w-full pl-9 pr-9 py-2 rounded-lg bg-[#070B19] border border-[#1D2B4E] text-sm text-slate-100 placeholder:text-[#7F91BD] focus:outline-none focus:border-[#FDB827]/60"
           />
           {loadingList && (
             <Loader2 className="w-4 h-4 animate-spin text-[#FDB827] absolute right-3 top-1/2 -translate-y-1/2" />
           )}
 
           {searchOpen && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-[#0D152B] border border-[#1E2B4D] shadow-2xl overflow-hidden">
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-md bg-[#0D152B] border border-[#1D2B4E] shadow-2xl overflow-hidden">
               {listError ? (
                 <div className="p-3 text-xs text-rose-400">{listError}</div>
               ) : results.length === 0 && !loadingList ? (
-                <div className="p-4 text-center text-xs text-slate-400">
+                <div className="p-4 text-center text-xs text-[#9BAAD0]">
                   No se encontraron peloteros con ese criterio.
                 </div>
               ) : (
-                <div className="divide-y divide-[#1E2B4D]/70 max-h-80 overflow-y-auto">
+                <div className="divide-y divide-[#1D2B4E]/70 max-h-80 overflow-y-auto">
                   {results.map((item) => {
                     const active = item.player_id === selectedId;
                     return (
@@ -469,11 +467,11 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                           <span className="text-sm font-semibold text-slate-100 truncate">
                             {formatShortPlayerName(item.full_name) || item.player_id}
                           </span>
-                          <span className="text-[11px] font-mono text-[#FDB827] shrink-0">
+                          <span className="text-[11px] tabular-nums text-[#FDB827] shrink-0">
                             {item.position || "—"}
                           </span>
                         </div>
-                        <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                        <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#9BAAD0] tabular-nums">
                           <span>
                             {item.first_season || "?"} – {item.last_season || "?"}
                           </span>
@@ -487,7 +485,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2 bg-[#070B19] border border-[#1E2B4D] rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 bg-[#070B19] border border-[#1D2B4E] rounded-lg px-3 py-2">
           <Calendar className="w-4 h-4 text-[#FDB827] shrink-0" />
           <select
             value={seasonFilter}
@@ -496,7 +494,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               setSearchOpen(true);
             }}
             aria-label="Filtrar por temporada histórica"
-            className="bg-transparent text-xs font-mono font-bold text-slate-200 focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs tabular-nums font-bold text-slate-200 focus:outline-none cursor-pointer"
           >
             <option value="" className="bg-[#070B19]">Todas las temporadas (1946–2026)</option>
             {HISTORICAL_SEASONS.filter((y) => y <= 2025).map((yr) => {
@@ -512,9 +510,9 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
       </div>
 
       {/* Ficha del Jugador Seleccionado (Ancho completo) */}
-      <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 space-y-4">
+      <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5 space-y-4">
           {loadingDetail && (
-            <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-400 font-mono">
+            <div className="py-12 flex items-center justify-center gap-2 text-xs text-[#9BAAD0] tabular-nums">
               <Loader2 className="w-4 h-4 animate-spin text-[#FDB827]" />
               Cargando trayectoria histórica...
             </div>
@@ -527,16 +525,16 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
           {!loadingDetail && !detailError && p && (
             <>
               {/* Cabecera Bio */}
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#070B19] border border-[#1E2B4D] shrink-0 flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-md overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0 flex items-center justify-center">
                     {!photoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={`/api/history/players/${encodeURIComponent(p.player_id)}/photo`}
                         alt={formatShortPlayerName(p.full_name) || "Jugador"}
                         className="w-full h-full object-cover object-top"
-                        onError={() => setPhotoFailed(true)}
+                        onError={() => setFailedPhotoId(selectedId)}
                       />
                     ) : (
                       <User className="w-6 h-6 text-[#FDB827]" />
@@ -548,15 +546,15 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                         {formatShortPlayerName(p.full_name) || "Jugador"}
                       </h2>
                       {p.position && (
-                        <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-xs font-mono text-[#FDB827]">
+                        <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1D2B4E] text-xs tabular-nums text-[#FDB827]">
                           {p.position}
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9BAAD0]">
                       {(p.birth_city || p.birth_country) && (
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                          <MapPin className="w-3.5 h-3.5 text-[#7F91BD]" />
                           {[p.birth_city, p.birth_state, p.birth_country].filter(Boolean).join(", ")}
                         </span>
                       )}
@@ -570,7 +568,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                     </div>
                   </div>
                 </div>
-                <div className="text-right font-mono text-xs text-slate-400">
+                <div className="text-right tabular-nums text-xs text-[#9BAAD0]">
                   <div className="text-slate-200 font-bold">
                     {p.first_season || "—"} → {p.last_season || "—"}
                   </div>
@@ -578,7 +576,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               </div>
 
               {/* Pestañas de Trayectoria */}
-              <div className="flex flex-wrap gap-1.5 border-b border-[#1E2B4D] pb-2">
+              <div className="flex flex-wrap gap-1.5 border-b border-[#1D2B4E] pb-2">
                 {[
                   { id: "batting" as DetailTab, label: `Bateo LVBP (${detail?.batting.length || 0})` },
                   { id: "pitching" as DetailTab, label: `Pitcheo LVBP (${detail?.pitching.length || 0})` },
@@ -593,7 +591,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       activeTab === t.id
                         ? "bg-[#FDB827] text-[#070B19]"
-                        : "bg-[#070B19] text-slate-300 border border-[#1E2B4D] hover:border-[#FDB827]/40"
+                        : "bg-[#070B19] text-slate-300 border border-[#1D2B4E] hover:border-[#FDB827]/40"
                     }`}
                   >
                     {t.label}
@@ -605,7 +603,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               {activeTab === "batting" && (
                 <div className="space-y-4">
                   {detail.batting.length === 0 ? (
-                    <p className="text-xs text-slate-400 py-4">Sin registros de bateo en LVBP.</p>
+                    <p className="text-xs text-[#9BAAD0] py-4">Sin registros de bateo en LVBP.</p>
                   ) : (
                     groupRowsByPhase(detail.batting).map((section) => {
                       const adapted = section.rows.map((r) => ({
@@ -618,9 +616,9 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                       return (
                         <div
                           key={section.phase}
-                          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm"
+                          className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm"
                         >
-                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                             <div className="flex items-center gap-2">
                               {isRegular ? (
                                 <BarChart3 className="w-4 h-4 text-[#FDB827] shrink-0" />
@@ -628,10 +626,10 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                                 <Trophy className="w-4 h-4 text-[#FDB827] shrink-0" />
                               )}
                               <div>
-                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                                   {isRegular ? "Estadísticas Generales por Temporada" : section.title}
                                 </h3>
-                                <p className="text-[11px] text-slate-400">
+                                <p className="text-[11px] text-[#9BAAD0]">
                                   {isRegular
                                     ? "Temporada Regular LVBP (Historial completo) • Métricas tradicionales y avanzadas"
                                     : `${section.title} LVBP • Desempeño histórico por temporada`}
@@ -646,7 +644,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                           </div>
 
                           {totalRow && (
-                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1D2B4E]/80 text-[11px] tabular-nums text-slate-300">
                               <span className="text-[#FDB827] font-semibold">
                                 {isRegular ? "De por vida" : section.title} LVBP ({distinctSeasons} temp.)
                               </span>
@@ -680,7 +678,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               {activeTab === "pitching" && (
                 <div className="space-y-4">
                   {detail.pitching.length === 0 ? (
-                    <p className="text-xs text-slate-400 py-4">Sin registros de pitcheo en LVBP.</p>
+                    <p className="text-xs text-[#9BAAD0] py-4">Sin registros de pitcheo en LVBP.</p>
                   ) : (
                     groupRowsByPhase(detail.pitching).map((section) => {
                       const adapted = section.rows.map((r) => ({
@@ -693,9 +691,9 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                       return (
                         <div
                           key={section.phase}
-                          className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm"
+                          className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm"
                         >
-                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                             <div className="flex items-center gap-2">
                               {isRegular ? (
                                 <BarChart3 className="w-4 h-4 text-[#FDB827] shrink-0" />
@@ -703,10 +701,10 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                                 <Trophy className="w-4 h-4 text-[#FDB827] shrink-0" />
                               )}
                               <div>
-                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                                   {isRegular ? "Estadísticas Generales por Temporada" : section.title}
                                 </h3>
-                                <p className="text-[11px] text-slate-400">
+                                <p className="text-[11px] text-[#9BAAD0]">
                                   {isRegular
                                     ? "Temporada Regular LVBP (Historial completo) • Métricas tradicionales y avanzadas"
                                     : `${section.title} LVBP • Desempeño histórico por temporada`}
@@ -721,7 +719,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                           </div>
 
                           {totalRow && (
-                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+                            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1D2B4E]/80 text-[11px] tabular-nums text-slate-300">
                               <span className="text-[#FDB827] font-semibold">
                                 {isRegular ? "De por vida" : section.title} LVBP ({distinctSeasons} temp.)
                               </span>
@@ -755,16 +753,16 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               {activeTab === "fielding" && (
                 <div className="space-y-6">
                   {detail.fielding.length === 0 ? (
-                    <p className="text-xs text-slate-400 py-4">Sin registros de fildeo disponibles.</p>
+                    <p className="text-xs text-[#9BAAD0] py-4">Sin registros de fildeo disponibles.</p>
                   ) : (
                     groupRowsByPhase(detail.fielding).map((section) => (
                       <div key={section.phase} className="space-y-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1E2B4D] pb-1.5">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[#FDB827] border-b border-[#1D2B4E] pb-1.5">
                           {section.title}
                         </h3>
                         <div className="overflow-x-auto">
-                          <table className="w-full text-xs font-mono text-left">
-                            <thead className="text-slate-400 border-b border-[#1E2B4D]">
+                          <table className="w-full text-xs tabular-nums text-left">
+                            <thead className="text-[#9BAAD0] border-b border-[#1D2B4E]">
                               <tr>
                                 <th className="py-2 pr-3">Temp</th>
                                 <th className="py-2 pr-3">Eq</th>
@@ -778,7 +776,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                                 <th className="py-2 text-right">%FIL</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#1E2B4D]/50 text-slate-200">
+                            <tbody className="divide-y divide-[#1D2B4E]/50 text-slate-200">
                               {section.rows.map((r, i) => (
                                 <tr key={i} className="hover:bg-[#111C38]">
                                   <td className="py-1.5 pr-3 font-bold">{fmtVal(r.season)}</td>
@@ -804,16 +802,16 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
               {/* Tab Bitácora */}
               {activeTab === "gamelogs" && (
-                <div className="space-y-2 text-xs font-mono">
+                <div className="space-y-2 text-xs tabular-nums">
                   {detail.gamelogs.length === 0 ? (
-                    <p className="text-slate-400 py-4">
+                    <p className="text-[#9BAAD0] py-4">
                       Aún sin bitácora detallada (se carga en la Etapa 2 o desde boxscores).
                     </p>
                   ) : (
                     detail.gamelogs.slice(0, 50).map((r, i) => (
-                      <div key={i} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D] flex flex-wrap justify-between gap-2">
+                      <div key={i} className="p-2 rounded bg-[#070B19] border border-[#1D2B4E] flex flex-wrap justify-between gap-2">
                         <span>{fmtVal(r.game_date)} • {fmtVal(r.team_code)} vs {fmtVal(r.opponent)} ({fmtVal(r.result)})</span>
-                        <span className="text-slate-400">{fmtVal(r.role)}</span>
+                        <span className="text-[#9BAAD0]">{fmtVal(r.role)}</span>
                       </div>
                     ))
                   )}
@@ -822,21 +820,21 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
 
               {/* Tab Splits/VS */}
               {activeTab === "splits" && (
-                <div className="space-y-2 text-xs font-mono">
+                <div className="space-y-2 text-xs tabular-nums">
                   {detail.splits.length === 0 && detail.vs.length === 0 ? (
-                    <p className="text-slate-400 py-4">
+                    <p className="text-[#9BAAD0] py-4">
                       Splits situacionales y duelos VS pendientes de la Etapa 2.
                     </p>
                   ) : (
                     <>
                       {detail.splits.slice(0, 30).map((r, i) => (
-                        <div key={`s-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D]">
+                        <div key={`s-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1D2B4E]">
                           <span className="text-[#FDB827]">{fmtVal(r.season)} • {fmtVal(r.split_group)} → {fmtVal(r.split_key)}: </span>
                           <span className="text-slate-300">{JSON.stringify(r.stats)}</span>
                         </div>
                       ))}
                       {detail.vs.slice(0, 30).map((r, i) => (
-                        <div key={`v-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1E2B4D]">
+                        <div key={`v-${i}`} className="p-2 rounded bg-[#070B19] border border-[#1D2B4E]">
                           <span className="text-emerald-400">{fmtVal(r.season)} • VS {fmtVal(r.opponent_key)}: </span>
                           <span className="text-slate-300">{JSON.stringify(r.stats)}</span>
                         </div>
@@ -849,7 +847,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
           )}
 
           {!loadingDetail && !detailError && !p && (
-            <div className="py-12 text-center text-xs text-slate-400">
+            <div className="py-12 text-center text-xs text-[#9BAAD0]">
               Usa el buscador superior para seleccionar un pelotero y ver su trayectoria completa.
             </div>
           )}

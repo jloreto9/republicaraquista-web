@@ -8,7 +8,7 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ACTIVE_SEASON, formatSeason } from "@/lib/constants";
 import { ShareButton } from "./share-button";
-import { PlayerQuickSearch } from "./player-quick-search";
+import { GlobalPlayerSearch } from "./global-player-search";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { navigationGroups } from "./nav-data";
 
@@ -34,58 +34,82 @@ export function MobileNav() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   return (
     <>
-      {/* ── Barra Superior Móvil (Visible solo en < lg) ── */}
-      <header className="lg:hidden h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] landscape-compact-header bg-[#070B19]/95 backdrop-blur-md border-b border-[#1E2B4D] px-4 px-safe flex items-center justify-between sticky top-0 z-40 shrink-0">
-        <Link href="/" className="flex items-center space-x-2.5">
-          <div className="relative w-8 h-8 logo-container rounded-lg overflow-hidden border border-[#FDB827]/40 bg-[#0D152B] p-0.5 flex items-center justify-center shrink-0">
+      {/* Barra Superior Móvil (< lg) */}
+      <header className="lg:hidden h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] landscape-compact-header bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] px-4 px-safe flex items-center justify-between sticky top-0 z-40 shrink-0">
+        <Link href="/" className="flex items-center gap-2 min-w-0">
+          <div className="relative w-8 h-8 logo-container rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-raised)] p-0.5 flex items-center justify-center shrink-0">
             <Image
               src="/assets/logo.png"
               alt="República Caraquista"
               width={28}
               height={28}
               className="object-contain"
+              priority
             />
           </div>
-          <span className="font-bold text-xs tracking-wider text-slate-100 uppercase">
-            República <span className="text-[#FDB827]">Caraquista</span>
+          <span className="font-display font-bold text-lg tracking-tight text-[var(--ink-primary)] leading-none truncate">
+            República{" "}
+            <span className="text-[var(--accent-gold)]">Caraquista</span>
           </span>
         </Link>
 
-        <div className="flex items-center space-x-1.5">
-          <PlayerQuickSearch compact />
-          <NotificationBell className="p-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-slate-300 hover:text-[#FDB827]" />
-          <ShareButton compact />
+        <div className="flex items-center gap-1.5 shrink-0">
+          <GlobalPlayerSearch compact />
+          <NotificationBell className="p-2 rounded-md bg-[var(--surface-raised)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]" />
+          <ShareButton
+            compact
+            className="[&>button]:rounded-md [&>button]:bg-[var(--surface-raised)] [&>button]:border-[var(--border-subtle)] [&>button]:text-[var(--ink-secondary)]"
+          />
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Abrir Menú de Navegación"
-            className="p-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-slate-300 hover:text-[#FDB827] focus:outline-none"
+            aria-label={isOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
+            aria-expanded={isOpen}
+            className="p-2 rounded-md bg-[var(--surface-raised)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
           >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </header>
 
-      {/* ── Backdrop Oscuro ── */}
+      {/* Backdrop Oscuro */}
       {isOpen && (
         <div
           onClick={closeDrawer}
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 lg:hidden transition-opacity"
+          aria-hidden="true"
+          className="fixed inset-0 bg-black/75 z-50 lg:hidden transition-opacity"
         />
       )}
 
-      {/* ── Slide-Over Drawer Lateral para Móvil / Tablet ── */}
+      {/* Drawer Lateral Móvil / Tablet (montado solo cuando está abierto para evitar overflow y diálogo oculto) */}
+      {isOpen && (
       <div
-        className={cn(
-          "fixed top-0 right-0 bottom-0 w-72 bg-[#070B19] border-l border-[#1E2B4D] z-[60] flex flex-col transform transition-transform duration-300 ease-in-out lg:hidden shadow-2xl",
-          isOpen ? "translate-x-0" : "translate-x-full"
-        )}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú principal de navegación"
+        className="fixed top-0 right-0 bottom-0 w-72 bg-[var(--surface-canvas)] border-l border-[var(--border-subtle)] z-[60] flex flex-col lg:hidden"
       >
         {/* Cabecera del Drawer */}
-        <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] border-b border-[#1E2B4D] flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-[#FDB827]/40 bg-[#0D152B] p-0.5 flex items-center justify-center shrink-0">
+        <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] border-b border-[var(--border-subtle)] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="relative w-8 h-8 rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-raised)] p-0.5 flex items-center justify-center shrink-0">
               <Image
                 src="/assets/logo.png"
                 alt="República Caraquista"
@@ -95,64 +119,63 @@ export function MobileNav() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-xs text-slate-100 uppercase">
-                Menú <span className="text-[#FDB827]">Principal</span>
+              <span className="font-display font-bold text-base text-[var(--ink-primary)] leading-tight">
+                Menú{" "}
+                <span className="text-[var(--accent-gold)]">Principal</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">LVBP · Caracas</span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                LVBP · Leones del Caracas
+              </span>
             </div>
           </div>
           <button
+            type="button"
             onClick={closeDrawer}
-            aria-label="Cerrar Menú"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#131E3D]"
+            aria-label="Cerrar menú"
+            className="p-1.5 rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Lista de Navegación por Categorías */}
-        <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
-          {navigationGroups.map((group, groupIdx) => (
-            <div key={group.category} className="space-y-1">
-              <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center justify-between">
-                <span>{group.category}</span>
-                <span className="text-[9px] text-slate-500 font-mono">0{groupIdx + 1}</span>
+        {/* Lista de Navegación por Categorías (5 grupos, 16 rutas) */}
+        <nav aria-label="Menú completo" className="flex-1 p-3 space-y-4 overflow-y-auto">
+          {navigationGroups.map((group) => (
+            <div key={group.id} className="space-y-1">
+              <div className="px-2.5 py-1 text-xs font-semibold text-[var(--ink-muted)]">
+                {group.category}
               </div>
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
 
                 return (
                   <Link
-                    key={item.name}
+                    key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={closeDrawer}
                     className={cn(
-                      "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all min-h-[40px]",
+                      "flex items-center gap-3 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors min-h-[40px] border-l-2",
                       isActive
-                        ? "bg-[#1E2B4D] text-[#FDB827] font-semibold border border-[#FDB827]/30 shadow-[0_0_15px_rgba(253,184,39,0.15)]"
-                        : "text-slate-300 hover:text-slate-100 hover:bg-[#0D152B]"
+                        ? "border-[var(--accent-gold)] bg-[var(--surface-row-caracas)] text-[var(--accent-gold)] font-semibold"
+                        : "border-transparent text-[var(--ink-primary)] hover:bg-[var(--surface-raised)]"
                     )}
                   >
-                    <div className="flex items-center space-x-3">
-                      <Icon
-                        className={cn(
-                          "w-4 h-4 shrink-0",
-                          isActive ? "text-[#FDB827]" : "text-slate-400"
-                        )}
-                      />
-                      <span>{item.name}</span>
-                    </div>
-                    {item.badge && (
-                      <span className={cn(
-                        "text-[9px] font-bold px-1.5 py-0.5 rounded font-mono border",
-                        item.badge === "LIVE"
-                          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 animate-pulse"
-                          : "bg-[#FDB827]/15 text-[#FDB827] border-[#FDB827]/30"
-                      )}>
-                        {item.badge}
-                      </span>
-                    )}
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(
+                        "w-4 h-4 shrink-0",
+                        isActive
+                          ? "text-[var(--accent-gold)]"
+                          : "text-[var(--ink-muted)]"
+                      )}
+                    />
+                    <span>{item.name}</span>
                   </Link>
                 );
               })}
@@ -161,36 +184,37 @@ export function MobileNav() {
         </nav>
 
         {/* Footer del Drawer con Créditos */}
-        <div className="p-4 border-t border-[#1E2B4D] bg-[#0D152B]/40 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+        <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--surface-raised)] space-y-2">
+          <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)] tabular-data">
             <span>Temporada {formatSeason(ACTIVE_SEASON)}</span>
-            <span className="text-[#FDB827]">REPUBLICARAQUISTAPP</span>
-          </div>
-          <div className="pt-2 border-t border-[#1E2B4D]/60 flex flex-col">
-            <span className="text-[10px] text-slate-400 font-medium">
-              Desarrollado y modelado por:
+            <span className="font-semibold text-[var(--accent-gold)]">
+              LVBP
             </span>
-            <span className="text-xs font-bold text-slate-100 flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FDB827]"></span>
+          </div>
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-0.5">
+            <span className="text-xs text-[var(--ink-muted)]">
+              Desarrollado y modelado por
+            </span>
+            <span className="text-[13px] font-semibold text-[var(--ink-primary)]">
               Jorge Leonardo Loreto
             </span>
-            <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono">
+            <div className="flex items-center gap-2 mt-0.5 text-xs">
               <a
                 href="https://x.com/JorgeLoreto"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#FDB827] hover:underline"
-                title="Cuenta personal de Jorge Leonardo Loreto en X"
+                className="text-[var(--accent-gold)] hover:underline"
               >
                 @JorgeLoreto
               </a>
-              <span className="text-[#FDB827]/50">·</span>
+              <span className="text-[var(--ink-muted)]" aria-hidden="true">
+                ·
+              </span>
               <a
                 href="https://x.com/RepubCaraquista"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#FDB827] hover:underline"
-                title="Comunidad República Caraquista en X"
+                className="text-[var(--accent-gold)] hover:underline"
               >
                 @RepubCaraquista
               </a>
@@ -198,6 +222,7 @@ export function MobileNav() {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }

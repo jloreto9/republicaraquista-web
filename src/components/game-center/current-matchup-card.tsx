@@ -22,23 +22,23 @@ export function CurrentMatchupCard({
   }
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl">
-      <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#1E2B4D]">
-        <div className="flex items-center space-x-2">
-          <Crosshair className="w-4 h-4 text-[#FDB827]" />
-          <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider">
-            Duelo en el Plato
+    <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+      <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#1D2B4E]">
+        <div className="flex items-center gap-2">
+          <Crosshair className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+          <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight">
+            Duelo en el plato
           </h3>
         </div>
-        <span className="text-[10px] font-mono font-bold text-slate-400 bg-[#070B19] px-2.5 py-1 rounded-full border border-[#1E2B4D]">
-          ENFRENTAMIENTO DIRECTO
+        <span className="text-xs font-semibold text-[#9BAAD0] bg-[#121D3A] px-2.5 py-0.5 rounded border border-[#1D2B4E]">
+          Enfrentamiento directo
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* ── BATEADOR EN TURNO ── */}
-        <div className="flex items-center space-x-3 p-3 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D]/70">
-          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#1E2B4D] border-2 border-[#FDB827] shrink-0 shadow-md">
+        {/* Bateador en turno */}
+        <div className="flex items-center gap-3 p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#121D3A] border-2 border-[#FDB827] shrink-0">
             {batter?.headshotUrl ? (
               <Image
                 src={batter.headshotUrl}
@@ -50,7 +50,10 @@ export function CurrentMatchupCard({
                 onError={(e) => {
                   const target = e.currentTarget;
                   const mlbFallback = getMlbFallbackHeadshotUrl(batter.id);
-                  if (target.src !== mlbFallback && !target.src.includes("mlbstatic.com")) {
+                  if (
+                    target.src !== mlbFallback &&
+                    !target.src.includes("mlbstatic.com")
+                  ) {
                     target.src = mlbFallback;
                   } else if (!target.src.endsWith("/assets/logo.png")) {
                     target.src = "/assets/logo.png";
@@ -58,45 +61,43 @@ export function CurrentMatchupCard({
                 }}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold">
+              <div className="w-full h-full flex items-center justify-center text-[#9BAAD0] font-bold">
                 B
               </div>
             )}
           </div>
 
           <div className="overflow-hidden flex-1">
-            <div className="flex items-center space-x-1.5 text-[10px] font-bold text-slate-400 uppercase">
-              <span className="text-[#FDB827]">AL BATE</span>
-              <span>•</span>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7F91BD] flex-wrap">
+              <span className="text-[#FDB827]">Al bate</span>
+              <span>·</span>
               <span>{batter?.position || "BAT"}</span>
-              <span>•</span>
+              <span>·</span>
               <span>Batea: {batter?.side || "D"}</span>
               {batter?.jerseyNumber && (
                 <>
-                  <span>•</span>
-                  <span>#{batter.jerseyNumber}</span>
+                  <span>·</span>
+                  <span className="tabular-data">#{batter.jerseyNumber}</span>
                 </>
               )}
             </div>
-            <h4 className="font-bold text-slate-100 text-sm truncate">
+            <h4 className="font-bold text-[#F4F7FC] text-sm truncate">
               {batter?.name || "Bateador en espera"}
             </h4>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-              <span className="bg-[#1E2B4D] text-slate-200 px-2 py-0.5 rounded border border-[#2E3D66]">
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs tabular-data">
+              <span className="bg-[#121D3A] text-[#F4F7FC] px-2 py-0.5 rounded border border-[#1D2B4E]">
                 Hoy: {batter?.todaySummary || "0-0"}
               </span>
               {batter?.seasonSlash && (
-                <span className="text-slate-400 text-[10px]">
-                  ({batter.seasonSlash})
-                </span>
+                <span className="text-[#9BAAD0]">({batter.seasonSlash})</span>
               )}
             </div>
           </div>
         </div>
 
-        {/* ── LANZADOR ACTUANTE ── */}
-        <div className="flex items-center space-x-3 p-3 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D]/70">
-          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#1E2B4D] border-2 border-slate-400 shrink-0 shadow-md">
+        {/* Lanzador actuante */}
+        <div className="flex items-center gap-3 p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#121D3A] border-2 border-[#7F91BD] shrink-0">
             {pitcher?.headshotUrl ? (
               <Image
                 src={pitcher.headshotUrl}
@@ -108,7 +109,10 @@ export function CurrentMatchupCard({
                 onError={(e) => {
                   const target = e.currentTarget;
                   const mlbFallback = getMlbFallbackHeadshotUrl(pitcher.id);
-                  if (target.src !== mlbFallback && !target.src.includes("mlbstatic.com")) {
+                  if (
+                    target.src !== mlbFallback &&
+                    !target.src.includes("mlbstatic.com")
+                  ) {
                     target.src = mlbFallback;
                   } else if (!target.src.endsWith("/assets/logo.png")) {
                     target.src = "/assets/logo.png";
@@ -116,37 +120,35 @@ export function CurrentMatchupCard({
                 }}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold">
+              <div className="w-full h-full flex items-center justify-center text-[#9BAAD0] font-bold">
                 P
               </div>
             )}
           </div>
 
           <div className="overflow-hidden flex-1">
-            <div className="flex items-center space-x-1.5 text-[10px] font-bold text-slate-400 uppercase">
-              <span className="text-slate-300">LANZANDO</span>
-              <span>•</span>
-              <span>PITCHER</span>
-              <span>•</span>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7F91BD] flex-wrap">
+              <span className="text-[#9BAAD0]">Lanzando</span>
+              <span>·</span>
+              <span>Pitcher</span>
+              <span>·</span>
               <span>Brazo: {pitcher?.side || "D"}</span>
               {pitcher?.jerseyNumber && (
                 <>
-                  <span>•</span>
-                  <span>#{pitcher.jerseyNumber}</span>
+                  <span>·</span>
+                  <span className="tabular-data">#{pitcher.jerseyNumber}</span>
                 </>
               )}
             </div>
-            <h4 className="font-bold text-slate-100 text-sm truncate">
+            <h4 className="font-bold text-[#F4F7FC] text-sm truncate">
               {pitcher?.name || "Lanzador en espera"}
             </h4>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-              <span className="bg-[#1E2B4D] text-slate-200 px-2 py-0.5 rounded border border-[#2E3D66]">
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs tabular-data">
+              <span className="bg-[#121D3A] text-[#F4F7FC] px-2 py-0.5 rounded border border-[#1D2B4E]">
                 Labor: {pitcher?.todaySummary || "0.0 IP"}
               </span>
               {pitcher?.seasonSlash && (
-                <span className="text-slate-400 text-[10px]">
-                  ({pitcher.seasonSlash})
-                </span>
+                <span className="text-[#9BAAD0]">({pitcher.seasonSlash})</span>
               )}
             </div>
           </div>

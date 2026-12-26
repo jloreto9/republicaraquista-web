@@ -17,12 +17,12 @@ export function ProbabilidadesHeader({
   onOpenExport,
 }: ProbabilidadesHeaderProps) {
   return (
-    <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-4 sm:p-5 space-y-4 shadow-md">
+    <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center space-x-2 text-xs text-slate-300 bg-[#070B19] px-2.5 py-1.5 rounded-xl border border-[#1E2B4D]">
+          <div className="flex items-center space-x-2 text-xs text-[#F4F7FC] bg-[#070B19] px-2.5 py-1.5 rounded-md border border-[#1D2B4E]">
             <CalendarIcon className="w-4 h-4 text-[#FDB827]" />
-            <label htmlFor="probabilidades-date" className="font-semibold text-slate-400">Jornada</label>
+            <label htmlFor="probabilidades-date" className="font-semibold text-[#9BAAD0]">Jornada</label>
             <input
               id="probabilidades-date"
               type="date"
@@ -32,18 +32,18 @@ export function ProbabilidadesHeader({
               onChange={(e) => {
                 if (e.target.value) onDateChange(e.target.value);
               }}
-              className="bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-[#FDB827]"
+              className="bg-[#0D152B] border border-[#1D2B4E] rounded px-2 py-0.5 text-xs text-[#F4F7FC] tabular-data focus:outline-none focus:border-[#FDB827]"
             />
           </div>
 
-          <div className="hidden sm:flex items-center space-x-1 text-[11px]">
+          <div className="hidden sm:flex items-center space-x-1 text-xs">
             <button
               onClick={() => onDateChange("2026-10-12")}
               className={cn(
-                "px-2.5 py-1 rounded-lg transition-colors font-mono",
+                "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
                 currentDate === "2026-10-12"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#070B19] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
               )}
             >
               12 Oct (Inaugural)
@@ -51,10 +51,10 @@ export function ProbabilidadesHeader({
             <button
               onClick={() => onDateChange("2026-10-13")}
               className={cn(
-                "px-2.5 py-1 rounded-lg transition-colors font-mono",
+                "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
                 currentDate === "2026-10-13"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#070B19] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
               )}
             >
               13 Oct (Debut CAR)
@@ -64,7 +64,7 @@ export function ProbabilidadesHeader({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onOpenSimulator}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1E2B4D] text-[#FDB827] hover:bg-[#1E2B4D]/80 border border-[#FDB827]/30 transition-all shadow-[0_0_12px_rgba(253,184,39,0.1)]"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#121D3A] text-[#FDB827] hover:bg-[#101C38] border border-[#FDB827]/40 transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Simulador de Juego</span>
@@ -72,7 +72,7 @@ export function ProbabilidadesHeader({
 
           <button
             onClick={onOpenExport}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#FDB827] text-[#070B19] hover:bg-[#E5A520] transition-colors shadow-md"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#FDB827] text-[#070B19] hover:bg-[#E5A31A] transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Exportar Tarjeta HD</span>

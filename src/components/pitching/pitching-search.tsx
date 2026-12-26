@@ -19,7 +19,7 @@ function PitcherThumb({ pitcher }: { pitcher: PitcherProfile }) {
   const [src, setSrc] = useState<string>(pitcher.photoUrl || fallback);
 
   return (
-    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1E2B4D] shrink-0 relative">
+    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0 relative">
       <Image
         src={src}
         alt={pitcher.name}
@@ -108,7 +108,7 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center relative" ref={dropdownRef}>
       {/* Central Input Box */}
-      <div className="w-full relative flex items-center bg-[#0D152B]/90 border border-[#FDB827]/40 rounded-2xl p-2 sm:p-2.5 shadow-[0_10px_35px_rgba(0,0,0,0.5)] focus-within:border-[#FDB827] focus-within:ring-2 focus-within:ring-[#FDB827]/20 transition-all">
+      <div className="w-full relative flex items-center bg-[#0D152B] border border-[#2A3D6B] rounded-md p-2 sm:p-2.5 focus-within:border-[#FDB827] transition-colors">
         <Search className="w-5 h-5 text-[#FDB827] ml-2 shrink-0" />
         <input
           type="text"
@@ -119,7 +119,7 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
           }}
           onFocus={() => setIsOpen(true)}
           placeholder="Buscar lanzador LVBP o MLB por nombre, club o ID (ej: Erick Leal, Zac Kent, Magallanes, Skubal...)"
-          className="w-full bg-transparent border-none text-slate-100 placeholder-slate-400 text-xs sm:text-sm px-3 focus:outline-none"
+          className="w-full bg-transparent border-none text-[#F4F7FC] placeholder-[#7F91BD] text-xs sm:text-sm px-3 focus:outline-none"
         />
         {isSearching ? (
           <Loader2 className="w-4 h-4 text-[#FDB827] animate-spin mr-2 shrink-0" />
@@ -129,7 +129,7 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
               setQuery("");
               setResults(defaultDirectory);
             }}
-            className="text-slate-400 hover:text-slate-200 text-xs px-2 cursor-pointer"
+            className="text-[#9BAAD0] hover:text-[#F4F7FC] text-xs px-2 cursor-pointer"
           >
             ✕
           </button>
@@ -138,7 +138,7 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
 
       {/* Quick Access Chips — Brazos activos de Leones en la temporada actual */}
       <div className="w-full flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-3">
-        <span className="text-[11px] text-slate-400 flex items-center gap-1 font-medium mr-1">
+        <span className="text-[11px] text-[#9BAAD0] flex items-center gap-1 font-medium mr-1">
           <Sparkles className="w-3 h-3 text-[#FDB827]" />
           Referentes Caraquistas:
         </span>
@@ -151,10 +151,10 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
                 onSelectPitcher(p);
                 setIsOpen(false);
               }}
-              className={`text-[11px] px-2.5 py-1 rounded-full border transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`text-[11px] px-2.5 py-1 rounded-md border transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? "bg-[#FDB827] text-slate-950 border-[#FDB827] font-bold shadow-[0_0_10px_rgba(253,184,39,0.3)]"
-                  : "bg-[#0D152B] text-slate-300 border-[#1E2B4D] hover:border-[#FDB827]/60 hover:text-[#FDB827]"
+                  ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
+                  : "bg-[#0D152B] text-[#9BAAD0] border-[#1D2B4E] hover:border-[#FDB827]/60 hover:text-[#F4F7FC]"
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#FDB827]" />
@@ -166,7 +166,7 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
 
       {/* Autocomplete Dropdown */}
       {isOpen && results.length > 0 && (
-        <div className="absolute top-14 left-0 right-0 z-30 mt-2 bg-[#0D152B] border border-[#1E2B4D] rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#1E2B4D]/60 backdrop-blur-md">
+        <div className="absolute top-14 left-0 right-0 z-30 mt-2 bg-[#121D3A] border border-[#2A3D6B] rounded-md overflow-hidden max-h-80 overflow-y-auto divide-y divide-[#1D2B4E]">
           {results.map((p) => {
             const isSelected = p.id === selectedPitcherId;
             return (
@@ -177,36 +177,36 @@ export function PitchingSearch({ onSelectPitcher, selectedPitcherId }: PitchingS
                   setIsOpen(false);
                 }}
                 className={`w-full px-4 py-2.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                  isSelected ? "bg-[#1E2B4D]/60" : "hover:bg-[#1E2B4D]/40"
+                  isSelected ? "bg-[#101C38]" : "hover:bg-[#0D152B]"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <PitcherThumb pitcher={p} />
                   <div>
-                    <div className="text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5 flex-wrap">
+                    <div className="text-xs sm:text-sm font-semibold text-[#F4F7FC] flex items-center gap-1.5 flex-wrap">
                       <span>{p.name}</span>
                       {p.hasCaracasHistory ? (
-                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#002D62] text-[#FDB827] border border-[#FDB827]/40 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#101C38] text-[#FDB827] border border-[#FDB827]/40 font-bold">
                           CAR
                         </span>
                       ) : p.lvbpTeamAbbr ? (
-                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#1E2B4D] text-cyan-300 border border-cyan-400/30 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#0D152B] text-cyan-300 border border-cyan-400/30 font-bold">
                           {p.lvbpTeamAbbr}
                         </span>
                       ) : (
-                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-amber-300 border border-amber-400/30 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#070B19] text-amber-300 border border-amber-400/30 font-bold">
                           MLB
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[11px] text-[#9BAAD0]">
                       {p.team} • {p.position} ({p.throws}HP)
                     </div>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[10px] font-mono text-slate-400">#{p.id}</span>
+                  <span className="text-[11px] tabular-data text-[#9BAAD0]">#{p.id}</span>
                 </div>
               </button>
             );

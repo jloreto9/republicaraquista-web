@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { FieldingStats } from "@/types/sports";
-import { ArrowUpDown, Search, Zap } from "lucide-react";
+import { ArrowUpDown, Download, Search, Zap } from "lucide-react";
 import { getMlbFallbackHeadshotUrl } from "@/lib/constants";
 
 interface FieldingTableProps {
   stats: FieldingStats[];
+  season?: number;
   onSelectPlayerForSplits?: (playerId: number) => void;
 }
 
@@ -31,8 +33,17 @@ const POSITION_FILTERS = [
 const INFIELD_POSITIONS = new Set(["1B", "2B", "3B", "SS"]);
 const OUTFIELD_POSITIONS = new Set(["LF", "CF", "RF", "OF"]);
 
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const str = value === null || value === undefined ? "" : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export function FieldingTable({
   stats,
+  season,
   onSelectPlayerForSplits,
 }: FieldingTableProps) {
   const [positionFilter, setPositionFilter] = useState<string>("ALL");
@@ -47,7 +58,7 @@ export function FieldingTable({
       setSortAsc(!sortAsc);
     } else {
       setSortField(field);
-      setSortAsc(field === "errors");
+      setSortAsc(field === "errors" || field === "playerName");
     }
   };
 
@@ -95,9 +106,63 @@ export function FieldingTable({
     });
   }, [filteredStats, sortField, sortAsc]);
 
+  const handleExportCsv = () => {
+    const headers = [
+      "Rank",
+      "Jugador",
+      "Equipo",
+      "Pos",
+      "JJ",
+      "JI",
+      "INN",
+      "TC",
+      "PO",
+      "A",
+      "E",
+      "DP",
+      "FPCT",
+      "RF/9",
+    ];
+    const lines = [
+      headers.map(escapeCsvCell).join(","),
+      ...sortedStats.map((p, idx) =>
+        [
+          idx + 1,
+          p.playerName,
+          p.teamAbbr,
+          p.position,
+          p.games,
+          p.gamesStarted ?? 0,
+          p.innings ?? "0.0",
+          p.totalChances,
+          p.putouts,
+          p.assists,
+          p.errors,
+          p.doublePlays,
+          p.fieldingPct.toFixed(3).replace(/^0/, ""),
+          (p.rangeFactorPer9 ?? 0).toFixed(2),
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      ),
+    ];
+
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lvbp_fildeo_${season ?? "temporada"}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (!stats || stats.length === 0) {
     return (
-      <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs">
+      <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm">
         No se encontraron registros de fildeo con los filtros seleccionados.
       </div>
     );
@@ -105,8 +170,8 @@ export function FieldingTable({
 
   return (
     <div className="space-y-3">
-      {/* Barra de filtros por posición y búsqueda rápida */}
-      <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Barra de filtros por posición, búsqueda y exportación */}
+      <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {POSITION_FILTERS.map((pos) => {
             const active = positionFilter === pos.id;
@@ -115,10 +180,10 @@ export function FieldingTable({
                 key={pos.id}
                 type="button"
                 onClick={() => setPositionFilter(pos.id)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition-all ${
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? "bg-[#FDB827] text-[#070B19] font-bold"
-                    : "bg-[#070B19] text-slate-300 hover:text-slate-100 border border-[#1E2B4D]"
+                    : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
                 }`}
               >
                 {pos.label}
@@ -127,20 +192,31 @@ export function FieldingTable({
           })}
         </div>
 
-        <div className="relative w-full lg:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar defensor por nombre..."
-            className="w-full bg-[#070B19] text-xs text-slate-100 placeholder:text-slate-400 border border-[#1E2B4D] rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#FDB827]"
-          />
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-64">
+            <Search className="w-3.5 h-3.5 text-[#9BAAD0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar defensor por nombre..."
+              className="w-full bg-[#070B19] text-xs text-[#F4F7FC] placeholder:text-[#7F91BD] border border-[#1D2B4E] rounded-md pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#FDB827]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#070B19] hover:bg-[#121D3A] text-[#F4F7FC] border border-[#1D2B4E] transition-colors shrink-0 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#FDB827]" />
+            <span>Exportar CSV</span>
+          </button>
         </div>
       </div>
 
       {sortedStats.length === 0 ? (
-        <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-300 text-xs space-y-2">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm space-y-2">
           <p>No hay jugadores que coincidan con la posición o búsqueda actual.</p>
           <button
             type="button"
@@ -148,100 +224,105 @@ export function FieldingTable({
               setPositionFilter("ALL");
               setSearchQuery("");
             }}
-            className="px-3 py-1.5 rounded-lg bg-[#1E2B4D] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors"
+            className="px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors border border-[#1D2B4E] cursor-pointer"
           >
             Restablecer filtro de posición
           </button>
         </div>
       ) : (
-        <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[820px]">
-              <thead>
-                <tr className="bg-[#070B19]/70 text-slate-400 font-mono border-b border-[#1E2B4D] text-[11px]">
-                  <th className="py-3 px-3 text-center w-10">#</th>
+        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+          <div
+            role="region"
+            aria-label="Tabla de líderes de fildeo LVBP"
+            tabIndex={0}
+            className="overflow-x-auto max-h-[75vh] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
+          >
+            <table className="w-full text-left text-xs min-w-[860px] border-collapse">
+              <thead className="sticky top-0 z-10 bg-[#070B19] border-b border-[#1D2B4E]">
+                <tr className="text-[#9BAAD0] text-xs font-semibold">
+                  <th className="py-2.5 px-2.5 text-right w-10">#</th>
                   <th
                     onClick={() => handleSort("playerName")}
-                    className="py-3 px-4 font-semibold cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-3 text-left cursor-pointer hover:text-[#F4F7FC] sticky left-0 z-20 bg-[#070B19]"
                   >
-                    <div className="flex items-center space-x-1">
-                      <span>JUGADOR</span>
+                    <div className="flex items-center gap-1">
+                      <span>Jugador</span>
                       <ArrowUpDown className="w-3 h-3" />
                     </div>
                   </th>
-                  <th className="py-3 px-2 text-center">EQ</th>
+                  <th className="py-2.5 px-2 text-center">Eq</th>
                   <th
                     onClick={() => handleSort("position")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-2 text-center cursor-pointer hover:text-[#F4F7FC]"
                   >
-                    POS
+                    Pos
                   </th>
                   <th
                     onClick={() => handleSort("games")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                     title="Juegos Jugados a la Defensiva"
                   >
                     JJ
                   </th>
                   <th
                     onClick={() => handleSort("gamesStarted")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                     title="Juegos Iniciados en la Posición"
                   >
                     JI
                   </th>
                   <th
                     onClick={() => handleSort("innings")}
-                    className="py-3 px-2.5 text-center cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                     title="Entradas Jugadas en la Posición"
                   >
                     INN
                   </th>
                   <th
                     onClick={() => handleSort("totalChances")}
-                    className="py-3 px-2.5 text-center cursor-pointer hover:text-[#FDB827] font-bold text-[#FDB827]"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#FDB827] font-bold text-[#FDB827]"
                     title="Lances Totales (PO + A + E)"
                   >
                     TC
                   </th>
                   <th
                     onClick={() => handleSort("putouts")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200 font-semibold text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC] text-[#F4F7FC]"
                     title="Outs Realizados (Putouts)"
                   >
                     PO
                   </th>
                   <th
                     onClick={() => handleSort("assists")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200 font-semibold text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC] text-[#F4F7FC]"
                     title="Asistencias"
                   >
                     A
                   </th>
                   <th
                     onClick={() => handleSort("errors")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-rose-300 text-rose-400"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-rose-300 text-rose-400"
                     title="Errores Cometidos"
                   >
                     E
                   </th>
                   <th
                     onClick={() => handleSort("doublePlays")}
-                    className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                    className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                     title="Doble Plays Participados"
                   >
                     DP
                   </th>
                   <th
                     onClick={() => handleSort("fieldingPct")}
-                    className="py-3 px-3 text-center cursor-pointer hover:text-sky-300 text-sky-400 font-bold"
+                    className="py-2.5 px-2.5 text-right cursor-pointer hover:text-[#FDB827] text-[#F4F7FC] font-bold"
                     title="Porcentaje de Fildeo ((PO + A) / TC)"
                   >
                     FPCT
                   </th>
                   <th
                     onClick={() => handleSort("rangeFactorPer9")}
-                    className="py-3 px-2.5 text-center cursor-pointer hover:text-slate-200 text-slate-300"
+                    className="py-2.5 px-2.5 text-right cursor-pointer hover:text-[#F4F7FC]"
                     title="Factor de Alcance por 9 Entradas"
                   >
                     RF/9
@@ -250,28 +331,28 @@ export function FieldingTable({
                     <>
                       <th
                         onClick={() => handleSort("caughtStealing")}
-                        className="py-3 px-2 text-center cursor-pointer hover:text-[#FDB827] text-[#FDB827]"
+                        className="py-2.5 px-2 text-right cursor-pointer hover:text-[#FDB827] text-[#FDB827]"
                         title="Corredores Atrapados Robando"
                       >
                         CS
                       </th>
                       <th
                         onClick={() => handleSort("stolenBases")}
-                        className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                        className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                         title="Bases Robadas Permitidas"
                       >
                         SB
                       </th>
                       <th
                         onClick={() => handleSort("caughtStealingPct")}
-                        className="py-3 px-2.5 text-center cursor-pointer hover:text-sky-300 text-sky-400 font-semibold"
+                        className="py-2.5 px-2.5 text-right cursor-pointer hover:text-[#F4F7FC]"
                         title="Porcentaje de Atrapados Robando"
                       >
                         CS%
                       </th>
                       <th
                         onClick={() => handleSort("passedBalls")}
-                        className="py-3 px-2 text-center cursor-pointer hover:text-slate-200"
+                        className="py-2.5 px-2 text-right cursor-pointer hover:text-[#F4F7FC]"
                         title="Passed Balls"
                       >
                         PB
@@ -280,29 +361,38 @@ export function FieldingTable({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2B4D]/50 font-mono">
+              <tbody className="divide-y divide-[#1D2B4E]/60">
                 {sortedStats.map((player, idx) => {
                   const isCaracas = player.teamId === 695;
+                  const playerType = player.position === "P" ? "pitcher" : "batter";
+                  const playerHref = season
+                    ? `/jugadores?player=${player.playerId}&type=${playerType}&season=${season}`
+                    : `/jugadores?player=${player.playerId}&type=${playerType}`;
+
                   return (
                     <tr
                       key={`${player.playerId}-${player.teamId}-${player.position}`}
                       className={`transition-colors ${
                         isCaracas
-                          ? "bg-[#002D62]/30 hover:bg-[#002D62]/45 font-semibold text-slate-100"
-                          : "hover:bg-[#131E3D]/50 text-slate-300"
+                          ? "bg-[#101C38] hover:bg-[#142347] text-[#F4F7FC]"
+                          : "hover:bg-[#121D3A]/60 text-[#F4F7FC]"
                       }`}
                     >
-                      <td className="py-2.5 px-3 text-center text-slate-400 text-[11px]">
+                      <td className="py-2 px-2.5 text-right tabular-nums text-[#9BAAD0]">
                         {idx + 1}
                       </td>
-                      <td className="py-2.5 px-4 font-sans font-semibold">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-7 h-7 rounded-full overflow-hidden bg-[#070B19] border border-[#1E2B4D] relative shrink-0">
+                      <td
+                        className={`py-2 px-3 font-semibold sticky left-0 z-10 ${
+                          isCaracas ? "bg-[#101C38]" : "bg-[#0D152B]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-6 h-6 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] relative shrink-0">
                             <Image
                               src={player.playerAvatar}
                               alt={player.playerName}
-                              width={28}
-                              height={28}
+                              width={24}
+                              height={24}
                               className="object-cover"
                               unoptimized
                               onError={(e) => {
@@ -319,26 +409,31 @@ export function FieldingTable({
                               }}
                             />
                           </div>
-                          <div className="flex items-center space-x-1.5">
-                            <span className={isCaracas ? "text-[#FDB827]" : "text-slate-100"}>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <Link
+                              href={playerHref}
+                              className={`hover:underline truncate ${
+                                isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
+                              }`}
+                            >
                               {player.playerName}
-                            </span>
+                            </Link>
                             {onSelectPlayerForSplits && (
                               <button
                                 type="button"
                                 onClick={() => onSelectPlayerForSplits(player.playerId)}
                                 title={`Ver splits de ${player.playerName}`}
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#070B19] hover:bg-[#FDB827] text-slate-400 hover:text-[#070B19] border border-[#1E2B4D] transition-colors"
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs bg-[#070B19] hover:bg-[#FDB827] text-[#9BAAD0] hover:text-[#070B19] border border-[#1D2B4E] transition-colors shrink-0 cursor-pointer"
                               >
-                                <Zap className="w-2.5 h-2.5" />
-                                <span>Splits</span>
+                                <Zap className="w-3 h-3" />
+                                <span className="sr-only">Ver splits de {player.playerName}</span>
                               </button>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="py-2.5 px-2 text-center">
-                        <div className="flex items-center justify-center space-x-1">
+                      <td className="py-2 px-2 text-center">
+                        <div className="inline-flex items-center justify-center gap-1">
                           <div className="w-4 h-4 relative shrink-0">
                             <Image
                               src={player.teamLogo}
@@ -348,48 +443,60 @@ export function FieldingTable({
                               className="object-contain"
                             />
                           </div>
-                          <span className="text-[10px] text-slate-400 font-semibold">
+                          <span className="text-xs text-[#9BAAD0] font-semibold">
                             {player.teamAbbr}
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-2 text-center">
-                        <span className="px-1.5 py-0.5 rounded bg-[#070B19] text-[#FDB827] text-[10px] font-bold border border-[#1E2B4D]">
+                      <td className="py-2 px-2 text-center">
+                        <span className="px-1.5 py-0.5 rounded bg-[#070B19] text-[#FDB827] text-xs font-bold border border-[#1D2B4E]">
                           {player.position}
                         </span>
                       </td>
-                      <td className="py-2.5 px-2 text-center">{player.games}</td>
-                      <td className="py-2.5 px-2 text-center">{player.gamesStarted ?? 0}</td>
-                      <td className="py-2.5 px-2.5 text-center">{player.innings ?? "0.0"}</td>
-                      <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">
+                      <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                        {player.games}
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                        {player.gamesStarted ?? 0}
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                        {player.innings ?? "0.0"}
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums font-bold text-[#FDB827]">
                         {player.totalChances}
                       </td>
-                      <td className="py-2.5 px-2 text-center text-slate-100">
+                      <td className="py-2 px-2 text-right tabular-nums text-[#F4F7FC]">
                         {player.putouts}
                       </td>
-                      <td className="py-2.5 px-2 text-center text-slate-100">
+                      <td className="py-2 px-2 text-right tabular-nums text-[#F4F7FC]">
                         {player.assists}
                       </td>
-                      <td className="py-2.5 px-2 text-center text-rose-400 font-semibold">
+                      <td className="py-2 px-2 text-right tabular-nums text-rose-400 font-semibold">
                         {player.errors}
                       </td>
-                      <td className="py-2.5 px-2 text-center">{player.doublePlays}</td>
-                      <td className="py-2.5 px-3 text-center text-sky-400 font-bold">
+                      <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                        {player.doublePlays}
+                      </td>
+                      <td className="py-2 px-2.5 text-right tabular-nums text-[#F4F7FC] font-bold">
                         {player.fieldingPct.toFixed(3).replace(/^0/, "")}
                       </td>
-                      <td className="py-2.5 px-2.5 text-center">
+                      <td className="py-2 px-2.5 text-right tabular-nums text-[#9BAAD0]">
                         {(player.rangeFactorPer9 ?? 0).toFixed(2)}
                       </td>
                       {isCatcherView && (
                         <>
-                          <td className="py-2.5 px-2 text-center text-[#FDB827] font-bold">
+                          <td className="py-2 px-2 text-right tabular-nums text-[#FDB827] font-bold">
                             {player.caughtStealing ?? 0}
                           </td>
-                          <td className="py-2.5 px-2 text-center">{player.stolenBases ?? 0}</td>
-                          <td className="py-2.5 px-2.5 text-center text-sky-400 font-semibold">
+                          <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                            {player.stolenBases ?? 0}
+                          </td>
+                          <td className="py-2 px-2.5 text-right tabular-nums text-[#F4F7FC] font-semibold">
                             {(player.caughtStealingPct ?? 0).toFixed(3).replace(/^0/, "")}
                           </td>
-                          <td className="py-2.5 px-2 text-center">{player.passedBalls ?? 0}</td>
+                          <td className="py-2 px-2 text-right tabular-nums text-[#9BAAD0]">
+                            {player.passedBalls ?? 0}
+                          </td>
                         </>
                       )}
                     </tr>

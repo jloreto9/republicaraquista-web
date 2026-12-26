@@ -326,22 +326,22 @@ export function NotiCuevaAdmin() {
   // ── Vista 1: Pantalla de Login para Gilberto Méndez ──
   if (!isAuthenticated) {
     return (
-      <div className="max-w-md mx-auto my-12 p-6 sm:p-8 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-2xl space-y-6">
+      <div className="max-w-md mx-auto my-12 p-6 sm:p-8 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#002D62] border border-[#FDB827]/40 flex items-center justify-center text-[#FDB827]">
+          <div className="w-12 h-12 mx-auto rounded-md bg-[#121D3A] border border-[#2A3D6B] flex items-center justify-center text-[#FDB827]">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-100">
+          <h2 className="font-display text-xl font-bold tracking-wide text-[#F4F7FC]">
             Redacción de la NotiCueva
           </h2>
-          <p className="text-xs text-slate-400">
-            Espacio de publicación exclusivo para <strong>Gilberto Méndez</strong>.
+          <p className="text-xs text-[#9BAAD0]">
+            Espacio de publicación exclusivo para <strong className="text-[#F4F7FC]">Gilberto Méndez</strong>.
           </p>
         </div>
 
         <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5 font-semibold">
+            <label className="block text-xs text-[#9BAAD0] mb-1.5 font-semibold">
               Contraseña de Redactor:
             </label>
             <input
@@ -349,13 +349,13 @@ export function NotiCuevaAdmin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Ingresa la contraseña"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FDB827]/70 text-sm font-mono"
+              className="w-full px-4 py-2.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] placeholder-[#7F91BD] focus:outline-none focus:border-[#FDB827] text-sm"
               autoFocus
             />
           </div>
 
           {authError && (
-            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800/50 text-rose-300 text-xs flex items-center space-x-2">
+            <div className="p-3 rounded-md bg-rose-950/60 border border-rose-800/50 text-rose-300 text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
               <span>{authError}</span>
             </div>
@@ -364,7 +364,7 @@ export function NotiCuevaAdmin() {
           <button
             type="submit"
             disabled={isLoggingIn}
-            className="w-full py-2.5 rounded-xl bg-[#FDB827] hover:bg-[#FDB827]/90 text-[#070B19] font-bold text-xs uppercase tracking-wider font-mono transition-all shadow-md flex items-center justify-center space-x-1.5"
+            className="w-full py-2.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
           >
             <span>{isLoggingIn ? "Verificando..." : "Entrar a Redactar"}</span>
           </button>
@@ -377,16 +377,16 @@ export function NotiCuevaAdmin() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Barra de Bienvenida y Logout */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-[#002D62] border border-[#FDB827]/50 flex items-center justify-center text-sm font-bold text-[#FDB827] shadow-sm shrink-0">
+          <div className="w-10 h-10 rounded-md bg-[#121D3A] border border-[#FDB827]/50 flex items-center justify-center font-display text-sm font-bold text-[#FDB827] shrink-0">
             GM
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-100">
+            <h2 className="font-display text-base sm:text-lg font-bold tracking-wide text-[#F4F7FC]">
               Panel de Redacción • NotiCueva
             </h2>
-            <p className="text-xs text-[#FDB827] font-mono">
+            <p className="text-xs text-[#FDB827] font-medium">
               Redactor: Gilberto Méndez
             </p>
           </div>
@@ -397,14 +397,14 @@ export function NotiCuevaAdmin() {
             href="/noticueva"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-xl bg-[#131E3D] hover:bg-[#1a2852] border border-[#1E2B4D] text-xs text-slate-300 hover:text-white transition-all flex items-center space-x-1 font-mono"
+            className="px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#2A3D6B] text-xs text-[#F4F7FC] transition-colors flex items-center space-x-1 font-medium"
           >
             <span>Ver NotiCueva en vivo</span>
             <ExternalLink className="w-3 h-3 text-[#FDB827]" />
           </a>
           <button
             onClick={handleLogout}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 hover:text-rose-400 transition-colors flex items-center space-x-1 font-mono"
+            className="px-3 py-1.5 rounded-md bg-[#121D3A] border border-[#1D2B4E] hover:border-rose-500/40 text-xs text-[#9BAAD0] hover:text-rose-400 transition-colors flex items-center space-x-1 font-medium cursor-pointer"
           >
             <LogOut className="w-3 h-3" />
             <span>Salir</span>
@@ -416,7 +416,7 @@ export function NotiCuevaAdmin() {
       <nav
         aria-label="Módulos de administración"
         role="tablist"
-        className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-md bg-[#0D152B] border border-[#1D2B4E]"
       >
         {(
           [
@@ -435,10 +435,10 @@ export function NotiCuevaAdmin() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-mono flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#FDB827] ${
+              className={`min-h-[42px] px-3 py-2 rounded text-xs font-semibold flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#FDB827] cursor-pointer ${
                 isActive
-                  ? "bg-[#FDB827] text-[#070B19] font-bold shadow-sm"
-                  : "text-slate-300 hover:bg-[#131E3D] hover:text-white"
+                  ? "bg-[#FDB827] text-[#070B19] font-bold"
+                  : "text-[#9BAAD0] hover:bg-[#121D3A] hover:text-[#F4F7FC]"
               }`}
             >
               <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#070B19]" : "text-[#FDB827]"}`} />
@@ -452,12 +452,12 @@ export function NotiCuevaAdmin() {
         <>
           {/* Alerta de Diagnóstico de Supabase */}
       {dbStatus && !dbStatus.ready && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/60 via-[#0D152B] to-[#070B19] border border-amber-500/50 text-amber-200 shadow-xl space-y-3">
+        <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-amber-500/50 border-l-4 border-l-amber-400 text-amber-200 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start space-x-3">
               <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-amber-300">
+                <h3 className="font-display text-base font-bold text-amber-300">
                   Acción requerida: Inicializar Tabla en Supabase
                 </h3>
                 <p className="text-xs text-amber-200/90 mt-1 leading-relaxed">
@@ -469,7 +469,7 @@ export function NotiCuevaAdmin() {
             <button
               onClick={() => void checkDatabaseStatus()}
               disabled={dbStatus.loading}
-              className="px-3 py-1.5 rounded-xl bg-amber-900/60 hover:bg-amber-800/80 border border-amber-600/60 text-xs font-mono text-amber-200 flex items-center space-x-1.5 shrink-0 transition-colors"
+              className="px-3 py-1.5 rounded-md bg-amber-900/60 hover:bg-amber-800/80 border border-amber-600/60 text-xs font-semibold text-amber-200 flex items-center space-x-1.5 shrink-0 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${dbStatus.loading ? "animate-spin" : ""}`} />
               <span>{dbStatus.loading ? "Verificando..." : "Verificar"}</span>
@@ -479,7 +479,7 @@ export function NotiCuevaAdmin() {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               onClick={handleCopySql}
-              className="px-4 py-2 rounded-xl bg-[#FDB827] hover:bg-[#FDB827]/90 text-[#070B19] font-bold text-xs font-mono flex items-center space-x-1.5 shadow-md transition-transform active:scale-95"
+              className="px-4 py-2 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs flex items-center space-x-1.5 transition-colors cursor-pointer"
             >
               {copiedSql ? (
                 <>
@@ -498,7 +498,7 @@ export function NotiCuevaAdmin() {
               href="https://supabase.com/dashboard/project/zkocgiozxtoifzujujqg/sql/new"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl bg-[#131E3D] hover:bg-[#1a2852] border border-[#1E2B4D] hover:border-[#FDB827]/50 text-slate-200 text-xs font-mono flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 rounded-md bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-[#F4F7FC] text-xs font-semibold flex items-center space-x-1.5 transition-colors"
             >
               <span>Abrir SQL Editor en Supabase</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#FDB827]" />
@@ -507,14 +507,14 @@ export function NotiCuevaAdmin() {
             <button
               type="button"
               onClick={() => setShowSqlCode(!showSqlCode)}
-              className="px-3 py-2 rounded-xl bg-transparent hover:bg-amber-900/30 text-amber-300 text-xs font-mono underline"
+              className="px-3 py-2 rounded-md bg-transparent hover:bg-amber-900/30 text-amber-300 text-xs underline cursor-pointer"
             >
               {showSqlCode ? "Ocultar código SQL" : "Ver código SQL"}
             </button>
           </div>
 
           {showSqlCode && dbStatus.sqlMigration && (
-            <div className="mt-3 p-3 rounded-xl bg-[#070B19] border border-amber-700/40 text-[11px] font-mono text-slate-300 max-h-56 overflow-y-auto">
+            <div className="mt-3 p-3 rounded-md bg-[#070B19] border border-amber-700/40 text-xs font-mono text-[#9BAAD0] max-h-56 overflow-y-auto">
               <pre>{dbStatus.sqlMigration}</pre>
             </div>
           )}
@@ -522,7 +522,7 @@ export function NotiCuevaAdmin() {
       )}
 
       {dbStatus && dbStatus.ready && (
-        <div className="px-3.5 py-2 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-emerald-300 text-xs font-mono flex items-center space-x-2">
+        <div className="px-3.5 py-2 rounded-md bg-emerald-950/40 border border-emerald-700/50 text-emerald-300 text-xs flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>Base de datos Supabase sincronizada: tabla de la NotiCueva lista para almacenar notas editoriales permanentes.</span>
         </div>
@@ -531,7 +531,7 @@ export function NotiCuevaAdmin() {
       {/* Banner de Feedback */}
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border flex items-center space-x-2 text-xs font-mono ${
+          className={`p-3.5 rounded-md border flex items-center space-x-2 text-xs ${
             feedback.type === "success"
               ? "bg-emerald-950/70 border-emerald-700/60 text-emerald-300"
               : "bg-rose-950/70 border-rose-700/60 text-rose-300"
@@ -547,16 +547,16 @@ export function NotiCuevaAdmin() {
       )}
 
       {/* Formulario de Redacción */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#0D152B]/90 border border-[#1E2B4D] shadow-lg space-y-5">
-        <div className="border-b border-[#1E2B4D] pb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-100 flex items-center space-x-2">
+      <div className="p-5 sm:p-6 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-5">
+        <div className="border-b border-[#1D2B4E] pb-3 flex items-center justify-between">
+          <h3 className="font-display text-base font-bold tracking-wide text-[#F4F7FC] flex items-center space-x-2">
             <Newspaper className="w-4 h-4 text-[#FDB827]" />
             <span>{editingPostId ? "Editar Nota" : "Escribir Nueva Nota"}</span>
           </h3>
           {editingPostId && (
             <button
               onClick={resetForm}
-              className="text-xs font-mono text-slate-400 hover:text-slate-200 underline"
+              className="text-xs text-[#9BAAD0] hover:text-[#F4F7FC] underline cursor-pointer"
             >
               Cancelar edición
             </button>
@@ -566,7 +566,7 @@ export function NotiCuevaAdmin() {
         <form onSubmit={handlePublish} className="space-y-4">
           {/* Título */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5 font-bold">
+            <label className="block text-xs text-[#9BAAD0] mb-1.5 font-semibold">
               Título de la Nota: <span className="text-rose-400">*</span>
             </label>
             <input
@@ -574,19 +574,19 @@ export function NotiCuevaAdmin() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej: Leones define su rotación para el debut en Maracaibo"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FDB827]/70 text-sm font-bold"
+              className="w-full px-4 py-2.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] placeholder-[#7F91BD] focus:outline-none focus:border-[#FDB827] text-sm font-bold"
               required
             />
           </div>
 
           {/* Foto de Portada (Opcional) */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-mono text-slate-300 flex items-center justify-between">
-              <span className="flex items-center space-x-1.5 font-bold">
+            <label className="block text-xs text-[#9BAAD0] flex items-center justify-between">
+              <span className="flex items-center space-x-1.5 font-semibold">
                 <ImageIcon className="w-3.5 h-3.5 text-[#FDB827]" />
                 <span>Foto de Portada (Opcional - Enlace URL):</span>
               </span>
-              <span className="text-[10px] text-[#FDB827]/90 font-mono">
+              <span className="text-xs text-[#FDB827]">
                 {imageUrl.trim() ? "Foto personalizada activa" : "Logo oficial Caraquista por defecto"}
               </span>
             </label>
@@ -596,35 +596,35 @@ export function NotiCuevaAdmin() {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://ejemplo.com/foto-jugador.jpg (o déjalo en blanco)"
-                className="w-full pl-4 pr-28 py-2 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FDB827]/70 text-xs font-mono"
+                className="w-full pl-4 pr-28 py-2 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] placeholder-[#7F91BD] focus:outline-none focus:border-[#FDB827] text-xs"
               />
               {!imageUrl.trim() && (
-                <div className="absolute right-2 top-1.5 px-2 py-0.5 rounded-md bg-[#131E3D] border border-[#FDB827]/30 text-[10px] text-[#FDB827] font-mono pointer-events-none">
+                <div className="absolute right-2 top-1.5 px-2 py-0.5 rounded bg-[#121D3A] border border-[#2A3D6B] text-[11px] text-[#FDB827] pointer-events-none">
                   Logo Oficial
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-slate-400">
-              💡 Si no colocas una foto, se publicará automáticamente con el logo oficial de República Caraquista.
+            <p className="text-xs text-[#9BAAD0]">
+              Si no colocas una foto, se publicará automáticamente con el logo oficial de República Caraquista.
             </p>
           </div>
 
           {/* Cuerpo de la Nota con Toolbar y Vista Previa */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-mono text-slate-300 font-bold">
+              <label className="block text-xs text-[#9BAAD0] font-semibold">
                 Contenido de la Nota: <span className="text-rose-400">*</span>
               </label>
 
               {/* Selector Escribir / Vista Previa */}
-              <div className="flex items-center p-0.5 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
+              <div className="flex items-center p-0.5 rounded-md bg-[#070B19] border border-[#1D2B4E]">
                 <button
                   type="button"
                   onClick={() => setEditorTab("write")}
-                  className={`flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
+                  className={`flex items-center space-x-1 px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     editorTab === "write"
-                      ? "bg-[#131E3D] text-[#FDB827] font-bold shadow-sm"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-[#121D3A] text-[#FDB827]"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   }`}
                 >
                   <Edit3 className="w-3 h-3" />
@@ -633,10 +633,10 @@ export function NotiCuevaAdmin() {
                 <button
                   type="button"
                   onClick={() => setEditorTab("preview")}
-                  className={`flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
+                  className={`flex items-center space-x-1 px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     editorTab === "preview"
-                      ? "bg-[#131E3D] text-[#FDB827] font-bold shadow-sm"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-[#121D3A] text-[#FDB827]"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   }`}
                 >
                   <Eye className="w-3 h-3" />
@@ -646,79 +646,79 @@ export function NotiCuevaAdmin() {
             </div>
 
             {editorTab === "write" ? (
-              <div className="rounded-xl border border-[#1E2B4D] bg-[#070B19] overflow-hidden focus-within:border-[#FDB827]/70 transition-colors">
+              <div className="rounded-md border border-[#1D2B4E] bg-[#070B19] overflow-hidden focus-within:border-[#FDB827] transition-colors">
                 {/* Barra de Herramientas de Formato */}
-                <div className="flex flex-wrap items-center gap-1 p-2 bg-[#0D152B] border-b border-[#1E2B4D] text-slate-300">
+                <div className="flex flex-wrap items-center gap-1 p-2 bg-[#0D152B] border-b border-[#1D2B4E] text-[#9BAAD0]">
                   <button
                     type="button"
                     onClick={() => insertFormat("**", "**", "texto en negrita")}
                     title="Negrita (**texto**)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs font-bold"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer"
                   >
                     <Bold className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Negrita</span>
+                    <span className="hidden sm:inline text-xs">Negrita</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => insertFormat("*", "*", "texto en cursiva")}
                     title="Cursiva (*texto*)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs italic"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs italic cursor-pointer"
                   >
                     <Italic className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Cursiva</span>
+                    <span className="hidden sm:inline text-xs">Cursiva</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => insertFormat("<u>", "</u>", "texto subrayado")}
                     title="Subrayado (<u>texto</u>)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs underline"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs underline cursor-pointer"
                   >
                     <Underline className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Subrayado</span>
+                    <span className="hidden sm:inline text-xs">Subrayado</span>
                   </button>
 
-                  <span className="h-4 w-px bg-[#1E2B4D] mx-1" />
+                  <span className="h-4 w-px bg-[#1D2B4E] mx-1" />
 
                   <button
                     type="button"
                     onClick={() => insertFormat("### ", "", "Subtítulo")}
                     title="Subtítulo (### Título)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs cursor-pointer"
                   >
                     <Heading3 className="w-3.5 h-3.5 text-[#FDB827]" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Subtítulo</span>
+                    <span className="hidden sm:inline text-xs">Subtítulo</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => insertFormat("• ", "", "Novedad o elemento")}
                     title="Viñeta (• Elemento)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs cursor-pointer"
                   >
                     <List className="w-3.5 h-3.5 text-[#FDB827]" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Viñetas</span>
+                    <span className="hidden sm:inline text-xs">Viñetas</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => insertFormat('> "', '" — Autor', 'Declaración del dugout')}
                     title='Cita (> "Declaración")'
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs cursor-pointer"
                   >
                     <Quote className="w-3.5 h-3.5 text-[#FDB827]" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Cita</span>
+                    <span className="hidden sm:inline text-xs">Cita</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => insertFormat("\n---\n", "", "")}
                     title="Línea separadora (---)"
-                    className="p-1.5 rounded-lg hover:bg-[#1E2B4D] hover:text-[#FDB827] text-slate-300 transition-colors flex items-center gap-1 text-xs"
+                    className="p-1.5 rounded hover:bg-[#121D3A] hover:text-[#FDB827] text-[#9BAAD0] transition-colors flex items-center gap-1 text-xs cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline font-mono text-[11px]">Separador</span>
+                    <span className="hidden sm:inline text-xs">Separador</span>
                   </button>
                 </div>
 
@@ -728,30 +728,30 @@ export function NotiCuevaAdmin() {
                   onChange={(e) => setContent(e.target.value)}
                   rows={9}
                   placeholder="Escribe aquí tu nota para la fanaticada caraquista... Puedes seleccionar texto y pulsar los botones de arriba para aplicar Negrita, Cursiva, Subrayado, etc."
-                  className="w-full px-4 py-3 bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-sm leading-relaxed"
+                  className="w-full px-4 py-3 bg-transparent text-[#F4F7FC] placeholder-[#7F91BD] focus:outline-none text-sm leading-relaxed"
                   required
                 />
 
-                <div className="px-3 py-1.5 bg-[#0D152B]/60 border-t border-[#1E2B4D]/60 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <div className="px-3 py-1.5 bg-[#0D152B] border-t border-[#1D2B4E] flex items-center justify-between text-xs text-[#9BAAD0]">
                   <span>
-                    💡 Tip: Sombrea una palabra o frase y pulsa el botón correspondiente para formatearla.
+                    Sombrea una palabra o frase y pulsa el botón correspondiente para formatearla.
                   </span>
-                  <span>{content.length} caracteres</span>
+                  <span className="tabular-data">{content.length} caracteres</span>
                 </div>
               </div>
             ) : (
               /* Pestaña de Vista Previa en Vivo */
-              <div className="rounded-xl border border-[#1E2B4D] bg-[#070B19]/90 p-4 sm:p-5 space-y-4">
-                <div className="text-[11px] font-mono text-[#FDB827] uppercase tracking-wider pb-2 border-b border-[#1E2B4D]/70 flex items-center justify-between">
+              <div className="rounded-md border border-[#1D2B4E] bg-[#070B19] p-4 sm:p-5 space-y-4">
+                <div className="text-xs font-semibold text-[#FDB827] pb-2 border-b border-[#1D2B4E] flex items-center justify-between">
                   <span>Vista Previa de Publicación</span>
-                  <span>Así se verá en la NotiCueva</span>
+                  <span className="text-[#9BAAD0] font-normal">Así se verá en la NotiCueva</span>
                 </div>
 
                 {/* Portada Preview */}
-                <div className="relative w-full rounded-xl overflow-hidden border border-[#1E2B4D]">
+                <div className="relative w-full rounded-md overflow-hidden border border-[#1D2B4E]">
                   {!imageUrl.trim() || imageUrl.trim() === "/assets/logo.png" ? (
-                    <div className="relative w-full h-36 sm:h-44 bg-gradient-to-br from-[#002D62] via-[#0D152B] to-[#070B19] flex items-center justify-center p-4">
-                      <div className="relative w-24 h-24 flex items-center justify-center drop-shadow-[0_0_15px_rgba(253,184,39,0.3)]">
+                    <div className="relative w-full h-36 sm:h-44 bg-[#121D3A] flex items-center justify-center p-4">
+                      <div className="relative w-24 h-24 flex items-center justify-center">
                         <Image
                           src="/assets/logo.png"
                           alt="República Caraquista"
@@ -760,7 +760,7 @@ export function NotiCuevaAdmin() {
                           unoptimized
                         />
                       </div>
-                      <div className="absolute bottom-2 right-3 px-2 py-0.5 rounded-md bg-[#070B19]/80 border border-[#FDB827]/30 text-[10px] font-mono text-[#FDB827]">
+                      <div className="absolute bottom-2 right-3 px-2 py-0.5 rounded bg-[#070B19] border border-[#2A3D6B] text-[11px] text-[#FDB827]">
                         Logo Oficial Caraquista
                       </div>
                     </div>
@@ -779,11 +779,11 @@ export function NotiCuevaAdmin() {
 
                 {/* Título y Contenido Formateado */}
                 <div className="space-y-2">
-                  <h2 className="text-base sm:text-lg font-bold text-slate-100 leading-snug">
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-[#F4F7FC] leading-snug">
                     {title.trim() || "Título de la nota..."}
                   </h2>
-                  <div className="text-[11px] font-mono text-slate-400 flex items-center gap-2">
-                    <span className="text-[#FDB827]">Gilberto Méndez</span>
+                  <div className="text-xs text-[#9BAAD0] flex items-center gap-2">
+                    <span className="text-[#FDB827] font-semibold">Gilberto Méndez</span>
                     <span>•</span>
                     <span>
                       {new Date().toLocaleDateString("es-VE", {
@@ -812,7 +812,7 @@ export function NotiCuevaAdmin() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                className="px-4 py-2 rounded-md bg-[#121D3A] border border-[#1D2B4E] hover:border-[#2A3D6B] text-[#9BAAD0] hover:text-[#F4F7FC] text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -821,7 +821,7 @@ export function NotiCuevaAdmin() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-[#FDB827] hover:bg-[#FDB827]/90 text-[#070B19] font-bold text-xs uppercase tracking-wider font-mono transition-all shadow-md flex items-center space-x-2"
+              className="px-6 py-2.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs transition-colors flex items-center space-x-2 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>
@@ -829,7 +829,7 @@ export function NotiCuevaAdmin() {
                   ? "Guardando..."
                   : editingPostId
                   ? "Guardar Cambios"
-                  : "🦁 Publicar en la NotiCueva"}
+                  : "Publicar en la NotiCueva"}
               </span>
             </button>
           </div>
@@ -837,28 +837,28 @@ export function NotiCuevaAdmin() {
       </div>
 
       {/* Gestor de Notas Publicadas */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#0D152B]/90 border border-[#1E2B4D] shadow-lg space-y-4">
-        <div className="border-b border-[#1E2B4D] pb-3">
-          <h3 className="text-sm font-bold text-slate-100">
+      <div className="p-5 sm:p-6 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-4">
+        <div className="border-b border-[#1D2B4E] pb-3">
+          <h3 className="font-display text-base font-bold tracking-wide text-[#F4F7FC]">
             Notas Publicadas ({posts.length})
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#9BAAD0]">
             Aquí puedes revisar, editar erratas o eliminar notas anteriores.
           </p>
         </div>
 
         {posts.length > 0 ? (
-          <div className="divide-y divide-[#1E2B4D]/60">
+          <div className="divide-y divide-[#1D2B4E]">
             {posts.map((p) => (
               <div
                 key={p.id}
-                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#131E3D]/30 px-2 rounded-xl transition-colors"
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#121D3A]/60 px-2 rounded-md transition-colors"
               >
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-100 truncate">
+                  <h4 className="text-xs sm:text-sm font-bold text-[#F4F7FC] truncate">
                     {p.title}
                   </h4>
-                  <p className="text-[11px] text-slate-400 font-mono">
+                  <p className="text-xs text-[#9BAAD0] tabular-data">
                     {new Date(p.createdAt).toLocaleDateString("es-VE", {
                       day: "numeric",
                       month: "short",
@@ -870,14 +870,14 @@ export function NotiCuevaAdmin() {
                 <div className="flex items-center space-x-2 shrink-0">
                   <button
                     onClick={() => handleEditClick(p)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#131E3D] hover:bg-[#1a2852] border border-[#1E2B4D] text-slate-300 hover:text-[#FDB827] text-xs font-mono flex items-center space-x-1"
+                    className="px-2.5 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-[#F4F7FC] hover:text-[#FDB827] text-xs font-medium flex items-center space-x-1 transition-colors cursor-pointer"
                   >
                     <Edit3 className="w-3 h-3" />
                     <span>Editar</span>
                   </button>
                   <button
                     onClick={() => handleDeleteClick(p.id, p.title)}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 text-xs font-mono flex items-center space-x-1"
+                    className="px-2.5 py-1.5 rounded-md bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 text-xs font-medium flex items-center space-x-1 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Eliminar</span>
@@ -887,7 +887,7 @@ export function NotiCuevaAdmin() {
             ))}
           </div>
         ) : (
-          <div className="p-6 text-center text-xs text-slate-400 font-mono">
+          <div className="p-6 text-center text-xs text-[#9BAAD0]">
             Aún no hay notas publicadas en la NotiCueva. Utiliza el formulario superior para redactar la primera.
           </div>
         )}

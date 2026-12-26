@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react";
 import { GameCenterData } from "@/types/game-center";
 import { GameHeroMatchup } from "./game-hero-matchup";
 import { LiveCount } from "./live-count";
@@ -12,11 +12,19 @@ import { PlayByPlayFeed } from "./play-by-play-feed";
 import { BoxscoreLineupsTab } from "./boxscore-lineups-tab";
 import { StadiumBroadcastTab } from "./stadium-broadcast-tab";
 import { ScorecardTab } from "./scorecard-tab";
-import { LayoutGrid, Users, Radio, Bell, BellRing, Check, Volume2, ClipboardList } from "lucide-react";
+import {
+  LayoutGrid,
+  Users,
+  Radio,
+  Bell,
+  BellRing,
+  Check,
+  Volume2,
+  ClipboardList,
+} from "lucide-react";
 import {
   isPushNotificationSupported,
   subscribeToPush,
-  DEFAULT_PREFERENCES,
   getNotificationPermission,
 } from "@/lib/push-client";
 
@@ -24,16 +32,28 @@ interface GameCenterViewProps {
   initialData: GameCenterData;
 }
 
+type GameCenterTab = "gamecast" | "boxscore" | "scorecard" | "stadium";
+
 export function GameCenterView({ initialData }: GameCenterViewProps) {
   const [gameData, setGameData] = useState<GameCenterData>(initialData);
   const [selectedGamePk, setSelectedGamePk] = useState<number>(initialData.gamePk);
-  const [activeTab, setActiveTab] = useState<"gamecast" | "boxscore" | "scorecard" | "stadium">("gamecast");
+  const [activeTab, setActiveTab] = useState<GameCenterTab>("gamecast");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [pushPermission, setPushPermission] = useState<NotificationPermission>("default");
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const [pushPermissionOverride, setPushPermissionOverride] =
+    useState<NotificationPermission | null>(null);
   const [isSubscribing, setIsSubscribing] = useState<boolean>(false);
   const [notificationSuccess, setNotificationSuccess] = useState<boolean>(false);
 
-  // Referencia al marcador anterior para detectar carreras en tiempo real
+  const pushSupported = isClient && isPushNotificationSupported();
+  const pushPermission: NotificationPermission =
+    pushPermissionOverride ??
+    (pushSupported ? getNotificationPermission() : "default");
+
   const prevScoreRef = useRef<{
     gamePk: number;
     homeScore: number;
@@ -44,14 +64,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
     awayScore: initialData.awayTeam.score,
   });
 
-  // Comprobar permisos de notificación al montar
-  useEffect(() => {
-    if (typeof window !== "undefined" && isPushNotificationSupported()) {
-      setPushPermission(getNotificationPermission());
-    }
-  }, []);
-
-  // Función para activar notificaciones de carreras desde el Game Center
   const handleEnableNotifications = async () => {
     setIsSubscribing(true);
     try {
@@ -62,11 +74,11 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
           extra_innings: true,
           news_roster: true,
         },
-        true // Enviar prueba inmediata
+        true
       );
 
       if (res.success) {
-        setPushPermission("granted");
+        setPushPermissionOverride("granted");
         setNotificationSuccess(true);
         setTimeout(() => setNotificationSuccess(false), 4000);
       }
@@ -77,7 +89,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
     }
   };
 
-  // Función para refrescar datos de un juego específico
   const fetchGame = useCallback(async (pk: number) => {
     setIsRefreshing(true);
     try {
@@ -87,7 +98,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
         if (json.success && json.data) {
           const newData: GameCenterData = json.data;
 
-          // ── DETECCIÓN AUTOMÁTICA DE CARRERAS EN VIVO ──
           if (
             prevScoreRef.current.gamePk === pk &&
             (newData.homeTeam.score > prevScoreRef.current.homeScore ||
@@ -107,15 +117,15 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
               : newData.homeTeam.name;
 
             const title = leonesScored
-              ? "🦁 ¡CARRERA DE LEONES DEL CARACAS!"
-              : `⚾ Carrera de ${scoringTeamName}`;
+              ? "¡Carrera de Leones del Caracas!"
+              : `Carrera de ${scoringTeamName}`;
 
-            // Buscar descripción de la jugada anotadora más reciente
             const scoringPlay = newData.plays?.find((p) => p.isScoringPlay);
-            const playDesc = scoringPlay ? scoringPlay.description : "Anotación registrada en la pizarra.";
+            const playDesc = scoringPlay
+              ? scoringPlay.description
+              : "Anotación registrada en la pizarra.";
             const body = `${playDesc} — Marcador: ${newData.awayTeam.name} ${newData.awayTeam.score} - ${newData.homeTeam.name} ${newData.homeTeam.score} (${newData.linescore.currentInningOrdinal} ${newData.linescore.inningHalf === "Top" ? "Alta" : "Baja"}).`;
 
-            // 1. Notificación local directa en el dispositivo (Android / PC) con vibración
             if (
               typeof window !== "undefined" &&
               "Notification" in window &&
@@ -138,7 +148,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
               }
             }
 
-            // 2. Despacho al backend para enviar Web Push a todos los suscriptores en segundo plano
             fetch("/api/push/broadcast-scoring", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -149,10 +158,11 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
                 title,
                 body,
               }),
-            }).catch((err) => console.warn("Error despachando push de carrera:", err));
+            }).catch((err) =>
+              console.warn("Error despachando push de carrera:", err)
+            );
           }
 
-          // Actualizar memoria del marcador
           prevScoreRef.current = {
             gamePk: pk,
             homeScore: newData.homeTeam.score,
@@ -170,7 +180,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
     }
   }, []);
 
-  // Polling automático cada 15s si está en vivo o cada 30s en pre-juego para detectar lineups
   useEffect(() => {
     if (gameData.status !== "Live" && gameData.status !== "Preview") return;
 
@@ -190,9 +199,22 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
     fetchGame(selectedGamePk);
   };
 
+  const isGameLive = gameData.status === "Live";
+
+  const tabs: ReadonlyArray<{
+    id: GameCenterTab;
+    label: string;
+    icon: typeof LayoutGrid;
+  }> = [
+    { id: "gamecast", label: "GameCast (Segunda pantalla)", icon: LayoutGrid },
+    { id: "boxscore", label: "Alineaciones y Boxscore", icon: Users },
+    { id: "scorecard", label: "Hoja de anotación", icon: ClipboardList },
+    { id: "stadium", label: "Estadio y transmisiones", icon: Radio },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* ── HERO DEL PARTIDO Y SELECTOR ── */}
+      {/* Hero del partido y selector */}
       <GameHeroMatchup
         homeTeam={gameData.homeTeam}
         awayTeam={gameData.awayTeam}
@@ -209,30 +231,30 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
         isRefreshing={isRefreshing}
       />
 
-      {/* ── BANNER DE ALERTAS PUSH DE CARRERAS (GAME CENTER) ── */}
-      {typeof window !== "undefined" && isPushNotificationSupported() && (
-        <div className="rounded-2xl p-3.5 bg-gradient-to-r from-[#0D152B] to-[#142042] border border-[#1E2B4D] shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center space-x-3 w-full sm:w-auto">
-            <div className="w-9 h-9 rounded-xl bg-[#FDB827]/15 border border-[#FDB827]/30 flex items-center justify-center shrink-0 text-[#FDB827]">
+      {/* Franja de alertas Push de carreras */}
+      {pushSupported && (
+        <div className="rounded-md p-3.5 bg-[#0D152B] border border-[#1D2B4E] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="w-9 h-9 rounded-md bg-[#121D3A] border border-[#1D2B4E] flex items-center justify-center shrink-0 text-[#FDB827]">
               {pushPermission === "granted" ? (
-                <BellRing className="w-5 h-5 text-emerald-400 animate-pulse" />
+                <BellRing className="w-4 h-4 text-[#34D399]" aria-hidden="true" />
               ) : (
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4" aria-hidden="true" />
               )}
             </div>
             <div className="space-y-0.5">
-              <h4 className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
-                <span>Alertas Push de Carreras en Vivo</span>
+              <h4 className="text-[13px] font-bold text-[#F4F7FC] flex items-center gap-2">
+                <span>Alertas Push de carreras en vivo</span>
                 {pushPermission === "granted" && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    ACTIVAS
+                  <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-[#34D399] border border-emerald-500/30">
+                    Activas
                   </span>
                 )}
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-[#9BAAD0]">
                 {pushPermission === "granted"
                   ? "Tu dispositivo vibrará y te avisará inmediatamente en cada carrera de este partido."
-                  : "Activa las alertas para que tu teléfono vibre y te notifique cada vez que Leones anote una carrera."}
+                  : "Activa las alertas para recibir aviso cada vez que Leones anote una carrera."}
               </p>
             </div>
           </div>
@@ -240,35 +262,39 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             {pushPermission !== "granted" ? (
               <button
+                type="button"
                 onClick={handleEnableNotifications}
                 disabled={isSubscribing}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#FDB827] text-[#070B19] font-bold text-xs hover:bg-[#FDB827]/90 active:scale-95 transition-all shadow-md flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-4 py-2 rounded-md bg-[#FDB827] text-[#070B19] font-bold text-xs hover:bg-[#E5A31A] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isSubscribing ? (
                   <span>Conectando...</span>
                 ) : (
                   <>
-                    <BellRing className="w-4 h-4" />
-                    <span>Activar Alertas de Carreras</span>
+                    <BellRing className="w-4 h-4" aria-hidden="true" />
+                    <span>Activar alertas de carreras</span>
                   </>
                 )}
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleEnableNotifications}
                 disabled={isSubscribing}
-                className="px-3 py-1.5 rounded-xl bg-[#1E2B4D]/60 hover:bg-[#1E2B4D] border border-slate-700/60 text-slate-300 font-medium text-[11px] transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#1D2B4E] border border-[#2A3D6B] text-[#F4F7FC] font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Enviar notificación de prueba al teléfono"
               >
                 {notificationSuccess ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-bold">¡Vibrando teléfono!</span>
+                    <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
+                    <span className="text-[#34D399] font-bold">
+                      Alerta enviada
+                    </span>
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-3.5 h-3.5 text-[#FDB827]" />
-                    <span>Probar Alerta en Teléfono</span>
+                    <Volume2 className="w-3.5 h-3.5 text-[#FDB827]" aria-hidden="true" />
+                    <span>Probar alerta</span>
                   </>
                 )}
               </button>
@@ -277,69 +303,42 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
         </div>
       )}
 
-      {/* ── BARRA DE PESTAÑAS (TABS) ── */}
-      <div className="flex items-center space-x-2 border-b border-[#1E2B4D] pb-1 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab("gamecast")}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-            activeTab === "gamecast"
-              ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40 shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <LayoutGrid className="w-4 h-4" />
-          <span>GameCast (Segunda Pantalla)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("boxscore")}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-            activeTab === "boxscore"
-              ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40 shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Alineaciones & Boxscore</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("scorecard")}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-            activeTab === "scorecard"
-              ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40 shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <ClipboardList className="w-4 h-4" />
-          <span>Hoja de Anotación</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("stadium")}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-            activeTab === "stadium"
-              ? "bg-[#1E2B4D] text-[#FDB827] border border-[#FDB827]/40 shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <Radio className="w-4 h-4" />
-          <span>Estadio & Transmisiones</span>
-        </button>
+      {/* Barra de pestañas */}
+      <div
+        role="tablist"
+        aria-label="Vistas del Game Center"
+        className="flex flex-nowrap items-center gap-1 border-b border-[#1D2B4E] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className="relative flex-none flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] aria-selected:text-[#FDB827] transition-colors whitespace-nowrap cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-transparent aria-selected:after:border-[#FDB827]"
+            >
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* ── CONTENIDO DE LAS PESTAÑAS ── */}
+      {/* Contenido de las pestañas */}
       {activeTab === "gamecast" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* COLUMNA IZQUIERDA: DIAMANTE, CONTEO Y MARCADOR (7/12) */}
-          <div className="lg:col-span-7 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-7 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <InteractiveDiamond
                 bases={gameData.bases}
                 batter={gameData.batter}
                 pitcher={gameData.pitcher}
               />
-              <div className="flex flex-col justify-between space-y-4">
+              <div className="flex flex-col justify-between gap-4">
                 <LiveCount
                   count={gameData.count}
                   inning={gameData.currentInning}
@@ -347,22 +346,22 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
                   isTopInning={gameData.isTopInning}
                   status={gameData.status}
                 />
-                <div className="p-4 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl text-xs space-y-2">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#1E2B4D]">
-                    <span className="font-bold text-slate-400 uppercase text-[10px] tracking-wider">
-                      ESTATUS OFICIAL
+                <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs space-y-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#1D2B4E]">
+                    <span className="font-semibold text-[#7F91BD]">
+                      Estatus oficial
                     </span>
-                    <span className="font-mono text-[#FDB827] font-bold">
+                    <span className="text-[#FDB827] font-bold">
                       {gameData.detailedState}
                     </span>
                   </div>
-                  <div className="text-slate-300 leading-relaxed text-[11px]">
+                  <p className="text-[#9BAAD0] leading-relaxed">
                     {gameData.status === "Live"
                       ? "Juego en desarrollo. Las bases y conteo se actualizan en tiempo real conforme a la telemetría oficial de MLB Winter Leagues."
                       : gameData.status === "Preview"
                       ? "Encuentro programado. Las alineaciones oficiales se actualizan automáticamente previo al inicio del juego."
                       : "Encuentro concluido. Puede consultar el boxscore completo, jugada a jugada o elegir otro partido de la temporada en el selector superior."}
-                  </div>
+                  </p>
                 </div>
               </div>
             </div>
@@ -387,7 +386,6 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
             />
           </div>
 
-          {/* COLUMNA DERECHA: JUGADA A JUGADA FEED (5/12) */}
           <div className="lg:col-span-5">
             <PlayByPlayFeed plays={gameData.plays} />
           </div>
@@ -411,9 +409,9 @@ export function GameCenterView({ initialData }: GameCenterViewProps) {
           scorecard={gameData.scorecard}
           homeTeam={gameData.homeTeam}
           awayTeam={gameData.awayTeam}
-          isLive={gameData.isLive}
+          isLive={isGameLive}
           battingTeam={
-            gameData.isLive
+            isGameLive
               ? gameData.linescore.isTopInning
                 ? "away"
                 : "home"

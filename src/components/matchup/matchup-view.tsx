@@ -367,20 +367,20 @@ export function MatchupView({
   return (
     <div className="space-y-6">
       {/* ── Encabezado y Barra de Control ── */}
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E2B4D]/60 pb-4">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1D2B4E] pb-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-lg bg-[#FDB827]/10 border border-[#FDB827]/30 text-[#FDB827]">
+            <div className="p-2.5 rounded-md bg-[#121D3A] border border-[#2A3D6B] text-[#FDB827]">
               <GitCompare className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100 flex items-center space-x-2">
+              <h2 className="font-display text-lg sm:text-xl font-bold tracking-wide text-[#F4F7FC] flex items-center space-x-2">
                 <span>Matchup 360 Cara a Cara</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 uppercase font-mono">
+                <span className="font-sans text-xs px-2 py-0.5 rounded bg-[#121D3A] text-[#FDB827] border border-[#2A3D6B] tabular-data font-semibold">
                   {headerSeasonLabel}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#9BAAD0]">
                 Comparador multidimensional cara a cara con radar polar, estadísticas de liga y veredicto de rendimiento.
               </p>
             </div>
@@ -388,7 +388,7 @@ export function MatchupView({
 
           {/* Toggle Bateadores / Lanzadores + Botón Tarjeta PNG */}
           <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+            <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
               <button
                 type="button"
                 onClick={() => {
@@ -397,10 +397,10 @@ export function MatchupView({
                   setSelectedPlayer2Id(null);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer",
                   compareType === "Bateadores"
-                    ? "bg-[#FDB827] text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#FDB827] text-[#070B19]"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 <Flame className="w-3.5 h-3.5" />
@@ -414,10 +414,10 @@ export function MatchupView({
                   setSelectedPlayer2Id(null);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer",
                   compareType === "Lanzadores"
-                    ? "bg-[#FDB827] text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[#FDB827] text-[#070B19]"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 <Target className="w-3.5 h-3.5" />
@@ -430,10 +430,10 @@ export function MatchupView({
               disabled={!cardData}
               onClick={() => setIsCardModalOpen(true)}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all shadow-sm",
+                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-bold border transition-colors",
                 cardData
-                  ? "bg-[#002D62] border-[#FDB827]/50 text-[#FDB827] hover:bg-[#003A7D] hover:border-[#FDB827] cursor-pointer"
-                  : "bg-slate-800/60 border-slate-700 text-slate-500 cursor-not-allowed"
+                  ? "bg-[#121D3A] border-[#FDB827]/50 text-[#FDB827] hover:bg-[#101C38] hover:border-[#FDB827] cursor-pointer"
+                  : "bg-[#121D3A]/60 border-[#1D2B4E] text-[#7F91BD] cursor-not-allowed"
               )}
             >
               <ImageDown className="w-4 h-4" />
@@ -445,17 +445,17 @@ export function MatchupView({
         {/* ── Selectores H2H: Jugador 1 VS Jugador 2 ── */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
           {/* Jugador 1 Controls */}
-          <div className="bg-[#070B19]/80 border border-[#FDB827]/30 rounded-lg p-3 space-y-2.5">
+          <div className="bg-[#070B19] border border-[#FDB827]/35 rounded-md p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center space-x-2">
-                <span className="w-5 h-5 rounded-full bg-[#FDB827] text-slate-950 font-bold text-xs flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#FDB827] text-[#070B19] font-bold text-xs flex items-center justify-center tabular-data">
                   1
                 </span>
                 <span className="text-xs font-bold text-[#FDB827]">
                   Jugador 1
                 </span>
                 {isLoading1 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[#9BAAD0]">
                     <Loader2 className="w-3 h-3 animate-spin text-[#FDB827]" />
                     Cargando...
                   </span>
@@ -467,7 +467,7 @@ export function MatchupView({
                   aria-label="Temporada del Jugador 1"
                   value={season1}
                   onChange={(e) => setSeason1(resolveModernSeason(Number(e.target.value), safePropSeason))}
-                  className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-mono text-slate-200 rounded px-2 py-1 outline-none focus:border-[#FDB827]"
+                  className="bg-[#0D152B] border border-[#1D2B4E] text-xs tabular-data text-[#F4F7FC] rounded px-2 py-1 outline-none focus:border-[#FDB827]"
                 >
                   {SEASONS.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -479,7 +479,7 @@ export function MatchupView({
                   aria-label="Fase del Jugador 1"
                   value={phase1}
                   onChange={(e) => setPhase1(e.target.value)}
-                  className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] text-slate-300 rounded px-2 py-1 outline-none focus:border-[#FDB827]"
+                  className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded px-2 py-1 outline-none focus:border-[#FDB827]"
                 >
                   {PHASES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -498,7 +498,7 @@ export function MatchupView({
                   setTeam1(e.target.value);
                   setSelectedPlayer1Id(null);
                 }}
-                className="bg-[#0D152B] border border-[#1E2B4D] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#FDB827]"
+                className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded-md px-2.5 py-1.5 outline-none focus:border-[#FDB827]"
               >
                 <option value="all">Toda la LVBP</option>
                 {Object.entries(LVBP_TEAMS).map(([id, team]) => (
@@ -513,7 +513,7 @@ export function MatchupView({
                 value={p1?.playerId || ""}
                 disabled={isLoading1 || availablePlayers1.length === 0}
                 onChange={(e) => setSelectedPlayer1Id(Number(e.target.value))}
-                className="bg-[#0D152B] border border-[#1E2B4D] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#FDB827] disabled:opacity-60"
+                className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded-md px-2.5 py-1.5 outline-none focus:border-[#FDB827] disabled:opacity-60"
               >
                 {isLoading1 ? (
                   <option value="">Cargando jugadores...</option>
@@ -533,23 +533,23 @@ export function MatchupView({
 
           {/* VS Divider */}
           <div className="flex items-center justify-center">
-            <div className="w-10 h-10 rounded-full bg-[#0D152B] border border-[#1E2B4D] flex items-center justify-center text-xs font-black text-slate-400 font-mono shadow-md">
+            <div className="w-10 h-10 rounded-full bg-[#121D3A] border border-[#2A3D6B] flex items-center justify-center text-xs font-display font-bold text-[#9BAAD0]">
               VS
             </div>
           </div>
 
           {/* Jugador 2 Controls */}
-          <div className="bg-[#070B19]/80 border border-[#38BDF8]/30 rounded-lg p-3 space-y-2.5">
+          <div className="bg-[#070B19] border border-[#38BDF8]/35 rounded-md p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center space-x-2">
-                <span className="w-5 h-5 rounded-full bg-[#38BDF8] text-slate-950 font-bold text-xs flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#38BDF8] text-[#070B19] font-bold text-xs flex items-center justify-center tabular-data">
                   2
                 </span>
                 <span className="text-xs font-bold text-[#38BDF8]">
                   Jugador 2
                 </span>
                 {isLoading2 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[#9BAAD0]">
                     <Loader2 className="w-3 h-3 animate-spin text-[#38BDF8]" />
                     Cargando...
                   </span>
@@ -561,7 +561,7 @@ export function MatchupView({
                   aria-label="Temporada del Jugador 2"
                   value={season2}
                   onChange={(e) => setSeason2(resolveModernSeason(Number(e.target.value), safePropSeason))}
-                  className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] font-mono text-slate-200 rounded px-2 py-1 outline-none focus:border-[#38BDF8]"
+                  className="bg-[#0D152B] border border-[#1D2B4E] text-xs tabular-data text-[#F4F7FC] rounded px-2 py-1 outline-none focus:border-[#38BDF8]"
                 >
                   {SEASONS.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -573,7 +573,7 @@ export function MatchupView({
                   aria-label="Fase del Jugador 2"
                   value={phase2}
                   onChange={(e) => setPhase2(e.target.value)}
-                  className="bg-[#0D152B] border border-[#1E2B4D] text-[11px] text-slate-300 rounded px-2 py-1 outline-none focus:border-[#38BDF8]"
+                  className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded px-2 py-1 outline-none focus:border-[#38BDF8]"
                 >
                   {PHASES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -592,7 +592,7 @@ export function MatchupView({
                   setTeam2(e.target.value);
                   setSelectedPlayer2Id(null);
                 }}
-                className="bg-[#0D152B] border border-[#1E2B4D] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#38BDF8]"
+                className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded-md px-2.5 py-1.5 outline-none focus:border-[#38BDF8]"
               >
                 <option value="all">Toda la LVBP</option>
                 {Object.entries(LVBP_TEAMS).map(([id, team]) => (
@@ -607,7 +607,7 @@ export function MatchupView({
                 value={p2?.playerId || ""}
                 disabled={isLoading2 || availablePlayers2.length === 0}
                 onChange={(e) => setSelectedPlayer2Id(Number(e.target.value))}
-                className="bg-[#0D152B] border border-[#1E2B4D] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#38BDF8] disabled:opacity-60"
+                className="bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#F4F7FC] rounded-md px-2.5 py-1.5 outline-none focus:border-[#38BDF8] disabled:opacity-60"
               >
                 {isLoading2 ? (
                   <option value="">Cargando jugadores...</option>
@@ -632,7 +632,7 @@ export function MatchupView({
           {/* ── Tarjetas de Perfil H2H ── */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Tarjeta Jugador 1 */}
-            <div className="bg-[#0D152B] border-l-4 border-l-[#FDB827] border-y border-r border-[#1E2B4D] rounded-xl p-4 shadow-md flex items-center space-x-4">
+            <div className="bg-[#0D152B] border-l-4 border-l-[#FDB827] border-y border-r border-[#1D2B4E] rounded-md p-4 flex items-center space-x-4">
               <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#FDB827] bg-[#070B19] shrink-0">
                 <Image
                   src={comparison.player1.headshot || "/assets/logo.png"}
@@ -656,14 +656,14 @@ export function MatchupView({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center space-x-2">
-                  <h3 className="text-sm font-bold text-slate-100 truncate">
+                  <h3 className="font-display text-base font-bold text-[#F4F7FC] truncate">
                     {comparison.player1.name}
                   </h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/30">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/30">
                     {comparison.player1.teamAbbr}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-xs text-[#9BAAD0] truncate">
                   {comparison.player1.team} • {comparison.player1.pos} •{" "}
                   {formatSeason(season1)} ({getCardPhaseLabel(phase1)})
                 </p>
@@ -671,12 +671,12 @@ export function MatchupView({
                   {comparison.player1.mainStats.map((st) => (
                     <div
                       key={st.label}
-                      className="bg-[#070B19] rounded p-1 text-center border border-white/5"
+                      className="bg-[#070B19] rounded p-1 text-center border border-[#1D2B4E]"
                     >
-                      <div className="text-[9px] text-slate-400 font-mono">
+                      <div className="text-[10px] text-[#9BAAD0] font-medium">
                         {st.label}
                       </div>
-                      <div className="text-xs font-bold text-[#FDB827]">
+                      <div className="text-xs font-bold text-[#FDB827] tabular-data">
                         {st.value}
                       </div>
                     </div>
@@ -686,7 +686,7 @@ export function MatchupView({
             </div>
 
             {/* Tarjeta Jugador 2 */}
-            <div className="bg-[#0D152B] border-r-4 border-r-[#38BDF8] border-y border-l border-[#1E2B4D] rounded-xl p-4 shadow-md flex items-center space-x-4">
+            <div className="bg-[#0D152B] border-r-4 border-r-[#38BDF8] border-y border-l border-[#1D2B4E] rounded-md p-4 flex items-center space-x-4">
               <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#38BDF8] bg-[#070B19] shrink-0">
                 <Image
                   src={comparison.player2.headshot || "/assets/logo.png"}
@@ -710,14 +710,14 @@ export function MatchupView({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center space-x-2">
-                  <h3 className="text-sm font-bold text-slate-100 truncate">
+                  <h3 className="font-display text-base font-bold text-[#F4F7FC] truncate">
                     {comparison.player2.name}
                   </h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/30">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/30">
                     {comparison.player2.teamAbbr}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-xs text-[#9BAAD0] truncate">
                   {comparison.player2.team} • {comparison.player2.pos} •{" "}
                   {formatSeason(season2)} ({getCardPhaseLabel(phase2)})
                 </p>
@@ -725,12 +725,12 @@ export function MatchupView({
                   {comparison.player2.mainStats.map((st) => (
                     <div
                       key={st.label}
-                      className="bg-[#070B19] rounded p-1 text-center border border-white/5"
+                      className="bg-[#070B19] rounded p-1 text-center border border-[#1D2B4E]"
                     >
-                      <div className="text-[9px] text-slate-400 font-mono">
+                      <div className="text-[10px] text-[#9BAAD0] font-medium">
                         {st.label}
                       </div>
-                      <div className="text-xs font-bold text-[#38BDF8]">
+                      <div className="text-xs font-bold text-[#38BDF8] tabular-data">
                         {st.value}
                       </div>
                     </div>
@@ -743,23 +743,23 @@ export function MatchupView({
           {/* ── Grilla Central: Radar Polar vs Tabla Cara a Cara ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {/* Panel Izquierdo: Radar Polar o Tabla de Percentiles */}
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-5 shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
                 <div className="flex items-center space-x-2">
                   <PieChart className="w-4 h-4 text-[#FDB827]" />
-                  <span className="text-xs font-bold text-slate-100 uppercase tracking-wider">
+                  <h3 className="font-display text-sm font-bold text-[#F4F7FC] tracking-wide">
                     Perfil 360° Multidimensional
-                  </span>
+                  </h3>
                 </div>
-                <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+                <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
                   <button
                     type="button"
                     onClick={() => setActiveTab("radar")}
                     className={cn(
-                      "px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer",
+                      "px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer",
                       activeTab === "radar"
-                        ? "bg-[#FDB827] text-slate-950"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-[#FDB827] text-[#070B19]"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     Radar Polar
@@ -768,10 +768,10 @@ export function MatchupView({
                     type="button"
                     onClick={() => setActiveTab("table")}
                     className={cn(
-                      "px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer",
+                      "px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer",
                       activeTab === "table"
-                        ? "bg-[#FDB827] text-slate-950"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-[#FDB827] text-[#070B19]"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     Percentiles
@@ -790,10 +790,15 @@ export function MatchupView({
                   })`}
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <div
+                  className="overflow-x-auto"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Tabla de percentiles comparativos"
+                >
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#1E2B4D] text-slate-400 text-[11px]">
+                      <tr className="border-b border-[#1D2B4E] text-[#9BAAD0] text-[11px]">
                         <th className="py-2 px-3">Dimensión</th>
                         <th className="py-2 px-3 text-[#FDB827]">
                           {shortenName(comparison.player1.name)}
@@ -804,41 +809,41 @@ export function MatchupView({
                         <th className="py-2 px-3 text-right">Líder</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-[#1D2B4E]/60">
                       {comparison.radarAxes.map((ax) => (
-                        <tr key={ax.key} className="hover:bg-white/[0.02]">
+                        <tr key={ax.key} className="hover:bg-[#121D3A]/60">
                           <td
                             title={getMatchupMetricTooltip(ax.name)}
-                            className="py-2.5 px-3 font-medium text-slate-200"
+                            className="py-2.5 px-3 font-medium text-[#F4F7FC]"
                           >
                             {ax.name}
                           </td>
-                          <td className="py-2.5 px-3 font-mono">
-                            <span className="text-slate-100 font-bold">
+                          <td className="py-2.5 px-3 tabular-data">
+                            <span className="text-[#F4F7FC] font-bold">
                               {ax.val1}
                             </span>
-                            <span className="ml-1 text-[10px] text-[#FDB827] font-semibold">
+                            <span className="ml-1 text-[11px] text-[#FDB827] font-semibold">
                               (P{ax.pct1})
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 font-mono">
-                            <span className="text-slate-100 font-bold">
+                          <td className="py-2.5 px-3 tabular-data">
+                            <span className="text-[#F4F7FC] font-bold">
                               {ax.val2}
                             </span>
-                            <span className="ml-1 text-[10px] text-[#38BDF8] font-semibold">
+                            <span className="ml-1 text-[11px] text-[#38BDF8] font-semibold">
                               (P{ax.pct2})
                             </span>
                           </td>
                           <td className="py-2.5 px-3 text-right">
                             <span
                               className={cn(
-                                "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+                                "text-[11px] font-bold px-2 py-0.5 rounded border",
                                 ax.leaderScheme === "amber" &&
                                   "bg-[#FDB827]/10 text-[#FDB827] border-[#FDB827]/30",
                                 ax.leaderScheme === "blue" &&
                                   "bg-[#38BDF8]/10 text-[#38BDF8] border-[#38BDF8]/30",
                                 ax.leaderScheme === "gray" &&
-                                  "bg-slate-800 text-slate-400 border-slate-700"
+                                  "bg-[#121D3A] text-[#9BAAD0] border-[#1D2B4E]"
                               )}
                             >
                               {ax.leader}
@@ -853,15 +858,15 @@ export function MatchupView({
             </div>
 
             {/* Panel Derecho: Tabla Cara a Cara (Métrica por Métrica) */}
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-5 shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
                 <div className="flex items-center space-x-2">
                   <Swords className="w-4 h-4 text-[#FDB827]" />
-                  <span className="text-xs font-bold text-slate-100 uppercase tracking-wider">
+                  <h3 className="font-display text-sm font-bold text-[#F4F7FC] tracking-wide">
                     Desglose Métrica por Métrica
-                  </span>
+                  </h3>
                 </div>
-                <div className="flex items-center space-x-2 text-[11px] text-slate-400">
+                <div className="flex items-center space-x-2 text-xs text-[#9BAAD0] tabular-data">
                   <span className="text-[#FDB827] font-bold">
                     {comparison.p1Wins} Ganadas
                   </span>
@@ -872,10 +877,15 @@ export function MatchupView({
                 </div>
               </div>
 
-              <div className="max-h-[460px] overflow-y-auto pr-1 space-y-1">
+              <div
+                className="max-h-[460px] overflow-auto pr-1 space-y-1"
+                tabIndex={0}
+                role="region"
+                aria-label="Desglose métrica por métrica cara a cara"
+              >
                 <table className="w-full text-left text-xs">
                   <thead className="sticky top-0 bg-[#0D152B] z-10">
-                    <tr className="border-b border-[#1E2B4D] text-slate-400 text-[11px]">
+                    <tr className="border-b border-[#1D2B4E] text-[#9BAAD0] text-[11px]">
                       <th className="py-2 px-3">Métrica</th>
                       <th className="py-2 px-3 text-center text-[#FDB827]">
                         {shortenName(comparison.player1.name)}
@@ -886,17 +896,17 @@ export function MatchupView({
                       <th className="py-2 px-3 text-right">Ventaja</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-[#1D2B4E]/60">
                     {comparison.h2hRows.map((r, idx) => {
                       if (r.isHeader) {
                         return (
                           <tr
                             key={`header-${idx}`}
-                            className="bg-[#070B19]/80"
+                            className="bg-[#070B19]"
                           >
                             <td
                               colSpan={4}
-                              className="py-1.5 px-3 font-bold text-[10px] uppercase tracking-wider text-[#FDB827]"
+                              className="py-1.5 px-3 font-bold text-[11px] tracking-wide text-[#FDB827]"
                             >
                               {r.category}
                             </td>
@@ -905,29 +915,29 @@ export function MatchupView({
                       }
 
                       return (
-                        <tr key={`row-${idx}`} className="hover:bg-white/[0.02]">
+                        <tr key={`row-${idx}`} className="hover:bg-[#121D3A]/60">
                           <td
                             title={getMatchupMetricTooltip(r.metric)}
-                            className="py-2 px-3 font-medium text-slate-200"
+                            className="py-2 px-3 font-medium text-[#F4F7FC]"
                           >
                             {r.metric}
                           </td>
-                          <td className="py-2 px-3 text-center font-mono text-slate-100 font-semibold">
+                          <td className="py-2 px-3 text-center tabular-data text-[#F4F7FC] font-semibold">
                             {r.val1}
                           </td>
-                          <td className="py-2 px-3 text-center font-mono text-slate-100 font-semibold">
+                          <td className="py-2 px-3 text-center tabular-data text-[#F4F7FC] font-semibold">
                             {r.val2}
                           </td>
                           <td className="py-2 px-3 text-right">
                             <span
                               className={cn(
-                                "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+                                "text-[11px] font-bold px-2 py-0.5 rounded border",
                                 r.winnerScheme === "amber" &&
                                   "bg-[#FDB827]/10 text-[#FDB827] border-[#FDB827]/30",
                                 r.winnerScheme === "blue" &&
                                   "bg-[#38BDF8]/10 text-[#38BDF8] border-[#38BDF8]/30",
                                 r.winnerScheme === "gray" &&
-                                  "bg-slate-800 text-slate-400 border-slate-700"
+                                  "bg-[#121D3A] text-[#9BAAD0] border-[#1D2B4E]"
                               )}
                             >
                               {r.winner}
@@ -943,20 +953,19 @@ export function MatchupView({
           </div>
 
           {/* ── Veredicto del Enfrentamiento ── */}
-          <div className="bg-gradient-to-r from-[#0D152B] via-[#070B19] to-[#0D152B] border border-[#FDB827]/40 rounded-xl p-5 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#FDB827]/5 rounded-full blur-3xl pointer-events-none" />
-            <div className="flex items-start space-x-3.5 relative z-10">
-              <div className="p-2.5 rounded-lg bg-[#FDB827]/10 border border-[#FDB827]/40 text-[#FDB827] shrink-0 mt-0.5">
+          <div className="bg-[#0D152B] border border-[#1D2B4E] border-l-4 border-l-[#FDB827] rounded-md p-5">
+            <div className="flex items-start space-x-3.5">
+              <div className="p-2.5 rounded-md bg-[#121D3A] border border-[#2A3D6B] text-[#FDB827] shrink-0 mt-0.5">
                 <Trophy className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#FDB827]">
+                <h4 className="font-display text-sm font-bold tracking-wide text-[#FDB827]">
                   Veredicto del Enfrentamiento
                 </h4>
-                <p className="text-sm text-slate-200 font-medium leading-relaxed">
+                <p className="text-sm text-[#F4F7FC] font-medium leading-relaxed">
                   {comparison.verdict}
                 </p>
-                <div className="text-[11px] text-slate-400 pt-1 flex items-center space-x-3">
+                <div className="text-xs text-[#9BAAD0] pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-data">
                   <span>
                     Balance: {comparison.p1Wins} vs {comparison.p2Wins} (
                     {comparison.ties} empates)
@@ -973,12 +982,12 @@ export function MatchupView({
       )}
 
       {/* ── Guía Metodológica ── */}
-      <div className="bg-[#0D152B]/60 border border-[#1E2B4D] rounded-xl p-4 text-xs text-slate-400 space-y-2">
-        <div className="flex items-center space-x-2 text-slate-300 font-bold">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 text-xs text-[#9BAAD0] space-y-2">
+        <div className="flex items-center space-x-2 text-[#F4F7FC] font-bold">
           <Info className="w-4 h-4 text-[#FDB827]" />
           <span>Metodología del Radar 360°</span>
         </div>
-        <p>
+        <p className="leading-relaxed">
           Los percentiles de cada eje (P0 a P100) se calculan en base a la
           distribución de todos los jugadores calificados en la LVBP. Para
           métricas inversas donde menos es mejor (como ERA, WHIP y BB/9), los
@@ -986,7 +995,7 @@ export function MatchupView({
           área mayor en el radar refleje un rendimiento superior de manera
           intuitiva y consistente.
         </p>
-        <p className="text-[11px] font-mono text-slate-300">
+        <p className="text-xs text-[#9BAAD0] tabular-data">
           100 = Promedio LVBP • wRC+ ajustado por parque (al igual que OPS+, ERA+ y FIP+ según los factores empíricos de los estadios de la liga).
         </p>
       </div>

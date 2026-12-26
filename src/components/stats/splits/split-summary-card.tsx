@@ -204,14 +204,14 @@ export function SplitSummaryCard({
   return (
     <section
       aria-label="Resumen rápido de splits"
-      className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden"
+      className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden"
     >
-      <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#1E2B4D] flex items-start justify-between gap-3">
+      <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#1D2B4E] flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-base sm:text-lg font-bold text-slate-50 leading-snug">
             {questionText}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#9BAAD0] mt-0.5">
             {activeChip.needsPbp
               ? `Calculado jugada a jugada (PBP) · Temp. ${seasonLabel(profile.season)}`
               : `Splits oficiales de temporada · Temp. ${seasonLabel(profile.season)}`}
@@ -222,7 +222,7 @@ export function SplitSummaryCard({
           type="button"
           onClick={handleCopy}
           disabled={!headlineText || isWaitingPbp}
-          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#1E2B4D] text-xs font-medium text-slate-200 hover:bg-[#131E3D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#1D2B4E] text-xs font-medium text-slate-200 hover:bg-[#131E3D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           title="Copiar resumen"
         >
           {copied ? (
@@ -240,7 +240,7 @@ export function SplitSummaryCard({
       </div>
 
       {/* Chips de consulta 1-clic */}
-      <div className="px-4 py-2.5 sm:px-5 flex items-center gap-1.5 overflow-x-auto border-b border-[#1E2B4D]/70 bg-[#070B19]/40">
+      <div className="px-4 py-2.5 sm:px-5 flex items-center gap-1.5 overflow-x-auto border-b border-[#1D2B4E]/70 bg-[#070B19]/40">
         {chips.map((chip) => {
           const isActive = chip.id === selectedId;
           return (
@@ -254,7 +254,7 @@ export function SplitSummaryCard({
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                 isActive
                   ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
-                  : "bg-transparent text-slate-300 border-[#1E2B4D] hover:bg-[#131E3D] hover:text-slate-100"
+                  : "bg-transparent text-slate-300 border-[#1D2B4E] hover:bg-[#131E3D] hover:text-slate-100"
               }`}
             >
               {chip.label}
@@ -281,7 +281,7 @@ export function SplitSummaryCard({
         ) : (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
-              <div className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-[#FDB827]">
+              <div className="tabular-nums text-2xl sm:text-3xl font-black tracking-tight text-[#FDB827]">
                 {headlineText}
               </div>
 
@@ -301,58 +301,58 @@ export function SplitSummaryCard({
 
             {/* Tira de métricas sin tarjetas anidadas */}
             {!isPitcher && resolvedBatterRow ? (
-              <dl className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-3 pt-3 border-t border-[#1E2B4D]/80 font-mono">
+              <dl className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-3 pt-3 border-t border-[#1D2B4E]/80 tabular-nums">
                 <div>
-                  <dt className="text-[11px] text-slate-400">PA</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">PA</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedBatterRow.pa}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">AB</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">AB</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedBatterRow.ab}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">H</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">H</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedBatterRow.h}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">HR</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">HR</dt>
                   <dd className="text-sm font-bold text-[#FDB827]">{resolvedBatterRow.hr}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">CI</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">CI</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedBatterRow.rbi}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">BB / K</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">BB / K</dt>
                   <dd className="text-sm font-bold text-slate-100">
                     {resolvedBatterRow.bb} / {resolvedBatterRow.so}
                   </dd>
                 </div>
               </dl>
             ) : resolvedPitcherRow ? (
-              <dl className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-3 pt-3 border-t border-[#1E2B4D]/80 font-mono">
+              <dl className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-3 pt-3 border-t border-[#1D2B4E]/80 tabular-nums">
                 <div>
-                  <dt className="text-[11px] text-slate-400">IP</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">IP</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedPitcherRow.ipDisplay}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">BF</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">BF</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedPitcherRow.bf ?? 0}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">K</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">K</dt>
                   <dd className="text-sm font-bold text-[#FDB827]">{resolvedPitcherRow.so}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">BB</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">BB</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedPitcherRow.bb}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">K/9</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">K/9</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedPitcherRow.kPer9}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-400">HR</dt>
+                  <dt className="text-[11px] text-[#9BAAD0]">HR</dt>
                   <dd className="text-sm font-bold text-slate-100">{resolvedPitcherRow.hr}</dd>
                 </div>
               </dl>

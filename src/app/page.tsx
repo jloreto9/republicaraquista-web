@@ -5,21 +5,24 @@ import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { LiveHeroGameCard } from "@/components/dashboard/live-hero-game-card";
+import { SavantMiniLeaderboards } from "@/components/dashboard/savant-mini-leaderboards";
 import {
   getSeasonKPIs,
   getRecentGames,
   getMagicNumbersContext,
+  getBattingStats,
+  getPitchingStats,
 } from "@/lib/supabase";
 import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
 import { MilestoneMagicInfo } from "@/types/magic-numbers";
 import { getDashboardTabsData } from "@/lib/leones-stats-service";
 import { getGameCenterData } from "@/lib/game-center-service";
 import { getActiveSeason, SEASON_LABELS } from "@/lib/constants";
-import { ArrowRight, Trophy, Calendar, Target } from "lucide-react";
+import { ArrowRight, Trophy, Target } from "lucide-react";
 
 function formatShortMilestoneValue(info: MilestoneMagicInfo): string {
-  if (info.status === "clinched") return "✓ Asegurado";
-  if (info.status === "eliminated") return "✗ Eliminado";
+  if (info.status === "clinched") return "Asegurado";
+  if (info.status === "eliminated") return "Eliminado";
   return `M# ${info.magicNumber}`;
 }
 
@@ -27,14 +30,23 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const activeSeason = await getActiveSeason();
-  const [kpis, recentGames, magicContext, tabsData, liveGame] =
-    await Promise.all([
-      getSeasonKPIs(activeSeason),
-      getRecentGames(activeSeason, 6),
-      getMagicNumbersContext(activeSeason),
-      getDashboardTabsData(activeSeason),
-      getGameCenterData(undefined, activeSeason).catch(() => null),
-    ]);
+  const [
+    kpis,
+    recentGames,
+    magicContext,
+    tabsData,
+    liveGame,
+    battingStats,
+    pitchingStats,
+  ] = await Promise.all([
+    getSeasonKPIs(activeSeason),
+    getRecentGames(activeSeason, 6),
+    getMagicNumbersContext(activeSeason),
+    getDashboardTabsData(activeSeason),
+    getGameCenterData(undefined, activeSeason).catch(() => null),
+    getBattingStats(activeSeason, "R", "all", 250).catch(() => []),
+    getPitchingStats(activeSeason, "R", "all", 250).catch(() => []),
+  ]);
 
   const standings = magicContext.standings;
   const magicNumbers = computeMagicNumbersReport({
@@ -45,112 +57,97 @@ export default async function DashboardPage() {
     todayDate: magicContext.todayDate,
   });
   const leonesMagic = magicNumbers.byTeamId[695];
+  const seasonLabel =
+    SEASON_LABELS[activeSeason] ||
+    `${activeSeason}-${(activeSeason + 1).toString().slice(-2)}`;
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
         title="Centro de Mando"
-        subtitle={`Temporada Regular LVBP • Leones del Caracas`}
+        subtitle={`Temporada Regular LVBP ${seasonLabel} · Leones del Caracas`}
         season={activeSeason}
       />
 
-      <main className="flex-1 p-4 sm:p-6 space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
-        {/* Tarjeta Hero Resumida del Juego en Vivo o Reciente */}
-        {liveGame && (
-          <LiveHeroGameCard game={liveGame} />
-        )}
+      <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+        {/* Tarjeta Hero plana de broadcast (above the fold: sin content-visibility) */}
+        {liveGame && <LiveHeroGameCard game={liveGame} />}
 
-        {/* Banner Temporada Oficial 2026-2027 */}
-        <section className="p-4 rounded-2xl bg-gradient-to-r from-[#0D152B] via-[#131E3D] to-[#0D152B] border border-[#FDB827]/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDB827]/10 border border-[#FDB827]/30 flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5 text-[#FDB827]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#FDB827] font-semibold">
-                  Temporada LVBP 2026-2027
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              </div>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-100">
-                ¡Temporada 2026-2027 en Marcha!
-              </h3>
-              <p className="text-[11px] text-slate-400">
-                Seguimiento en vivo, estadísticas y boxscores oficiales de Leones del Caracas.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/calendario"
-            className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-xl bg-[#FDB827] text-[#070B19] text-xs font-bold hover:bg-[#FDB827]/90 transition-all shrink-0 shadow-md font-mono"
-          >
-            <span>Ver Calendario & Sincronizar</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </section>
-
-        {/* Resumen de Temporada (KPIs) */}
-        <section className="space-y-2">
+        {/* Resumen de Temporada (KPIs en tira horizontal unificada, above the fold) */}
+        <section aria-label="Resumen de temporada" className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-mono font-semibold text-slate-400 uppercase tracking-wider">
-              Resumen de Temporada
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#F4F7FC]">
+              Resumen de temporada
             </h2>
+            <Link
+              href="/calendario"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#FDB827] hover:text-[#E5A31A] transition-colors"
+            >
+              <span>Calendario oficial</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
           <KPISummary kpis={kpis} />
         </section>
 
-        {/* Suite de Pestañas: Último Juego, Tendencias, Líderes del Equipo y Leones Stats */}
+        {/* Mini-Leaderboards estilo Savant con percentiles LVBP */}
+        <SavantMiniLeaderboards
+          battingStats={battingStats}
+          pitchingStats={pitchingStats}
+        />
+
+        {/* Suite de Pestañas: Último Juego, Tendencias, Rachas, Líderes del Equipo y Leones Stats */}
         <DashboardTabs
           data={tabsData}
-          seasonLabel={SEASON_LABELS[activeSeason] || `${activeSeason}-${(activeSeason + 1).toString().slice(-2)}`}
+          seasonLabel={seasonLabel}
           defaultTab="last-game"
         />
 
-        {/* Scoreboard Cara a Cara */}
-        <section>
+        {/* Scoreboard Cara a Cara (below the fold) */}
+        <section className="below-fold-section">
           <Scoreboard games={recentGames} />
         </section>
 
-        {/* Standings Preview */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Trophy className="w-4 h-4 text-[#FDB827]" />
-              <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
-                Posiciones de Campeonato
+        {/* Posiciones Preview (below the fold) */}
+        <section className="below-fold-section space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold tracking-tight text-[#F4F7FC]">
+                Posiciones de campeonato
               </h2>
             </div>
             <Link
               href="/standings"
-              className="text-xs text-[#FDB827] hover:text-[#FDB827]/80 flex items-center space-x-1 font-mono transition-colors"
+              className="text-[13px] font-semibold text-[#FDB827] hover:text-[#E5A31A] inline-flex items-center gap-1 transition-colors"
             >
               <span>Ver tabla completa</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
+
           {leonesMagic && (
-            <div className="rounded-xl bg-[#0D152B] border border-[#FDB827]/35 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] border-l-[3px] border-l-[#FDB827] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <div className="flex items-center space-x-2">
-                  <Target className="w-4 h-4 text-[#FDB827] shrink-0" />
-                  <span className="text-xs font-bold text-slate-100 uppercase tracking-wider">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-[#FDB827] shrink-0" aria-hidden="true" />
+                  <span className="text-[13px] font-bold text-[#F4F7FC]">
                     Número Mágico — Leones del Caracas
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] tabular-data">
                   <span>
-                    <span className="text-slate-400">Top 4: </span>
+                    <span className="text-[#9BAAD0]">Top 4: </span>
                     <span className="font-bold text-[#FDB827]">
                       {leonesMagic.compactTop4.kind === "clinched"
-                        ? "✓ Asegurado"
+                        ? "Asegurado"
                         : leonesMagic.compactTop4.kind === "magic"
                         ? leonesMagic.milestones.top4.scheduleSavings > 0
                           ? `M# ${leonesMagic.compactTop4.display} (-${leonesMagic.milestones.top4.scheduleSavings} por calendario)`
                           : `M# ${leonesMagic.compactTop4.display}`
                         : leonesMagic.compactTop4.kind === "eliminated"
-                        ? "✗ Eliminado"
+                        ? "Eliminado"
                         : leonesMagic.compactTop4.display === "COM"
                         ? "Comodín"
                         : leonesMagic.compactTop4.display}
@@ -158,8 +155,8 @@ export default async function DashboardPage() {
                   </span>
 
                   <span>
-                    <span className="text-slate-400">1° Lugar: </span>
-                    <span className="font-semibold text-slate-200">
+                    <span className="text-[#9BAAD0]">1° Lugar: </span>
+                    <span className="font-semibold text-[#F4F7FC]">
                       {formatShortMilestoneValue(
                         leonesMagic.milestones.firstPlace
                       )}
@@ -167,8 +164,8 @@ export default async function DashboardPage() {
                   </span>
 
                   <span>
-                    <span className="text-slate-400">Top 6: </span>
-                    <span className="font-semibold text-slate-200">
+                    <span className="text-[#9BAAD0]">Top 6: </span>
+                    <span className="font-semibold text-[#F4F7FC]">
                       {formatShortMilestoneValue(leonesMagic.milestones.top6)}
                     </span>
                   </span>
@@ -176,8 +173,8 @@ export default async function DashboardPage() {
                   {leonesMagic.milestones.top4.status === "alive" &&
                     leonesMagic.milestones.top4.probableDateLabel && (
                       <span>
-                        <span className="text-slate-400">Prob. Top 4: </span>
-                        <span className="font-semibold text-emerald-400">
+                        <span className="text-[#9BAAD0]">Prob. Top 4: </span>
+                        <span className="font-semibold text-[#34D399]">
                           {leonesMagic.milestones.top4.probableDateLabel}
                         </span>
                       </span>
@@ -187,10 +184,10 @@ export default async function DashboardPage() {
 
               <Link
                 href="/standings?tab=magic"
-                className="inline-flex items-center space-x-1 text-xs font-mono font-semibold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#FDB827] hover:text-[#E5A31A] transition-colors shrink-0"
               >
                 <span>Ver ruta y escenarios</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
           )}

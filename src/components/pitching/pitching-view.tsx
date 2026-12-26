@@ -238,12 +238,12 @@ export function PitchingView({ initialSeason = 2026 }: PitchingViewProps) {
 
       {/* Fallback Inteligente de Temporada */}
       {fallbackNotice && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#002D62]/70 border border-[#FDB827]/40 text-xs text-amber-200 shadow-md">
-          <span className="text-base shrink-0">ℹ️</span>
+        <div className="flex items-center gap-3 px-4 py-3 rounded-md bg-[#121D3A] border border-[#FDB827]/40 text-xs text-amber-200">
+          <AlertCircle className="w-4 h-4 text-[#FDB827] shrink-0" />
           <p className="flex-1 font-medium leading-relaxed">{fallbackNotice}</p>
           <button
             onClick={() => setFallbackNotice(null)}
-            className="text-amber-400 hover:text-amber-100 font-bold ml-2 cursor-pointer text-xs px-2 py-0.5 rounded bg-[#0D152B]/80 border border-amber-400/30"
+            className="text-amber-400 hover:text-amber-100 font-bold ml-2 cursor-pointer text-xs px-2 py-0.5 rounded bg-[#0D152B] border border-amber-400/30"
           >
             Entendido ✕
           </button>
@@ -251,55 +251,55 @@ export function PitchingView({ initialSeason = 2026 }: PitchingViewProps) {
       )}
 
       {/* Pestañas de Navegación */}
-      <div className="flex border-b border-[#1E2B4D] gap-2 pt-2">
+      <div className="flex border-b border-[#1D2B4E] gap-2 pt-2" role="tablist" aria-label="Vistas de reporte de pitcheo">
         <button
           onClick={() => setActiveTab("card")}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors cursor-pointer ${
             activeTab === "card"
-              ? "border-[#FDB827] text-[#FDB827] bg-[#0D152B]/80 shadow-sm"
-              : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0D152B]/30"
+              ? "border-[#FDB827] text-[#FDB827] bg-[#0D152B]"
+              : "border-transparent text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#0D152B]/40"
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span>🎨 Reporte HD 3:4 (Thomas Nestico)</span>
+          <span>Reporte HD 3:4 (Thomas Nestico)</span>
         </button>
 
         <button
           onClick={() => setActiveTab("telemetry")}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors cursor-pointer ${
             activeTab === "telemetry"
-              ? "border-[#FDB827] text-[#FDB827] bg-[#0D152B]/80 shadow-sm"
-              : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0D152B]/30"
+              ? "border-[#FDB827] text-[#FDB827] bg-[#0D152B]"
+              : "border-transparent text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#0D152B]/40"
           }`}
         >
           <BarChart3 className="w-4 h-4" />
-          <span>📊 Telemetría & Gráficos Interactivos</span>
+          <span>Telemetría & Gráficos Interactivos</span>
         </button>
       </div>
 
       {/* Content Area */}
       {isLoadingLogs || isLoadingData ? (
-        <div className="min-h-[400px] flex flex-col items-center justify-center bg-[#0D152B]/40 rounded-2xl border border-[#1E2B4D]">
+        <div className="min-h-[400px] flex flex-col items-center justify-center bg-[#0D152B] rounded-md border border-[#1D2B4E]">
           <Loader2 className="w-8 h-8 text-[#FDB827] animate-spin mb-3" />
-          <span className="text-xs text-slate-300 font-mono">
+          <span className="text-xs text-[#9BAAD0]">
             Procesando telemetría y pitcheos de {selectedPitcher.name}...
           </span>
         </div>
       ) : errorMsg ? (
-        <div className="min-h-[300px] flex flex-col items-center justify-center bg-[#0D152B]/40 rounded-2xl border border-rose-900/40 p-6 text-center">
+        <div className="min-h-[300px] flex flex-col items-center justify-center bg-[#0D152B] rounded-md border border-rose-900/40 p-6 text-center">
           <AlertCircle className="w-8 h-8 text-rose-400 mb-2" />
           <p className="text-sm font-semibold text-rose-200">{errorMsg}</p>
-          <span className="text-xs text-slate-400 mt-1">
+          <span className="text-xs text-[#9BAAD0] mt-1">
             Prueba seleccionando otra salida o cambiando de temporada.
           </span>
         </div>
       ) : !gameData || gameData.gamesCount === 0 || (timeMode === "game" && gameLogs.length === 0) || !activeGameLog ? (
-        <div className="min-h-[300px] flex flex-col items-center justify-center bg-[#0D152B]/40 rounded-2xl border border-[#1E2B4D] p-6 text-center">
-          <span className="text-2xl mb-2">⚾</span>
-          <h4 className="text-sm font-bold text-slate-200">
+        <div className="min-h-[300px] flex flex-col items-center justify-center bg-[#0D152B] rounded-md border border-[#1D2B4E] p-6 text-center">
+          <BarChart3 className="w-8 h-8 text-[#7F91BD] mb-2" />
+          <h4 className="font-display text-base font-bold text-[#F4F7FC]">
             Sin salidas registradas en esta temporada ({season})
           </h4>
-          <p className="text-xs text-slate-400 max-w-md mt-1">
+          <p className="text-xs text-[#9BAAD0] max-w-md mt-1">
             {selectedPitcher.name} no presenta apariciones {branch === "lvbp" ? "en la LVBP" : "en MLB"} para el año seleccionado. Intenta cambiar de año o alternar entre la rama LVBP y MLB.
           </p>
         </div>

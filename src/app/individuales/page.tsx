@@ -36,7 +36,7 @@ export default async function IndividualesPage() {
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
         <Suspense
           fallback={
-            <div className="p-12 text-center text-slate-400 font-mono text-xs">
+            <div className="p-12 text-center text-[#9BAAD0] text-sm rounded-md bg-[#0D152B] border border-[#1D2B4E]">
               Cargando estadísticas individuales...
             </div>
           }

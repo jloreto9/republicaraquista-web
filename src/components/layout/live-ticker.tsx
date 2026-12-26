@@ -19,7 +19,10 @@ export function LiveTicker() {
 
   const fetchTicker = useCallback(async () => {
     if (isFetchingRef.current) return;
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    if (
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
       return;
     }
 
@@ -72,7 +75,6 @@ export function LiveTicker() {
 
     const scheduleNext = () => {
       if (!isMounted) return;
-      // Intervalo seguro: mínimo 60s si hay juegos en vivo, 120s si no hay
       const intervalMs = hasLiveRef.current ? 60000 : 120000;
       timerId = setTimeout(async () => {
         await fetchTicker();
@@ -80,18 +82,20 @@ export function LiveTicker() {
       }, intervalMs);
     };
 
-    // Carga inicial
-    fetchTicker().then(() => {
+    const runCycle = async () => {
+      await fetchTicker();
       scheduleNext();
-    });
+    };
 
-    // Pausa / reanudación según visibilidad de pestaña
+    // Carga inicial en macrotarea para cumplir las reglas de React 19 y limpiar en unmount
+    timerId = setTimeout(() => {
+      void runCycle();
+    }, 0);
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         if (timerId) clearTimeout(timerId);
-        fetchTicker().then(() => {
-          scheduleNext();
-        });
+        void runCycle();
       }
     };
 
@@ -106,12 +110,12 @@ export function LiveTicker() {
 
   if (isLoading && games.length === 0) {
     return (
-      <div className="h-9 w-full bg-[#070B19] border-b border-[#1E2B4D]/60 flex items-center px-4 overflow-hidden shrink-0">
-        <div className="animate-pulse flex space-x-6 w-full">
-          <div className="h-4 w-12 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
+      <div className="h-9 w-full bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] flex items-center px-4 overflow-hidden shrink-0">
+        <div className="flex items-center gap-4 w-full">
+          <div className="h-4 w-14 bg-[var(--surface-raised)] rounded" />
+          <div className="h-4 w-32 bg-[var(--surface-raised)] rounded" />
+          <div className="h-4 w-32 bg-[var(--surface-raised)] rounded" />
+          <div className="h-4 w-32 bg-[var(--surface-raised)] rounded" />
         </div>
       </div>
     );
@@ -126,23 +130,26 @@ export function LiveTicker() {
   return (
     <div
       role="region"
-      aria-label="Marcador en vivo de la LVBP"
-      className="h-9 w-full bg-[#070B19] border-b border-[#1E2B4D]/80 flex items-center px-3 sm:px-4 overflow-x-auto no-scrollbar shrink-0 select-none z-30 antialiased transform-gpu"
+      aria-label="Marcador de la jornada LVBP"
+      className="h-9 w-full bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] flex items-center px-3 sm:px-4 overflow-x-auto shrink-0 z-30"
     >
-      <div className="flex items-center space-x-3 shrink-0 mr-3 pr-3 border-r border-[#1E2B4D]/80">
+      <div className="flex items-center shrink-0 mr-3 pr-3 border-r border-[var(--border-subtle)]">
         {hasLive ? (
-          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold tracking-wider uppercase animate-pulse">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            EN VIVO
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--surface-raised)] border border-[var(--status-live)]/50 text-[var(--status-live)] text-[13px] font-semibold">
+            <span className="relative flex h-2 w-2">
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--status-live)] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-live)]" />
+            </span>
+            En vivo
           </span>
         ) : (
-          <span className="px-2 py-0.5 rounded-md bg-[#131E3D]/80 border border-[#1E2B4D] text-[#FDB827] font-mono text-[10px] font-bold tracking-wider uppercase">
-            {dateLabel.includes("Ayer") ? "AYER" : "LVBP"}
+          <span className="text-[13px] font-semibold text-[var(--accent-gold)] whitespace-nowrap">
+            {dateLabel.includes("Ayer") ? "Ayer · LVBP" : "Jornada LVBP"}
           </span>
         )}
       </div>
 
-      <div className="flex items-center space-x-2 sm:space-x-3 text-xs font-mono antialiased">
+      <div className="flex items-center gap-2 text-[13px] tabular-data">
         {games.map((g) => {
           const isCaracas = g.homeTeam.isLeones || g.awayTeam.isLeones;
           const awayWon = g.awayTeam.isWinner;
@@ -152,74 +159,72 @@ export function LiveTicker() {
             <Link
               key={g.id}
               href={`/game-center?gamePk=${g.gamePk}`}
-              className={`flex items-center space-x-2 px-2.5 py-1 rounded-lg transition-colors shrink-0 hover:bg-[#131E3D] border ${
+              className={`flex items-center gap-2 px-2.5 py-0.5 rounded-md transition-colors shrink-0 border ${
                 g.isLive
-                  ? "bg-[#0D152B] border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                  ? "bg-[var(--surface-raised)] border-[var(--status-live)]/50 hover:border-[var(--status-live)]"
                   : isCaracas
-                  ? "bg-[#0D152B]/80 border-[#FDB827]/30"
-                  : "bg-[#0A1020]/50 border-transparent hover:border-[#1E2B4D]"
+                  ? "bg-[var(--surface-row-caracas)] border-[var(--accent-gold)]/40 hover:border-[var(--accent-gold)]"
+                  : "bg-[var(--surface-raised)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
               }`}
             >
-              {/* Indicador de estado */}
               {g.isLive ? (
-                <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-[13px] font-semibold text-[var(--status-live)] flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
                   {g.statusLabel}
                 </span>
               ) : (
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[13px] text-[var(--ink-muted)] font-medium">
                   {g.statusLabel}
                 </span>
               )}
 
-              {/* Matchup y Marcador */}
-              <div className="flex items-center space-x-1.5">
-                {/* Visitante */}
+              <div className="flex items-center gap-1.5">
                 <span
-                  className={`${
+                  className={
                     g.awayTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
+                      ? "text-[var(--accent-gold)] font-semibold"
                       : awayWon
-                      ? "text-slate-100 font-bold"
-                      : "text-slate-400"
-                  }`}
+                      ? "text-[var(--ink-primary)] font-semibold"
+                      : "text-[var(--ink-secondary)]"
+                  }
                 >
                   {g.awayTeam.abbreviation}
                 </span>
                 <span
-                  className={`${
+                  className={
                     awayWon
-                      ? "text-slate-100 font-bold"
+                      ? "text-[var(--ink-primary)] font-bold"
                       : g.awayTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : "text-slate-300"
-                  }`}
+                      ? "text-[var(--accent-gold)] font-semibold"
+                      : "text-[var(--ink-secondary)]"
+                  }
                 >
                   {g.awayTeam.score}
                 </span>
 
-                <span className="text-slate-600">–</span>
+                <span className="text-[var(--ink-muted)]" aria-hidden="true">
+                  –
+                </span>
 
-                {/* Local */}
                 <span
-                  className={`${
+                  className={
                     homeWon
-                      ? "text-slate-100 font-bold"
+                      ? "text-[var(--ink-primary)] font-bold"
                       : g.homeTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : "text-slate-300"
-                  }`}
+                      ? "text-[var(--accent-gold)] font-semibold"
+                      : "text-[var(--ink-secondary)]"
+                  }
                 >
                   {g.homeTeam.score}
                 </span>
                 <span
-                  className={`${
+                  className={
                     g.homeTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
+                      ? "text-[var(--accent-gold)] font-semibold"
                       : homeWon
-                      ? "text-slate-100 font-bold"
-                      : "text-slate-400"
-                  }`}
+                      ? "text-[var(--ink-primary)] font-semibold"
+                      : "text-[var(--ink-secondary)]"
+                  }
                 >
                   {g.homeTeam.abbreviation}
                 </span>

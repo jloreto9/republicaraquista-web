@@ -122,20 +122,20 @@ export function StadiumSimulatorView({
   const dongInfo = isDeep ? evaluateWouldItDong(ballForTooltip, stadiumMode) : null;
 
   return (
-    <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-6">
+    <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-6">
       {/* ── Barra Superior de Controles del Emulador ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Building2 className="w-4 h-4 text-[#FDB827]" />
-            <h3 className="text-sm font-bold text-slate-100 uppercase tracking-wide">
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-wide">
               Emulador de Estadios & Simulador de Jonrones
             </h3>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 font-mono font-bold">
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 font-bold">
               Would It Dong?
             </span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#9BAAD0]">
             Compara la barda real de cada estadio de la LVBP contra las conexiones del bateador para
             descubrir jonrones y casi-jonrones.
           </p>
@@ -144,42 +144,42 @@ export function StadiumSimulatorView({
         {/* Controles de Barda y Modo */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Selector de Barda */}
-          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-            <span className="text-[11px] text-slate-400 font-medium">Barda de Estadio:</span>
+          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-md border border-[#1D2B4E]">
+            <span className="text-[11px] text-[#9BAAD0] font-medium">Barda de Estadio:</span>
             <select
               value={selectedStadiumId}
               onChange={(e) => setSelectedStadiumId(e.target.value)}
               className="bg-transparent text-[#FDB827] text-xs font-semibold focus:outline-none cursor-pointer max-w-[210px] truncate"
             >
-              <option value="monumental" className="bg-[#070B19] text-slate-200">
+              <option value="monumental" className="bg-[#070B19] text-[#F4F7FC]">
                 Monumental Simón Bolívar (Caracas)
               </option>
-              <option value="universitario" className="bg-[#070B19] text-slate-200">
+              <option value="universitario" className="bg-[#070B19] text-[#F4F7FC]">
                 Universitario (Caracas UCV)
               </option>
-              <option value="valencia" className="bg-[#070B19] text-slate-200">
+              <option value="valencia" className="bg-[#070B19] text-[#F4F7FC]">
                 José Bernardo Pérez (Valencia)
               </option>
-              <option value="barquisimeto" className="bg-[#070B19] text-slate-200">
+              <option value="barquisimeto" className="bg-[#070B19] text-[#F4F7FC]">
                 Antonio Herrera Gutiérrez (Lara)
               </option>
-              <option value="maracay" className="bg-[#070B19] text-slate-200">
+              <option value="maracay" className="bg-[#070B19] text-[#F4F7FC]">
                 José Pérez Colmenares (Aragua)
               </option>
-              <option value="maracaibo" className="bg-[#070B19] text-slate-200">
-                Luis Aparicio 'El Grande' (Zulia)
+              <option value="maracaibo" className="bg-[#070B19] text-[#F4F7FC]">
+                Luis Aparicio &apos;El Grande&apos; (Zulia)
               </option>
-              <option value="plc" className="bg-[#070B19] text-slate-200">
-                Alfonso 'Chico' Carrasquel (Caribes)
+              <option value="plc" className="bg-[#070B19] text-[#F4F7FC]">
+                Alfonso &apos;Chico&apos; Carrasquel (Caribes)
               </option>
-              <option value="macuto" className="bg-[#070B19] text-slate-200">
+              <option value="macuto" className="bg-[#070B19] text-[#F4F7FC]">
                 Forum La Guaira (Macuto)
               </option>
-              <option value="margarita" className="bg-[#070B19] text-slate-200">
+              <option value="margarita" className="bg-[#070B19] text-[#F4F7FC]">
                 Nueva Esparta (Guatamare)
               </option>
               <option value="all" className="bg-[#070B19] text-[#FDB827]">
-                ✨ Comparar Todos los Estadios LVBP
+                Comparar Todos los Estadios LVBP
               </option>
             </select>
           </div>
@@ -187,10 +187,10 @@ export function StadiumSimulatorView({
           {/* Filtro: Solo Batazos Profundos */}
           <button
             onClick={() => setFilterDeepOnly(!filterDeepOnly)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors ${
               filterDeepOnly
                 ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
-                : "bg-[#070B19] text-slate-300 border-[#1E2B4D] hover:border-slate-500"
+                : "bg-[#070B19] text-[#9BAAD0] border-[#1D2B4E] hover:border-[#2A3D6B] hover:text-[#F4F7FC]"
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
@@ -203,7 +203,7 @@ export function StadiumSimulatorView({
       {activeBall ? (
         <WouldItDongCard ball={activeBall} />
       ) : (
-        <div className="p-4 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-xs text-slate-400 text-center flex items-center justify-center gap-2">
+        <div className="p-4 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs text-[#9BAAD0] text-center flex items-center justify-center gap-2">
           <Info className="w-4 h-4 text-blue-400" />
           <span>No hay batazos profundos registrados para este bateador en la temporada seleccionada.</span>
         </div>
@@ -212,14 +212,14 @@ export function StadiumSimulatorView({
       {/* ── Diamante SVG con la Barda Real del Estadio ── */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <div className="text-xs font-semibold text-[#9BAAD0] flex items-center gap-2">
             <span>Diamante de Emulación</span>
-            <span className="text-slate-500">•</span>
+            <span className="text-[#7F91BD]">•</span>
             <span className="text-[#FDB827] font-bold">
               {isAllStadiums ? "Superposición de Todos los Parques" : activeStadium.name}
             </span>
           </div>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#9BAAD0]">
             Haz clic en cualquier punto para enfocar el batazo en el simulador
           </span>
         </div>
@@ -418,10 +418,10 @@ export function StadiumSimulatorView({
           {ballForTooltip && (
             <div
               onClick={() => setSelectedBall(ballForTooltip)}
-              className={`mt-3 p-3.5 rounded-xl bg-[#070B19] border transition-all cursor-pointer shadow-xl text-xs flex flex-wrap items-center justify-between gap-4 max-w-[620px] w-full ${
+              className={`mt-3 p-3.5 rounded-md bg-[#070B19] border transition-colors cursor-pointer text-xs flex flex-wrap items-center justify-between gap-4 max-w-[620px] w-full ${
                 activeBall === ballForTooltip
-                  ? "border-[#FDB827] shadow-[#FDB827]/10"
-                  : "border-[#1E2B4D] hover:border-slate-500"
+                  ? "border-[#FDB827]"
+                  : "border-[#1D2B4E] hover:border-[#2A3D6B]"
               }`}
             >
               <div className="flex items-center gap-3 flex-wrap">
@@ -430,24 +430,24 @@ export function StadiumSimulatorView({
                     className="w-3 h-3 rounded-full shrink-0"
                     style={{ backgroundColor: getColor(ballForTooltip) }}
                   />
-                  <span className="font-bold text-slate-100">{ballForTooltip.eventEs}</span>
+                  <span className="font-bold text-[#F4F7FC]">{ballForTooltip.eventEs}</span>
                 </div>
 
-                <div className="text-slate-300">
-                  <span className="text-slate-400">Bateador:</span>{" "}
-                  <span className="font-semibold text-slate-100">{ballForTooltip.batterName}</span>
+                <div className="text-[#9BAAD0]">
+                  <span className="text-[#9BAAD0]">Bateador:</span>{" "}
+                  <span className="font-semibold text-[#F4F7FC]">{ballForTooltip.batterName}</span>
                 </div>
 
-                <div className="text-slate-300">
-                  <span className="text-slate-400">Distancia:</span>{" "}
-                  <span className="font-mono font-bold text-[#FDB827]">
+                <div className="text-[#9BAAD0]">
+                  <span className="text-[#9BAAD0]">Distancia:</span>{" "}
+                  <span className="tabular-data font-bold text-[#FDB827]">
                     {ballForTooltip.distanceFt} ft
                   </span>
                 </div>
 
-                <div className="text-slate-300">
-                  <span className="text-slate-400">Ángulo:</span>{" "}
-                  <span className="font-mono font-semibold text-slate-200">
+                <div className="text-[#9BAAD0]">
+                  <span className="text-[#9BAAD0]">Ángulo:</span>{" "}
+                  <span className="tabular-data font-semibold text-[#F4F7FC]">
                     {ballForTooltip.sprayAngle}° ({ballForTooltip.direction})
                   </span>
                 </div>
@@ -457,11 +457,11 @@ export function StadiumSimulatorView({
               {dongInfo && (
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-md font-mono font-bold border ${dongInfo.classificationBadgeColor}`}
+                    className={`text-[11px] px-2 py-0.5 rounded-md tabular-data font-bold border ${dongInfo.classificationBadgeColor}`}
                   >
                     {dongInfo.hrParksCount}/{dongInfo.totalParks} Parques
                   </span>
-                  <span className="text-[10px] text-[#FDB827] flex items-center gap-1 font-semibold">
+                  <span className="text-[11px] text-[#FDB827] flex items-center gap-1 font-semibold">
                     <Sparkles className="w-3 h-3" /> Enfocado
                   </span>
                 </div>
@@ -481,8 +481,8 @@ export function StadiumSimulatorView({
       </div>
 
       {/* ── Nota Metodológica de Simulación de Parques ── */}
-      <div className="p-4 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] text-xs text-slate-400 space-y-2">
-        <div className="flex items-center gap-2 text-slate-200 font-semibold">
+      <div className="p-4 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs text-[#9BAAD0] space-y-2">
+        <div className="flex items-center gap-2 text-[#F4F7FC] font-semibold">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           <span>Física y Geometría de Emulación Radial</span>
         </div>

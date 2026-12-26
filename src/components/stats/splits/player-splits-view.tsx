@@ -8,10 +8,19 @@ import {
   PlayerSplitsProfile,
   PlayerSelectorItem,
 } from "@/types/player-splits";
+import { BattingStats, PitchingStats } from "@/types/sports";
+import { BattedBall, PitchEvent, StrikeZoneMetrics } from "@/types/spray";
 import { SplitTableGroup } from "./split-table-group";
 import { PlayerGeneralStatsCard } from "./player-general-stats-card";
 import { LeverageSplitsCard } from "./leverage-splits-card";
 import { SplitSummaryCard } from "./split-summary-card";
+import { PercentileSliders } from "@/components/savant/percentile-sliders";
+import { BaseballDiamond } from "@/components/spray/baseball-diamond";
+import { StrikeZoneHeatmap } from "@/components/spray/strike-zone-heatmap";
+import {
+  computeBatterPercentiles,
+  computePitcherPercentiles,
+} from "@/lib/percentiles-engine";
 import {
   Search,
   Users,
@@ -32,9 +41,27 @@ import {
   Activity,
   ListOrdered,
   BatteryCharging,
+  Compass,
+  Crosshair,
 } from "lucide-react";
 import { getMlbFallbackHeadshotUrl, resolveModernSeason } from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
+
+interface LeaguePoolSnapshot<T> {
+  rows: T[];
+  teamGamesMap: Record<number, number>;
+  maxGames: number;
+}
+
+const clientBattingPoolCache = new Map<number, LeaguePoolSnapshot<BattingStats>>();
+const clientPitchingPoolCache = new Map<number, LeaguePoolSnapshot<PitchingStats>>();
+
+interface PlayerSprayPayload {
+  matched: boolean;
+  battedBalls: BattedBall[];
+  pitches: PitchEvent[];
+  metrics: StrikeZoneMetrics | null;
+}
 
 interface PlayerSplitsViewProps {
   initialPlayerId?: number;
@@ -94,6 +121,22 @@ export function PlayerSplitsView({
 
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [showCountMatrix, setShowCountMatrix] = useState<boolean>(false);
+  const [visualPanel, setVisualPanel] = useState<"none" | "spray" | "zone">("none");
+  const [sprayColorMode, setSprayColorMode] = useState<"event" | "trajectory" | "hardness">("event");
+
+  const [battingPoolState, setBattingPoolState] = useState<{
+    season: number | null;
+    snapshot: LeaguePoolSnapshot<BattingStats> | null;
+  }>({ season: null, snapshot: null });
+  const [pitchingPoolState, setPitchingPoolState] = useState<{
+    season: number | null;
+    snapshot: LeaguePoolSnapshot<PitchingStats> | null;
+  }>({ season: null, snapshot: null });
+  const [sprayState, setSprayState] = useState<{
+    key: string;
+    loading: boolean;
+    data: PlayerSprayPayload | null;
+  }>({ key: "", loading: false, data: null });
 
   const selectorRef = useRef<HTMLDivElement>(null);
 
@@ -283,6 +326,154 @@ export function PlayerSplitsView({
       ? leverageState.errorMsg
       : null;
 
+  // Cargar universo calificado LVBP de la temporada activa (cacheado por temporada) para Percentiles Savant
+  useEffect(() => {
+    if (!profileRequestKey) return;
+    let isMounted = true;
+    const controller = new AbortController();
+
+    if (playerType === "batter") {
+      if (clientBattingPoolCache.has(activeSeason)) {
+        return () => controller.abort();
+      }
+      fetch(`/api/stats/batting?season=${activeSeason}&phase=R&team_id=all&limit=500`, {
+        signal: controller.signal,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!isMounted) return;
+          const snapshot: LeaguePoolSnapshot<BattingStats> = {
+            rows: Array.isArray(json?.data) ? json.data : [],
+            teamGamesMap: json?.teamGamesMap ?? {},
+            maxGames: typeof json?.maxGames === "number" ? json.maxGames : 0,
+          };
+          clientBattingPoolCache.set(activeSeason, snapshot);
+          setBattingPoolState({ season: activeSeason, snapshot });
+        })
+        .catch((err) => {
+          if (!isMounted || (err instanceof Error && err.name === "AbortError")) return;
+          console.error("Error cargando pool LVBP de bateo para percentiles:", err);
+        });
+    } else {
+      if (clientPitchingPoolCache.has(activeSeason)) {
+        return () => controller.abort();
+      }
+      fetch(`/api/stats/pitching?season=${activeSeason}&phase=R&team_id=all&limit=500`, {
+        signal: controller.signal,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!isMounted) return;
+          const snapshot: LeaguePoolSnapshot<PitchingStats> = {
+            rows: Array.isArray(json?.data) ? json.data : [],
+            teamGamesMap: json?.teamGamesMap ?? {},
+            maxGames: typeof json?.maxGames === "number" ? json.maxGames : 0,
+          };
+          clientPitchingPoolCache.set(activeSeason, snapshot);
+          setPitchingPoolState({ season: activeSeason, snapshot });
+        })
+        .catch((err) => {
+          if (!isMounted || (err instanceof Error && err.name === "AbortError")) return;
+          console.error("Error cargando pool LVBP de pitcheo para percentiles:", err);
+        });
+    }
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [profileRequestKey, playerType, activeSeason]);
+
+  // Carga perezosa de Spray Chart / Zona de Strike solo cuando el usuario abre esas pestañas
+  useEffect(() => {
+    if (visualPanel === "none" || !profileRequestKey || !effectivePlayerId || playerType !== "batter") {
+      return;
+    }
+    if (sprayState.key === profileRequestKey && sprayState.data) {
+      return;
+    }
+
+    let isMounted = true;
+    const controller = new AbortController();
+
+    fetch(`/api/spray?player_id=${effectivePlayerId}&season=${activeSeason}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!isMounted) return;
+        const matched = Number(json?.player?.id) === Number(effectivePlayerId);
+        setSprayState({
+          key: profileRequestKey,
+          loading: false,
+          data: {
+            matched,
+            battedBalls: matched && Array.isArray(json?.battedBalls) ? json.battedBalls : [],
+            pitches: matched && Array.isArray(json?.pitches) ? json.pitches : [],
+            metrics: matched ? json?.strikeZoneMetrics ?? null : null,
+          },
+        });
+      })
+      .catch((err) => {
+        if (!isMounted || (err instanceof Error && err.name === "AbortError")) return;
+        setSprayState({
+          key: profileRequestKey,
+          loading: false,
+          data: { matched: false, battedBalls: [], pitches: [], metrics: null },
+        });
+      });
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [visualPanel, profileRequestKey, effectivePlayerId, playerType, activeSeason, sprayState.key, sprayState.data]);
+
+  const activePercentiles = useMemo(() => {
+    if (!profile) return null;
+    if (profile.type === "batter") {
+      const snapshot =
+        clientBattingPoolCache.get(activeSeason) ??
+        (battingPoolState.season === activeSeason ? battingPoolState.snapshot : null);
+      if (!snapshot || snapshot.rows.length === 0) return null;
+      const matchedRow =
+        snapshot.rows.find((r) => r.playerId === profile.playerId) ??
+        profile.general?.seasonsBatting.find((s) => s.season === activeSeason)?.stats;
+      if (!matchedRow) return null;
+      const res = computeBatterPercentiles(matchedRow, snapshot.rows, {
+        teamGamesMap: snapshot.teamGamesMap,
+        maxGames: snapshot.maxGames,
+      });
+      return {
+        items: res.items,
+        subtitle: `Universo calificado LVBP ${activeSeason}-${String(activeSeason + 1).slice(-2)}: ${res.qualifiedCount} bateadores (mín. ${res.minPaUsed} AP)`,
+        sampleBadge: res.playerQualified
+          ? `${res.playerPa} AP · Calificado`
+          : `${res.playerPa} AP · Debajo del mínimo (${res.minPaUsed} AP)`,
+      };
+    }
+
+    const snapshot =
+      clientPitchingPoolCache.get(activeSeason) ??
+      (pitchingPoolState.season === activeSeason ? pitchingPoolState.snapshot : null);
+    if (!snapshot || snapshot.rows.length === 0) return null;
+    const matchedRow =
+      snapshot.rows.find((r) => r.playerId === profile.playerId) ??
+      profile.general?.seasonsPitching.find((s) => s.season === activeSeason)?.stats;
+    if (!matchedRow) return null;
+    const res = computePitcherPercentiles(matchedRow, snapshot.rows, {
+      teamGamesMap: snapshot.teamGamesMap,
+      maxGames: snapshot.maxGames,
+    });
+    return {
+      items: res.items,
+      subtitle: `Universo calificado LVBP ${activeSeason}-${String(activeSeason + 1).slice(-2)}: ${res.qualifiedCount} lanzadores (mín. ${res.minIpUsed.toFixed(1)} IP)`,
+      sampleBadge: res.playerQualified
+        ? `${matchedRow.inningsDisplay} IP · Calificado`
+        : `${matchedRow.inningsDisplay} IP · Debajo del mínimo (${res.minIpUsed.toFixed(1)} IP)`,
+    };
+  }, [profile, activeSeason, battingPoolState, pitchingPoolState]);
+
   // Filtrar lista de jugadores sin acentos en bateadores y lanzadores
   const filteredPlayers = useMemo(() => {
     const q = normalizeSearch(searchQuery.trim());
@@ -311,9 +502,9 @@ export function PlayerSplitsView({
   return (
     <div className="space-y-6">
       {/* Barra de Control: Selector de Rol y Buscador Universal de Jugadores */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0D152B] p-3 sm:p-4 rounded-xl border border-[#1E2B4D]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0D152B] p-3 sm:p-4 rounded-md border border-[#1D2B4E]">
         {/* Conmutador Bateador / Lanzador */}
-        <div className="flex items-center space-x-2 bg-[#070B19] p-1 rounded-xl border border-[#1E2B4D] w-full md:w-auto">
+        <div className="flex items-center gap-1.5 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E] w-full md:w-auto">
           <button
             type="button"
             onClick={() => {
@@ -321,11 +512,12 @@ export function PlayerSplitsView({
               const firstBat = playersList.find((p) => p.type === "batter");
               setSelectedPlayerId(firstBat ? firstBat.id : null);
               setCategoryFilter("all");
+              setVisualPanel("none");
             }}
-            className={`flex-1 md:flex-none flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
               playerType === "batter"
-                ? "bg-[#FDB827] text-[#070B19] shadow-sm font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#FDB827] text-[#070B19] font-bold"
+                : "text-[#9BAAD0] hover:text-[#F4F7FC]"
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
@@ -338,11 +530,12 @@ export function PlayerSplitsView({
               const firstPit = playersList.find((p) => p.type === "pitcher");
               setSelectedPlayerId(firstPit ? firstPit.id : null);
               setCategoryFilter("all");
+              setVisualPanel("none");
             }}
-            className={`flex-1 md:flex-none flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
               playerType === "pitcher"
-                ? "bg-[#FDB827] text-[#070B19] shadow-sm font-bold"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#FDB827] text-[#070B19] font-bold"
+                : "text-[#9BAAD0] hover:text-[#F4F7FC]"
             }`}
           >
             <Target className="w-3.5 h-3.5" />
@@ -355,12 +548,12 @@ export function PlayerSplitsView({
           <button
             type="button"
             onClick={() => setIsSelectorOpen(!isSelectorOpen)}
-            className="w-full flex items-center justify-between px-3 py-2 bg-[#070B19] border border-[#1E2B4D] rounded-xl text-xs hover:border-[#FDB827]/50 transition-colors text-left"
+            className="w-full flex items-center justify-between px-3 py-2 bg-[#070B19] border border-[#1D2B4E] rounded-md text-xs hover:border-[#FDB827]/50 transition-colors text-left cursor-pointer"
           >
-            <div className="flex items-center space-x-2 truncate">
+            <div className="flex items-center gap-2 truncate">
               {selectedPlayerMeta ? (
                 <>
-                  <div className="w-5 h-5 rounded-full overflow-hidden bg-[#131E3D] shrink-0 border border-[#1E2B4D]">
+                  <div className="w-5 h-5 rounded-full overflow-hidden bg-[#121D3A] shrink-0 border border-[#1D2B4E]">
                     <Image
                       src={selectedPlayerMeta.avatarUrl}
                       alt={selectedPlayerMeta.name}
@@ -379,42 +572,42 @@ export function PlayerSplitsView({
                       }}
                     />
                   </div>
-                  <span className="font-semibold text-slate-100 truncate">
+                  <span className="font-semibold text-[#F4F7FC] truncate">
                     {selectedPlayerMeta.name}
                   </span>
-                  <span className="text-[10px] font-mono text-[#FDB827]">
+                  <span className="text-xs font-semibold text-[#FDB827]">
                     ({selectedPlayerMeta.teamAbbr})
                   </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#131E3D] border border-[#1E2B4D] text-slate-300 shrink-0">
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-[#121D3A] border border-[#1D2B4E] text-[#9BAAD0] shrink-0">
                     {selectedPlayerMeta.type === "batter" ? "BAT" : "LAN"}
                   </span>
                 </>
               ) : (
-                <span className="text-slate-400">
-                  {loadingList ? "Cargando jugadores activos..." : "Seleccionar Jugador..."}
+                <span className="text-[#9BAAD0]">
+                  {loadingList ? "Cargando jugadores activos..." : "Seleccionar jugador..."}
                 </span>
               )}
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#9BAAD0] shrink-0 ml-1" />
           </button>
 
           {/* Menú Desplegable con Búsqueda Universal */}
           {isSelectorOpen && (
-            <div className="absolute z-30 left-0 right-0 mt-1.5 bg-[#0D152B] border border-[#1E2B4D] rounded-xl shadow-2xl p-2 space-y-2 max-h-80 flex flex-col">
+            <div className="absolute z-30 left-0 right-0 mt-1.5 bg-[#0D152B] border border-[#1D2B4E] rounded-md shadow-xl p-2 space-y-2 max-h-80 flex flex-col">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[#9BAAD0] absolute left-2.5 top-2.5" />
                 <input
                   type="text"
                   placeholder="Buscar bateador o lanzador sin acentos..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-[#070B19] border border-[#1E2B4D] rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FDB827]"
+                  className="w-full bg-[#070B19] border border-[#1D2B4E] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#F4F7FC] placeholder:text-[#7F91BD] focus:outline-none focus:border-[#FDB827]"
                   autoFocus
                 />
               </div>
 
               {/* Filtro de Rol en Buscador */}
-              <div className="flex items-center gap-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+              <div className="flex items-center gap-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
                 {(
                   [
                     { id: "all", label: "Todos" },
@@ -426,10 +619,10 @@ export function PlayerSplitsView({
                     key={rf.id}
                     type="button"
                     onClick={() => setSelectorRoleFilter(rf.id)}
-                    className={`flex-1 py-1 rounded text-[10px] font-semibold transition-colors ${
+                    className={`flex-1 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                       selectorRoleFilter === rf.id
                         ? "bg-[#FDB827] text-[#070B19] font-bold"
-                        : "text-slate-400 hover:text-slate-200"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     }`}
                   >
                     {rf.label}
@@ -437,9 +630,9 @@ export function PlayerSplitsView({
                 ))}
               </div>
 
-              <div className="overflow-y-auto space-y-1 flex-1 pr-1 custom-scrollbar">
+              <div className="overflow-y-auto space-y-1 flex-1 pr-1">
                 {filteredPlayers.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-slate-400">
+                  <div className="py-4 text-center text-xs text-[#9BAAD0]">
                     No se encontraron jugadores activos en esta temporada.
                   </div>
                 ) : (
@@ -457,15 +650,16 @@ export function PlayerSplitsView({
                           setSelectedPlayerId(p.id);
                           setIsSelectorOpen(false);
                           setSearchQuery("");
+                          setVisualPanel("none");
                         }}
-                        className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg text-left transition-colors ${
+                        className={`w-full flex items-center justify-between gap-2 p-2 rounded-md text-left transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-[#FDB827]/15 border border-[#FDB827]/40 text-[#FDB827]"
-                            : "hover:bg-[#131E3D] text-slate-300"
+                            : "hover:bg-[#121D3A] text-[#F4F7FC]"
                         }`}
                       >
-                        <div className="flex items-center space-x-2 min-w-0">
-                          <div className="w-6 h-6 rounded-full overflow-hidden bg-[#070B19] shrink-0 border border-[#1E2B4D]">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-6 h-6 rounded-full overflow-hidden bg-[#070B19] shrink-0 border border-[#1D2B4E]">
                             <Image
                               src={p.avatarUrl}
                               alt={p.name}
@@ -485,17 +679,17 @@ export function PlayerSplitsView({
                             />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold leading-tight text-slate-200 truncate">
+                            <div className="text-xs font-semibold leading-tight text-[#F4F7FC] truncate">
                               {p.name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-400 truncate">
+                            <div className="text-xs text-[#9BAAD0] tabular-nums truncate">
                               {p.subtitle}
                             </div>
                           </div>
                         </div>
 
                         <span
-                          className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ${
+                          className={`text-xs font-semibold px-1.5 py-0.5 rounded border shrink-0 ${
                             p.type === "batter"
                               ? "bg-sky-500/10 text-sky-300 border-sky-500/30"
                               : "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
@@ -515,25 +709,25 @@ export function PlayerSplitsView({
 
       {/* Contenido Principal */}
       {loadingProfile || loadingList ? (
-        <div className="p-16 flex flex-col items-center justify-center space-y-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
+        <div className="p-16 flex flex-col items-center justify-center gap-3 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
           <Loader2 className="w-7 h-7 text-[#FDB827] animate-spin" />
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-sm text-[#9BAAD0]">
             Cargando ficha y splits oficiales del jugador...
           </span>
         </div>
       ) : !profile ? (
-        <div className="p-12 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-2">
-          <ShieldAlert className="w-8 h-8 text-[#FDB827] mx-auto opacity-70" />
-          <p className="text-xs font-mono text-slate-400">
+        <div className="p-12 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-2">
+          <ShieldAlert className="w-8 h-8 text-[#FDB827] mx-auto opacity-80" />
+          <p className="text-sm text-[#9BAAD0]">
             No se encontraron datos de splits para el jugador seleccionado en la temporada {activeSeason}-{String(activeSeason + 1).slice(-2)}.
           </p>
         </div>
       ) : (
         <div className="space-y-6">
           {/* Header Card del Jugador */}
-          <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#070B19] border-2 border-[#FDB827]/40 relative shrink-0 shadow-lg">
+          <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-[#070B19] border-2 border-[#FDB827]/50 relative shrink-0">
                 <Image
                   src={profile.playerAvatar}
                   alt={profile.playerName}
@@ -563,55 +757,181 @@ export function PlayerSplitsView({
                       className="object-contain"
                     />
                   </div>
-                  <span className="text-xs font-mono font-bold text-slate-400">
+                  <span className="text-xs font-semibold text-[#9BAAD0]">
                     {profile.teamName}
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#131E3D] border border-[#1E2B4D] text-[#FDB827]">
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-[#121D3A] border border-[#1D2B4E] text-[#FDB827] font-semibold">
                     {profile.type === "batter" ? "Bateador" : "Lanzador"}
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#070B19] border border-[#1E2B4D] text-slate-300">
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#9BAAD0] tabular-nums">
                     LVBP {profile.season}-{String(profile.season + 1).slice(-2)}
                   </span>
                 </div>
 
-                <h2 className="text-lg sm:text-xl font-black text-slate-100 font-sans tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#F4F7FC] tracking-tight">
                   {profile.playerName}
                 </h2>
 
-                <div className="text-xs font-mono text-[#FDB827] font-semibold">
+                <div className="text-sm text-[#FDB827] font-semibold tabular-nums">
                   {profile.overview.slashLine}
                 </div>
               </div>
             </div>
 
-            {/* Tarjetas KPI Resumen */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              <div className="p-2.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-center">
-                <div className="text-[10px] font-mono text-slate-400 uppercase">
+            {/* Tarjetas KPI Resumen planas con divisores 1px */}
+            <div className="grid grid-cols-3 divide-x divide-[#1D2B4E] rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden">
+              <div className="px-3.5 py-2.5 text-center">
+                <div className="text-xs text-[#9BAAD0]">
                   {profile.overview.labelPrimary}
                 </div>
-                <div className="text-lg font-black text-[#FDB827] font-mono mt-0.5">
+                <div className="text-lg font-bold text-[#FDB827] tabular-nums mt-0.5">
                   {profile.overview.kpiPrimary}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-center">
-                <div className="text-[10px] font-mono text-slate-400 uppercase">
+              <div className="px-3.5 py-2.5 text-center">
+                <div className="text-xs text-[#9BAAD0]">
                   {profile.overview.labelSecondary}
                 </div>
-                <div className="text-lg font-black text-sky-400 font-mono mt-0.5">
+                <div className="text-lg font-bold text-[#F4F7FC] tabular-nums mt-0.5">
                   {profile.overview.kpiSecondary}
                 </div>
               </div>
 
-              <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-center">
-                <div className="text-[10px] font-mono text-slate-400 uppercase">Juegos</div>
-                <div className="text-lg font-black text-slate-200 font-mono mt-0.5">
+              <div className="px-3.5 py-2.5 text-center">
+                <div className="text-xs text-[#9BAAD0]">Juegos</div>
+                <div className="text-lg font-bold text-[#F4F7FC] tabular-nums mt-0.5">
                   {profile.totalGames}
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Percentiles Savant LVBP */}
+          {activePercentiles ? (
+            <PercentileSliders
+              title={
+                profile.type === "batter"
+                  ? "Percentiles de Bateo LVBP"
+                  : "Percentiles de Pitcheo LVBP"
+              }
+              subtitle={activePercentiles.subtitle}
+              sampleBadge={activePercentiles.sampleBadge}
+              items={activePercentiles.items}
+            />
+          ) : (
+            <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] px-4 py-3 text-xs text-[#9BAAD0] flex items-center gap-2">
+              <Loader2 className="w-3.5 h-3.5 text-[#FDB827] animate-spin shrink-0" />
+              <span>Calculando percentiles contra el universo calificado de la LVBP...</span>
+            </div>
+          )}
+
+          {/* Accesos rápidos a Spray Chart BIS y Zona de Strike PBP para bateadores */}
+          {profile.type === "batter" && (
+            <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+              <div className="px-4 py-3 bg-[#070B19]/70 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h3 className="text-sm font-bold text-[#F4F7FC]">
+                    Mapa de Batazos y Zona de Strike
+                  </h3>
+                  <p className="text-xs text-[#9BAAD0]">
+                    Distribución de contactos (modelo BIS) y disciplina de pitcheos (PBP) de la temporada activa
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisualPanel((prev) => (prev === "spray" ? "none" : "spray"))
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                      visualPanel === "spray"
+                        ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
+                        : "bg-[#0D152B] text-[#9BAAD0] hover:text-[#F4F7FC] border-[#1D2B4E]"
+                    }`}
+                  >
+                    <Compass className="w-3.5 h-3.5" />
+                    <span>Spray Chart</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisualPanel((prev) => (prev === "zone" ? "none" : "zone"))
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                      visualPanel === "zone"
+                        ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
+                        : "bg-[#0D152B] text-[#9BAAD0] hover:text-[#F4F7FC] border-[#1D2B4E]"
+                    }`}
+                  >
+                    <Crosshair className="w-3.5 h-3.5" />
+                    <span>Zona de Strike</span>
+                  </button>
+                </div>
+              </div>
+
+              {visualPanel !== "none" && (
+                <div className="p-4">
+                  {sprayState.loading || sprayState.key !== profileRequestKey ? (
+                    <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#9BAAD0]">
+                      <Loader2 className="w-4 h-4 text-[#FDB827] animate-spin" />
+                      <span>Cargando registros jugada a jugada del bateador...</span>
+                    </div>
+                  ) : !sprayState.data?.matched ||
+                    (visualPanel === "spray" && sprayState.data.battedBalls.length === 0) ||
+                    (visualPanel === "zone" &&
+                      (sprayState.data.pitches.length === 0 || !sprayState.data.metrics)) ? (
+                    <div className="py-6 text-center text-xs text-[#9BAAD0]">
+                      No hay coordenadas de batazos o envíos PBP suficientes registradas para{" "}
+                      <span className="text-[#F4F7FC] font-semibold">{profile.playerName}</span>{" "}
+                      en la temporada {activeSeason}-{String(activeSeason + 1).slice(-2)}.
+                    </div>
+                  ) : visualPanel === "spray" ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-[#9BAAD0] tabular-nums">
+                          {sprayState.data.battedBalls.length} batazos en juego registrados
+                        </span>
+                        <div className="inline-flex items-center gap-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
+                          {(
+                            [
+                              { id: "event", label: "Resultado" },
+                              { id: "trajectory", label: "Trayectoria" },
+                              { id: "hardness", label: "Dureza BIS" },
+                            ] as const
+                          ).map((mode) => (
+                            <button
+                              key={mode.id}
+                              type="button"
+                              onClick={() => setSprayColorMode(mode.id)}
+                              className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                                sprayColorMode === mode.id
+                                  ? "bg-[#FDB827] text-[#070B19] font-bold"
+                                  : "text-[#9BAAD0] hover:text-[#F4F7FC]"
+                              }`}
+                            >
+                              {mode.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="max-w-xl mx-auto">
+                        <BaseballDiamond
+                          battedBalls={sprayState.data.battedBalls}
+                          colorMode={sprayColorMode}
+                        />
+                      </div>
+                    </div>
+                  ) : sprayState.data.metrics ? (
+                    <StrikeZoneHeatmap
+                      pitches={sprayState.data.pitches}
+                      metrics={sprayState.data.metrics}
+                    />
+                  ) : null}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Ficha Superior Estilo Baseball-Reference: Stats Generales, Defensivo y Bitácora */}
           <PlayerGeneralStatsCard profile={profile} />
@@ -626,34 +946,34 @@ export function PlayerSplitsView({
 
           {/* Tarjeta de LOB Tracker si el bateador la tiene disponible */}
           {profile.lobStats && (
-            <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center space-x-2.5">
                 <Sparkles className="w-4 h-4 text-[#FDB827] shrink-0" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-200 font-mono uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-slate-200 tabular-nums uppercase tracking-wider">
                     LOB Tracker • Dejados en Base
                   </h4>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#9BAAD0]">
                     Oportunidades de remolque con tráfico y corredores dejados en base.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 font-mono text-center">
-                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-                  <div className="text-[9px] text-slate-400">3er Out LOB</div>
+              <div className="grid grid-cols-3 gap-2 tabular-nums text-center">
+                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1D2B4E]">
+                  <div className="text-[9px] text-[#9BAAD0]">3er Out LOB</div>
                   <div className="text-xs font-bold text-slate-200">
                     {profile.lobStats.lobEnding}
                   </div>
                 </div>
-                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-                  <div className="text-[9px] text-slate-400">RISP LOB (3er Out)</div>
+                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1D2B4E]">
+                  <div className="text-[9px] text-[#9BAAD0]">RISP LOB (3er Out)</div>
                   <div className="text-xs font-bold text-rose-400">
                     {profile.lobStats.rispLobEnding}
                   </div>
                 </div>
-                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-                  <div className="text-[9px] text-slate-400">Total RISP LOB</div>
+                <div className="bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1D2B4E]">
+                  <div className="text-[9px] text-[#9BAAD0]">Total RISP LOB</div>
                   <div className="text-xs font-bold text-[#FDB827]">
                     {profile.lobStats.totalRispLob}
                   </div>
@@ -667,10 +987,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("all")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "all"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <SlidersHorizontal className="w-3 h-3" />
@@ -679,10 +999,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("leverage")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "leverage"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Gauge className="w-3 h-3" />
@@ -691,10 +1011,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("trend")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "trend"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <TrendingUp className="w-3 h-3" />
@@ -703,10 +1023,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("score")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "score"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Activity className="w-3 h-3" />
@@ -715,10 +1035,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("platoon")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "platoon"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Flame className="w-3 h-3" />
@@ -727,10 +1047,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("situational")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "situational"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Layers className="w-3 h-3" />
@@ -739,10 +1059,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("count")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "count"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Target className="w-3 h-3" />
@@ -751,10 +1071,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("inning")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "inning"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Clock className="w-3 h-3" />
@@ -764,10 +1084,10 @@ export function PlayerSplitsView({
               <button
                 type="button"
                 onClick={() => setCategoryFilter("lineup")}
-                className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                   categoryFilter === "lineup"
                     ? "bg-[#FDB827] text-[#070B19] font-bold"
-                    : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                    : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
                 }`}
               >
                 <ListOrdered className="w-3 h-3" />
@@ -778,10 +1098,10 @@ export function PlayerSplitsView({
                 <button
                   type="button"
                   onClick={() => setCategoryFilter("role")}
-                  className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                     categoryFilter === "role"
                       ? "bg-[#FDB827] text-[#070B19] font-bold"
-                      : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                      : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
                   }`}
                 >
                   <Sparkles className="w-3 h-3" />
@@ -790,10 +1110,10 @@ export function PlayerSplitsView({
                 <button
                   type="button"
                   onClick={() => setCategoryFilter("fatigue")}
-                  className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                     categoryFilter === "fatigue"
                       ? "bg-[#FDB827] text-[#070B19] font-bold"
-                      : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                      : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
                   }`}
                 >
                   <BatteryCharging className="w-3 h-3" />
@@ -804,10 +1124,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("context")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "context"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <MapPin className="w-3 h-3" />
@@ -816,10 +1136,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("opponent")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "opponent"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Users className="w-3 h-3" />
@@ -828,10 +1148,10 @@ export function PlayerSplitsView({
             <button
               type="button"
               onClick={() => setCategoryFilter("calendar")}
-              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-lg tabular-nums font-semibold transition-colors shrink-0 flex items-center space-x-1.5 ${
                 categoryFilter === "calendar"
                   ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#0D152B] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                  : "bg-[#0D152B] text-[#9BAAD0] hover:text-slate-200 border border-[#1D2B4E]"
               }`}
             >
               <Calendar className="w-3 h-3" />
@@ -942,7 +1262,7 @@ export function PlayerSplitsView({
                         <button
                           type="button"
                           onClick={() => setShowCountMatrix((prev) => !prev)}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0D152B] hover:bg-[#131E3D] border border-[#1E2B4D] hover:border-[#FDB827]/50 text-xs font-mono font-semibold text-slate-200 transition-colors"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#0D152B] hover:bg-[#131E3D] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-xs tabular-nums font-semibold text-slate-200 transition-colors"
                         >
                           <Target className="w-3.5 h-3.5 text-[#FDB827]" />
                           <span>
@@ -953,7 +1273,7 @@ export function PlayerSplitsView({
                           {showCountMatrix ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#FDB827]" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#9BAAD0]" />
                           )}
                         </button>
 
@@ -1154,7 +1474,7 @@ export function PlayerSplitsView({
                         <button
                           type="button"
                           onClick={() => setShowCountMatrix((prev) => !prev)}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0D152B] hover:bg-[#131E3D] border border-[#1E2B4D] hover:border-[#FDB827]/50 text-xs font-mono font-semibold text-slate-200 transition-colors"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#0D152B] hover:bg-[#131E3D] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-xs tabular-nums font-semibold text-slate-200 transition-colors"
                         >
                           <Target className="w-3.5 h-3.5 text-[#FDB827]" />
                           <span>
@@ -1165,7 +1485,7 @@ export function PlayerSplitsView({
                           {showCountMatrix ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#FDB827]" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#9BAAD0]" />
                           )}
                         </button>
 

@@ -93,7 +93,7 @@ function formatStatsSourceBadge(source?: TangoStatsSource): {
     default:
       return {
         label: "Estimado",
-        className: "bg-slate-700/40 text-slate-300 border-slate-600/40",
+        className: "bg-[#121D3A] text-[#9BAAD0] border-[#2A3D6B]",
       };
   }
 }
@@ -423,19 +423,19 @@ export function TangoLineupOptimizerTab({
     switch (bats) {
       case "L":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
             Z
           </span>
         );
       case "R":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
             D
           </span>
         );
       case "S":
         return (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-[#FDB827] border border-amber-500/30">
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-[#FDB827] border border-amber-500/30">
             A
           </span>
         );
@@ -444,9 +444,9 @@ export function TangoLineupOptimizerTab({
 
   if (activePlayers.length < 9 && !hasRosterPoolData) {
     return (
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-8 text-center text-slate-400 space-y-2">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-8 text-center text-[#9BAAD0] space-y-2">
         <Sparkles className="w-8 h-8 text-[#FDB827] mx-auto opacity-60" />
-        <h3 className="text-base font-bold text-slate-200">Alineación no disponible</h3>
+        <h3 className="font-display text-base font-bold text-[#F4F7FC]">Alineación no disponible</h3>
         <p className="text-xs">
           {todayLineupStatus?.message ||
             "No se encontraron los 9 peloteros titulares para el juego seleccionado."}
@@ -465,18 +465,18 @@ export function TangoLineupOptimizerTab({
   return (
     <div className="space-y-6">
       {/* ── ENCABEZADO Y CONTROLES ── */}
-      <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-5 shadow-xl space-y-4">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
-              <span className="p-1.5 rounded-lg bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
+              <span className="p-1.5 rounded-md bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
                 <Sparkles className="w-4 h-4" />
               </span>
-              <h2 className="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
+              <h2 className="font-display text-lg font-bold text-[#F4F7FC] tracking-tight">
                 Optimizador Lineups (Tom Tango - The Book)
               </h2>
             </div>
-            <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs text-[#9BAAD0] max-w-2xl leading-relaxed">
               {optimizerMode === "best_available"
                 ? `Selección óptima de los 9 mejores bateadores disponibles en el roster activo de ${teamName} (${season}) maximizando carreras proyectadas según Tom Tango.`
                 : `Distribución óptima de turnos al bate (1 al 9) evaluando la alineación real empleada por el mánager para ${teamName} en ${season} según los axiomas estocásticos de BaseRuns de Tom Tango.`}
@@ -488,7 +488,7 @@ export function TangoLineupOptimizerTab({
             <div
               role="tablist"
               aria-label="Modo del optimizador de lineup"
-              className="inline-flex items-center p-1 rounded-xl bg-[#070B19] border border-[#1E2B4D]"
+              className="inline-flex items-center p-1 rounded-md bg-[#070B19] border border-[#1D2B4E]"
             >
               <button
                 type="button"
@@ -496,10 +496,10 @@ export function TangoLineupOptimizerTab({
                 aria-selected={optimizerMode === "game_lineup"}
                 onClick={() => setOptimizerMode("game_lineup")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                   optimizerMode === "game_lineup"
-                    ? "bg-[#FDB827] text-slate-950 shadow-sm"
-                    : "text-slate-300 hover:text-slate-100"
+                    ? "bg-[#FDB827] text-[#070B19]"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -518,12 +518,12 @@ export function TangoLineupOptimizerTab({
                     : "Armar el mejor lineup posible con todo el roster activo disponible"
                 }
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                   optimizerMode === "best_available"
-                    ? "bg-[#FDB827] text-slate-950 shadow-sm"
+                    ? "bg-[#FDB827] text-[#070B19]"
                     : activeRosterPool.length === 0
-                    ? "text-slate-500 opacity-50 cursor-not-allowed"
-                    : "text-slate-300 hover:text-slate-100"
+                    ? "text-[#7F91BD] opacity-50 cursor-not-allowed"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 )}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -531,10 +531,10 @@ export function TangoLineupOptimizerTab({
                 {activeRosterPool.length > 0 && (
                   <span
                     className={cn(
-                      "px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums",
+                      "px-1.5 py-0.2 rounded-md text-[11px] tabular-data",
                       optimizerMode === "best_available"
-                        ? "bg-slate-950/15 text-slate-950"
-                        : "bg-[#1E2B4D] text-[#FDB827]"
+                        ? "bg-[#070B19]/15 text-[#070B19]"
+                        : "bg-[#121D3A] text-[#FDB827]"
                     )}
                   >
                     {activeRosterPool.length}
@@ -546,7 +546,7 @@ export function TangoLineupOptimizerTab({
             <button
               type="button"
               onClick={() => setShowTheoryGuide(!showTheoryGuide)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E2B4D]/60 hover:bg-[#1E2B4D] text-slate-200 text-xs font-semibold border border-[#1E2B4D] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] text-xs font-semibold border border-[#2A3D6B] transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5 text-[#FDB827]" />
               <span>Axiomas de The Book</span>
@@ -565,9 +565,9 @@ export function TangoLineupOptimizerTab({
           hasRequestedLineup ||
           topFrequentLineups.length > 0 ||
           gameLineups.length > 0) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1E2B4D]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1D2B4E]">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-[#9BAAD0] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#FDB827]" />
                 <span>
                   {optimizerMode === "best_available"
@@ -579,7 +579,7 @@ export function TangoLineupOptimizerTab({
               <select
                 value={selectedLineupKey}
                 onChange={(e) => setSelectedLineupKey(e.target.value)}
-                className="bg-[#070B19] border border-[#1E2B4D] text-slate-200 text-xs rounded-xl px-3 py-2 font-medium focus:ring-1 focus:ring-[#FDB827] focus:outline-none max-w-md"
+                className="bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] text-xs rounded-md px-3 py-2 font-medium focus:ring-1 focus:ring-[#FDB827] focus:outline-none max-w-md"
               >
                 {hasTodayLineup && todayLineup && (
                   <optgroup label="Lineup Publicado de Hoy (Game Center)">
@@ -632,17 +632,17 @@ export function TangoLineupOptimizerTab({
               <div
                 role="group"
                 aria-label="Ajuste por muestra de apariciones al plato"
-                className="inline-flex items-center p-1 rounded-xl bg-[#070B19] border border-[#1E2B4D]"
+                className="inline-flex items-center p-1 rounded-md bg-[#070B19] border border-[#1D2B4E]"
               >
                 <button
                   type="button"
                   onClick={() => setUseBayesianStabilization(true)}
                   title={`Aplica regresión bayesiana (k=${DEFAULT_TANGO_PRIOR_PA} PA) hacia la media LVBP para evitar que muestras cortas de 15-35 PA desplacen a titulares de 120+ PA`}
                   className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors",
+                    "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors",
                     useBayesianStabilization
-                      ? "bg-[#FDB827] text-slate-950 font-bold"
-                      : "text-slate-300 hover:text-slate-100"
+                      ? "bg-[#FDB827] text-[#070B19] font-bold"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   )}
                 >
                   Estabilizado (k={DEFAULT_TANGO_PRIOR_PA} PA)
@@ -652,10 +652,10 @@ export function TangoLineupOptimizerTab({
                   onClick={() => setUseBayesianStabilization(false)}
                   title="Ordena usando exclusivamente los números crudos de la temporada sin regresión por muestra"
                   className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors",
+                    "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors",
                     !useBayesianStabilization
-                      ? "bg-[#FDB827] text-slate-950 font-bold"
-                      : "text-slate-300 hover:text-slate-100"
+                      ? "bg-[#FDB827] text-[#070B19] font-bold"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   )}
                 >
                   Crudo
@@ -666,7 +666,7 @@ export function TangoLineupOptimizerTab({
                 <span className="text-xs font-bold text-[#FDB827] block">
                   {contextTitle}
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[11px] text-[#9BAAD0]">
                   {contextSubtitle}
                 </span>
               </div>
@@ -675,7 +675,7 @@ export function TangoLineupOptimizerTab({
                 <button
                   type="button"
                   onClick={() => setActivePlayers(initialPlayers)}
-                  className="text-xs text-[#FDB827] hover:underline font-mono inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FDB827]/10 border border-[#FDB827]/20"
+                  className="text-xs text-[#FDB827] hover:underline font-semibold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#FDB827]/10 border border-[#FDB827]/20"
                   title="Restablece el orden al orden original empleado en el juego"
                 >
                   <Shuffle className="w-3 h-3" />
@@ -688,23 +688,23 @@ export function TangoLineupOptimizerTab({
 
         {/* Controles específicos de Mejor Posible (Roster Activo) */}
         {optimizerMode === "best_available" && activeRosterPool.length > 0 && (
-          <div className="space-y-3 pt-3 border-t border-[#1E2B4D]">
+          <div className="space-y-3 pt-3 border-t border-[#1D2B4E]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Toggle Reglas Defensivas */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-[#9BAAD0] flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#FDB827]" />
                   <span>Criterio Defensivo:</span>
                 </span>
-                <div className="inline-flex items-center p-1 rounded-xl bg-[#070B19] border border-[#1E2B4D]">
+                <div className="inline-flex items-center p-1 rounded-md bg-[#070B19] border border-[#1D2B4E]">
                   <button
                     type="button"
                     onClick={() => setConstraintMode("defensive_valid")}
                     className={cn(
-                      "px-3 py-1 rounded-lg text-xs font-semibold transition-colors",
+                      "px-3 py-1 rounded-md text-xs font-semibold transition-colors",
                       constraintMode === "defensive_valid"
-                        ? "bg-[#FDB827] text-slate-950 font-bold"
-                        : "text-slate-300 hover:text-slate-100"
+                        ? "bg-[#FDB827] text-[#070B19] font-bold"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     9 Posiciones Válidas
@@ -713,10 +713,10 @@ export function TangoLineupOptimizerTab({
                     type="button"
                     onClick={() => setConstraintMode("pure_bats")}
                     className={cn(
-                      "px-3 py-1 rounded-lg text-xs font-semibold transition-colors",
+                      "px-3 py-1 rounded-md text-xs font-semibold transition-colors",
                       constraintMode === "pure_bats"
-                        ? "bg-[#FDB827] text-slate-950 font-bold"
-                        : "text-slate-300 hover:text-slate-100"
+                        ? "bg-[#FDB827] text-[#070B19] font-bold"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     Top 9 Bates Puros
@@ -728,7 +728,7 @@ export function TangoLineupOptimizerTab({
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="min-pa-select"
-                  className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5"
+                  className="text-xs font-bold text-[#9BAAD0] flex items-center gap-1.5"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#FDB827]" />
                   <span>Muestra Mínima:</span>
@@ -737,7 +737,7 @@ export function TangoLineupOptimizerTab({
                   id="min-pa-select"
                   value={minPlateAppearances}
                   onChange={(e) => setMinPlateAppearances(Number(e.target.value))}
-                  className="bg-[#070B19] border border-[#1E2B4D] text-slate-200 text-xs rounded-xl px-3 py-1.5 font-mono font-semibold focus:ring-1 focus:ring-[#FDB827] focus:outline-none cursor-pointer"
+                  className="bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] text-xs rounded-md px-3 py-1.5 tabular-data font-semibold focus:ring-1 focus:ring-[#FDB827] focus:outline-none cursor-pointer"
                 >
                   {MIN_PA_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -746,7 +746,7 @@ export function TangoLineupOptimizerTab({
                   ))}
                 </select>
                 {bestResult && bestResult.effectiveMinPa !== minPlateAppearances && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-[#FDB827] border border-amber-500/30">
+                  <span className="text-[11px] tabular-data px-2 py-0.5 rounded bg-amber-500/15 text-[#FDB827] border border-amber-500/30">
                     Aplicado: {bestResult.effectiveMinPa} PA
                   </span>
                 )}
@@ -754,12 +754,12 @@ export function TangoLineupOptimizerTab({
             </div>
 
             {/* Panel Colapsable de Chips del Roster Activo */}
-            <div className="rounded-xl bg-[#070B19]/80 border border-[#1E2B4D] p-3 space-y-2.5">
+            <div className="rounded-md bg-[#070B19] border border-[#1D2B4E] p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setShowRosterPanel((prev) => !prev)}
-                  className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-[#FDB827] transition-colors"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#F4F7FC] hover:text-[#FDB827] transition-colors"
                 >
                   <Users className="w-3.5 h-3.5 text-[#FDB827]" />
                   <span>
@@ -767,21 +767,21 @@ export function TangoLineupOptimizerTab({
                     {activeRosterPool.length})
                   </span>
                   {showRosterPanel ? (
-                    <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronUp className="w-3.5 h-3.5 text-[#9BAAD0]" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#9BAAD0]" />
                   )}
                 </button>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  <span className="text-[11px] text-[#9BAAD0] hidden sm:inline">
                     Haz clic en un pelotero para excluirlo por lesión o descanso
                   </span>
                   {effectiveExcludedIds.length > 0 && (
                     <button
                       type="button"
                       onClick={handleResetPool}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FDB827]/15 hover:bg-[#FDB827]/25 text-[#FDB827] border border-[#FDB827]/30 text-[11px] font-bold transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#FDB827]/15 hover:bg-[#FDB827]/25 text-[#FDB827] border border-[#FDB827]/30 text-[11px] font-bold transition-colors"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>
@@ -809,22 +809,22 @@ export function TangoLineupOptimizerTab({
                             : `Excluir temporalmente a ${player.playerName} (wOBA crudo ${formatRate(player.woba)} · Est. ${formatRate(effWoba)})`
                         }
                         className={cn(
-                          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] border transition-colors font-medium",
+                          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] border transition-colors font-medium",
                           isExcluded
                             ? "bg-rose-500/10 border-rose-500/30 text-rose-300/80 line-through hover:bg-rose-500/20"
-                            : "bg-[#0D152B] border-[#1E2B4D] text-slate-200 hover:border-[#FDB827]/60"
+                            : "bg-[#0D152B] border-[#1D2B4E] text-[#F4F7FC] hover:border-[#FDB827]/60"
                         )}
                       >
                         <span className="font-semibold">{player.playerName}</span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="text-[11px] text-[#9BAAD0]">
                           {player.position}
                         </span>
-                        <span className="font-mono tabular-nums text-[10px] text-slate-400">
+                        <span className="tabular-data text-[11px] text-[#9BAAD0]">
                           {player.plateAppearances} PA
                         </span>
                         <span
                           className={cn(
-                            "font-mono tabular-nums text-[10px] font-bold",
+                            "tabular-data text-[11px] font-bold",
                             isExcluded ? "text-rose-300" : "text-[#FDB827]"
                           )}
                         >
@@ -838,7 +838,7 @@ export function TangoLineupOptimizerTab({
             </div>
 
             {bestResult?.relaxedConstraintNote && (
-              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+              <div className="flex items-start gap-2.5 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
                 <AlertCircle className="w-4 h-4 text-[#FDB827] shrink-0 mt-0.5" />
                 <span>{bestResult.relaxedConstraintNote}</span>
               </div>
@@ -847,13 +847,13 @@ export function TangoLineupOptimizerTab({
         )}
 
         {/* Estado del Lineup del Día (Game Center) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#1E2B4D] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#1D2B4E] text-xs">
           {hasTodayLineup && todayLineup ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border",
+                    "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-bold border",
                     todayLineup.status === "Live"
                       ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                       : todayLineup.status === "Preview"
@@ -872,11 +872,11 @@ export function TangoLineupOptimizerTab({
                     Lineup de Hoy: {formatGameStatusEs(todayLineup.status)}
                   </span>
                 </span>
-                <span className="text-slate-200 font-semibold">
+                <span className="text-[#F4F7FC] font-semibold">
                   vs {todayLineup.opp} ({todayLineup.gameDate})
                 </span>
                 {todayLineup.gameNumber && todayLineup.gameNumber > 1 && (
-                  <span className="px-2 py-0.5 rounded bg-[#1E2B4D] text-[#FDB827] font-mono font-bold text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-[#121D3A] text-[#FDB827] tabular-data font-bold text-[11px]">
                     Doble Juego · J{todayLineup.gameNumber}
                   </span>
                 )}
@@ -893,7 +893,7 @@ export function TangoLineupOptimizerTab({
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30 font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30 font-semibold">
                 <AlertCircle className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
                 <span>
                   {todayLineupStatus?.message ||
@@ -909,7 +909,7 @@ export function TangoLineupOptimizerTab({
               {todayLineupStatus?.hasGameToday &&
                 todayLineupStatus.gameNumber &&
                 todayLineupStatus.gameNumber > 1 && (
-                  <span className="px-2 py-0.5 rounded bg-[#1E2B4D] text-[#FDB827] font-mono font-bold text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-[#121D3A] text-[#FDB827] tabular-data font-bold text-[11px]">
                     Doble Juego · J{todayLineupStatus.gameNumber}
                   </span>
                 )}
@@ -920,51 +920,51 @@ export function TangoLineupOptimizerTab({
 
       {/* ── GUÍA DIDÁCTICA DESPLEGABLE (AXIOMAS DE THE BOOK) ── */}
       {showTheoryGuide && (
-        <div className="bg-[#070B19] border border-[#FDB827]/30 rounded-2xl p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 text-xs">
-          <div className="flex items-center gap-2 text-[#FDB827] font-bold text-sm">
+        <div className="bg-[#070B19] border border-[#FDB827]/30 rounded-md p-5 space-y-4 text-xs">
+          <div className="flex items-center gap-2 text-[#FDB827] font-display font-bold text-base">
             <Award className="w-4 h-4" />
             <span>Principios de Optimización del Orden al Bate (Tom Tango, Mitchel Lichtman & Andrew Dolphin)</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-slate-300">
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[#9BAAD0]">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-[#FDB827] block">1. El mito del 3er Bate</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 El 3er bate es el más sobrevalorado de la historia: en el 1er inning suele consumir turno con 2 outs y bases vacías tras out de #1 o #2. Debe ser el <strong>5to mejor bateador</strong>, no el mejor.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-[#38BDF8] block">2. El poder del 2do Bate</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 El 2do turno es el que más batea con corredor en 1B y sin outs. Exige al <strong>mejor bateador integral (mayor wOBA)</strong> para maximizar avances y evitar doble matanzas.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-emerald-400 block">3. Primacía del OBP en Leadoff</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 El 1er bate consume la mayor cantidad de turnos del año (~262 PA). Embasarse (OBP) supera ampliamente a la velocidad pura: regalar el primer out destruye rallies.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-rose-400 block">4. Fuerza Bruta en 4to y 5to</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 El cleanup debe ser el jugador con mayor <strong>poder aislado (ISO/SLG)</strong> para remolcar las múltiples situaciones con corredores en scoring position.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-amber-300 block">5. El &apos;Segundo Leadoff&apos; de 9no</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 El peor bateador nunca debe ser el 9no: debe ser el 8vo. El 9no bateador debe tener buen OBP para estar en base cuando la rotación vuelve a los bates élite (#1 y #2).
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-1">
+            <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-1">
               <span className="font-bold text-violet-400 block">6. Alternancia de Platoon (Z/D)</span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
                 Evitar acumular más de dos bateadores del mismo lado consecutivos dificulta la labor del bullpen rival y los matchups de lanzadores especialistas en las entradas finales.
               </p>
             </div>
@@ -974,9 +974,9 @@ export function TangoLineupOptimizerTab({
 
       {/* ── MODO DEL JUEGO / ORDEN DEL DÍA ── */}
       {optimizerMode === "game_lineup" && activePlayers.length < 9 && (
-        <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-8 text-center text-slate-400 space-y-3">
+        <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-8 text-center text-[#9BAAD0] space-y-3">
           <Sparkles className="w-8 h-8 text-[#FDB827] mx-auto opacity-60" />
-          <h3 className="text-base font-bold text-slate-200">Alineación no disponible</h3>
+          <h3 className="font-display text-base font-bold text-[#F4F7FC]">Alineación no disponible</h3>
           <p className="text-xs max-w-md mx-auto">
             {todayLineupStatus?.message ||
               "No se encontraron los 9 peloteros titulares para el juego seleccionado."}
@@ -985,7 +985,7 @@ export function TangoLineupOptimizerTab({
             <button
               type="button"
               onClick={() => setOptimizerMode("best_available")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDB827] text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#FDB827] text-[#070B19] text-xs font-bold hover:bg-[#E5A31A] transition-colors"
             >
               <Users className="w-3.5 h-3.5" />
               <span>Armar Mejor Posible (Roster Activo)</span>
@@ -998,81 +998,81 @@ export function TangoLineupOptimizerTab({
         <>
           {/* ── 4 KPIS DE IMPACTO PROYECTADO ── */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                ORDEN REAL EMPLEADO (MÁNAGER)
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+              <span className="text-[11px] font-semibold text-[#9BAAD0]">
+                Orden real empleado (Mánager)
               </span>
-              <div className="text-2xl font-black text-slate-200 font-mono tabular-nums">
+              <div className="text-2xl font-extrabold text-[#F4F7FC] tabular-data">
                 {result.currentMetrics.runsPerGame}{" "}
-                <span className="text-xs font-normal text-slate-400">R/J</span>
+                <span className="text-xs font-normal text-[#9BAAD0]">R/J</span>
               </div>
-              <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+              <div className="text-[11px] text-[#9BAAD0] tabular-data">
                 {result.currentMetrics.runsPerSeason} Carreras en 56 JJ
               </div>
             </div>
 
-            <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-xl p-4 shadow-md space-y-1 bg-gradient-to-b from-[#FDB827]/5 to-transparent">
-              <span className="text-[10px] font-bold text-[#FDB827] uppercase tracking-wider flex items-center gap-1">
+            <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-md p-4 space-y-1">
+              <span className="text-[11px] font-bold text-[#FDB827] flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
-                <span>ORDEN ÓPTIMO TOM TANGO</span>
+                <span>Orden óptimo Tom Tango</span>
               </span>
-              <div className="text-2xl font-black text-[#FDB827] font-mono tabular-nums">
+              <div className="text-2xl font-extrabold text-[#FDB827] tabular-data">
                 {result.optimizedMetrics.runsPerGame}{" "}
-                <span className="text-xs font-normal text-slate-400">R/J</span>
+                <span className="text-xs font-normal text-[#9BAAD0]">R/J</span>
               </div>
-              <div className="text-[11px] text-amber-300 font-mono tabular-nums">
+              <div className="text-[11px] text-amber-300 tabular-data">
                 {result.optimizedMetrics.runsPerSeason} Carreras en 56 JJ
               </div>
             </div>
 
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+              <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
-                <span>DIFERENCIAL DE CARRERAS</span>
+                <span>Diferencial de carreras</span>
               </span>
               <div
                 className={cn(
-                  "text-2xl font-black font-mono tabular-nums",
+                  "text-2xl font-extrabold tabular-data",
                   result.deltaRunsPerSeason >= 0 ? "text-emerald-400" : "text-rose-400"
                 )}
               >
                 {result.deltaRunsPerSeason >= 0
                   ? `+${result.deltaRunsPerSeason}`
                   : result.deltaRunsPerSeason}{" "}
-                <span className="text-xs font-normal text-slate-400">Carreras</span>
+                <span className="text-xs font-normal text-[#9BAAD0]">Carreras</span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[#9BAAD0]">
                 {result.deltaRunsPerSeason > 0
                   ? `~+${(result.deltaRunsPerSeason / 10).toFixed(1)} victorias estimadas (Pythag)`
                   : "Orden ya maximizado"}
               </div>
             </div>
 
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-              <span className="text-[10px] font-bold text-[#38BDF8] uppercase tracking-wider">
-                BALANCE PLATOON (Z / D)
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+              <span className="text-[11px] font-bold text-[#38BDF8]">
+                Balance Platoon (Z / D)
               </span>
-              <div className="text-2xl font-black text-[#38BDF8] font-mono tabular-nums">
+              <div className="text-2xl font-extrabold text-[#38BDF8] tabular-data">
                 {result.optimizedMetrics.platoonBalanceScore}%
               </div>
-              <div className="text-[11px] text-slate-400">Alternancia frente a relevistas</div>
+              <div className="text-[11px] text-[#9BAAD0]">Alternancia frente a relevistas</div>
             </div>
           </div>
 
           {/* ── COMPARATIVA PARALELA: ORDEN REAL VS TOM TANGO ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* COLUMNA 1: ORDEN REAL EMPLEADO */}
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-5 shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                  <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
                     <span>Orden Real Empleado (Mánager)</span>
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#9BAAD0]">
                     {contextTitle} • {contextSubtitle}
                   </p>
                 </div>
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                <span className="text-xs tabular-data font-bold px-2 py-0.5 rounded bg-[#121D3A] text-[#F4F7FC] border border-[#2A3D6B]">
                   wOBA: {result.currentMetrics.teamWoba}
                 </span>
               </div>
@@ -1088,32 +1088,32 @@ export function TangoLineupOptimizerTab({
                   return (
                     <div
                       key={`curr-${slotItem.slot}-${slotItem.player.playerName}`}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] hover:border-slate-700 transition-all text-xs gap-2"
+                      className="flex items-center justify-between p-2.5 rounded-md bg-[#070B19] border border-[#1D2B4E] hover:border-[#2A3D6B] transition-colors text-xs gap-2"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-[#1E2B4D] font-mono font-bold text-slate-200 text-xs shrink-0">
+                        <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[#121D3A] tabular-data font-bold text-[#F4F7FC] text-xs shrink-0">
                           {slotItem.slot}
                         </span>
 
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-slate-100">
+                            <span className="font-bold text-[#F4F7FC]">
                               {slotItem.player.playerName}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[11px] text-[#9BAAD0]">
                               {slotItem.player.position}
                             </span>
                             {getBatsBadge(slotItem.player.bats)}
                             <span
                               className={cn(
-                                "text-[9px] font-semibold px-1.5 py-0.2 rounded border",
+                                "text-[11px] font-semibold px-1.5 py-0.2 rounded border",
                                 sourceMeta.className
                               )}
                             >
                               {sourceMeta.label}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2.5 text-[10px] text-slate-400 font-mono tabular-nums flex-wrap">
+                          <div className="flex items-center gap-2.5 text-[11px] text-[#9BAAD0] tabular-data flex-wrap">
                             <span>AVG: {formatRate(slotItem.player.avg)}</span>
                             <span>OBP: {formatRate(slotItem.player.obp)}</span>
                             <span>SLG: {formatRate(slotItem.player.slg)}</span>
@@ -1123,7 +1123,7 @@ export function TangoLineupOptimizerTab({
                             <span className="text-[#FDB827] font-bold">
                               wOBA: {formatRate(slotItem.player.woba)}
                               {showEst && (
-                                <span className="text-slate-300 font-normal ml-1">
+                                <span className="text-[#9BAAD0] font-normal ml-1">
                                   (Est. {formatRate(eff.woba)})
                                 </span>
                               )}
@@ -1133,18 +1133,18 @@ export function TangoLineupOptimizerTab({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="text-right font-mono pr-2 hidden sm:block">
-                          <span className="text-xs font-bold text-slate-200">
+                        <div className="text-right tabular-data pr-2 hidden sm:block">
+                          <span className="text-xs font-bold text-[#F4F7FC]">
                             {slotItem.runsContributedSeason} R
                           </span>
-                          <span className="text-[10px] text-slate-500 block">56 JJ</span>
+                          <span className="text-[11px] text-[#7F91BD] block">56 JJ</span>
                         </div>
 
                         <div className="flex flex-col gap-0.5">
                           <button
                             onClick={() => handleSwap(idx, idx - 1)}
                             disabled={idx === 0}
-                            className="p-1 rounded bg-[#131E3D] hover:bg-[#1E2B4D] disabled:opacity-30 text-slate-300"
+                            className="p-1 rounded bg-[#121D3A] hover:bg-[#1D2B4E] disabled:opacity-30 text-[#F4F7FC]"
                             title="Subir turno"
                           >
                             <ChevronUp className="w-3 h-3" />
@@ -1152,7 +1152,7 @@ export function TangoLineupOptimizerTab({
                           <button
                             onClick={() => handleSwap(idx, idx + 1)}
                             disabled={idx === 8}
-                            className="p-1 rounded bg-[#131E3D] hover:bg-[#1E2B4D] disabled:opacity-30 text-slate-300"
+                            className="p-1 rounded bg-[#121D3A] hover:bg-[#1D2B4E] disabled:opacity-30 text-[#F4F7FC]"
                             title="Bajar turno"
                           >
                             <ChevronDown className="w-3 h-3" />
@@ -1166,20 +1166,20 @@ export function TangoLineupOptimizerTab({
             </div>
 
             {/* COLUMNA 2: ORDEN ÓPTIMO TOM TANGO */}
-            <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-2xl p-5 shadow-lg space-y-4 bg-gradient-to-b from-[#FDB827]/5 to-transparent">
-              <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+            <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-md p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#FDB827] flex items-center gap-2">
+                  <h3 className="font-display text-base font-bold text-[#FDB827] flex items-center gap-2">
                     <Sparkles className="w-4 h-4" />
                     <span>Alineación Optimizada (The Book)</span>
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#9BAAD0]">
                     {useBayesianStabilization
                       ? `Reasignación matemática con estabilización bayesiana (k=${DEFAULT_TANGO_PRIOR_PA} PA)`
                       : "Reasignación matemática con métricas crudas sin ajuste por muestra"}
                   </p>
                 </div>
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30">
+                <span className="text-xs tabular-data font-bold px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30">
                   wOBA: {result.optimizedMetrics.teamWoba}
                 </span>
               </div>
@@ -1201,39 +1201,39 @@ export function TangoLineupOptimizerTab({
                   return (
                     <div
                       key={`opt-${slotItem.slot}-${slotItem.player.playerName}`}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-[#070B19]/80 border border-[#FDB827]/30 hover:border-[#FDB827] transition-all text-xs gap-2"
+                      className="flex items-center justify-between p-2.5 rounded-md bg-[#070B19] border border-[#FDB827]/30 hover:border-[#FDB827] transition-colors text-xs gap-2"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-[#FDB827] font-mono font-black text-slate-950 text-xs shrink-0 shadow-sm">
+                        <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[#FDB827] tabular-data font-bold text-[#070B19] text-xs shrink-0">
                           {slotItem.slot}
                         </span>
 
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-slate-100">
+                            <span className="font-bold text-[#F4F7FC]">
                               {slotItem.player.playerName}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[11px] text-[#9BAAD0]">
                               {slotItem.player.position}
                             </span>
                             {getBatsBadge(slotItem.player.bats)}
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#1E2B4D] text-[#FDB827]">
+                            <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-[#121D3A] text-[#FDB827]">
                               {slotItem.role}
                             </span>
                             <span
                               className={cn(
-                                "text-[9px] font-semibold px-1.5 py-0.2 rounded border",
+                                "text-[11px] font-semibold px-1.5 py-0.2 rounded border",
                                 sourceMeta.className
                               )}
                             >
                               {sourceMeta.label}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2.5 text-[10px] text-slate-400 font-mono tabular-nums flex-wrap">
+                          <div className="flex items-center gap-2.5 text-[11px] text-[#9BAAD0] tabular-data flex-wrap">
                             <span className="text-[#FDB827] font-bold">
                               wOBA: {formatRate(slotItem.player.woba)}
                               {showEst && (
-                                <span className="text-slate-300 font-normal ml-1">
+                                <span className="text-[#9BAAD0] font-normal ml-1">
                                   (Est. {formatRate(eff.woba)})
                                 </span>
                               )}
@@ -1249,13 +1249,13 @@ export function TangoLineupOptimizerTab({
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right font-mono">
+                        <div className="text-right tabular-data">
                           <span className="text-xs font-bold text-[#FDB827]">
                             {slotItem.runsContributedSeason} R
                           </span>
-                          <span className="text-[10px] text-slate-400 block font-sans">
+                          <span className="text-[11px] text-[#9BAAD0] block">
                             {slotDiff === 0 ? (
-                              <span className="text-slate-400">Mismo slot</span>
+                              <span className="text-[#9BAAD0]">Mismo slot</span>
                             ) : slotDiff > 0 ? (
                               <span className="text-emerald-400 font-bold">
                                 ▲ Subió {slotDiff}
@@ -1281,12 +1281,12 @@ export function TangoLineupOptimizerTab({
       {optimizerMode === "best_available" && (
         <>
           {!bestResult || bestResult.optimization.optimizedLineup.length < 9 ? (
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-8 text-center text-slate-300 space-y-3">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-8 text-center text-[#9BAAD0] space-y-3">
               <Users className="w-8 h-8 text-[#FDB827] mx-auto opacity-70" />
-              <h3 className="text-base font-bold text-slate-100">
+              <h3 className="font-display text-base font-bold text-[#F4F7FC]">
                 No hay 9 bateadores elegibles en el Roster Activo
               </h3>
-              <p className="text-xs text-slate-400 max-w-lg mx-auto">
+              <p className="text-xs text-[#9BAAD0] max-w-lg mx-auto">
                 {bestResult?.relaxedConstraintNote ||
                   "No se alcanzó el mínimo de 9 jugadores activos disponibles para armar la alineación óptima."}
               </p>
@@ -1295,7 +1295,7 @@ export function TangoLineupOptimizerTab({
                   <button
                     type="button"
                     onClick={handleResetPool}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDB827] text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#FDB827] text-[#070B19] text-xs font-bold hover:bg-[#E5A31A] transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Restablecer Pool</span>
@@ -1304,7 +1304,7 @@ export function TangoLineupOptimizerTab({
                 <button
                   type="button"
                   onClick={() => setOptimizerMode("game_lineup")}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#070B19] text-slate-200 border border-[#1E2B4D] text-xs font-semibold hover:border-[#FDB827]/60 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#070B19] text-[#F4F7FC] border border-[#1D2B4E] text-xs font-semibold hover:border-[#FDB827]/60 transition-colors"
                 >
                   <Layers className="w-3.5 h-3.5 text-[#FDB827]" />
                   <span>Volver a Del Juego / Orden del Día</span>
@@ -1315,54 +1315,54 @@ export function TangoLineupOptimizerTab({
             <>
               {/* 4 KPIs Comparativos */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    LINEUP DE REFERENCIA
+                <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+                  <span className="text-[11px] font-semibold text-[#9BAAD0]">
+                    Lineup de referencia
                   </span>
                   {referenceLineup ? (
                     <>
-                      <div className="text-2xl font-black text-slate-200 font-mono tabular-nums">
+                      <div className="text-2xl font-extrabold text-[#F4F7FC] tabular-data">
                         {bestResult.optimization.currentMetrics.runsPerGame}{" "}
-                        <span className="text-xs font-normal text-slate-400">R/J</span>
+                        <span className="text-xs font-normal text-[#9BAAD0]">R/J</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+                      <div className="text-[11px] text-[#9BAAD0] tabular-data">
                         {bestResult.optimization.currentMetrics.runsPerSeason} Carreras en 56 JJ
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="text-base font-bold text-slate-300 pt-1">
+                      <div className="text-base font-bold text-[#F4F7FC] pt-1">
                         Sin referencia
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#9BAAD0]">
                         Sin lineup base de 9 titulares
                       </div>
                     </>
                   )}
                 </div>
 
-                <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-xl p-4 shadow-md space-y-1 bg-gradient-to-b from-[#FDB827]/5 to-transparent">
-                  <span className="text-[10px] font-bold text-[#FDB827] uppercase tracking-wider flex items-center gap-1">
+                <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-md p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-[#FDB827] flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
-                    <span>MEJOR LINEUP POSIBLE</span>
+                    <span>Mejor lineup posible</span>
                   </span>
-                  <div className="text-2xl font-black text-[#FDB827] font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-[#FDB827] tabular-data">
                     {bestResult.optimization.optimizedMetrics.runsPerGame}{" "}
-                    <span className="text-xs font-normal text-slate-400">R/J</span>
+                    <span className="text-xs font-normal text-[#9BAAD0]">R/J</span>
                   </div>
-                  <div className="text-[11px] text-amber-300 font-mono tabular-nums">
+                  <div className="text-[11px] text-amber-300 tabular-data">
                     {bestResult.optimization.optimizedMetrics.runsPerSeason} Carreras en 56 JJ
                   </div>
                 </div>
 
-                <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
                     <TrendingUp className="w-3 h-3" />
-                    <span>Δ CARRERAS PROYECTADAS</span>
+                    <span>Δ Carreras proyectadas</span>
                   </span>
                   <div
                     className={cn(
-                      "text-2xl font-black font-mono tabular-nums",
+                      "text-2xl font-extrabold tabular-data",
                       bestResult.optimization.deltaRunsPerGame >= 0
                         ? "text-emerald-400"
                         : "text-rose-400"
@@ -1371,9 +1371,9 @@ export function TangoLineupOptimizerTab({
                     {bestResult.optimization.deltaRunsPerGame >= 0
                       ? `+${bestResult.optimization.deltaRunsPerGame.toFixed(2)}`
                       : bestResult.optimization.deltaRunsPerGame.toFixed(2)}{" "}
-                    <span className="text-xs font-normal text-slate-400">R/J</span>
+                    <span className="text-xs font-normal text-[#9BAAD0]">R/J</span>
                   </div>
-                  <div className="text-[11px] text-slate-300 font-mono tabular-nums">
+                  <div className="text-[11px] text-[#9BAAD0] tabular-data">
                     {bestResult.optimization.deltaRunsPerSeason >= 0
                       ? `+${bestResult.optimization.deltaRunsPerSeason.toFixed(1)}`
                       : bestResult.optimization.deltaRunsPerSeason.toFixed(1)}{" "}
@@ -1381,14 +1381,14 @@ export function TangoLineupOptimizerTab({
                   </div>
                 </div>
 
-                <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-4 shadow-md space-y-1">
-                  <span className="text-[10px] font-bold text-[#38BDF8] uppercase tracking-wider">
-                    WOBA COLECTIVO & PLATOON
+                <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-1">
+                  <span className="text-[11px] font-bold text-[#38BDF8]">
+                    wOBA colectivo & Platoon
                   </span>
-                  <div className="text-2xl font-black text-[#38BDF8] font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-[#38BDF8] tabular-data">
                     {formatRate(bestResult.optimization.optimizedMetrics.teamWoba)}
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+                  <div className="text-[11px] text-[#9BAAD0] tabular-data">
                     Balance Z/D:{" "}
                     {bestResult.optimization.optimizedMetrics.platoonBalanceScore}%
                   </div>
@@ -1398,20 +1398,20 @@ export function TangoLineupOptimizerTab({
               {/* Comparativa Lado a Lado: Referencia vs Mejor Lineup Posible */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Columna Izquierda: Lineup de Referencia */}
-                <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-5 shadow-lg space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3 gap-2">
+                <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3 gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-200">
+                      <h3 className="font-display text-base font-bold text-[#F4F7FC]">
                         Lineup de Referencia
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-[#9BAAD0]">
                         {referenceLineup
                           ? `${contextTitle} • ${contextSubtitle}`
                           : "Sin alineación de 9 titulares publicada"}
                       </p>
                     </div>
                     {referenceLineup && (
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 shrink-0">
+                      <span className="text-xs tabular-data font-bold px-2 py-0.5 rounded bg-[#121D3A] text-[#F4F7FC] border border-[#2A3D6B] shrink-0">
                         wOBA: {formatRate(bestResult.optimization.currentMetrics.teamWoba)}
                       </span>
                     )}
@@ -1431,32 +1431,32 @@ export function TangoLineupOptimizerTab({
                         return (
                           <div
                             key={`ref-${slotItem.slot}-${slotItem.player.playerId}-${slotItem.player.playerName}`}
-                            className="flex items-center justify-between p-2.5 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] text-xs gap-2"
+                            className="flex items-center justify-between p-2.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs gap-2"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-[#1E2B4D] font-mono font-bold text-slate-200 text-xs shrink-0">
+                              <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[#121D3A] tabular-data font-bold text-[#F4F7FC] text-xs shrink-0">
                                 {slotItem.slot}
                               </span>
 
                               <div className="space-y-0.5 min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-slate-100 truncate">
+                                  <span className="font-bold text-[#F4F7FC] truncate">
                                     {slotItem.player.playerName}
                                   </span>
-                                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#1E2B4D] text-slate-300 font-mono">
+                                  <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#121D3A] text-[#9BAAD0]">
                                     {slotItem.player.position}
                                   </span>
                                   {getBatsBadge(slotItem.player.bats)}
                                   <span
                                     className={cn(
-                                      "text-[9px] font-semibold px-1.5 py-0.2 rounded border",
+                                      "text-[11px] font-semibold px-1.5 py-0.2 rounded border",
                                       sourceMeta.className
                                     )}
                                   >
                                     {sourceMeta.label}
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-2.5 text-[10px] text-slate-400 font-mono tabular-nums flex-wrap">
+                                <div className="flex items-center gap-2.5 text-[11px] text-[#9BAAD0] tabular-data flex-wrap">
                                   <span>AVG: {formatRate(slotItem.player.avg)}</span>
                                   <span>OBP: {formatRate(slotItem.player.obp)}</span>
                                   <span>SLG: {formatRate(slotItem.player.slg)}</span>
@@ -1466,7 +1466,7 @@ export function TangoLineupOptimizerTab({
                                   <span className="text-[#FDB827] font-bold">
                                     wOBA: {formatRate(slotItem.player.woba)}
                                     {showEst && (
-                                      <span className="text-slate-300 font-normal ml-1">
+                                      <span className="text-[#9BAAD0] font-normal ml-1">
                                         (Est. {formatRate(eff.woba)})
                                       </span>
                                     )}
@@ -1475,11 +1475,11 @@ export function TangoLineupOptimizerTab({
                               </div>
                             </div>
 
-                            <div className="text-right font-mono tabular-nums shrink-0">
-                              <span className="text-xs font-bold text-slate-200">
+                            <div className="text-right tabular-data shrink-0">
+                              <span className="text-xs font-bold text-[#F4F7FC]">
                                 {slotItem.runsContributedSeason} R
                               </span>
-                              <span className="text-[10px] text-slate-400 block">
+                              <span className="text-[11px] text-[#7F91BD] block">
                                 56 JJ
                               </span>
                             </div>
@@ -1488,8 +1488,8 @@ export function TangoLineupOptimizerTab({
                       })}
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] p-6 text-center text-xs text-slate-400 space-y-1">
-                      <p className="font-semibold text-slate-300">
+                    <div className="rounded-md bg-[#070B19] border border-[#1D2B4E] p-6 text-center text-xs text-[#9BAAD0] space-y-1">
+                      <p className="font-semibold text-[#F4F7FC]">
                         Sin lineup base de 9 jugadores para comparar
                       </p>
                       <p>
@@ -1500,14 +1500,14 @@ export function TangoLineupOptimizerTab({
                 </div>
 
                 {/* Columna Derecha: Mejor Lineup Posible (Roster Activo) */}
-                <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-2xl p-5 shadow-lg space-y-4 bg-gradient-to-b from-[#FDB827]/5 to-transparent">
-                  <div className="flex flex-wrap items-center justify-between border-b border-[#1E2B4D] pb-3 gap-2">
+                <div className="bg-[#0D152B] border border-[#FDB827]/40 rounded-md p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between border-b border-[#1D2B4E] pb-3 gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[#FDB827] flex items-center gap-2">
+                      <h3 className="font-display text-base font-bold text-[#FDB827] flex items-center gap-2">
                         <Sparkles className="w-4 h-4" />
                         <span>Mejor Lineup Posible (Roster Activo)</span>
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-[#9BAAD0]">
                         {bestResult.modeUsed === "defensive_valid"
                           ? "9 Posiciones Válidas (C, 1B, 2B, 3B, SS, LF, CF, RF, DH)"
                           : "Top 9 Bates Puros ordenados por wOBA y The Book"}
@@ -1515,7 +1515,7 @@ export function TangoLineupOptimizerTab({
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums">
+                      <span className="text-[11px] tabular-data font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         {bestResult.optimization.deltaRunsPerGame >= 0
                           ? `+${bestResult.optimization.deltaRunsPerGame.toFixed(2)}`
                           : bestResult.optimization.deltaRunsPerGame.toFixed(2)}{" "}
@@ -1525,7 +1525,7 @@ export function TangoLineupOptimizerTab({
                           : bestResult.optimization.deltaRunsPerSeason.toFixed(1)}{" "}
                         R/56J
                       </span>
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30 tabular-nums">
+                      <span className="text-xs tabular-data font-bold px-2 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] border border-[#FDB827]/30">
                         wOBA: {formatRate(bestResult.optimization.optimizedMetrics.teamWoba)}
                       </span>
                     </div>
@@ -1552,41 +1552,41 @@ export function TangoLineupOptimizerTab({
                       return (
                         <div
                           key={`best-${slotItem.slot}-${slotItem.player.playerId}-${slotItem.player.playerName}`}
-                          className="flex items-center justify-between p-2.5 rounded-xl bg-[#070B19]/80 border border-[#FDB827]/30 hover:border-[#FDB827] transition-all text-xs gap-2"
+                          className="flex items-center justify-between p-2.5 rounded-md bg-[#070B19] border border-[#FDB827]/30 hover:border-[#FDB827] transition-colors text-xs gap-2"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-[#FDB827] font-mono font-black text-slate-950 text-xs shrink-0 shadow-sm">
+                            <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[#FDB827] tabular-data font-bold text-[#070B19] text-xs shrink-0">
                               {slotItem.slot}
                             </span>
 
                             <div className="space-y-0.5 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-slate-100">
+                                <span className="font-bold text-[#F4F7FC]">
                                   {slotItem.player.playerName}
                                 </span>
-                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
+                                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
                                   {assignedPos}
                                 </span>
                                 {getBatsBadge(slotItem.player.bats)}
                                 {isNewInNine && (
-                                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                  <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                     Nuevo en el 9
                                   </span>
                                 )}
                                 <span
                                   className={cn(
-                                    "text-[9px] font-semibold px-1.5 py-0.2 rounded border",
+                                    "text-[11px] font-semibold px-1.5 py-0.2 rounded border",
                                     sourceMeta.className
                                   )}
                                 >
                                   {sourceMeta.label}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2.5 text-[10px] text-slate-400 font-mono tabular-nums flex-wrap">
+                              <div className="flex items-center gap-2.5 text-[11px] text-[#9BAAD0] tabular-data flex-wrap">
                                 <span className="text-[#FDB827] font-bold">
                                   wOBA: {formatRate(slotItem.player.woba)}
                                   {showEst && (
-                                    <span className="text-slate-300 font-normal ml-1">
+                                    <span className="text-[#9BAAD0] font-normal ml-1">
                                       (Est. {formatRate(eff.woba)})
                                     </span>
                                   )}
@@ -1596,18 +1596,18 @@ export function TangoLineupOptimizerTab({
                                 {rosterMeta && (
                                   <span>{rosterMeta.plateAppearances} PA</span>
                                 )}
-                                <span className="text-slate-300 font-sans">
+                                <span className="text-[#F4F7FC]">
                                   {slotItem.role}
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="text-right font-mono tabular-nums shrink-0">
+                          <div className="text-right tabular-data shrink-0">
                             <span className="text-xs font-bold text-[#FDB827]">
                               {slotItem.runsContributedSeason} R
                             </span>
-                            <span className="text-[10px] text-slate-400 block font-sans">
+                            <span className="text-[11px] text-[#9BAAD0] block">
                               {isNewInNine ? (
                                 <span className="text-emerald-400 font-semibold">
                                   Entra al 9
@@ -1628,40 +1628,45 @@ export function TangoLineupOptimizerTab({
 
           {/* Sección Inferior: Banca / No incluidos en este 9 */}
           {benchDisplayPlayers.length > 0 && (
-            <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-5 shadow-xl space-y-4">
-              <div className="flex flex-wrap items-center justify-between border-b border-[#1E2B4D] pb-3 gap-2">
+            <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between border-b border-[#1D2B4E] pb-3 gap-2">
                 <div className="space-y-0.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                  <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
                     <Users className="w-4 h-4 text-[#FDB827]" />
                     <span>Banca / No incluidos en este 9</span>
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#9BAAD0]">
                     Bateadores restantes del roster activo disponibles para emergentes, reemplazos defensivos o ajustes manuales
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-slate-300">
+                <span className="text-[11px] tabular-data text-[#9BAAD0]">
                   {benchDisplayPlayers.length} peloteros
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
+              <div
+                className="overflow-x-auto"
+                tabIndex={0}
+                role="region"
+                aria-label="Tabla de bateadores en banca del roster activo"
+              >
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1E2B4D] text-slate-400 text-[11px] bg-[#070B19]/50">
+                  <thead className="border-b border-[#1D2B4E] text-[#9BAAD0] text-[11px] bg-[#070B19]">
                     <tr>
                       <th className="py-2.5 px-3">Pelotero</th>
                       <th className="py-2.5 px-2 text-center">Batea</th>
                       <th className="py-2.5 px-3">Posiciones</th>
-                      <th className="py-2.5 px-2 text-center font-mono">PA</th>
-                      <th className="py-2.5 px-2 text-center font-mono">OBP</th>
-                      <th className="py-2.5 px-2 text-center font-mono">SLG</th>
-                      <th className="py-2.5 px-2 text-center font-mono text-[#FDB827]">
+                      <th className="py-2.5 px-2 text-center">PA</th>
+                      <th className="py-2.5 px-2 text-center">OBP</th>
+                      <th className="py-2.5 px-2 text-center">SLG</th>
+                      <th className="py-2.5 px-2 text-center text-[#FDB827]">
                         wOBA
                       </th>
                       <th className="py-2.5 px-3 text-center">Fuente</th>
                       <th className="py-2.5 px-3 text-right">Disponibilidad</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-[#1D2B4E]/60">
                     {benchDisplayPlayers.map((player) => {
                       const isExcluded = excludedIdSet.has(player.playerId);
                       const belowMinPa =
@@ -1678,22 +1683,22 @@ export function TangoLineupOptimizerTab({
                         <tr
                           key={`bench-${player.playerId}`}
                           className={cn(
-                            "hover:bg-white/[0.02] transition-colors",
+                            "hover:bg-[#121D3A]/60 transition-colors",
                             isExcluded && "opacity-75"
                           )}
                         >
-                          <td className="py-2.5 px-3 font-bold text-slate-100">
+                          <td className="py-2.5 px-3 font-bold text-[#F4F7FC]">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={cn(isExcluded && "line-through text-slate-400")}>
+                              <span className={cn(isExcluded && "line-through text-[#9BAAD0]")}>
                                 {player.playerName}
                               </span>
                               {isExcluded && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
                                   Excluido
                                 </span>
                               )}
                               {belowMinPa && bestResult && (
-                                <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                <span className="text-[11px] tabular-data px-1.5 py-0.2 rounded bg-[#121D3A] text-[#9BAAD0] border border-[#2A3D6B]">
                                   &lt; {bestResult.effectiveMinPa} PA
                                 </span>
                               )}
@@ -1702,23 +1707,23 @@ export function TangoLineupOptimizerTab({
                           <td className="py-2.5 px-2 text-center">
                             {getBatsBadge(player.bats)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300">
+                          <td className="py-2.5 px-3 text-[11px] text-[#9BAAD0]">
                             {posList}
                           </td>
-                          <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                          <td className="py-2.5 px-2 text-center tabular-data text-[#9BAAD0]">
                             {player.plateAppearances}
                           </td>
-                          <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                          <td className="py-2.5 px-2 text-center tabular-data text-[#9BAAD0]">
                             {formatRate(player.obp)}
                           </td>
-                          <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                          <td className="py-2.5 px-2 text-center tabular-data text-[#9BAAD0]">
                             {formatRate(player.slg)}
                           </td>
-                          <td className="py-2.5 px-2 text-center font-mono tabular-nums font-bold text-[#FDB827]">
+                          <td className="py-2.5 px-2 text-center tabular-data font-bold text-[#FDB827]">
                             <span>{formatRate(player.woba)}</span>
                             {useBayesianStabilization &&
                               Math.abs(stabilizeTangoPlayer(player, activePriorPa).woba - player.woba) >= 0.002 && (
-                                <span className="block text-[10px] font-normal text-slate-400">
+                                <span className="block text-[11px] font-normal text-[#9BAAD0]">
                                   Est. {formatRate(stabilizeTangoPlayer(player, activePriorPa).woba)}
                                 </span>
                               )}
@@ -1726,7 +1731,7 @@ export function TangoLineupOptimizerTab({
                           <td className="py-2.5 px-3 text-center">
                             <span
                               className={cn(
-                                "text-[10px] font-semibold px-2 py-0.5 rounded border inline-block",
+                                "text-[11px] font-semibold px-2 py-0.5 rounded border inline-block",
                                 sourceMeta.className
                               )}
                             >
@@ -1738,10 +1743,10 @@ export function TangoLineupOptimizerTab({
                               type="button"
                               onClick={() => handleToggleExcludePlayer(player.playerId)}
                               className={cn(
-                                "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors",
+                                "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors",
                                 isExcluded
                                   ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25"
-                                  : "bg-[#070B19] text-slate-300 border-[#1E2B4D] hover:border-rose-500/40 hover:text-rose-300"
+                                  : "bg-[#070B19] text-[#9BAAD0] border-[#1D2B4E] hover:border-rose-500/40 hover:text-rose-300"
                               )}
                             >
                               {isExcluded ? (
@@ -1770,40 +1775,45 @@ export function TangoLineupOptimizerTab({
 
       {/* ── TABLA MAESTRA CON JUSTIFICACIÓN DETALLADA SLOT A SLOT ── */}
       {activeBreakdownResult.optimizedLineup.length >= 9 && (
-        <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-2xl p-5 shadow-xl space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+        <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
             <div className="space-y-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+              <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
                 <Zap className="w-4 h-4 text-[#FDB827]" />
                 <span>Desglose de los 9 Slots Óptimos</span>
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#9BAAD0]">
                 Apalancamiento de carreras, apariciones al plato y rol estratégico según la investigación de Tom Tango
               </p>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[11px] tabular-data text-[#9BAAD0]">
               Base: {LVBP_REGULAR_SEASON_GAMES} Partidos LVBP
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div
+            className="overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Tabla maestra de los 9 slots óptimos del orden al bate"
+          >
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1E2B4D] text-slate-400 text-[11px] bg-[#070B19]/50">
+              <thead className="border-b border-[#1D2B4E] text-[#9BAAD0] text-[11px] bg-[#070B19]">
                 <tr>
                   <th className="py-2.5 px-3">Slot</th>
                   <th className="py-2.5 px-3">Bateador Asignado</th>
                   <th className="py-2.5 px-2 text-center">Batea</th>
-                  <th className="py-2.5 px-2 text-center font-mono text-[#FDB827]">wOBA</th>
-                  <th className="py-2.5 px-2 text-center font-mono">OBP</th>
-                  <th className="py-2.5 px-2 text-center font-mono">SLG</th>
-                  <th className="py-2.5 px-2 text-center font-mono">ISO</th>
-                  <th className="py-2.5 px-2 text-center font-mono">PA / Juego</th>
-                  <th className="py-2.5 px-2 text-center font-mono">PA / Temp</th>
-                  <th className="py-2.5 px-3 text-right font-mono text-[#FDB827]">R Proyectadas</th>
+                  <th className="py-2.5 px-2 text-center text-[#FDB827]">wOBA</th>
+                  <th className="py-2.5 px-2 text-center">OBP</th>
+                  <th className="py-2.5 px-2 text-center">SLG</th>
+                  <th className="py-2.5 px-2 text-center">ISO</th>
+                  <th className="py-2.5 px-2 text-center">PA / Juego</th>
+                  <th className="py-2.5 px-2 text-center">PA / Temp</th>
+                  <th className="py-2.5 px-3 text-right text-[#FDB827]">R Proyectadas</th>
                   <th className="py-2.5 px-4">Fundamento Táctico (The Book)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[#1D2B4E]/60">
                 {activeBreakdownResult.optimizedLineup.map((item) => {
                   const displayPos =
                     optimizerMode === "best_available" && bestResult
@@ -1813,50 +1823,50 @@ export function TangoLineupOptimizerTab({
                   return (
                     <tr
                       key={`matrix-${item.slot}`}
-                      className="hover:bg-white/[0.02] transition-colors"
+                      className="hover:bg-[#121D3A]/60 transition-colors"
                     >
-                      <td className="py-3 px-3 font-mono font-bold text-slate-200">
-                        <span className="flex items-center justify-center w-6 h-6 rounded bg-[#1E2B4D] text-[#FDB827] text-xs font-bold">
+                      <td className="py-3 px-3 tabular-data font-bold text-[#F4F7FC]">
+                        <span className="flex items-center justify-center w-6 h-6 rounded bg-[#121D3A] text-[#FDB827] text-xs font-bold">
                           #{item.slot}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-bold text-slate-100">
+                      <td className="py-3 px-3 font-bold text-[#F4F7FC]">
                         {item.player.playerName}{" "}
-                        <span className="text-[10px] text-slate-400 font-normal">
+                        <span className="text-[11px] text-[#9BAAD0] font-normal">
                           ({displayPos})
                         </span>
                       </td>
                       <td className="py-3 px-2 text-center">{getBatsBadge(item.player.bats)}</td>
-                      <td className="py-3 px-2 text-center font-mono font-bold text-[#FDB827]">
+                      <td className="py-3 px-2 text-center tabular-data font-bold text-[#FDB827]">
                         <span>{formatRate(item.player.woba)}</span>
                         {useBayesianStabilization &&
                           typeof item.player.plateAppearances === "number" &&
                           Math.abs(stabilizeTangoPlayer(item.player, activePriorPa).woba - item.player.woba) >= 0.002 && (
-                            <span className="block text-[10px] font-normal text-slate-400">
+                            <span className="block text-[11px] font-normal text-[#9BAAD0]">
                               Est. {formatRate(stabilizeTangoPlayer(item.player, activePriorPa).woba)}
                             </span>
                           )}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-slate-300">
+                      <td className="py-3 px-2 text-center tabular-data text-[#F4F7FC]">
                         {formatRate(item.player.obp)}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-slate-300">
+                      <td className="py-3 px-2 text-center tabular-data text-[#F4F7FC]">
                         {formatRate(item.player.slg)}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-slate-400">
+                      <td className="py-3 px-2 text-center tabular-data text-[#9BAAD0]">
                         {formatRate(item.player.iso)}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-slate-400">
+                      <td className="py-3 px-2 text-center tabular-data text-[#9BAAD0]">
                         {item.paGame.toFixed(2)}
                       </td>
-                      <td className="py-3 px-2 text-center font-mono text-slate-400">
+                      <td className="py-3 px-2 text-center tabular-data text-[#9BAAD0]">
                         {item.paSeason}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-[#FDB827]">
+                      <td className="py-3 px-3 text-right tabular-data font-bold text-[#FDB827]">
                         {item.runsContributedSeason} R
                       </td>
-                      <td className="py-3 px-4 text-slate-300 text-[11px] leading-relaxed max-w-sm">
-                        <span className="font-bold text-[#FDB827] block text-[10px] uppercase">
+                      <td className="py-3 px-4 text-[#9BAAD0] text-[11px] leading-relaxed max-w-sm">
+                        <span className="font-bold text-[#FDB827] block text-[11px]">
                           {item.role}
                         </span>
                         {item.explanation}

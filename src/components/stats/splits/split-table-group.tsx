@@ -103,22 +103,22 @@ export function SplitTableGroup({
   if (isEmpty) return null;
 
   return (
-    <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
+    <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
       {/* Encabezado del Grupo */}
-      <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center space-x-2">
           {icon && <div className="text-[#FDB827]">{icon}</div>}
           <div>
-            <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums flex items-center gap-2">
               <span>{title}</span>
               {badgeCount !== undefined && (
-                <span className="text-[10px] bg-[#131E3D] text-[#FDB827] px-2 py-0.5 rounded-full border border-[#1E2B4D]">
+                <span className="text-[10px] bg-[#131E3D] text-[#FDB827] px-2 py-0.5 rounded-full border border-[#1D2B4E]">
                   {badgeCount}
                 </span>
               )}
             </h3>
             {subtitle && (
-              <p className="text-[11px] text-slate-400 font-sans mt-0.5">{subtitle}</p>
+              <p className="text-[11px] text-[#9BAAD0] font-sans mt-0.5">{subtitle}</p>
             )}
           </div>
         </div>
@@ -129,7 +129,7 @@ export function SplitTableGroup({
         {!isPitcher ? (
           <table className="w-full text-left text-xs min-w-[960px]">
             <thead>
-              <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+              <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                 <th
                   onClick={() => handleBatterSort("splitName")}
                   className="py-2.5 px-3 font-semibold cursor-pointer hover:text-slate-200"
@@ -201,7 +201,7 @@ export function SplitTableGroup({
                 </th>
                 <th
                   onClick={() => handleBatterSort("so")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   SO
                 </th>
@@ -243,19 +243,19 @@ export function SplitTableGroup({
                 </th>
                 <th
                   onClick={() => handleBatterSort("bbPct")}
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   BB%
                 </th>
                 <th
                   onClick={() => handleBatterSort("kPct")}
-                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-2 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   K%
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+            <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
               {sortedBatterRows.map((row, idx) => {
                 const isHighlight =
                   row.splitName.includes("Total") ||
@@ -273,23 +273,23 @@ export function SplitTableGroup({
                       <div className="flex items-center space-x-2">
                         <span>{row.splitName}</span>
                         {row.badge && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-[#FDB827]">
+                          <span className="text-[9px] tabular-nums px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1D2B4E] text-[#FDB827]">
                             {row.badge}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.games ?? "-"}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.games ?? "-"}</td>
                     <td className="py-2 px-1.5 text-center text-slate-300">{row.pa}</td>
                     <td className="py-2 px-1.5 text-center text-slate-300">{row.ab}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.r}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.r}</td>
                     <td className="py-2 px-1.5 text-center font-bold text-slate-100">{row.h}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.doubles}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.triples}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.doubles}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.triples}</td>
                     <td className="py-2 px-1.5 text-center font-bold text-[#FDB827]">{row.hr}</td>
                     <td className="py-2 px-1.5 text-center text-slate-200">{row.rbi}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.bb}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.so}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.bb}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.so}</td>
                     <td className="py-2 px-2 text-center font-bold text-slate-100">{row.avg}</td>
                     <td className="py-2 px-2 text-center text-sky-400 font-semibold">{row.obp}</td>
                     <td className="py-2 px-2 text-center text-sky-400 font-semibold">{row.slg}</td>
@@ -308,8 +308,8 @@ export function SplitTableGroup({
                     </td>
                     <td className="py-2 px-2 text-center text-slate-200">{row.iso || ".000"}</td>
                     <td className="py-2 px-2 text-center text-slate-200">{row.babip || ".000"}</td>
-                    <td className="py-2 px-2 text-center text-slate-400">{row.bbPct || "0.0%"}</td>
-                    <td className="py-2 px-2 text-center text-slate-400">{row.kPct || "0.0%"}</td>
+                    <td className="py-2 px-2 text-center text-[#9BAAD0]">{row.bbPct || "0.0%"}</td>
+                    <td className="py-2 px-2 text-center text-[#9BAAD0]">{row.kPct || "0.0%"}</td>
                   </tr>
                 );
               })}
@@ -318,7 +318,7 @@ export function SplitTableGroup({
         ) : (
           <table className="w-full text-left text-xs min-w-[1050px]">
             <thead>
-              <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+              <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                 <th
                   onClick={() => handlePitcherSort("splitName")}
                   className="py-2.5 px-3 font-semibold cursor-pointer hover:text-slate-200"
@@ -348,7 +348,7 @@ export function SplitTableGroup({
                 </th>
                 <th
                   onClick={() => handlePitcherSort("bf")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   BF
                 </th>
@@ -426,13 +426,13 @@ export function SplitTableGroup({
                 </th>
                 <th
                   onClick={() => handlePitcherSort("kPer9")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   K/9
                 </th>
                 <th
                   onClick={() => handlePitcherSort("bbPer9")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   BB/9
                 </th>
@@ -444,25 +444,25 @@ export function SplitTableGroup({
                 </th>
                 <th
                   onClick={() => handlePitcherSort("kPct")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   K%
                 </th>
                 <th
                   onClick={() => handlePitcherSort("bbPct")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   BB%
                 </th>
                 <th
                   onClick={() => handlePitcherSort("babip")}
-                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-slate-400"
+                  className="py-2.5 px-1.5 text-center cursor-pointer hover:text-slate-200 text-[#9BAAD0]"
                 >
                   BABIP
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+            <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
               {sortedPitcherRows.map((row, idx) => {
                 const isHighlight =
                   row.splitName.includes("Total") ||
@@ -480,27 +480,27 @@ export function SplitTableGroup({
                       <div className="flex items-center space-x-2">
                         <span>{row.splitName}</span>
                         {row.badge && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-[#FDB827]">
+                          <span className="text-[9px] tabular-nums px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1D2B4E] text-[#FDB827]">
                             {row.badge}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.games}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.starts}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.games}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.starts}</td>
                     <td className="py-2 px-2 text-center font-bold text-slate-100">
                       {row.ipDisplay}
                     </td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.bf ?? "-"}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.bf ?? "-"}</td>
                     <td className="py-2 px-1.5 text-center text-slate-300">{row.h}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.r}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.er}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.bb}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.r}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.er}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.bb}</td>
                     <td className="py-2 px-1.5 text-center font-bold text-[#FDB827]">{row.so}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.hr}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.hr}</td>
                     <td className="py-2 px-2.5 text-center font-bold">
                       {row.eraAvailable === false || row.era === "--" ? (
-                        <span className="text-slate-500 font-mono">--</span>
+                        <span className="text-[#7F91BD] tabular-nums">--</span>
                       ) : (
                         <span
                           className={`px-1.5 py-0.5 rounded ${
@@ -522,12 +522,12 @@ export function SplitTableGroup({
                     <td className="py-2 px-2 text-center text-slate-300">{row.oppObp || "-"}</td>
                     <td className="py-2 px-2 text-center text-slate-300">{row.oppSlg || "-"}</td>
                     <td className="py-2 px-2 text-center text-slate-200 font-bold">{row.oppOps || "-"}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.kPer9}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.bbPer9}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.kPer9}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.bbPer9}</td>
                     <td className="py-2 px-1.5 text-center text-slate-300">{row.kPerBb || "-"}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.kPct || "-"}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.bbPct || "-"}</td>
-                    <td className="py-2 px-1.5 text-center text-slate-400">{row.babip || "-"}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.kPct || "-"}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.bbPct || "-"}</td>
+                    <td className="py-2 px-1.5 text-center text-[#9BAAD0]">{row.babip || "-"}</td>
                   </tr>
                 );
               })}

@@ -8,7 +8,7 @@ import {
   GameCenterBoxscoreBatter,
   GameCenterBoxscorePitcher,
 } from "@/types/game-center";
-import { Users, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
+import { Users, ChevronDown, ChevronUp, Sparkles, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BoxscoreLineupsTabProps {
@@ -30,7 +30,6 @@ export function BoxscoreLineupsTab({
   awayPitchers,
   homePitchers,
 }: BoxscoreLineupsTabProps) {
-  // Por defecto seleccionar Leones del Caracas
   const [selectedTeamId, setSelectedTeamId] = useState<number>(
     homeTeam.isLeones ? homeTeam.id : awayTeam.id
   );
@@ -41,11 +40,9 @@ export function BoxscoreLineupsTab({
   const isHomeSelected = selectedTeamId === homeTeam.id;
   const currentTeam = isHomeSelected ? homeTeam : awayTeam;
   const rawBatters = isHomeSelected ? homeBatters : awayBatters;
-  // Salvaguarda defensiva: excluir lanzadores de la alineación ofensiva
   const currentBatters = rawBatters.filter((b) => b.position !== "P");
   const currentPitchers = isHomeSelected ? homePitchers : awayPitchers;
 
-  // Totales colectivos del equipo
   const teamTotals = currentBatters.reduce(
     (acc, b) => ({
       ab: acc.ab + b.ab,
@@ -75,16 +72,17 @@ export function BoxscoreLineupsTab({
     : null;
 
   return (
-    <div className="space-y-6">
-      {/* ── SELECTOR DE EQUIPO (TABS) ── */}
-      <div className="flex items-center space-x-2 p-1.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] w-full sm:w-fit">
+    <div className="space-y-5">
+      {/* Selector de equipo */}
+      <div className="flex items-center gap-1.5 p-1 rounded-md bg-[#070B19] border border-[#1D2B4E] w-full sm:w-fit">
         <button
+          type="button"
           onClick={() => setSelectedTeamId(awayTeam.id)}
           className={cn(
-            "flex-1 sm:flex-initial flex items-center justify-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-bold text-xs sm:text-sm transition-all active:scale-[0.97]",
+            "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded font-bold text-[13px] transition-colors cursor-pointer",
             selectedTeamId === awayTeam.id
-              ? "bg-[#1E2B4D] text-[#FDB827] shadow-md border border-[#FDB827]/40"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#121D3A] text-[#FDB827] border border-[#2A3D6B]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           )}
         >
           <div className="w-4 h-4 relative shrink-0">
@@ -97,18 +95,17 @@ export function BoxscoreLineupsTab({
             />
           </div>
           <span className="truncate">{awayTeam.name}</span>
-          <span className="text-[10px] text-slate-400 font-mono">
-            ({awayTeam.abbreviation})
-          </span>
+          <span className="text-xs text-[#7F91BD]">({awayTeam.abbreviation})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setSelectedTeamId(homeTeam.id)}
           className={cn(
-            "flex-1 sm:flex-initial flex items-center justify-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-bold text-xs sm:text-sm transition-all active:scale-[0.97]",
+            "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded font-bold text-[13px] transition-colors cursor-pointer",
             selectedTeamId === homeTeam.id
-              ? "bg-[#1E2B4D] text-[#FDB827] shadow-md border border-[#FDB827]/40"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#121D3A] text-[#FDB827] border border-[#2A3D6B]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           )}
         >
           <div className="w-4 h-4 relative shrink-0">
@@ -121,53 +118,54 @@ export function BoxscoreLineupsTab({
             />
           </div>
           <span className="truncate">{homeTeam.name}</span>
-          <span className="text-[10px] text-slate-400 font-mono">
-            ({homeTeam.abbreviation})
-          </span>
+          <span className="text-xs text-[#7F91BD]">({homeTeam.abbreviation})</span>
         </button>
       </div>
 
-      {/* ── TABLA DE BATEO 1-9 (LINEUP) ── */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#1E2B4D]">
-          <div className="flex items-center space-x-2 min-w-0">
-            <Users className="w-4 h-4 text-[#FDB827] shrink-0" />
-            <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
-              Alineación Ofensiva · {currentTeam.name}
+      {/* Tabla de Bateo */}
+      <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#1D2B4E]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Users className="w-4 h-4 text-[#FDB827] shrink-0" aria-hidden="true" />
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight truncate">
+              Alineación ofensiva · {currentTeam.name}
             </h3>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="text-[10px] font-mono text-slate-400">
-              {currentBatters.length} Bateadores {subsCount > 0 ? `(${startersCount}+${subsCount})` : ""}
+            <span className="text-xs text-[#7F91BD] tabular-data">
+              {currentBatters.length} bateadores{" "}
+              {subsCount > 0 ? `(${startersCount}+${subsCount})` : ""}
             </span>
             {optimizerHref && startersCount >= 9 && (
               <Link
                 href={optimizerHref}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDB827] hover:bg-[#FDB827]/90 text-[#070B19] font-bold text-xs transition-all active:scale-95 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Optimizar este Lineup</span>
               </Link>
             )}
           </div>
         </div>
 
-        {/* ── VISTA MÓVIL ESENCIAL DE BATEO (< md) ── */}
+        {/* Vista móvil bateo */}
         <div className="block md:hidden">
-          <div className="bg-[#070B19]/80 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px] grid grid-cols-12 py-2 px-2 text-center">
+          <div className="bg-[#070B19] text-[#7F91BD] tabular-data border-b border-[#1D2B4E] text-[11px] font-semibold grid grid-cols-12 py-2 px-2 text-center">
             <span className="col-span-1">#</span>
-            <span className="col-span-5 text-left font-sans font-semibold">Bateador</span>
+            <span className="col-span-5 text-left">Bateador</span>
             <span className="col-span-1">VB</span>
-            <span className="col-span-1 text-slate-200 font-bold">C</span>
-            <span className="col-span-1 text-[#FDB827] font-bold">H</span>
-            <span className="col-span-1 text-[#FDB827] font-bold">HR</span>
-            <span className="col-span-1 text-amber-400 font-bold">CI</span>
+            <span className="col-span-1 text-[#F4F7FC]">C</span>
+            <span className="col-span-1 text-[#FDB827]">H</span>
+            <span className="col-span-1 text-[#FDB827]">HR</span>
+            <span className="col-span-1 text-[#FDB827]">CI</span>
             <span className="col-span-1">AVG</span>
           </div>
 
-          <div className="divide-y divide-[#1E2B4D]/60 font-mono text-xs">
+          <div className="divide-y divide-[#1D2B4E]/60 tabular-data text-xs">
             {currentBatters.map((b) => {
-              const bKey = `m-batter-${b.id}-${b.slot || b.order}-${b.isSubstitute ? "sub" : "main"}`;
+              const bKey = `m-batter-${b.id}-${b.slot || b.order}-${
+                b.isSubstitute ? "sub" : "main"
+              }`;
               const isExpanded = expandedBatterKey === bKey;
 
               return (
@@ -176,57 +174,84 @@ export function BoxscoreLineupsTab({
                     type="button"
                     onClick={() => setExpandedBatterKey(isExpanded ? null : bKey)}
                     className={cn(
-                      "w-full text-left grid grid-cols-12 py-2.5 px-2 items-center text-xs transition-colors active:bg-[#1E2B4D]/40",
-                      b.isSubstitute ? "bg-[#091024]/40" : "hover:bg-[#131F3F]/40"
+                      "w-full text-left grid grid-cols-12 py-2.5 px-2 items-center text-xs transition-colors cursor-pointer",
+                      b.isSubstitute
+                        ? "bg-[#070B19]/60"
+                        : "hover:bg-[#121D3A]"
                     )}
                   >
-                    <span className="col-span-1 text-slate-400 font-bold text-center text-[11px]">
-                      {b.isSubstitute ? "" : (b.slot || b.order)}
+                    <span className="col-span-1 text-[#7F91BD] font-bold text-center">
+                      {b.isSubstitute ? "" : b.slot || b.order}
                     </span>
-                    <div className="col-span-5 flex items-center space-x-1 truncate pr-1">
+                    <div className="col-span-5 flex items-center gap-1 truncate pr-1">
                       {b.isSubstitute && b.note && (
-                        <span className="text-[10px] text-[#FDB827] font-bold">
+                        <span className="text-[11px] text-[#FDB827] font-bold">
                           {b.note}
                         </span>
                       )}
-                      <span className={cn("truncate text-xs font-sans", b.isSubstitute ? "text-slate-300" : "text-slate-100 font-bold")}>
+                      <span
+                        className={cn(
+                          "truncate text-xs",
+                          b.isSubstitute
+                            ? "text-[#9BAAD0]"
+                            : "text-[#F4F7FC] font-bold"
+                        )}
+                      >
                         {b.name}
                       </span>
-                      <span className="text-[10px] text-slate-400 uppercase font-mono ml-0.5">
+                      <span className="text-[11px] text-[#7F91BD] ml-0.5">
                         {b.position}
                       </span>
                     </div>
-                    <span className="col-span-1 text-center text-slate-300">{b.ab}</span>
-                    <span className="col-span-1 text-center text-slate-200">{b.r}</span>
-                    <span className="col-span-1 text-center font-bold text-[#FDB827]">{b.h}</span>
-                    <span className="col-span-1 text-center font-bold text-[#FDB827]">{b.hr}</span>
-                    <span className="col-span-1 text-center font-bold text-amber-400">{b.rbi}</span>
-                    <div className="col-span-1 flex items-center justify-center space-x-0.5 text-slate-400 text-[10px]">
+                    <span className="col-span-1 text-center text-[#9BAAD0]">
+                      {b.ab}
+                    </span>
+                    <span className="col-span-1 text-center text-[#F4F7FC]">
+                      {b.r}
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-[#FDB827]">
+                      {b.h}
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-[#FDB827]">
+                      {b.hr}
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-[#FDB827]">
+                      {b.rbi}
+                    </span>
+                    <div className="col-span-1 flex items-center justify-center gap-0.5 text-[#9BAAD0] text-[11px]">
                       <span>{b.avg}</span>
-                      {isExpanded ? <ChevronUp className="w-2.5 h-2.5 text-[#FDB827]" /> : <ChevronDown className="w-2.5 h-2.5 text-slate-500" />}
+                      {isExpanded ? (
+                        <ChevronUp className="w-2.5 h-2.5 text-[#FDB827]" />
+                      ) : (
+                        <ChevronDown className="w-2.5 h-2.5 text-[#7F91BD]" />
+                      )}
                     </div>
                   </button>
 
                   {isExpanded && (
-                    <div className="p-2.5 bg-[#070B19]/90 border-t border-b border-[#1E2B4D]/60 animate-in fade-in duration-150 grid grid-cols-5 gap-1.5 text-center text-[10px]">
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">2B</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{b.doubles}</p>
+                    <div className="p-2.5 bg-[#070B19] border-t border-b border-[#1D2B4E] grid grid-cols-5 gap-1.5 text-center text-[11px]">
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">2B</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">
+                          {b.doubles}
+                        </p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">3B</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{b.triples}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">3B</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">
+                          {b.triples}
+                        </p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">BB</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{b.bb}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">BB</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">{b.bb}</p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">SO (K)</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{b.so}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">SO</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">{b.so}</p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">OPS</span>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">OPS</span>
                         <p className="font-bold text-[#FDB827] mt-0.5">{b.ops}</p>
                       </div>
                     </div>
@@ -235,138 +260,152 @@ export function BoxscoreLineupsTab({
               );
             })}
 
-            {/* Totales Móvil */}
-            <div className="grid grid-cols-12 py-2 px-2 bg-[#070B19]/90 border-t-2 border-[#1E2B4D] font-bold text-slate-100 text-center text-xs">
-              <span className="col-span-1"></span>
-              <span className="col-span-5 text-left font-sans uppercase text-[11px]">Totales</span>
+            <div className="grid grid-cols-12 py-2.5 px-2 bg-[#070B19] border-t-2 border-[#1D2B4E] font-bold text-[#F4F7FC] text-center text-xs">
+              <span className="col-span-1" />
+              <span className="col-span-5 text-left">Totales</span>
               <span className="col-span-1">{teamTotals.ab}</span>
               <span className="col-span-1">{teamTotals.r}</span>
               <span className="col-span-1 text-[#FDB827]">{teamTotals.h}</span>
               <span className="col-span-1 text-[#FDB827]">{teamTotals.hr}</span>
-              <span className="col-span-1 text-amber-400">{teamTotals.rbi}</span>
-              <span className="col-span-1 text-slate-300 text-[10px]">{teamAvg}</span>
+              <span className="col-span-1 text-[#FDB827]">{teamTotals.rbi}</span>
+              <span className="col-span-1 text-[#9BAAD0] text-[11px]">
+                {teamAvg}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* ── VISTA DESKTOP COMPLETA DE BATEO (>= md) ── */}
-        <div className="hidden md:block overflow-x-auto scrollbar-thin scrollbar-thumb-[#1E2B4D]">
-          <table className="w-full min-w-[620px] text-xs font-mono border-collapse">
+        {/* Vista desktop bateo */}
+        <div
+          role="region"
+          aria-label={`Alineación ofensiva de ${currentTeam.name}`}
+          tabIndex={0}
+          className="hidden md:block overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
+        >
+          <table className="w-full min-w-[640px] text-[13px] tabular-data border-collapse">
             <thead>
-              <tr className="border-b border-[#1E2B4D] text-slate-400 text-[11px] text-center">
-                <th className="py-2.5 px-3 text-left font-sans font-bold w-10">
-                  #
-                </th>
-                <th className="py-2.5 px-3 text-left font-sans font-bold">
-                  Bateador
-                </th>
-                <th className="py-2.5 px-2 font-bold">POS</th>
-                <th className="py-2.5 px-2 font-bold text-slate-200">VB</th>
-                <th className="py-2.5 px-2 font-bold text-slate-200">C</th>
-                <th className="py-2.5 px-2 font-bold text-[#FDB827]">H</th>
-                <th className="py-2.5 px-2 font-bold">2B</th>
-                <th className="py-2.5 px-2 font-bold">3B</th>
-                <th className="py-2.5 px-2 font-bold text-[#FDB827]">HR</th>
-                <th className="py-2.5 px-2 font-bold text-amber-400">CI</th>
-                <th className="py-2.5 px-2 font-bold">BB</th>
-                <th className="py-2.5 px-2 font-bold">SO</th>
-                <th className="py-2.5 px-3 font-bold text-slate-400">AVG</th>
-                <th className="py-2.5 px-3 font-bold text-slate-400">OPS</th>
+              <tr className="border-b border-[#1D2B4E] text-[#7F91BD] text-xs font-semibold text-right">
+                <th className="py-2.5 px-3 text-left w-10">#</th>
+                <th className="py-2.5 px-3 text-left">Bateador</th>
+                <th className="py-2.5 px-2 text-center">POS</th>
+                <th className="py-2.5 px-2 text-[#F4F7FC]">VB</th>
+                <th className="py-2.5 px-2 text-[#F4F7FC]">C</th>
+                <th className="py-2.5 px-2 text-[#FDB827]">H</th>
+                <th className="py-2.5 px-2">2B</th>
+                <th className="py-2.5 px-2">3B</th>
+                <th className="py-2.5 px-2 text-[#FDB827]">HR</th>
+                <th className="py-2.5 px-2 text-[#FDB827]">CI</th>
+                <th className="py-2.5 px-2">BB</th>
+                <th className="py-2.5 px-2">SO</th>
+                <th className="py-2.5 px-3">AVG</th>
+                <th className="py-2.5 px-3">OPS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E2B4D]/60 text-slate-200 text-center">
+            <tbody className="divide-y divide-[#1D2B4E]/60 text-[#F4F7FC] text-right">
               {currentBatters.map((b) => (
                 <tr
-                  key={`batter-${b.id}-${b.slot || b.order}-${b.isSubstitute ? "sub" : "main"}`}
-                  className={`hover:bg-[#131F3F]/50 transition-colors ${
-                    b.isSubstitute ? "bg-[#091024]/40" : ""
+                  key={`batter-${b.id}-${b.slot || b.order}-${
+                    b.isSubstitute ? "sub" : "main"
+                  }`}
+                  className={`hover:bg-[#121D3A] transition-colors ${
+                    b.isSubstitute ? "bg-[#070B19]/50" : ""
                   }`}
                 >
-                  <td className="py-2 px-3 text-left text-slate-400 font-bold">
-                    {b.isSubstitute ? "" : (b.slot || b.order)}
+                  <td className="py-2 px-3 text-left text-[#7F91BD] font-bold">
+                    {b.isSubstitute ? "" : b.slot || b.order}
                   </td>
-                  <td className="py-2 px-3 text-left font-sans">
-                    <div className={`flex items-center ${b.isSubstitute ? "pl-5 sm:pl-7" : ""}`}>
+                  <td className="py-2 px-3 text-left">
+                    <div
+                      className={`flex items-center ${
+                        b.isSubstitute ? "pl-6" : ""
+                      }`}
+                    >
                       {b.isSubstitute && b.note && (
-                        <span className="text-[11px] font-mono text-[#FDB827] mr-1.5 font-bold">
+                        <span className="text-xs text-[#FDB827] mr-1.5 font-bold">
                           {b.note}
                         </span>
                       )}
-                      <span className={`font-bold ${b.isSubstitute ? "text-slate-300 font-medium text-[11px] sm:text-xs" : "text-slate-100"}`}>
+                      <span
+                        className={
+                          b.isSubstitute
+                            ? "text-[#9BAAD0] font-medium"
+                            : "text-[#F4F7FC] font-semibold"
+                        }
+                      >
                         {b.name}
                       </span>
                       {b.jersey !== "-" && (
-                        <span className="text-[10px] text-slate-400 ml-1.5 font-mono">
+                        <span className="text-xs text-[#7F91BD] ml-1.5">
                           #{b.jersey}
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="py-2 px-2 font-bold text-slate-300">
+                  <td className="py-2 px-2 text-center font-semibold text-[#9BAAD0]">
                     {b.position}
                   </td>
                   <td className="py-2 px-2">{b.ab}</td>
                   <td className="py-2 px-2">{b.r}</td>
                   <td className="py-2 px-2 font-bold text-[#FDB827]">{b.h}</td>
-                  <td className="py-2 px-2 text-slate-400">{b.doubles}</td>
-                  <td className="py-2 px-2 text-slate-400">{b.triples}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{b.doubles}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{b.triples}</td>
                   <td className="py-2 px-2 font-bold text-[#FDB827]">{b.hr}</td>
-                  <td className="py-2 px-2 font-bold text-amber-400">{b.rbi}</td>
-                  <td className="py-2 px-2 text-slate-400">{b.bb}</td>
-                  <td className="py-2 px-2 text-slate-400">{b.so}</td>
-                  <td className="py-2 px-3 text-slate-400">{b.avg}</td>
-                  <td className="py-2 px-3 text-slate-400">{b.ops}</td>
+                  <td className="py-2 px-2 font-bold text-[#FDB827]">{b.rbi}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{b.bb}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{b.so}</td>
+                  <td className="py-2 px-3 text-[#9BAAD0]">{b.avg}</td>
+                  <td className="py-2 px-3 text-[#9BAAD0]">{b.ops}</td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t-2 border-[#1E2B4D] bg-[#070B19]/80 font-bold text-slate-100 text-center">
+            <tfoot className="border-t-2 border-[#1D2B4E] bg-[#070B19] font-bold text-[#F4F7FC] text-right">
               <tr>
-                <td className="py-2.5 px-3 text-left"></td>
-                <td className="py-2.5 px-3 text-left font-sans tracking-wider uppercase text-xs text-slate-200">
+                <td className="py-2.5 px-3 text-left" />
+                <td className="py-2.5 px-3 text-left text-xs uppercase tracking-wider text-[#9BAAD0]">
                   Totales
                 </td>
-                <td className="py-2.5 px-2"></td>
-                <td className="py-2.5 px-2 text-slate-100">{teamTotals.ab}</td>
-                <td className="py-2.5 px-2 text-slate-100">{teamTotals.r}</td>
+                <td className="py-2.5 px-2" />
+                <td className="py-2.5 px-2">{teamTotals.ab}</td>
+                <td className="py-2.5 px-2">{teamTotals.r}</td>
                 <td className="py-2.5 px-2 text-[#FDB827]">{teamTotals.h}</td>
-                <td className="py-2.5 px-2 text-slate-300">{teamTotals.doubles}</td>
-                <td className="py-2.5 px-2 text-slate-300">{teamTotals.triples}</td>
+                <td className="py-2.5 px-2 text-[#9BAAD0]">{teamTotals.doubles}</td>
+                <td className="py-2.5 px-2 text-[#9BAAD0]">{teamTotals.triples}</td>
                 <td className="py-2.5 px-2 text-[#FDB827]">{teamTotals.hr}</td>
-                <td className="py-2.5 px-2 text-amber-400">{teamTotals.rbi}</td>
-                <td className="py-2.5 px-2 text-slate-300">{teamTotals.bb}</td>
-                <td className="py-2.5 px-2 text-slate-300">{teamTotals.so}</td>
-                <td className="py-2.5 px-3 text-slate-300">{teamAvg}</td>
-                <td className="py-2.5 px-3 text-slate-400">-</td>
+                <td className="py-2.5 px-2 text-[#FDB827]">{teamTotals.rbi}</td>
+                <td className="py-2.5 px-2 text-[#9BAAD0]">{teamTotals.bb}</td>
+                <td className="py-2.5 px-2 text-[#9BAAD0]">{teamTotals.so}</td>
+                <td className="py-2.5 px-3 text-[#9BAAD0]">{teamAvg}</td>
+                <td className="py-2.5 px-3 text-[#7F91BD]">-</td>
               </tr>
             </tfoot>
           </table>
         </div>
       </div>
 
-      {/* ── TABLA DE PITCHEO ── */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#1E2B4D]">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center space-x-2">
-            <span>⚾</span>
-            <span>Cuerpo de Lanzadores · {currentTeam.name}</span>
+      {/* Tabla de Pitcheo */}
+      <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#1D2B4E]">
+          <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight flex items-center gap-2">
+            <Shield className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+            <span>Cuerpo de lanzadores · {currentTeam.name}</span>
           </h3>
-          <span className="text-[10px] font-mono text-slate-400">
-            {currentPitchers.length} Pitchers actuantes
+          <span className="text-xs text-[#7F91BD] tabular-data">
+            {currentPitchers.length} pitchers actuantes
           </span>
         </div>
 
-        {/* ── VISTA MÓVIL ESENCIAL DE PITCHEO (< md) ── */}
+        {/* Vista móvil pitcheo */}
         <div className="block md:hidden">
-          <div className="bg-[#070B19]/80 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px] grid grid-cols-12 py-2 px-2 text-center">
-            <span className="col-span-5 text-left font-sans font-semibold">Lanzador</span>
-            <span className="col-span-2 text-slate-200 font-bold">IP</span>
+          <div className="bg-[#070B19] text-[#7F91BD] tabular-data border-b border-[#1D2B4E] text-[11px] font-semibold grid grid-cols-12 py-2 px-2 text-center">
+            <span className="col-span-5 text-left">Lanzador</span>
+            <span className="col-span-2 text-[#F4F7FC]">IP</span>
             <span className="col-span-1">H</span>
-            <span className="col-span-1 text-rose-400 font-bold">CL</span>
-            <span className="col-span-1 text-emerald-400 font-bold">SO</span>
+            <span className="col-span-1 text-[#F87171]">CL</span>
+            <span className="col-span-1 text-[#34D399]">SO</span>
             <span className="col-span-2">ERA</span>
           </div>
 
-          <div className="divide-y divide-[#1E2B4D]/60 font-mono text-xs">
+          <div className="divide-y divide-[#1D2B4E]/60 tabular-data text-xs">
             {currentPitchers.map((p) => {
               const isExpanded = expandedPitcherId === p.id;
 
@@ -374,46 +413,62 @@ export function BoxscoreLineupsTab({
                 <div key={`m-pitcher-${p.id}`} className="flex flex-col">
                   <button
                     type="button"
-                    onClick={() => setExpandedPitcherId(isExpanded ? null : p.id)}
-                    className="w-full text-left grid grid-cols-12 py-2.5 px-2 items-center text-xs transition-colors hover:bg-[#131F3F]/40 active:bg-[#1E2B4D]/40"
+                    onClick={() =>
+                      setExpandedPitcherId(isExpanded ? null : p.id)
+                    }
+                    className="w-full text-left grid grid-cols-12 py-2.5 px-2 items-center text-xs transition-colors hover:bg-[#121D3A] cursor-pointer"
                   >
-                    <div className="col-span-5 flex items-center space-x-1 truncate pr-1">
-                      <span className="font-bold text-slate-100 truncate text-xs font-sans">
+                    <div className="col-span-5 flex items-center gap-1 truncate pr-1">
+                      <span className="font-bold text-[#F4F7FC] truncate">
                         {p.name}
                       </span>
                       {p.jersey !== "-" && (
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-[#7F91BD]">
                           #{p.jersey}
                         </span>
                       )}
                     </div>
-                    <span className="col-span-2 text-center font-bold text-slate-100">{p.ip}</span>
-                    <span className="col-span-1 text-center text-slate-300">{p.h}</span>
-                    <span className="col-span-1 text-center font-bold text-rose-400">{p.er}</span>
-                    <span className="col-span-1 text-center font-bold text-emerald-400">{p.so}</span>
-                    <div className="col-span-2 flex items-center justify-center space-x-0.5 text-slate-400 text-[10px]">
+                    <span className="col-span-2 text-center font-bold text-[#F4F7FC]">
+                      {p.ip}
+                    </span>
+                    <span className="col-span-1 text-center text-[#9BAAD0]">
+                      {p.h}
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-[#F87171]">
+                      {p.er}
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-[#34D399]">
+                      {p.so}
+                    </span>
+                    <div className="col-span-2 flex items-center justify-center gap-0.5 text-[#9BAAD0] text-[11px]">
                       <span>{p.era}</span>
-                      {isExpanded ? <ChevronUp className="w-2.5 h-2.5 text-[#FDB827]" /> : <ChevronDown className="w-2.5 h-2.5 text-slate-500" />}
+                      {isExpanded ? (
+                        <ChevronUp className="w-2.5 h-2.5 text-[#FDB827]" />
+                      ) : (
+                        <ChevronDown className="w-2.5 h-2.5 text-[#7F91BD]" />
+                      )}
                     </div>
                   </button>
 
                   {isExpanded && (
-                    <div className="p-2.5 bg-[#070B19]/90 border-t border-b border-[#1E2B4D]/60 animate-in fade-in duration-150 grid grid-cols-4 gap-1.5 text-center text-[10px]">
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">Carreras (C)</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{p.r}</p>
+                    <div className="p-2.5 bg-[#070B19] border-t border-b border-[#1D2B4E] grid grid-cols-4 gap-1.5 text-center text-[11px]">
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">Carreras (C)</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">{p.r}</p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">Boletos (BB)</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{p.bb}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">Boletos (BB)</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">{p.bb}</p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">Jonrones (HR)</span>
-                        <p className="font-bold text-slate-200 mt-0.5">{p.hr}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">Jonrones</span>
+                        <p className="font-bold text-[#F4F7FC] mt-0.5">{p.hr}</p>
                       </div>
-                      <div className="p-1 rounded bg-[#0D152B] border border-[#1E2B4D]/60">
-                        <span className="text-slate-400">Pitches (P-S)</span>
-                        <p className="font-bold text-[#FDB827] mt-0.5">{p.pitches}-{p.strikes}</p>
+                      <div className="p-1.5 rounded bg-[#0D152B] border border-[#1D2B4E]">
+                        <span className="text-[#7F91BD]">P-S</span>
+                        <p className="font-bold text-[#FDB827] mt-0.5">
+                          {p.pitches}-{p.strikes}
+                        </p>
                       </div>
                     </div>
                   )}
@@ -423,50 +478,53 @@ export function BoxscoreLineupsTab({
           </div>
         </div>
 
-        {/* ── VISTA DESKTOP COMPLETA DE PITCHEO (>= md) ── */}
-        <div className="hidden md:block overflow-x-auto scrollbar-thin scrollbar-thumb-[#1E2B4D]">
-          <table className="w-full min-w-[620px] text-xs font-mono border-collapse">
+        {/* Vista desktop pitcheo */}
+        <div
+          role="region"
+          aria-label={`Cuerpo de lanzadores de ${currentTeam.name}`}
+          tabIndex={0}
+          className="hidden md:block overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
+        >
+          <table className="w-full min-w-[620px] text-[13px] tabular-data border-collapse">
             <thead>
-              <tr className="border-b border-[#1E2B4D] text-slate-400 text-[11px] text-center">
-                <th className="py-2.5 px-3 text-left font-sans font-bold">
-                  Lanzador
-                </th>
-                <th className="py-2.5 px-2 font-bold text-slate-200">IP</th>
-                <th className="py-2.5 px-2 font-bold text-slate-200">H</th>
-                <th className="py-2.5 px-2 font-bold">C</th>
-                <th className="py-2.5 px-2 font-bold text-rose-400">CL</th>
-                <th className="py-2.5 px-2 font-bold">BB</th>
-                <th className="py-2.5 px-2 font-bold text-emerald-400">SO</th>
-                <th className="py-2.5 px-2 font-bold">HR</th>
-                <th className="py-2.5 px-3 font-bold text-slate-300">P-S</th>
-                <th className="py-2.5 px-3 font-bold text-slate-400">ERA</th>
+              <tr className="border-b border-[#1D2B4E] text-[#7F91BD] text-xs font-semibold text-right">
+                <th className="py-2.5 px-3 text-left">Lanzador</th>
+                <th className="py-2.5 px-2 text-[#F4F7FC]">IP</th>
+                <th className="py-2.5 px-2 text-[#F4F7FC]">H</th>
+                <th className="py-2.5 px-2">C</th>
+                <th className="py-2.5 px-2 text-[#F87171]">CL</th>
+                <th className="py-2.5 px-2">BB</th>
+                <th className="py-2.5 px-2 text-[#34D399]">SO</th>
+                <th className="py-2.5 px-2">HR</th>
+                <th className="py-2.5 px-3 text-[#9BAAD0]">P-S</th>
+                <th className="py-2.5 px-3">ERA</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E2B4D]/60 text-slate-200 text-center">
+            <tbody className="divide-y divide-[#1D2B4E]/60 text-[#F4F7FC] text-right">
               {currentPitchers.map((p) => (
                 <tr
                   key={`pitcher-${p.id}`}
-                  className="hover:bg-[#131F3F]/50 transition-colors"
+                  className="hover:bg-[#121D3A] transition-colors"
                 >
-                  <td className="py-2 px-3 text-left font-sans">
-                    <span className="font-bold text-slate-100">{p.name}</span>
+                  <td className="py-2 px-3 text-left">
+                    <span className="font-semibold text-[#F4F7FC]">{p.name}</span>
                     {p.jersey !== "-" && (
-                      <span className="text-[10px] text-slate-400 ml-1.5 font-mono">
+                      <span className="text-xs text-[#7F91BD] ml-1.5">
                         #{p.jersey}
                       </span>
                     )}
                   </td>
-                  <td className="py-2 px-2 font-bold text-slate-100">{p.ip}</td>
+                  <td className="py-2 px-2 font-bold text-[#F4F7FC]">{p.ip}</td>
                   <td className="py-2 px-2">{p.h}</td>
                   <td className="py-2 px-2">{p.r}</td>
-                  <td className="py-2 px-2 font-bold text-rose-400">{p.er}</td>
-                  <td className="py-2 px-2 text-slate-400">{p.bb}</td>
-                  <td className="py-2 px-2 font-bold text-emerald-400">{p.so}</td>
-                  <td className="py-2 px-2 text-slate-400">{p.hr}</td>
-                  <td className="py-2 px-3 text-slate-300">
+                  <td className="py-2 px-2 font-bold text-[#F87171]">{p.er}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{p.bb}</td>
+                  <td className="py-2 px-2 font-bold text-[#34D399]">{p.so}</td>
+                  <td className="py-2 px-2 text-[#9BAAD0]">{p.hr}</td>
+                  <td className="py-2 px-3 text-[#9BAAD0]">
                     {p.pitches}-{p.strikes}
                   </td>
-                  <td className="py-2 px-3 text-slate-400">{p.era}</td>
+                  <td className="py-2 px-3 text-[#9BAAD0]">{p.era}</td>
                 </tr>
               ))}
             </tbody>

@@ -23,7 +23,7 @@ export function DeepBallsDrawer({
 
   if (deepBalls.length === 0) {
     return (
-      <div className="p-4 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-center text-xs text-slate-400">
+      <div className="p-4 rounded-md bg-[#070B19] border border-[#1D2B4E] text-center text-xs text-[#9BAAD0]">
         No hay registros de batazos profundos (≥300 ft) para este filtro.
       </div>
     );
@@ -34,14 +34,14 @@ export function DeepBallsDrawer({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Flame className="w-4 h-4 text-[#FDB827]" />
-          <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+          <span className="font-display text-sm font-bold text-[#F4F7FC] tracking-wide">
             Batazos Profundos Evaluados (≥300 ft)
           </span>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20">
+          <span className="text-[11px] tabular-data font-bold px-2 py-0.5 rounded-md bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20">
             {deepBalls.length} conexiones
           </span>
         </div>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-[#9BAAD0]">
           Haz clic en cualquier batazo para simularlo en los estadios
         </span>
       </div>
@@ -55,33 +55,33 @@ export function DeepBallsDrawer({
             <button
               key={idx}
               onClick={() => onSelectBall(ball)}
-              className={`text-left p-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+              className={`text-left p-3 rounded-md border transition-colors flex items-center justify-between gap-3 ${
                 isSelected
-                  ? "bg-[#1E2B4D]/60 border-[#FDB827] shadow-md shadow-[#FDB827]/10"
-                  : "bg-[#070B19] border-[#1E2B4D] hover:border-slate-500 hover:bg-[#0D152B]"
+                  ? "bg-[#121D3A] border-[#FDB827]"
+                  : "bg-[#070B19] border-[#1D2B4E] hover:border-[#2A3D6B] hover:bg-[#0D152B]"
               }`}
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
+                    className={`text-[11px] px-2 py-0.5 rounded font-bold ${
                       ball.event === "Home Run"
                         ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                        : "bg-slate-700/40 text-slate-300 border border-slate-600/40"
+                        : "bg-[#121D3A] text-[#9BAAD0] border border-[#2A3D6B]"
                     }`}
                   >
                     {ball.eventEs || ball.event}
                   </span>
-                  <span className="text-xs font-bold text-slate-100 truncate">
+                  <span className="text-xs font-bold text-[#F4F7FC] truncate">
                     {ball.batterName}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
+                <div className="flex items-center gap-3 text-[11px] text-[#9BAAD0] tabular-data">
                   <span className="flex items-center gap-1 text-[#FDB827] font-bold">
                     <Ruler className="w-3 h-3" /> {ball.distanceFt} ft
                   </span>
-                  <span className="flex items-center gap-1 text-slate-300">
+                  <span className="flex items-center gap-1 text-[#9BAAD0]">
                     <Compass className="w-3 h-3 text-blue-400" /> {ball.sprayAngle}° ({ball.direction})
                   </span>
                 </div>
@@ -89,13 +89,13 @@ export function DeepBallsDrawer({
 
               <div className="flex items-center gap-2 shrink-0">
                 <span
-                  className={`text-[10px] px-2 py-1 rounded-md border font-mono font-bold ${evalResult.classificationBadgeColor}`}
+                  className={`text-[11px] px-2 py-1 rounded-md border tabular-data font-bold ${evalResult.classificationBadgeColor}`}
                 >
                   {evalResult.hrParksCount}/8 HR
                 </span>
                 <ChevronRight
                   className={`w-4 h-4 transition-transform ${
-                    isSelected ? "text-[#FDB827] translate-x-0.5" : "text-slate-500"
+                    isSelected ? "text-[#FDB827] translate-x-0.5" : "text-[#7F91BD]"
                   }`}
                 />
               </div>

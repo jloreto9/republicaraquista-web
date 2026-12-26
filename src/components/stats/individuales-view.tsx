@@ -11,7 +11,17 @@ import { FieldingTable } from "@/components/stats/fielding-table";
 import { AwardsView } from "@/components/stats/awards-view";
 import { PlayerSplitsView } from "@/components/stats/splits/player-splits-view";
 import { StatheadIndividualSearch } from "@/components/stats/stathead-individual-search";
-import { Flame, Target, Shield, Loader2, Sparkles, Zap, Trophy, Search, ArrowUpRight } from "lucide-react";
+import {
+  Flame,
+  Target,
+  Shield,
+  Loader2,
+  Calendar,
+  Zap,
+  Trophy,
+  Search,
+  ArrowUpRight,
+} from "lucide-react";
 import { useSeason } from "@/context/season-context";
 import { HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
 
@@ -72,7 +82,7 @@ export function IndividualesView({
   );
   const [selectedPhase, setSelectedPhase] = useState<string>("R");
   const [selectedTeam, setSelectedTeam] = useState<string | number>("all");
-  const [qualifyingOnly, setQualifyingOnly] = useState<boolean>(true); // Activado por defecto
+  const [qualifyingOnly, setQualifyingOnly] = useState<boolean>(true);
 
   const [teamGamesMap, setTeamGamesMap] = useState<Record<number, number>>(initialTeamGamesMap);
   const [teamWinPctMap, setTeamWinPctMap] =
@@ -84,7 +94,6 @@ export function IndividualesView({
   const [fieldingStats, setFieldingStats] = useState<FieldingStats[]>(initialFieldingStats);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // Estado para pre-seleccionar jugador al navegar a splits desde las tablas
   const [targetSplitPlayer, setTargetSplitPlayer] = useState<{
     id: number;
     type: "batter" | "pitcher";
@@ -101,7 +110,6 @@ export function IndividualesView({
     }
   }
 
-  // Carga reactiva del pool completo de liga al cambiar temporada o fase
   useEffect(() => {
     if (
       loadedScopeRef.current.season === season &&
@@ -175,7 +183,6 @@ export function IndividualesView({
     };
   }, [selectedPhase, season]);
 
-  // Juegos de referencia del equipo seleccionado o el máximo de la liga
   const currentTeamGames = useMemo(() => {
     if (selectedTeam !== "all") {
       const g = teamGamesMap[Number(selectedTeam)];
@@ -184,12 +191,10 @@ export function IndividualesView({
     return maxGames;
   }, [selectedTeam, teamGamesMap, maxGames]);
 
-  // Umbrales oficiales de calificación (3.1 AP/J bateo, 1.0 IP/J pitcheo, 0.5 TC/J fildeo)
   const minPaThreshold = Math.round(currentTeamGames * 3.1);
   const minIpThreshold = Number((currentTeamGames * 1.0).toFixed(1));
   const minTcThreshold = currentTeamGames > 0 ? Math.max(5, Math.round(currentTeamGames * 0.5)) : 0;
 
-  // Label para el botón toggle de StatsFilters
   const thresholdBadgeLabel =
     activeTab === "batting"
       ? `≥ ${minPaThreshold} AP`
@@ -217,7 +222,6 @@ export function IndividualesView({
     return fieldingStats.filter((f) => f.teamId === targetId);
   }, [fieldingStats, selectedTeam]);
 
-  // Filtrado de bateadores
   const displayedBattingStats = useMemo(() => {
     if (!qualifyingOnly) return teamBattingStats;
     return teamBattingStats.filter((b) => {
@@ -225,15 +229,16 @@ export function IndividualesView({
       const teamGames =
         selectedTeam !== "all"
           ? currentTeamGames
-          : (typeof tGames === "number" ? tGames : maxGames);
+          : typeof tGames === "number"
+          ? tGames
+          : maxGames;
       const reqPa = Math.max(0, Math.round(teamGames * 3.1));
       const playerPa =
-        b.plateAppearances ?? b.pa ?? ((b.atBats || 0) + (b.walks || 0));
+        b.plateAppearances ?? b.pa ?? (b.atBats || 0) + (b.walks || 0);
       return playerPa >= reqPa;
     });
   }, [teamBattingStats, qualifyingOnly, selectedTeam, teamGamesMap, maxGames, currentTeamGames]);
 
-  // Filtrado de lanzadores
   const displayedPitchingStats = useMemo(() => {
     if (!qualifyingOnly) return teamPitchingStats;
     return teamPitchingStats.filter((p) => {
@@ -241,13 +246,14 @@ export function IndividualesView({
       const teamGames =
         selectedTeam !== "all"
           ? currentTeamGames
-          : (typeof tGames === "number" ? tGames : maxGames);
+          : typeof tGames === "number"
+          ? tGames
+          : maxGames;
       const reqIp = Math.max(0, teamGames * 1.0);
       return (p.inningsPitched || 0) >= (reqIp > 0 ? reqIp - 0.05 : 0);
     });
   }, [teamPitchingStats, qualifyingOnly, selectedTeam, teamGamesMap, maxGames, currentTeamGames]);
 
-  // Filtrado de defensores
   const displayedFieldingStats = useMemo(() => {
     if (!qualifyingOnly) return teamFieldingStats;
     return teamFieldingStats.filter((f) => {
@@ -255,7 +261,9 @@ export function IndividualesView({
       const teamGames =
         selectedTeam !== "all"
           ? currentTeamGames
-          : (typeof tGames === "number" ? tGames : maxGames);
+          : typeof tGames === "number"
+          ? tGames
+          : maxGames;
       const reqTc = teamGames > 0 ? Math.max(5, Math.round(teamGames * 0.5)) : 0;
       return (f.totalChances || 0) >= reqTc;
     });
@@ -279,42 +287,50 @@ export function IndividualesView({
     setActiveTab("splits");
   };
 
+  const tabButtonClass = (isActive: boolean) =>
+    `flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
+      isActive
+        ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
+        : "bg-[#0D152B] text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A] border-[#1D2B4E]"
+    }`;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Selector de Pestañas Principales */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#1E2B4D] pb-3 sm:pb-4">
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1D2B4E] pb-3">
+        <div
+          role="tablist"
+          aria-label="Secciones de líderes individuales"
+          className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto"
+        >
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "batting"}
             onClick={() => setActiveTab("batting")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "batting"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "batting")}
           >
             <Flame className="w-3.5 h-3.5 shrink-0" />
             <span>Bateo</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "pitching"}
             onClick={() => setActiveTab("pitching")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "pitching"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "pitching")}
           >
             <Target className="w-3.5 h-3.5 shrink-0" />
             <span>Pitcheo</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "awards"}
             onClick={() => setActiveTab("awards")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "awards"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "awards")}
           >
             <Trophy
               className={`w-3.5 h-3.5 shrink-0 ${
@@ -325,12 +341,11 @@ export function IndividualesView({
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "splits"}
             onClick={() => setActiveTab("splits")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "splits"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "splits")}
           >
             <Zap
               className={`w-3.5 h-3.5 shrink-0 ${
@@ -341,24 +356,22 @@ export function IndividualesView({
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "fielding"}
             onClick={() => setActiveTab("fielding")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "fielding"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "fielding")}
           >
             <Shield className="w-3.5 h-3.5 shrink-0" />
             <span>Fildeo</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "stathead"}
             onClick={() => setActiveTab("stathead")}
-            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "stathead"
-                ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)] font-bold"
-                : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-            }`}
+            className={tabButtonClass(activeTab === "stathead")}
           >
             <Search
               className={`w-3.5 h-3.5 shrink-0 ${
@@ -370,18 +383,24 @@ export function IndividualesView({
         </div>
 
         {/* Selector de Temporada */}
-        <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-          <Sparkles className="w-3.5 h-3.5 text-[#FDB827]" />
-          <span className="text-[11px] text-slate-400 font-medium">Temporada:</span>
+        <div className="flex items-center gap-2 bg-[#0D152B] px-3 py-1.5 rounded-md border border-[#1D2B4E]">
+          <Calendar className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
+          <label
+            htmlFor="individuales-season-select"
+            className="text-xs text-[#9BAAD0] font-medium"
+          >
+            Temporada:
+          </label>
           <select
+            id="individuales-season-select"
             value={season}
             onChange={(e) => {
               setGlobalSeason(Number(e.target.value));
             }}
-            className="bg-transparent text-[#FDB827] text-xs font-bold font-mono focus:outline-none cursor-pointer"
+            className="bg-transparent text-[#FDB827] text-xs font-bold tabular-nums focus:outline-none cursor-pointer"
           >
             {HISTORICAL_SEASONS.map((yr) => (
-              <option key={yr} value={yr} className="bg-[#070B19] text-slate-200">
+              <option key={yr} value={yr} className="bg-[#070B19] text-[#F4F7FC]">
                 {yr === 2026 ? "2026-27 (En Curso)" : formatSeason(yr)}
               </option>
             ))}
@@ -389,7 +408,7 @@ export function IndividualesView({
         </div>
       </div>
 
-      {/* Barra de Filtros General (para Bateo, Pitcheo, Premios y Fildeo) */}
+      {/* Barra de Filtros General */}
       {activeTab !== "splits" && activeTab !== "stathead" && (
         <StatsFilters
           selectedPhase={selectedPhase}
@@ -403,7 +422,7 @@ export function IndividualesView({
         />
       )}
 
-      {/* Contenedor de Datos con Spinner */}
+      {/* Contenido de Pestañas */}
       {activeTab === "stathead" ? (
         <StatheadIndividualSearch
           season={season}
@@ -412,37 +431,39 @@ export function IndividualesView({
           onSelectFielderForSplits={handleSelectFielderForSplits}
         />
       ) : loading ? (
-        <div className="p-12 flex flex-col items-center justify-center space-y-3 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
+        <div className="p-12 flex flex-col items-center justify-center gap-3 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
           <Loader2 className="w-6 h-6 text-[#FDB827] animate-spin" />
-          <span className="text-xs font-mono text-slate-400">
-            Consultando registros en Supabase...
+          <span className="text-sm text-[#9BAAD0]">
+            Consultando estadísticas oficiales de la LVBP...
           </span>
         </div>
       ) : activeTab === "batting" ? (
-        <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-slate-400 px-1">
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9BAAD0] px-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span>
+              <span className="tabular-nums">
                 Mostrando {displayedBattingStats.length} de {teamBattingStats.length} bateadores{" "}
                 {qualifyingOnly ? "(solo calificados)" : "(todos)"}
               </span>
               {qualifyingOnly && (
-                <span className="bg-[#1E2B4D] text-[#FDB827] text-[10px] px-2 py-0.5 rounded font-mono font-bold border border-[#FDB827]/30">
+                <span className="bg-[#121D3A] text-[#FDB827] text-xs px-2 py-0.5 rounded font-semibold border border-[#FDB827]/30 tabular-nums">
                   Mínimo: {minPaThreshold} AP ({currentTeamGames} J × 3.1)
                 </span>
               )}
             </div>
-            <span className="text-[#FDB827]">Orden por defecto: OPS descendente</span>
+            <span className="text-[#FDB827] font-medium">
+              Orden por defecto: OPS descendente
+            </span>
           </div>
           {displayedBattingStats.length === 0 ? (
-            <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs space-y-3">
+            <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm space-y-3">
               <p>
                 Ningún bateador alcanza el mínimo requerido de {minPaThreshold} AP ({currentTeamGames} juegos × 3.1) con los filtros actuales.
               </p>
               <button
                 type="button"
                 onClick={() => setQualifyingOnly(false)}
-                className="px-3 py-1.5 rounded-lg bg-[#1E2B4D] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-all border border-[#FDB827]/30"
+                className="px-3.5 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors border border-[#FDB827]/40 cursor-pointer"
               >
                 Ver todos los bateadores
               </button>
@@ -450,35 +471,41 @@ export function IndividualesView({
           ) : (
             <BattingTable
               stats={displayedBattingStats}
+              leaguePool={battingStats}
+              teamGamesMap={teamGamesMap}
+              maxGames={maxGames}
+              season={season}
               onSelectPlayerForSplits={handleSelectBatterForSplits}
             />
           )}
         </div>
       ) : activeTab === "pitching" ? (
-        <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-slate-400 px-1">
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9BAAD0] px-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span>
+              <span className="tabular-nums">
                 Mostrando {displayedPitchingStats.length} de {teamPitchingStats.length} lanzadores{" "}
                 {qualifyingOnly ? "(solo calificados)" : "(todos)"}
               </span>
               {qualifyingOnly && (
-                <span className="bg-[#1E2B4D] text-[#FDB827] text-[10px] px-2 py-0.5 rounded font-mono font-bold border border-[#FDB827]/30">
+                <span className="bg-[#121D3A] text-[#FDB827] text-xs px-2 py-0.5 rounded font-semibold border border-[#FDB827]/30 tabular-nums">
                   Mínimo: {minIpThreshold.toFixed(1)} IP ({currentTeamGames} J × 1.0)
                 </span>
               )}
             </div>
-            <span className="text-[#FDB827]">Orden por defecto: ERA ascendente</span>
+            <span className="text-[#FDB827] font-medium">
+              Orden por defecto: ERA ascendente
+            </span>
           </div>
           {displayedPitchingStats.length === 0 ? (
-            <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs space-y-3">
+            <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm space-y-3">
               <p>
                 Ningún lanzador alcanza el mínimo requerido de {minIpThreshold.toFixed(1)} IP ({currentTeamGames} juegos × 1.0) con los filtros actuales.
               </p>
               <button
                 type="button"
                 onClick={() => setQualifyingOnly(false)}
-                className="px-3 py-1.5 rounded-lg bg-[#1E2B4D] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-all border border-[#FDB827]/30"
+                className="px-3.5 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors border border-[#FDB827]/40 cursor-pointer"
               >
                 Ver todo el cuerpo de lanzadores
               </button>
@@ -486,6 +513,10 @@ export function IndividualesView({
           ) : (
             <PitchingTable
               stats={displayedPitchingStats}
+              leaguePool={pitchingStats}
+              teamGamesMap={teamGamesMap}
+              maxGames={maxGames}
+              season={season}
               onSelectPlayerForSplits={handleSelectPitcherForSplits}
             />
           )}
@@ -498,14 +529,15 @@ export function IndividualesView({
           teamWinPctMap={teamWinPctMap}
           maxGames={maxGames}
           selectedTeam={selectedTeam}
+          season={season}
           onSelectBatterForSplits={handleSelectBatterForSplits}
           onSelectPitcherForSplits={handleSelectPitcherForSplits}
         />
       ) : activeTab === "splits" ? (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-            <p className="text-xs text-slate-300">
-              Explora la ficha completa con historial por temporada, bitácora de juegos y rendimiento por presión (LI).
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+            <p className="text-xs text-[#9BAAD0]">
+              Explora la ficha completa con percentiles LVBP, historial por temporada, bitácora de juegos y presión (LI).
             </p>
             <Link
               href={
@@ -513,7 +545,7 @@ export function IndividualesView({
                   ? `/jugadores?player=${targetSplitPlayer.id}&type=${targetSplitPlayer.type}&season=${season}`
                   : `/jugadores?season=${season}`
               }
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDB827]/15 hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] border border-[#FDB827]/40 text-xs font-bold transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FDB827]/15 hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] border border-[#FDB827]/40 text-xs font-bold transition-colors shrink-0"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Abrir en Buscador de Jugadores</span>
@@ -527,30 +559,32 @@ export function IndividualesView({
           />
         </div>
       ) : (
-        <div className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-slate-400 px-1">
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9BAAD0] px-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span>
+              <span className="tabular-nums">
                 Mostrando {displayedFieldingStats.length} de {teamFieldingStats.length} registros defensivos{" "}
                 {qualifyingOnly ? "(solo calificados)" : "(todos)"}
               </span>
               {qualifyingOnly && minTcThreshold > 0 && (
-                <span className="bg-[#1E2B4D] text-[#FDB827] text-[10px] px-2 py-0.5 rounded font-mono font-bold border border-[#FDB827]/30">
+                <span className="bg-[#121D3A] text-[#FDB827] text-xs px-2 py-0.5 rounded font-semibold border border-[#FDB827]/30 tabular-nums">
                   Mínimo: {minTcThreshold} TC
                 </span>
               )}
             </div>
-            <span className="text-[#FDB827]">Orden por defecto: TC descendente</span>
+            <span className="text-[#FDB827] font-medium">
+              Orden por defecto: TC descendente
+            </span>
           </div>
           {displayedFieldingStats.length === 0 ? (
-            <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs space-y-3">
+            <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm space-y-3">
               <p>
                 Ningún defensor alcanza el mínimo requerido de {minTcThreshold} lances totales (TC) con los filtros actuales.
               </p>
               <button
                 type="button"
                 onClick={() => setQualifyingOnly(false)}
-                className="px-3 py-1.5 rounded-lg bg-[#1E2B4D] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-all border border-[#FDB827]/30"
+                className="px-3.5 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors border border-[#FDB827]/40 cursor-pointer"
               >
                 Ver todos los registros defensivos
               </button>
@@ -558,6 +592,7 @@ export function IndividualesView({
           ) : (
             <FieldingTable
               stats={displayedFieldingStats}
+              season={season}
               onSelectPlayerForSplits={handleSelectFielderForSplits}
             />
           )}

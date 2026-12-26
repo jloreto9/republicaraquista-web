@@ -204,19 +204,19 @@ export function MatchupCardModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040711]/85 overflow-y-auto"
     >
-      <div className="relative w-full max-w-xl rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-2xl p-4 sm:p-6 text-slate-100 my-auto max-h-[94vh] flex flex-col">
+      <div className="relative w-full max-w-xl rounded-md bg-[#0D152B] border border-[#2A3D6B] p-4 sm:p-6 text-[#F4F7FC] my-auto max-h-[94vh] flex flex-col">
         {/* Encabezado */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#1E2B4D] shrink-0">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#1D2B4E] shrink-0">
           <div>
             <h2
               id="matchup-card-modal-title"
-              className="text-base sm:text-lg font-bold text-slate-100"
+              className="font-display text-lg sm:text-xl font-bold tracking-wide text-[#F4F7FC]"
             >
               Tarjeta Comparativa PNG
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#9BAAD0] mt-0.5">
               {data.player1.name} ({data.player1.teamAbbr}) vs{" "}
               {data.player2.name} ({data.player2.teamAbbr}) •{" "}
               {data.compareType}
@@ -226,16 +226,16 @@ export function MatchupCardModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana de tarjeta PNG"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1E2B4D]/70 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Vista previa en vivo */}
-        <div className="mt-4 flex-1 overflow-y-auto flex flex-col items-center justify-center rounded-xl bg-[#070B19] border border-[#1E2B4D] p-3 sm:p-4 relative min-h-[260px]">
+        <div className="mt-4 flex-1 overflow-y-auto flex flex-col items-center justify-center rounded-md bg-[#070B19] border border-[#1D2B4E] p-3 sm:p-4 relative min-h-[260px]">
           {isRendering && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#070B19]/85 rounded-xl text-xs text-slate-300">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#070B19]/90 rounded-md text-xs text-[#9BAAD0]">
               <Loader2 className="w-7 h-7 animate-spin text-[#FDB827]" />
               <span>Generando vista previa en alta resolución...</span>
             </div>
@@ -251,7 +251,7 @@ export function MatchupCardModal({
             ref={canvasRef}
             aria-label={`Vista previa de tarjeta comparativa entre ${data.player1.name} y ${data.player2.name}`}
             className={cn(
-              "w-full max-w-[460px] h-auto rounded-lg shadow-2xl border border-slate-300",
+              "w-full max-w-[460px] h-auto rounded-md border border-[#2A3D6B]",
               renderError && "hidden"
             )}
           />
@@ -261,18 +261,18 @@ export function MatchupCardModal({
         {actionError && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+            className="mt-3 rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
           >
             {actionError}
           </div>
         )}
 
         {/* Botones de acción */}
-        <div className="mt-4 pt-3 border-t border-[#1E2B4D] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+        <div className="mt-4 pt-3 border-t border-[#1D2B4E] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#070B19] border border-[#1E2B4D] text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-md text-xs font-bold bg-[#070B19] border border-[#1D2B4E] text-[#9BAAD0] hover:text-[#F4F7FC] hover:border-[#2A3D6B] transition-colors cursor-pointer"
           >
             Cerrar
           </button>
@@ -283,12 +283,12 @@ export function MatchupCardModal({
               onClick={handleCopyImage}
               disabled={isRendering || isCopying || Boolean(renderError)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer",
+                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-bold border transition-colors cursor-pointer",
                 copied
-                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                  ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
                   : isRendering || isCopying || Boolean(renderError)
-                  ? "bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed"
-                  : "bg-[#131E3D] border-[#38BDF8]/40 text-[#38BDF8] hover:bg-[#1A2952]"
+                  ? "bg-[#121D3A] border-[#1D2B4E] text-[#7F91BD] cursor-not-allowed"
+                  : "bg-[#121D3A] border-[#38BDF8]/40 text-[#38BDF8] hover:border-[#38BDF8]"
               )}
             >
               {isCopying ? (
@@ -306,10 +306,10 @@ export function MatchupCardModal({
               onClick={handleDownload}
               disabled={isRendering || isDownloading || Boolean(renderError)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-md cursor-pointer",
+                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer",
                 isRendering || isDownloading || Boolean(renderError)
-                  ? "bg-slate-700 text-slate-400 cursor-not-allowed"
-                  : "bg-[#FDB827] text-slate-950 hover:bg-[#E5A520]"
+                  ? "bg-[#121D3A] text-[#7F91BD] cursor-not-allowed"
+                  : "bg-[#FDB827] text-[#070B19] hover:bg-[#E5A31A]"
               )}
             >
               {isDownloading ? (

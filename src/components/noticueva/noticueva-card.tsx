@@ -43,24 +43,24 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
   };
 
   return (
-    <article className="rounded-2xl bg-[#0D152B]/85 border border-[#1E2B4D] hover:border-[#FDB827]/40 transition-all p-5 shadow-lg space-y-4 flex flex-col justify-between">
+    <article className="rounded-md bg-[#0D152B] border border-[#1D2B4E] hover:border-[#2A3D6B] transition-colors p-5 space-y-4 flex flex-col justify-between">
       {/* Cabecera del Post: Autor, Fecha y Share */}
-      <div className="flex items-center justify-between border-b border-[#1E2B4D]/60 pb-3">
+      <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#002D62] border border-[#FDB827]/50 flex items-center justify-center text-xs font-bold text-[#FDB827] shadow-sm shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#121D3A] border border-[#FDB827]/50 flex items-center justify-center font-display text-xs font-bold text-[#FDB827] shrink-0">
             GM
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-slate-100">
+              <span className="text-xs font-bold text-[#F4F7FC]">
                 {post.author}
               </span>
-              <span className="text-[10px] font-mono text-[#FDB827] bg-[#FDB827]/10 px-1.5 py-0.2 rounded border border-[#FDB827]/30">
+              <span className="text-[11px] text-[#FDB827] bg-[#FDB827]/10 px-1.5 py-0.2 rounded border border-[#FDB827]/30 font-semibold">
                 NotiCueva
               </span>
             </div>
-            <div className="flex items-center space-x-1 text-[11px] font-mono text-slate-400">
-              <Calendar className="w-3 h-3 text-slate-500" />
+            <div className="flex items-center space-x-1 text-xs text-[#9BAAD0]">
+              <Calendar className="w-3 h-3 text-[#7F91BD]" />
               <span>{formattedDate}</span>
             </div>
           </div>
@@ -69,7 +69,8 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
         <button
           onClick={handleShare}
           title="Compartir nota"
-          className="p-1.5 rounded-lg bg-[#070B19] hover:bg-[#131E3D] border border-[#1E2B4D] text-slate-400 hover:text-[#FDB827] transition-colors"
+          aria-label="Compartir nota"
+          className="p-1.5 rounded-md bg-[#070B19] hover:bg-[#121D3A] border border-[#1D2B4E] text-[#9BAAD0] hover:text-[#FDB827] transition-colors cursor-pointer"
         >
           {copied ? (
             <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -80,10 +81,10 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
       </div>
 
       {/* Portada: foto del post o logo oficial de República Caraquista */}
-      <div className="relative w-full rounded-xl overflow-hidden border border-[#1E2B4D] group">
+      <div className="relative w-full rounded-md overflow-hidden border border-[#1D2B4E] group">
         {isDefaultLogo ? (
-          <div className="relative w-full h-40 sm:h-48 bg-gradient-to-br from-[#002D62] via-[#0D152B] to-[#070B19] flex items-center justify-center p-4">
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center drop-shadow-[0_0_20px_rgba(253,184,39,0.25)] group-hover:scale-105 transition-transform duration-300">
+          <div className="relative w-full h-40 sm:h-48 bg-[#121D3A] flex items-center justify-center p-4">
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
               <Image
                 src="/assets/logo.png"
                 alt="República Caraquista"
@@ -92,7 +93,7 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
                 unoptimized
               />
             </div>
-            <div className="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-md bg-[#070B19]/80 border border-[#FDB827]/30 text-[10px] font-mono text-[#FDB827]">
+            <div className="absolute bottom-2.5 right-3 px-2 py-0.5 rounded bg-[#070B19] border border-[#2A3D6B] text-[11px] text-[#FDB827] font-medium">
               República Caraquista
             </div>
           </div>
@@ -111,7 +112,7 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
 
       {/* Título y Contenido */}
       <div className="space-y-2.5 flex-1">
-        <h2 className="text-base sm:text-lg font-bold text-slate-100 leading-snug tracking-tight">
+        <h2 className="font-display text-lg sm:text-xl font-bold text-[#F4F7FC] leading-snug tracking-wide">
           {post.title}
         </h2>
         <div className="font-sans">
@@ -121,10 +122,10 @@ export function NotiCuevaCard({ post }: NotiCuevaCardProps) {
 
       {/* Botón expandir si es largo */}
       {isLong && (
-        <div className="pt-2 border-t border-[#1E2B4D]/40 flex justify-end">
+        <div className="pt-2 border-t border-[#1D2B4E] flex justify-end">
           <button
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center space-x-1 text-xs font-mono font-bold text-[#FDB827] hover:text-[#FDB827]/80 transition-colors"
+            className="flex items-center space-x-1 text-xs font-bold text-[#FDB827] hover:text-[#E5A31A] transition-colors cursor-pointer"
           >
             <span>{expanded ? "Leer menos" : "Leer nota completa"}</span>
             {expanded ? (

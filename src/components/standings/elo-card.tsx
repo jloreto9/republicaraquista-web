@@ -12,20 +12,20 @@ export function EloCard({ standings }: EloCardProps) {
   const minElo = Math.min(...standings.map((s) => s.eloRating), 1400);
 
   return (
-    <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] p-5">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2">
-          <Zap className="w-4 h-4 text-[#FDB827]" />
-          <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
+    <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#1D2B4E] gap-2">
+        <div className="flex items-center gap-2">
+          <Zap className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+          <h2 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight">
             Power Rankings
           </h2>
         </div>
-        <span className="text-[11px] text-slate-400 font-mono">
-          Base Dinámica (1500 Promedio)
+        <span className="text-xs text-[#7F91BD] tabular-data">
+          Base dinámica (1500 prom.)
         </span>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {sortedByElo.map((team, idx) => {
           const isCaracas = team.teamId === 695;
           const percentage = Math.round(
@@ -35,17 +35,17 @@ export function EloCard({ standings }: EloCardProps) {
           return (
             <div
               key={team.teamId}
-              className={`p-3 rounded-lg border transition-all ${
+              className={`p-3 rounded-md border transition-colors ${
                 isCaracas
-                  ? "bg-[#002D62]/30 border-[#FDB827]/40"
-                  : "bg-[#070B19]/50 border-[#1E2B4D]/60"
+                  ? "bg-[#101C38] border-[#1D2B4E] border-l-[3px] border-l-[#FDB827]"
+                  : "bg-[#070B19] border-[#1D2B4E]"
               }`}
             >
-              <div className="flex items-center justify-between text-xs mb-1.5 font-mono">
-                <div className="flex items-center space-x-2.5">
+              <div className="flex items-center justify-between text-[13px] mb-1.5 tabular-data gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-4 text-center font-bold text-[11px] ${
-                      idx === 0 ? "text-[#FDB827]" : "text-slate-400"
+                    className={`w-5 text-center font-bold text-xs shrink-0 ${
+                      idx === 0 ? "text-[#FDB827]" : "text-[#7F91BD]"
                     }`}
                   >
                     #{idx + 1}
@@ -60,20 +60,20 @@ export function EloCard({ standings }: EloCardProps) {
                     />
                   </div>
                   <span
-                    className={`font-sans font-semibold ${
-                      isCaracas ? "text-[#FDB827]" : "text-slate-200"
+                    className={`font-semibold truncate ${
+                      isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                     }`}
                   >
                     {team.teamName}
                   </span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <span className="text-slate-400 text-[11px]">
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-[#7F91BD] text-xs">
                     {team.wins}-{team.losses}
                   </span>
                   <span
-                    className={`font-bold font-mono ${
-                      isCaracas ? "text-[#FDB827]" : "text-slate-100"
+                    className={`font-bold ${
+                      isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                     }`}
                   >
                     {team.eloRating}
@@ -81,11 +81,10 @@ export function EloCard({ standings }: EloCardProps) {
                 </div>
               </div>
 
-              {/* Progress bar */}
-              <div className="w-full h-1.5 rounded-full bg-[#1E2B4D] overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-[#121D3A] overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    isCaracas ? "bg-[#FDB827]" : "bg-sky-500"
+                  className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${
+                    isCaracas ? "bg-[#FDB827]" : "bg-[#5A98D4]"
                   }`}
                   style={{ width: `${Math.max(percentage, 15)}%` }}
                 />

@@ -48,9 +48,9 @@ export default async function ProbabilidadesPage({
         <Suspense
           key={selectedDate}
           fallback={
-            <div className="p-12 text-center text-slate-400 flex flex-col items-center justify-center space-y-3">
+            <div className="p-12 text-center text-[#9BAAD0] flex flex-col items-center justify-center space-y-3">
               <div className="w-8 h-8 border-2 border-[#FDB827] border-t-transparent rounded-full animate-spin" />
-              <span className="text-xs uppercase tracking-wider font-bold">
+              <span className="text-xs font-semibold">
                 Cargando la cartelera y las proyecciones…
               </span>
             </div>

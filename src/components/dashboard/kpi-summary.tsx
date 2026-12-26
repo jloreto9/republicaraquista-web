@@ -1,81 +1,83 @@
 import { SeasonKPIs } from "@/types/sports";
-import { Trophy, TrendingUp, Sun, Flame } from "lucide-react";
 
 interface KPISummaryProps {
   kpis: SeasonKPIs;
 }
 
 export function KPISummary({ kpis }: KPISummaryProps) {
-  const cards = [
+  const runDiff = kpis.caracasRunDiff;
+  const runDiffDisplay = runDiff > 0 ? `+${runDiff}` : `${runDiff}`;
+  const runDiffColor =
+    runDiff > 0
+      ? "text-[#34D399]"
+      : runDiff < 0
+      ? "text-[#F87171]"
+      : "text-[#F4F7FC]";
+
+  const items = [
     {
-      title: "Récord Global",
+      title: "Récord global",
       value: `${kpis.caracasWins}-${kpis.caracasLosses}`,
-      subtext: `PCT ${(kpis.caracasPct).toFixed(3).replace(/^0+/, "")}`,
-      icon: Trophy,
+      subtext: `PCT ${kpis.caracasPct.toFixed(3).replace(/^0+/, "")}`,
+      valueClass: "text-[#FDB827]",
       highlight: true,
     },
     {
-      title: "Posición en la Tabla",
+      title: "Posición en la tabla",
       value: `${kpis.caracasPosition}° Lugar`,
       subtext: "Clasificación Round Robin",
-      icon: TrendingUp,
+      valueClass: "text-[#F4F7FC]",
       highlight: false,
     },
     {
-      title: "Diferencial de Carreras",
-      value: kpis.caracasRunDiff > 0 ? `+${kpis.caracasRunDiff}` : `${kpis.caracasRunDiff}`,
-      subtext: "Carreras a Favor vs En Contra",
-      icon: Flame,
+      title: "Diferencial de carreras",
+      value: runDiffDisplay,
+      subtext: "Anotadas vs. permitidas",
+      valueClass: runDiffColor,
       highlight: false,
     },
     {
-      title: "Racha Actual",
+      title: "Racha actual",
       value: kpis.caracasStreak,
       subtext: "Últimos encuentros",
-      icon: Flame,
+      valueClass: "text-[#F4F7FC]",
       highlight: false,
     },
     {
-      title: "Día vs Noche",
+      title: "Día vs. noche",
       value: `${kpis.dayWins}-${kpis.dayLosses} / ${kpis.nightWins}-${kpis.nightLosses}`,
-      subtext: "Día (Sol) / Noche (Luz)",
-      icon: Sun,
+      subtext: "Diurnos / Nocturnos",
+      valueClass: "text-[#F4F7FC]",
       highlight: false,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
-      {cards.map((card, i) => {
-        const Icon = card.icon;
-        return (
+    <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#1D2B4E]">
+        {items.map((item, i) => (
           <div
-            key={i}
-            className={`p-3 sm:p-4 rounded-xl border transition-all ${
-              i === 0 ? "col-span-2 sm:col-span-1" : "col-span-1"
-            } ${
-              card.highlight
-                ? "bg-[#0D152B] border-[#FDB827]/40 shadow-[0_0_20px_-5px_rgba(253,184,39,0.15)]"
-                : "bg-[#0D152B]/80 border-[#1E2B4D] hover:border-[#1E2B4D]/80"
-            }`}
+            key={item.title}
+            className={`px-4 py-3.5 flex flex-col justify-between ${
+              i === 0
+                ? "col-span-2 sm:col-span-1 border-l-[3px] border-l-[#FDB827] bg-[#101C38]"
+                : "col-span-1"
+            } ${i >= 3 ? "sm:border-t lg:border-t-0 border-[#1D2B4E]" : ""}`}
           >
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-              <span>{card.title}</span>
-              <Icon
-                className={`w-4 h-4 ${
-                  card.highlight ? "text-[#FDB827]" : "text-slate-400"
-                }`}
-              />
+            <span className="text-[13px] font-medium text-[#9BAAD0]">
+              {item.title}
+            </span>
+            <div
+              className={`mt-1 font-display text-2xl font-bold tracking-tight tabular-data leading-tight ${item.valueClass}`}
+            >
+              {item.value}
             </div>
-            <div className="text-xl font-bold tracking-tight text-slate-100 font-mono">
-              {card.value}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1 font-medium">
-              {card.subtext}
-            </div>
+            <span className="mt-1 text-[13px] text-[#7F91BD] tabular-data">
+              {item.subtext}
+            </span>
           </div>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }
