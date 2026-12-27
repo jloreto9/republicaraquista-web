@@ -29,37 +29,42 @@ const CODE_TO_TEAM_ID: Record<string, number> = {
   AGU: 692,
   ZUL: 692,
   ANZ: 694,
-  ORI: 694,
   BRA: 697,
   MAR: 697,
-  PAS: 697,
 };
 
 const HISTORICAL_TEAM_NAMES: Record<string, string> = {
-  ACA: "Académicos",
+  ACA: "Llaneros de Acarigua",
   AGU: "Águilas del Zulia",
   ANZ: "Caribes de Anzoátegui",
   BRA: "Bravos de Margarita",
   CDL: "Cardenales de Lara",
   CER: "Cervecería Caracas",
-  EOR: "Estrellas Orientales",
+  EOR: "Orientales",
   GAV: "Gavilanes",
   LEO: "Leones del Caracas",
   MAG: "Navegantes del Magallanes",
-  OCC: "Rapiños / Occidente",
+  OCC: "Pastora de Occidente",
   ORI: "Oriente",
-  PAM: "Pampero",
-  PAS: "Pastora de Los Llanos",
-  PDL: "Petroleros de Cabimas",
-  PDV: "Vargas",
-  PET: "Petroleros",
-  POR: "Portuguesa",
-  SDV: "Sabios del Vargas",
+  PAM: "Licoreros de Pampero",
+  PAS: "Pastora",
+  PDL: "Pastora de Los Llanos",
+  PDV: "Patriotas de Venezuela",
+  PET: "Petroleros de Cabimas",
+  POR: "Llaneros de Portuguesa",
+  SDV: "Sabios de Vargas",
   SMA: "Santa Marta",
   TIB: "Tiburones de La Guaira",
   TIG: "Tigres de Aragua",
   VAL: "Industriales de Valencia",
 };
+
+function getHistoricalTeamBadgeUrl(code: string): string {
+  const safeCode = (code || "LVBP").replace(/[^A-Z0-9]/gi, "").slice(0, 4).toUpperCase() || "LVBP";
+  const fontSize = safeCode.length >= 4 ? 28 : 34;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="18" fill="#0D152B" stroke="#1D2B4E" stroke-width="6"/><text x="60" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${fontSize}" fill="#FDB827" letter-spacing="1">${safeCode}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 export function isHistoricalArchiveSeason(season: number): boolean {
   return Number.isFinite(season) && season <= 2024 && season >= 1946;
@@ -113,7 +118,7 @@ function resolveTeamInfo(teamCode: string | null | undefined, fallbackName?: str
     teamId: -stableNumericId(code),
     teamName: fallbackName || HISTORICAL_TEAM_NAMES[code] || code,
     teamAbbr: code,
-    logoUrl: "https://midfield.mlbstatic.com/v1/team/695/spots/120",
+    logoUrl: getHistoricalTeamBadgeUrl(code),
   };
 }
 
@@ -340,7 +345,14 @@ export async function getHistoricalStandings(
       pythagoreanPct: pythPct,
       expectedWins: Math.round(pythPct * gp),
       expectedLosses: Math.max(0, gp - Math.round(pythPct * gp)),
-      eloRating: 1500,
+      eloRating: Math.round(
+        1500 +
+          400 *
+            Math.log10(
+              Math.min(0.85, Math.max(0.15, pythPct)) /
+                (1 - Math.min(0.85, Math.max(0.15, pythPct)))
+            )
+      ),
     };
   });
 }
