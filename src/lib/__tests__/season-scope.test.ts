@@ -60,6 +60,7 @@ import {
     "/individuales",
     "/colectivas",
     "/jugadores",
+    "/mas",
   ];
 
   for (const path of historicalPaths) {

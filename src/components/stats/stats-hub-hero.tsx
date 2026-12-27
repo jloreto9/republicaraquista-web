@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,10 +12,12 @@ import {
   Swords,
 } from "lucide-react";
 import { BattingStats, PitchingStats } from "@/types/sports";
+import { useSeason } from "@/context/season-context";
 import {
   formatSeason,
   getMlbFallbackHeadshotUrl,
   getPlayerHeadshotUrl,
+  HISTORICAL_SEASONS,
 } from "@/lib/constants";
 import {
   resolveQualifiedBatters,
@@ -139,6 +142,8 @@ export function StatsHubHero({
   maxGames,
 }: StatsHubHeroProps) {
   const seasonLabel = formatSeason(season);
+  const mobileSeasonSelectId = useId();
+  const { setSeason } = useSeason();
 
   const { qualified: qualifiedBatters } = resolveQualifiedBatters(battingStats, {
     teamGamesMap,
@@ -167,24 +172,45 @@ export function StatsHubHero({
     >
       {/* Fila 1: Switch Temporada | Historia LVBP + Buscador en una sola línea desktop */}
       <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <div
-          role="group"
-          aria-label="Alcance de estadísticas"
-          className="inline-flex items-center p-1 rounded-xl bg-[#080D1A] border border-white/[0.07] self-start shrink-0"
-        >
-          <span
-            aria-current="page"
-            className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FDB827] text-[#080D1A] text-xs font-bold whitespace-nowrap"
+        <div className="flex flex-wrap items-center justify-between md:justify-start gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label="Alcance de estadísticas"
+            className="inline-flex items-center p-1 rounded-xl bg-[#080D1A] border border-white/[0.07] shrink-0"
           >
-            Temporada {seasonLabel}
-          </span>
-          <Link
-            href="/jugadores?mode=historical"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors whitespace-nowrap"
-          >
-            <History className="w-3.5 h-3.5 shrink-0" />
-            <span>Historia LVBP</span>
-          </Link>
+            <span
+              aria-current="page"
+              className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FDB827] text-[#080D1A] text-xs font-bold whitespace-nowrap"
+            >
+              Temporada {seasonLabel}
+            </span>
+            <Link
+              href="/jugadores?mode=historical"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors whitespace-nowrap"
+            >
+              <History className="w-3.5 h-3.5 shrink-0" />
+              <span>Historia LVBP</span>
+            </Link>
+          </div>
+
+          <div className="lg:hidden shrink-0">
+            <label htmlFor={mobileSeasonSelectId} className="sr-only">
+              Seleccionar temporada histórica LVBP
+            </label>
+            <select
+              id={mobileSeasonSelectId}
+              value={HISTORICAL_SEASONS.includes(season) ? season : 2026}
+              onChange={(e) => setSeason(Number(e.target.value))}
+              aria-label="Seleccionar temporada histórica LVBP"
+              className="season-select !min-w-[7.25rem] !py-1.5 !px-2.5 !text-xs"
+            >
+              {HISTORICAL_SEASONS.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr === 2026 ? "2026-27" : formatSeason(yr)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <button

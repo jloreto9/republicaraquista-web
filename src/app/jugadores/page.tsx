@@ -59,6 +59,7 @@ export default async function JugadoresPage({ searchParams }: JugadoresPageProps
           }
         >
           <JugadoresHub
+            key={`${initialMode}-${initialHistoricalId ?? ""}-${initialPlayerId ?? ""}-${initialType}`}
             initialPlayerId={initialPlayerId}
             initialType={initialType}
             season={season}

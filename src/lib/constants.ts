@@ -128,6 +128,7 @@ export const HISTORICAL_SUPPORTED_PATHS = [
   "/individuales",
   "/colectivas",
   "/jugadores",
+  "/mas",
 ];
 
 export function supportsHistoricalSeasons(pathname: string | null | undefined): boolean {
