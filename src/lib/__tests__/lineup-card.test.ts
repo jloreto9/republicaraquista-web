@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { LVBP_TEAMS } from "../constants";
 import {
   normalizeLineupPosition,
   formatOpponentShortName,
@@ -168,6 +169,9 @@ async function runTests() {
       `Nombre "${rival.name}" debe mapear a ${rival.expected}`
     );
   }
+  assert.equal(LVBP_TEAMS[694].abbreviation, "ANZ", "Caribes debe usar la sigla oficial ANZ");
+  assert.equal(formatOpponentShortName("ANZ"), "CARIBES", 'Sigla "ANZ" debe mapear a CARIBES');
+  assert.equal(formatOpponentShortName("ORI"), "CARIBES", 'Alias legado "ORI" debe mapear a CARIBES');
 
   // ── 3. FECHA CORTA Y HORA COMPACTA ────────────────────────────────────────
   console.log("3. Validando formatShortSpanishDate y formatCompactTime...");

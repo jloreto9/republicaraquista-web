@@ -279,7 +279,7 @@ export function formatOpponentShortName(opponentIdOrName: number | string): stri
   if (normalized.includes("CARDENAL") || normalized.includes("LARA") || normalized === "LAR") {
     return "CARDENALES";
   }
-  if (normalized.includes("CARIBE") || normalized.includes("ANZOATEGUI") || normalized === "ORI") {
+  if (normalized.includes("CARIBE") || normalized.includes("ANZOATEGUI") || normalized === "ANZ" || normalized === "ORI") {
     return "CARIBES";
   }
   if (normalized.includes("MAGALLANES") || normalized.includes("NAVEGANTES") || normalized === "MAG") {

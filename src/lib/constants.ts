@@ -87,7 +87,7 @@ export const LVBP_TEAMS: Record<number, Team> = {
   694: {
     id: 694,
     name: "Caribes de Anzoátegui",
-    abbreviation: "ORI",
+    abbreviation: "ANZ",
     primaryColor: "#002D62",
     secondaryColor: "#FF6720",
     logoUrl: `${MLB_SPOT_BASE}/694/spots/120`,

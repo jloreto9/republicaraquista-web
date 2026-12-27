@@ -144,7 +144,7 @@ export const LVBP_STADIUMS: Record<string, LVBPStadium> = {
     shortName: "Puerto La Cruz",
     city: "Puerto La Cruz",
     teamId: 694,
-    teamAbbr: "ORI",
+    teamAbbr: "ANZ",
     teamName: "Caribes de Anzoátegui",
     teamLogo: getTeamSpotLogoUrl(694),
     lf: 325,

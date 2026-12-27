@@ -53,7 +53,7 @@ function buildMidLateStandings(): TeamStanding[] {
     makeStanding(696, "Navegantes del Magallanes", "MAG", 27, 23, 10, 1510),// 4° max=33
     makeStanding(692, "Águilas del Zulia", "ZUL", 25, 25, -4, 1495),        // 5° max=31
     makeStanding(697, "Bravos de Margarita", "MAR", 23, 27, -15, 1475),     // 6° max=29
-    makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 30, -32, 1450),   // 7° max=26
+    makeStanding(694, "Caribes de Anzoátegui", "ANZ", 20, 30, -32, 1450),   // 7° max=26
     makeStanding(698, "Tiburones de La Guaira", "LAG", 11, 39, -55, 1415),  // 8° max=17
   ];
 }
@@ -126,7 +126,7 @@ function runTests() {
     assert.equal(zul.milestones.top5.selfControlled, true);
     assert.equal(zul.milestones.top5.requiredWinsAlone, 5);
 
-    // ZUL Top 6: 6° rival por maxWins es ORI (max=26) -> M_6 = 26 + 1 - 25 = 2
+    // ZUL Top 6: 6° rival por maxWins es ANZ (max=26) -> M_6 = 26 + 1 - 25 = 2
     assert.equal(zul.milestones.top6.status, "alive");
     assert.equal(zul.milestones.top6.magicNumber, 2);
 
@@ -147,13 +147,13 @@ function runTests() {
       makeStanding(695, "Leones del Caracas", "CAR", 35, 17, 30), // max=39
       makeStanding(699, "Tigres de Aragua", "ARA", 34, 18, 20),   // max=38
       makeStanding(696, "Navegantes del Magallanes", "MAG", 33, 19, 10), // max=37
-      makeStanding(692, "Águilas del Zulia", "ZUL", 28, 24, 5),   // 5° max=32 -> Top4 elim (32+1-33=0), Top6 clinched (ORI max=24 -> 24+1-28=-3)
-      makeStanding(697, "Bravos de Margarita", "MAR", 25, 27, -5),// 6° max=29 -> Top4 elim, Top6 alive (ORI max=24 -> M6=0? wait: 7° max=24, 24+1-25=0)
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 32, -20), // 7° max=24 -> Top4 elim, Top6 alive (gate MAR=25 -> E6=24+1-25=0? let's adjust MAR=24, ORI=22)
+      makeStanding(692, "Águilas del Zulia", "ZUL", 28, 24, 5),   // 5° max=32 -> Top4 elim (32+1-33=0), Top6 clinched (ANZ max=24 -> 24+1-28=-3)
+      makeStanding(697, "Bravos de Margarita", "MAR", 25, 27, -5),// 6° max=29 -> Top4 elim, Top6 alive (ANZ max=24 -> M6=0? wait: 7° max=24, 24+1-25=0)
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 20, 32, -20), // 7° max=24 -> Top4 elim, Top6 alive (gate MAR=25 -> E6=24+1-25=0? let's adjust MAR=24, ANZ=22)
       makeStanding(698, "Tiburones de La Guaira", "LAG", 11, 41, -80),
     ];
     customStandings[5] = makeStanding(697, "Bravos de Margarita", "MAR", 24, 28, -5); // max=28
-    customStandings[6] = makeStanding(694, "Caribes de Anzoátegui", "ORI", 22, 30, -20); // max=26, E6 = 26+1-24 = 3
+    customStandings[6] = makeStanding(694, "Caribes de Anzoátegui", "ANZ", 22, 30, -20); // max=26, E6 = 26+1-24 = 3
     const badgeReport = computeMagicNumbersReport({
       season: 2026,
       standings: customStandings,
@@ -252,10 +252,10 @@ function runTests() {
       todayDate: "2026-12-18",
       nSimulations: 0,
     });
-    // LAR (34W, max=40): nadie tiene >40W -> best=1; LAG (max=17), ORI(26), MAR(29), ZUL(31), MAG(33) tienen max < 34 (5 equipos) -> worst = 8 - 5 = 3
+    // LAR (34W, max=40): nadie tiene >40W -> best=1; LAG (max=17), ANZ(26), MAR(29), ZUL(31), MAG(33) tienen max < 34 (5 equipos) -> worst = 8 - 5 = 3
     assert.equal(report.byTeamId[693].bestPossibleRank, 1);
     assert.equal(report.byTeamId[693].worstPossibleRank, 3);
-    // LAG (11W, max=17): LAR(34), CAR(31), ARA(29), MAG(27), ZUL(25), MAR(23), ORI(20) tienen wins > 17 (7 equipos) -> best=8, worst=8
+    // LAG (11W, max=17): LAR(34), CAR(31), ARA(29), MAG(27), ZUL(25), MAR(23), ANZ(20) tienen wins > 17 (7 equipos) -> best=8, worst=8
     assert.equal(report.byTeamId[698].bestPossibleRank, 8);
     assert.equal(report.byTeamId[698].worstPossibleRank, 8);
   }
@@ -267,30 +267,30 @@ function runTests() {
       makeStanding(695, "Leones del Caracas", "CAR", 35, 18, 35, 1560),       // max=38; Top 4 vs ZUL (max=32) -> M4 = 32 + 1 - 35 = -2 (clinched)
       makeStanding(699, "Tigres de Aragua", "ARA", 33, 20, 22, 1540),         // max=36; M4 = 32 + 1 - 33 = 0 (clinched)
       makeStanding(696, "Navegantes del Magallanes", "MAG", 30, 23, 12, 1510),// max=33; M4 = 32 + 1 - 30 = 3 -> con victoria de MAG y derrota de ZUL hoy, M4=1 (no clincha hoy, necesita otro día)
-      makeStanding(692, "Águilas del Zulia", "ZUL", 29, 24, 5, 1495),         // max=32; M6 vs ORI (max=25) -> 25 + 1 - 29 = -3 (clinched)
-      makeStanding(697, "Bravos de Margarita", "MAR", 27, 26, -5, 1480),      // max=30; M6 vs ORI (max=25) -> 25 + 1 - 27 = -1 (clinched)
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 22, 31, -25, 1450),   // max=25; gateRival Top6 = MAR (27W) -> E6 = 25 + 1 - 27 = -1? Wait: make MAR 26W (max=30), ORI 23W (max=26) -> E6 = 26 + 1 - 26 = 1!
+      makeStanding(692, "Águilas del Zulia", "ZUL", 29, 24, 5, 1495),         // max=32; M6 vs ANZ (max=25) -> 25 + 1 - 29 = -3 (clinched)
+      makeStanding(697, "Bravos de Margarita", "MAR", 27, 26, -5, 1480),      // max=30; M6 vs ANZ (max=25) -> 25 + 1 - 27 = -1 (clinched)
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 22, 31, -25, 1450),   // max=25; gateRival Top6 = MAR (27W) -> E6 = 25 + 1 - 27 = -1? Wait: make MAR 26W (max=30), ANZ 23W (max=26) -> E6 = 26 + 1 - 26 = 1!
       makeStanding(698, "Tiburones de La Guaira", "LAG", 12, 41, -89, 1400),
     ];
     standings[5] = makeStanding(697, "Bravos de Margarita", "MAR", 26, 27, -5, 1480); // max=29
-    standings[6] = makeStanding(694, "Caribes de Anzoátegui", "ORI", 23, 30, -25, 1450); // max=26 -> E6 = 26 + 1 - 26 = 1!
-    // Recalculate MAR M6: keyRival ORI (max=26) -> 26 + 1 - 26 = 1!
+    standings[6] = makeStanding(694, "Caribes de Anzoátegui", "ANZ", 23, 30, -25, 1450); // max=26 -> E6 = 26 + 1 - 26 = 1!
+    // Recalculate MAR M6: keyRival ANZ (max=26) -> 26 + 1 - 26 = 1!
     // Today = 2026-12-22:
-    // - MAR plays LAG -> if MAR wins, MAR reaches 27W, M6 drops to 0 (clinch hoy!) AND if ORI loses vs CAR, E6 for ORI drops to 0 (eliminate hoy!)
-    // - Actually even simpler: ORI plays CAR today; if ORI loses, ORI maxWins drops 26 -> 25, E6 = 25 + 1 - 26 = 0 (eliminate hoy just by ORI losing!).
+    // - MAR plays LAG -> if MAR wins, MAR reaches 27W, M6 drops to 0 (clinch hoy!) AND if ANZ loses vs CAR, E6 for ANZ drops to 0 (eliminate hoy!)
+    // - Actually even simpler: ANZ plays CAR today; if ANZ loses, ANZ maxWins drops 26 -> 25, E6 = 25 + 1 - 26 = 0 (eliminate hoy just by ANZ losing!).
     // - Also MAG plays ZUL directly! M4 for MAG: keyRival ZUL (max=32), 32 + 1 - 30 = 3. After MAG beats ZUL today: MAG=31, ZUL max=31 -> M4=1. Next day 2026-12-23 MAG beats LAG -> MAG=32, M4=0 -> earliestPossibleDate = "2026-12-23"!
     const scheduledGames: DatedScheduledGame[] = [
       { date: "2026-12-22", homeTeamId: 697, awayTeamId: 698 }, // MAR vs LAG
-      { date: "2026-12-22", homeTeamId: 695, awayTeamId: 694 }, // CAR vs ORI
+      { date: "2026-12-22", homeTeamId: 695, awayTeamId: 694 }, // CAR vs ANZ
       { date: "2026-12-22", homeTeamId: 696, awayTeamId: 692 }, // MAG vs ZUL
       { date: "2026-12-22", homeTeamId: 693, awayTeamId: 699 }, // LAR vs ARA
       { date: "2026-12-23", homeTeamId: 696, awayTeamId: 698 }, // MAG vs LAG
       { date: "2026-12-23", homeTeamId: 693, awayTeamId: 695 }, // LAR vs CAR
       { date: "2026-12-23", homeTeamId: 692, awayTeamId: 697 }, // ZUL vs MAR
-      { date: "2026-12-23", homeTeamId: 694, awayTeamId: 699 }, // ORI vs ARA
+      { date: "2026-12-23", homeTeamId: 694, awayTeamId: 699 }, // ANZ vs ARA
       { date: "2026-12-24", homeTeamId: 693, awayTeamId: 696 }, // LAR vs MAG
       { date: "2026-12-24", homeTeamId: 695, awayTeamId: 699 }, // CAR vs ARA
-      { date: "2026-12-24", homeTeamId: 692, awayTeamId: 694 }, // ZUL vs ORI
+      { date: "2026-12-24", homeTeamId: 692, awayTeamId: 694 }, // ZUL vs ANZ
       { date: "2026-12-24", homeTeamId: 697, awayTeamId: 698 }, // MAR vs LAG
     ];
 
@@ -320,8 +320,8 @@ function runTests() {
     const oriElimToday = report.todayScenarios.find(
       (s) => s.teamId === 694 && s.type === "eliminate" && s.milestoneKey === "top6"
     );
-    assert.ok(oriElimToday, "ORI debe tener escenario de eliminación Top 6 hoy");
-    assert.ok(oriElimToday.conditions.some((c) => c.includes("ORI") && c.includes("CAR")));
+    assert.ok(oriElimToday, "ANZ debe tener escenario de eliminación Top 6 hoy");
+    assert.ok(oriElimToday.conditions.some((c) => c.includes("ANZ") && c.includes("CAR")));
 
     // 6. Reproducibilidad determinística de fechas probables y probabilidades
     const reportRepeat = computeMagicNumbersReport({
@@ -363,7 +363,7 @@ function runTests() {
       makeStanding(696, "Navegantes del Magallanes", "MAG", 29, 27, 8),
       makeStanding(692, "Águilas del Zulia", "ZUL", 28, 28, -2),
       makeStanding(697, "Bravos de Margarita", "MAR", 25, 31, -18),
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 23, 33, -30),
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 23, 33, -30),
       makeStanding(698, "Tiburones de La Guaira", "LAG", 18, 38, -51),
     ];
 
@@ -403,7 +403,7 @@ function runTests() {
 
     // 5° lugar (ZUL): Top 4 eliminado, Top 5 y Top 6 clinched -> compactTop4 = "COM"
     assert.equal(completedReport.byTeamId[692].compactTop4.display, "COM");
-    // 7° lugar (ORI): Top 6 eliminado -> compactTop4 = "✗"
+    // 7° lugar (ANZ): Top 6 eliminado -> compactTop4 = "✗"
     assert.equal(completedReport.byTeamId[694].compactTop4.display, "✗");
   }
 
@@ -415,7 +415,7 @@ function runTests() {
       makeStanding(693, "Cardenales de Lara", "LAR", 23, 19, 10, 1530),       // 42 JJ, 14 rem
       makeStanding(698, "Tiburones de La Guaira", "LAG", 21, 21, 0, 1500),    // 42 JJ, 14 rem
       makeStanding(696, "Navegantes del Magallanes", "MAG", 21, 21, 0, 1500), // 42 JJ, 14 rem
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 19, 21, -5, 1490),    // 40 JJ, 16 rem
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 19, 21, -5, 1490),    // 40 JJ, 16 rem
       makeStanding(692, "Águilas del Zulia", "ZUL", 18, 26, -15, 1470),       // 44 JJ, 12 rem
       makeStanding(697, "Bravos de Margarita", "MAR", 16, 26, -25, 1450),     // 42 JJ, 14 rem
     ];
@@ -525,18 +525,18 @@ function runTests() {
       makeStanding(693, "Cardenales de Lara", "LAR", 36, 18, 20),       // max=38
       makeStanding(698, "Tiburones de La Guaira", "LAG", 36, 18, 15),   // max=38
       makeStanding(696, "Navegantes del Magallanes", "MAG", 36, 18, 10),// max=38
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 34, -30),   // max=22
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 20, 34, -30),   // max=22
       makeStanding(692, "Águilas del Zulia", "ZUL", 20, 34, -35),       // max=22
       makeStanding(697, "Bravos de Margarita", "MAR", 20, 34, -45),     // max=22
     ];
     const schedClinchedExact: DatedScheduledGame[] = [
-      { date: "2026-12-26", homeTeamId: 695, awayTeamId: 694 }, // CAR-ORI
+      { date: "2026-12-26", homeTeamId: 695, awayTeamId: 694 }, // CAR-ANZ
       { date: "2026-12-26", homeTeamId: 699, awayTeamId: 693 }, // ARA-LAR (bloquea que ambos lleguen a 38)
       { date: "2026-12-26", homeTeamId: 698, awayTeamId: 696 }, // LAG-MAG (bloquea que ambos lleguen a 38)
       { date: "2026-12-26", homeTeamId: 692, awayTeamId: 697 }, // ZUL-MAR
       { date: "2026-12-27", homeTeamId: 695, awayTeamId: 692 }, // CAR-ZUL
       { date: "2026-12-27", homeTeamId: 699, awayTeamId: 697 }, // ARA-MAR
-      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ORI
+      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ANZ
       { date: "2026-12-27", homeTeamId: 698, awayTeamId: 696 }, // LAG-MAG
     ];
     const schedClinchedReport = computeMagicNumbersReport({
@@ -561,15 +561,15 @@ function runTests() {
       makeStanding(696, "Navegantes del Magallanes", "MAG", 36, 18, 20),
       makeStanding(698, "Tiburones de La Guaira", "LAG", 36, 18, 15),
       makeStanding(697, "Bravos de Margarita", "MAR", 34, 20, 5), // max=36, gateRival=MAG(36) -> E4=36+1-36=1
-      makeStanding(694, "Caribes de Anzoátegui", "ORI", 20, 34, -70),
+      makeStanding(694, "Caribes de Anzoátegui", "ANZ", 20, 34, -70),
       makeStanding(692, "Águilas del Zulia", "ZUL", 20, 34, -90),
     ];
     const schedElimGames: DatedScheduledGame[] = [
       { date: "2026-12-26", homeTeamId: 693, awayTeamId: 695 }, // LAR-CAR
-      { date: "2026-12-26", homeTeamId: 699, awayTeamId: 694 }, // ARA-ORI
+      { date: "2026-12-26", homeTeamId: 699, awayTeamId: 694 }, // ARA-ANZ
       { date: "2026-12-26", homeTeamId: 696, awayTeamId: 698 }, // MAG-LAG (uno llega a 37W)
       { date: "2026-12-26", homeTeamId: 697, awayTeamId: 692 }, // MAR-ZUL
-      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ORI
+      { date: "2026-12-27", homeTeamId: 693, awayTeamId: 694 }, // LAR-ANZ
       { date: "2026-12-27", homeTeamId: 695, awayTeamId: 692 }, // CAR-ZUL
       { date: "2026-12-27", homeTeamId: 699, awayTeamId: 697 }, // ARA-MAR
       { date: "2026-12-27", homeTeamId: 696, awayTeamId: 698 }, // MAG-LAG

@@ -101,8 +101,8 @@ const HIST_TO_ACTIVE_ABBR: Record<string, { id: number; abbr: string; name: stri
   LAR: { id: 693, abbr: "LAR", name: "Cardenales de Lara" },
   AGU: { id: 692, abbr: "ZUL", name: "Águilas del Zulia" },
   ZUL: { id: 692, abbr: "ZUL", name: "Águilas del Zulia" },
-  ANZ: { id: 694, abbr: "ORI", name: "Caribes de Anzoátegui" },
-  ORI: { id: 694, abbr: "ORI", name: "Caribes de Anzoátegui" },
+  ANZ: { id: 694, abbr: "ANZ", name: "Caribes de Anzoátegui" },
+  ORI: { id: 694, abbr: "ANZ", name: "Caribes de Anzoátegui" },
   BRA: { id: 697, abbr: "MAR", name: "Bravos de Margarita" },
   MAR: { id: 697, abbr: "MAR", name: "Bravos de Margarita" },
 };
