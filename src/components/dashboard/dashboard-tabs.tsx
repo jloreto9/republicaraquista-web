@@ -17,9 +17,9 @@ interface DashboardTabsProps {
 }
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
+  { id: "last-game", label: "Último juego" },
   { id: "leones-stats", label: "Leones Stats" },
   { id: "leaders", label: "Líderes del equipo" },
-  { id: "last-game", label: "Último juego" },
   { id: "trends", label: "Tendencias" },
   { id: "rachas", label: "Rachas" },
 ];
@@ -27,7 +27,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
 export function DashboardTabs({
   data,
   seasonLabel = "25-26",
-  defaultTab = "leones-stats",
+  defaultTab = "last-game",
 }: DashboardTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>(defaultTab);
   const baseId = useId();

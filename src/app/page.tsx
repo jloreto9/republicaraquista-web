@@ -73,11 +73,11 @@ export default async function DashboardPage() {
             {/* 1. Buscador rápido de jugadores */}
             <HomePlayerSearchBar />
 
-            {/* 2. Leones Stats primero (y pestañas de Líderes, Último juego, Tendencias y Rachas) */}
+            {/* 2. Último juego primero, Leones Stats segundo (y Líderes, Tendencias y Rachas) */}
             <DashboardTabs
               data={tabsData}
               seasonLabel={seasonLabel}
-              defaultTab="leones-stats"
+              defaultTab="last-game"
             />
 
             {/* 3. Resumen de temporada (KPIs en tira horizontal unificada) */}
