@@ -123,17 +123,23 @@ export function GlobalPlayerSearch({
     cachedHistorical === undefined &&
     fetchedHistorical[historicalQueryKey] === undefined;
 
-  const openDialog = useCallback(() => {
+  const openDialog = useCallback((initialQuery = "") => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    setQuery("");
+    setQuery(initialQuery);
     setActiveIndex(0);
     if (!dialog.open) {
       dialog.showModal();
     }
     setIsOpen(true);
     requestAnimationFrame(() => {
-      inputRef.current?.focus();
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      const end = initialQuery.length;
+      if (end > 0) {
+        input.setSelectionRange(end, end);
+      }
     });
   }, []);
 
@@ -186,11 +192,17 @@ export function GlobalPlayerSearch({
     };
   }, []);
 
-  // Atajos globales Cmd+K / Ctrl+K y "/" (solo en la instancia principal)
+  // Atajos globales (Cmd+K / Ctrl+K / "/") y evento "open-player-search"
+  // Guardia por viewport: !compact (TopNavbar) atiende >= 1024px; compact (MobileNav) atiende < 1024px
   useEffect(() => {
-    if (compact) return;
+    const matchesActiveViewport = () => {
+      const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+      return compact ? !isDesktop : isDesktop;
+    };
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (!matchesActiveViewport()) return;
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (dialogRef.current?.open) {
@@ -213,8 +225,22 @@ export function GlobalPlayerSearch({
       }
     };
 
+    const handleOpenEvent = (event: Event) => {
+      if (!matchesActiveViewport()) return;
+      const customEvent = event as CustomEvent<{ initialQuery?: string }>;
+      const initialQuery =
+        typeof customEvent.detail?.initialQuery === "string"
+          ? customEvent.detail.initialQuery
+          : "";
+      openDialog(initialQuery);
+    };
+
     window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+    window.addEventListener("open-player-search", handleOpenEvent);
+    return () => {
+      window.removeEventListener("keydown", handleGlobalKeyDown);
+      window.removeEventListener("open-player-search", handleOpenEvent);
+    };
   }, [compact, openDialog, closeDialog]);
 
   // Cargar peloteros activos al abrir usando el endpoint real existente
@@ -414,7 +440,7 @@ export function GlobalPlayerSearch({
       {compact ? (
         <button
           type="button"
-          onClick={openDialog}
+          onClick={() => openDialog()}
           aria-label="Buscar jugador (Cmd+K o /)"
           title="Buscar jugador (/)"
           className={cn(
@@ -427,10 +453,10 @@ export function GlobalPlayerSearch({
       ) : (
         <button
           type="button"
-          onClick={openDialog}
+          onClick={() => openDialog()}
           aria-label="Buscar jugador activo o histórico (Cmd+K o /)"
           className={cn(
-            "flex items-center justify-between gap-2.5 px-3 py-1.5 rounded-md bg-[var(--surface-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[13px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors min-w-[196px] xl:min-w-[232px]",
+            "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-[var(--surface-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[13px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors min-w-[160px] xl:min-w-[216px]",
             className
           )}
         >
@@ -474,7 +500,7 @@ export function GlobalPlayerSearch({
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="Buscar jugador activo o histórico (ej. Rondón, Galarraga, CAR)..."
+                placeholder="Buscar jugador activo o histórico (ej. Leal, Bericoto, Rondón, CAR)..."
                 className="flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
                 aria-label="Nombre o equipo del jugador"
               />

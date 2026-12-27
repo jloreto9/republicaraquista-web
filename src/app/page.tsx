@@ -4,8 +4,8 @@ import { KPISummary } from "@/components/dashboard/kpi-summary";
 import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
-import { LiveHeroGameCard } from "@/components/dashboard/live-hero-game-card";
 import { SavantMiniLeaderboards } from "@/components/dashboard/savant-mini-leaderboards";
+import { HomePlayerSearchBar } from "@/components/dashboard/home-player-search-bar";
 import {
   getSeasonKPIs,
   getRecentGames,
@@ -16,7 +16,6 @@ import {
 import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
 import { MilestoneMagicInfo } from "@/types/magic-numbers";
 import { getDashboardTabsData } from "@/lib/leones-stats-service";
-import { getGameCenterData } from "@/lib/game-center-service";
 import { getActiveSeason, SEASON_LABELS } from "@/lib/constants";
 import { ArrowRight, Trophy, Target } from "lucide-react";
 
@@ -35,7 +34,6 @@ export default async function DashboardPage() {
     recentGames,
     magicContext,
     tabsData,
-    liveGame,
     battingStats,
     pitchingStats,
   ] = await Promise.all([
@@ -43,7 +41,6 @@ export default async function DashboardPage() {
     getRecentGames(activeSeason, 6),
     getMagicNumbersContext(activeSeason),
     getDashboardTabsData(activeSeason),
-    getGameCenterData(undefined, activeSeason).catch(() => null),
     getBattingStats(activeSeason, "R", "all", 250).catch(() => []),
     getPitchingStats(activeSeason, "R", "all", 250).catch(() => []),
   ]);
@@ -64,19 +61,26 @@ export default async function DashboardPage() {
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
-        title="Centro de Mando"
+        title="Leones Stats"
         subtitle={`Temporada Regular LVBP ${seasonLabel} · Leones del Caracas`}
         season={activeSeason}
       />
 
       <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
-        {/* Tarjeta Hero plana de broadcast (above the fold: sin content-visibility) */}
-        {liveGame && <LiveHeroGameCard game={liveGame} />}
+        {/* 1. Buscador rápido de jugadores visible en el Home */}
+        <HomePlayerSearchBar />
 
-        {/* Resumen de Temporada (KPIs en tira horizontal unificada, above the fold) */}
+        {/* 2. Leones Stats primero (y pestañas de Líderes, Último juego, Tendencias y Rachas) */}
+        <DashboardTabs
+          data={tabsData}
+          seasonLabel={seasonLabel}
+          defaultTab="leones-stats"
+        />
+
+        {/* 3. Resumen de temporada (KPIs en tira horizontal unificada) */}
         <section aria-label="Resumen de temporada" className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#F4F7FC]">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[#F4F7FC]">
               Resumen de temporada
             </h2>
             <Link
@@ -90,30 +94,12 @@ export default async function DashboardPage() {
           <KPISummary kpis={kpis} />
         </section>
 
-        {/* Mini-Leaderboards estilo Savant con percentiles LVBP */}
-        <SavantMiniLeaderboards
-          battingStats={battingStats}
-          pitchingStats={pitchingStats}
-        />
-
-        {/* Suite de Pestañas: Último Juego, Tendencias, Rachas, Líderes del Equipo y Leones Stats */}
-        <DashboardTabs
-          data={tabsData}
-          seasonLabel={seasonLabel}
-          defaultTab="last-game"
-        />
-
-        {/* Scoreboard Cara a Cara (below the fold) */}
-        <section className="below-fold-section">
-          <Scoreboard games={recentGames} />
-        </section>
-
-        {/* Posiciones Preview (below the fold) */}
+        {/* 4. Posiciones de campeonato (below the fold) */}
         <section className="below-fold-section space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold tracking-tight text-[#F4F7FC]">
+              <h2 className="font-display text-lg font-semibold tracking-tight text-[#F4F7FC]">
                 Posiciones de campeonato
               </h2>
             </div>
@@ -130,8 +116,11 @@ export default async function DashboardPage() {
             <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] border-l-[3px] border-l-[#FDB827] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-[#FDB827] shrink-0" aria-hidden="true" />
-                  <span className="text-[13px] font-bold text-[#F4F7FC]">
+                  <Target
+                    className="w-4 h-4 text-[#FDB827] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[13px] font-semibold text-[#F4F7FC]">
                     Número Mágico — Leones del Caracas
                   </span>
                 </div>
@@ -139,7 +128,7 @@ export default async function DashboardPage() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] tabular-data">
                   <span>
                     <span className="text-[#9BAAD0]">Top 4: </span>
-                    <span className="font-bold text-[#FDB827]">
+                    <span className="font-semibold text-[#FDB827]">
                       {leonesMagic.compactTop4.kind === "clinched"
                         ? "Asegurado"
                         : leonesMagic.compactTop4.kind === "magic"
@@ -197,6 +186,19 @@ export default async function DashboardPage() {
             showPythagorean={false}
             magicByTeamId={magicNumbers.byTeamId}
           />
+        </section>
+
+        {/* 5. Mini-Leaderboards estilo Savant con percentiles LVBP (below the fold) */}
+        <section className="below-fold-section">
+          <SavantMiniLeaderboards
+            battingStats={battingStats}
+            pitchingStats={pitchingStats}
+          />
+        </section>
+
+        {/* 6. Scoreboard Cara a Cara (below the fold) */}
+        <section className="below-fold-section">
+          <Scoreboard games={recentGames} />
         </section>
       </main>
     </div>

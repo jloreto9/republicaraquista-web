@@ -8,7 +8,7 @@ import { RachasTab } from "./tabs/rachas-tab";
 import { TeamLeadersTab } from "./tabs/team-leaders-tab";
 import { LeonesStatsTab } from "./tabs/leones-stats-tab";
 
-type TabId = "last-game" | "trends" | "rachas" | "leaders" | "leones-stats";
+type TabId = "leones-stats" | "leaders" | "last-game" | "trends" | "rachas";
 
 interface DashboardTabsProps {
   data: DashboardTabsData;
@@ -17,26 +17,26 @@ interface DashboardTabsProps {
 }
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
+  { id: "leones-stats", label: "Leones Stats" },
+  { id: "leaders", label: "Líderes del equipo" },
   { id: "last-game", label: "Último juego" },
   { id: "trends", label: "Tendencias" },
   { id: "rachas", label: "Rachas" },
-  { id: "leaders", label: "Líderes del equipo" },
-  { id: "leones-stats", label: "Leones Stats" },
 ];
 
 export function DashboardTabs({
   data,
   seasonLabel = "25-26",
-  defaultTab = "last-game",
+  defaultTab = "leones-stats",
 }: DashboardTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>(defaultTab);
   const baseId = useId();
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
+    "leones-stats": null,
+    leaders: null,
     "last-game": null,
     trends: null,
     rachas: null,
-    leaders: null,
-    "leones-stats": null,
   });
   const tablistRef = useRef<HTMLDivElement | null>(null);
   const hasMountedRef = useRef(false);
@@ -113,19 +113,6 @@ export function DashboardTabs({
 
   const renderPanelContent = (id: TabId) => {
     switch (id) {
-      case "last-game":
-        return <LastGameTab lastGame={data.lastGame} />;
-      case "trends":
-        return <TrendsTab trends={data.trends} />;
-      case "rachas":
-        return <RachasTab data={data.streaks} />;
-      case "leaders":
-        return (
-          <TeamLeadersTab
-            batters={data.leaders.batters}
-            pitchers={data.leaders.pitchers}
-          />
-        );
       case "leones-stats":
         return (
           <LeonesStatsTab
@@ -136,6 +123,19 @@ export function DashboardTabs({
             seasonLabel={seasonLabel}
           />
         );
+      case "leaders":
+        return (
+          <TeamLeadersTab
+            batters={data.leaders.batters}
+            pitchers={data.leaders.pitchers}
+          />
+        );
+      case "last-game":
+        return <LastGameTab lastGame={data.lastGame} />;
+      case "trends":
+        return <TrendsTab trends={data.trends} />;
+      case "rachas":
+        return <RachasTab data={data.streaks} />;
     }
   };
 
@@ -146,7 +146,7 @@ export function DashboardTabs({
         <div
           ref={tablistRef}
           role="tablist"
-          aria-label="Secciones del Centro de Mando"
+          aria-label="Secciones de Leones Stats"
           className="flex flex-nowrap items-center gap-1 overflow-x-auto scroll-px-6 [scroll-snap-type:inline_proximity] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TABS.map((tab, idx) => {
@@ -164,7 +164,7 @@ export function DashboardTabs({
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                className="relative flex-none snap-start whitespace-nowrap px-3.5 py-2.5 text-[13px] font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] aria-selected:text-[#FDB827] transition-colors cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-transparent aria-selected:after:border-[#FDB827]"
+                className="relative flex-none snap-start whitespace-nowrap px-3.5 py-2.5 text-[13px] sm:text-sm font-medium aria-selected:font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] aria-selected:text-[#FDB827] transition-colors cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-transparent aria-selected:after:border-[#FDB827]"
               >
                 {tab.label}
               </button>

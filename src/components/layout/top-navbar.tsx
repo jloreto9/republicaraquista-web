@@ -12,7 +12,7 @@ import {
   supportsHistoricalSeasons,
 } from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
-import { navigationGroups } from "./nav-data";
+import { primaryNavLinks, dropdownNavGroups } from "./nav-data";
 import { GlobalPlayerSearch } from "./global-player-search";
 import { ShareButton } from "./share-button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -92,12 +92,12 @@ export function TopNavbar() {
 
   return (
     <header className="hidden lg:block sticky top-0 z-40 h-14 bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] shrink-0">
-      <div className="max-w-[1800px] mx-auto h-full px-4 xl:px-6 flex items-center justify-between gap-4">
-        {/* Izquierda: Wordmark República Caraquista */}
-        <div className="flex items-center gap-6 h-full min-w-0">
+      <div className="max-w-[1800px] mx-auto h-full px-3 xl:px-6 flex items-center justify-between gap-2 xl:gap-4">
+        {/* Izquierda: Wordmark suave en Geist + Navegación 1-clic + 2 dropdowns */}
+        <div className="flex items-center gap-3 xl:gap-6 h-full min-w-0">
           <Link
             href="/"
-            className="flex items-center gap-2.5 shrink-0 rounded-md focus-visible:outline-2"
+            className="flex items-center gap-2 shrink-0 rounded-md focus-visible:outline-2"
           >
             <div className="relative w-8 h-8 rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-raised)] p-0.5 flex items-center justify-center shrink-0">
               <Image
@@ -109,26 +109,48 @@ export function TopNavbar() {
                 priority
               />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight leading-none text-[var(--ink-primary)] whitespace-nowrap">
+            <span className="text-[15px] font-semibold tracking-tight leading-none text-[var(--ink-primary)] whitespace-nowrap">
               República{" "}
               <span className="text-[var(--accent-gold)]">Caraquista</span>
             </span>
           </Link>
 
-          {/* Centro: 5 menús desplegables limpios (16 rutas) */}
           <nav
             ref={navRef}
             aria-label="Navegación principal"
-            className="h-full flex items-center"
+            className="h-full flex items-center min-w-0"
           >
-            <ul className="flex items-center gap-1 h-full">
-              {navigationGroups.map((group, index) => {
+            <ul className="flex items-center gap-0.5 xl:gap-1 h-full">
+              {/* 5 enlaces directos de 1 clic */}
+              {primaryNavLinks.map((item) => {
+                const active = isHrefActive(pathname, item.href);
+                return (
+                  <li key={item.href} className="h-full flex items-center">
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeMenus}
+                      className={cn(
+                        "relative h-full px-2 xl:px-2.5 inline-flex items-center text-[13px] font-medium transition-colors whitespace-nowrap",
+                        active
+                          ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
+                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                );
+              })}
+
+              {/* 2 menús desplegables secundarios (Temporada y Analítica Avanzada) */}
+              {dropdownNavGroups.map((group) => {
                 const isOpen = openGroupId === group.id;
                 const hasActiveChild = group.items.some((item) =>
                   isHrefActive(pathname, item.href)
                 );
                 const panelId = `nav-panel-${group.id}`;
-                const alignRight = index >= navigationGroups.length - 2;
+                const isWideGrid = group.items.length > 5;
 
                 return (
                   <li
@@ -162,9 +184,9 @@ export function TopNavbar() {
                       aria-controls={panelId}
                       onClick={() => handleTriggerClick(group.id)}
                       className={cn(
-                        "relative h-full px-3 inline-flex items-center gap-1.5 text-[13px] font-semibold transition-colors whitespace-nowrap",
+                        "relative h-full px-2 xl:px-2.5 inline-flex items-center gap-1 text-[13px] font-medium transition-colors whitespace-nowrap",
                         hasActiveChild
-                          ? "text-[var(--ink-primary)] after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
+                          ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
                           : isOpen
                           ? "text-[var(--ink-primary)]"
                           : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -184,11 +206,20 @@ export function TopNavbar() {
                       <div
                         id={panelId}
                         className={cn(
-                          "absolute top-full pt-1.5 z-50 min-w-[272px]",
-                          alignRight ? "right-0" : "left-0"
+                          "absolute top-full pt-1.5 z-50",
+                          isWideGrid
+                            ? "right-0 min-w-[500px]"
+                            : "left-0 min-w-[272px]"
                         )}
                       >
-                        <ul className="rounded-md bg-[var(--surface-elevated)] border border-[var(--border-strong)] p-1.5 space-y-0.5 shadow-lg">
+                        <ul
+                          className={cn(
+                            "rounded-md bg-[var(--surface-elevated)] border border-[var(--border-strong)] p-1.5 shadow-lg",
+                            isWideGrid
+                              ? "grid grid-cols-2 gap-1"
+                              : "space-y-0.5"
+                          )}
+                        >
                           {group.items.map((item) => {
                             const active = isHrefActive(pathname, item.href);
                             const Icon = item.icon;
@@ -217,9 +248,9 @@ export function TopNavbar() {
                                   <div className="min-w-0">
                                     <div
                                       className={cn(
-                                        "text-[13px] font-semibold leading-snug",
+                                        "text-[13px] font-medium leading-snug",
                                         active
-                                          ? "text-[var(--accent-gold)]"
+                                          ? "text-[var(--accent-gold)] font-semibold"
                                           : "text-[var(--ink-primary)]"
                                       )}
                                     >
@@ -246,8 +277,8 @@ export function TopNavbar() {
         </div>
 
         {/* Derecha: Buscador global, selector contextual de temporada, notificaciones y compartir */}
-        <div className="flex items-center gap-2 shrink-0">
-          <GlobalPlayerSearch />
+        <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
+          <GlobalPlayerSearch className="min-w-[118px] xl:min-w-[208px]" />
 
           <div className="flex items-center">
             <label htmlFor={selectId} className="sr-only">

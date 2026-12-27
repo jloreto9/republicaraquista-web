@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Geist } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import { TopNavbar } from "@/components/layout/top-navbar";
 import { SeasonStrip } from "@/components/layout/season-strip";
@@ -14,14 +14,7 @@ import { RadioProvider } from "@/context/radio-context";
 import { RadioPlayer } from "@/components/radio/radio-player";
 
 const geistSans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const barlowCondensed = Barlow_Condensed({
-  weight: ["600", "700"],
-  variable: "--font-display",
+  variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
 });
@@ -73,10 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="es"
-      className={`${geistSans.variable} ${barlowCondensed.variable} dark`}
-    >
+    <html lang="es" className={`${geistSans.variable} dark`}>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] flex flex-col antialiased">
         <SeasonProvider>
           <RadioProvider>

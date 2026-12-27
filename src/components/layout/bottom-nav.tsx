@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  Users,
   Tv,
   Trophy,
-  Calendar,
   Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,10 +19,10 @@ interface BottomNavItem {
 }
 
 const bottomNavItems: BottomNavItem[] = [
-  { name: "Inicio", href: "/", icon: LayoutDashboard },
+  { name: "Leones", href: "/", icon: LayoutDashboard },
+  { name: "Jugadores", href: "/jugadores", icon: Users },
   { name: "En Vivo", href: "/game-center", icon: Tv },
   { name: "Posiciones", href: "/standings", icon: Trophy },
-  { name: "Calendario", href: "/calendario", icon: Calendar },
   { name: "Más", href: "#menu", icon: Menu, isAction: true },
 ];
 
