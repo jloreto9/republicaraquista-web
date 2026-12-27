@@ -159,14 +159,14 @@ export function NavAssistantWidget() {
         <section
           role="dialog"
           aria-modal="false"
-          aria-label="Guía Caraquista"
+          aria-label="Guía RepubliCaraquistApp"
           className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[68vh] flex flex-col rounded-xl bg-[#11192E] border border-white/[0.12] shadow-2xl overflow-hidden"
         >
           {/* Cabecera */}
           <div className="px-4 py-3 bg-[#0B1224] border-b border-white/[0.07] flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[#F4F7FC] leading-tight">
-                Guía Caraquista
+                Guía RepubliCaraquistApp
               </h2>
               <p className="text-xs text-[#9BAAD0] leading-tight mt-0.5 truncate">
                 Te digo dónde encontrar cualquier dato en la app
@@ -175,7 +175,7 @@ export function NavAssistantWidget() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Cerrar Guía Caraquista"
+              aria-label="Cerrar Guía RepubliCaraquistApp"
               className="p-1.5 rounded-lg text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
@@ -302,7 +302,7 @@ export function NavAssistantWidget() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Cerrar Guía Caraquista" : "Abrir Guía Caraquista"}
+        aria-label={isOpen ? "Cerrar Guía RepubliCaraquistApp" : "Abrir Guía RepubliCaraquistApp"}
         aria-expanded={isOpen}
         className="h-11 px-3 sm:px-3.5 rounded-full bg-[#11192E] border border-[#FDB827]/50 hover:border-[#FDB827] text-[#F4F7FC] shadow-lg inline-flex items-center gap-2 transition-colors cursor-pointer"
       >

@@ -120,7 +120,7 @@ async function askGemmaFree(question: string): Promise<{
     : [...GEMMA_FREE_MODELS];
 
   const prompt = [
-    "Eres el Guía Caraquista de la app RepubliCaraquistApp (LVBP / Leones del Caracas).",
+    "Eres el asistente Guía RepubliCaraquistApp (LVBP / Leones del Caracas).",
     "Tu ÚNICA función es decirle al usuario en 1 o 2 frases breves y directas (100% en español) dónde encontrar lo que busca dentro de la app y devolver los enlaces exactos del catálogo.",
     "REGLAS ESTRICTAS:",
     "- Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional: {\"answer\":\"...\",\"links\":[{\"title\":\"...\",\"href\":\"...\"}]}",
