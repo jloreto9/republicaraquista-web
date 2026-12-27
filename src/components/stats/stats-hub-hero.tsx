@@ -89,7 +89,7 @@ function CompactLeaderCard({
     >
       <div className="relative shrink-0">
         <div
-          className={`w-9 h-9 rounded-full overflow-hidden bg-[#080D1A] border ${
+          className={`w-9 h-9 rounded-full overflow-hidden bg-white border ${
             isCaracas ? "border-[#FDB827]/70" : "border-white/[0.12]"
           }`}
         >

@@ -54,7 +54,7 @@ export function PitchingHeader({
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         {/* Pitcher Info */}
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-[#070B19] border border-[#FDB827]/40 p-1 shrink-0 relative">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-white border border-[#FDB827]/40 p-1 shrink-0 relative">
             <Image
               src={imgSrc}
               alt={pitcher.name}

@@ -204,7 +204,7 @@ export function LastGameTab({ lastGame }: LastGameTabProps) {
           {activePlayer ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-full bg-[#070B19] border-2 border-[#FDB827] overflow-hidden relative shrink-0">
+                <div className="w-14 h-14 rounded-full bg-white border-2 border-[#FDB827] overflow-hidden relative shrink-0">
                   <Image
                     src={activePlayer.playerAvatar}
                     alt={activePlayer.playerName}

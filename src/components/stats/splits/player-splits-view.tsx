@@ -583,7 +583,7 @@ export function PlayerSplitsView({
             <div className="flex items-center gap-2 truncate">
               {selectedPlayerMeta ? (
                 <>
-                  <div className="w-5 h-5 rounded-full overflow-hidden bg-[#121D3A] shrink-0 border border-[#1D2B4E]">
+                  <div className="w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 border border-[#1D2B4E]">
                     <Image
                       src={selectedPlayerMeta.avatarUrl}
                       alt={selectedPlayerMeta.name}
@@ -689,7 +689,7 @@ export function PlayerSplitsView({
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-full overflow-hidden bg-[#070B19] shrink-0 border border-[#1D2B4E]">
+                          <div className="w-6 h-6 rounded-full overflow-hidden bg-white shrink-0 border border-[#1D2B4E]">
                             <Image
                               src={p.avatarUrl}
                               alt={p.name}
@@ -825,7 +825,7 @@ export function PlayerSplitsView({
                   {/* Identidad del pelotero */}
                   <div className="flex items-center gap-4 sm:gap-5 min-w-0">
                     <div
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#080D1A] border-2 relative shrink-0"
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-white border-2 relative shrink-0"
                       style={{ borderColor: `${teamAccent}B3` }}
                     >
                       <Image

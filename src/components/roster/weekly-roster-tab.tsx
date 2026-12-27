@@ -153,7 +153,7 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
 
                 {/* Avatar / Foto */}
                 <td className="py-2.5 px-3">
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-white border border-[#1D2B4E] flex items-center justify-center shrink-0">
                     <img
                       src={
                         player.mlbId
@@ -262,7 +262,7 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
             className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between"
           >
             <div className="flex items-center space-x-3 min-w-0">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white border border-[#1D2B4E] shrink-0">
                 <img
                   src={
                     player.mlbId

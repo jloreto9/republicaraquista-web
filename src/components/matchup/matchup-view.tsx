@@ -633,7 +633,7 @@ export function MatchupView({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Tarjeta Jugador 1 */}
             <div className="bg-[#0D152B] border-l-4 border-l-[#FDB827] border-y border-r border-[#1D2B4E] rounded-md p-4 flex items-center space-x-4">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#FDB827] bg-[#070B19] shrink-0">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#FDB827] bg-white shrink-0">
                 <Image
                   src={comparison.player1.headshot || "/assets/logo.png"}
                   alt={comparison.player1.name}
@@ -687,7 +687,7 @@ export function MatchupView({
 
             {/* Tarjeta Jugador 2 */}
             <div className="bg-[#0D152B] border-r-4 border-r-[#38BDF8] border-y border-l border-[#1D2B4E] rounded-md p-4 flex items-center space-x-4">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#38BDF8] bg-[#070B19] shrink-0">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#38BDF8] bg-white shrink-0">
                 <Image
                   src={comparison.player2.headshot || "/assets/logo.png"}
                   alt={comparison.player2.name}

@@ -51,7 +51,7 @@ function CandidateAvatar({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`rounded-full overflow-hidden bg-[#070B19] relative shrink-0 border ${
+      className={`rounded-full overflow-hidden bg-white relative shrink-0 border ${
         highlight ? "border-[#FDB827]/70" : "border-[#1D2B4E]"
       }`}
     >

@@ -69,7 +69,7 @@ function PlayerCirclePhoto({
 
   return (
     <div
-      className="relative rounded-full bg-[#0B1224] border border-white/[0.1] overflow-hidden shrink-0"
+      className="relative rounded-full bg-white border border-white/[0.1] overflow-hidden shrink-0"
       style={{ width: size, height: size }}
     >
       <Image

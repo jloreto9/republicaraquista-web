@@ -381,7 +381,7 @@ function PlayerHeadshot({
     <div
       style={{ width: size, height: size }}
       className={cn(
-        "rounded-full overflow-hidden bg-[#070B19] border relative shrink-0",
+        "rounded-full overflow-hidden bg-white border relative shrink-0",
         highlight ? "border-[#FDB827]/70" : "border-[#1D2B4E]"
       )}
     >

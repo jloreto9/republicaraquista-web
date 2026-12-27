@@ -38,7 +38,7 @@ export function CurrentMatchupCard({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Bateador en turno */}
         <div className="flex items-center gap-3 p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
-          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#121D3A] border-2 border-[#FDB827] shrink-0">
+          <div className={`relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#FDB827] shrink-0 ${batter?.headshotUrl ? "bg-white" : "bg-[#121D3A]"}`}>
             {batter?.headshotUrl ? (
               <Image
                 src={batter.headshotUrl}
@@ -97,7 +97,7 @@ export function CurrentMatchupCard({
 
         {/* Lanzador actuante */}
         <div className="flex items-center gap-3 p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
-          <div className="relative w-14 h-14 rounded-full overflow-hidden bg-[#121D3A] border-2 border-[#7F91BD] shrink-0">
+          <div className={`relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#7F91BD] shrink-0 ${pitcher?.headshotUrl ? "bg-white" : "bg-[#121D3A]"}`}>
             {pitcher?.headshotUrl ? (
               <Image
                 src={pitcher.headshotUrl}

@@ -19,7 +19,7 @@ function PitcherThumb({ pitcher }: { pitcher: PitcherProfile }) {
   const [src, setSrc] = useState<string>(pitcher.photoUrl || fallback);
 
   return (
-    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0 relative">
+    <div className="w-8 h-8 rounded-full overflow-hidden bg-white border border-[#1D2B4E] shrink-0 relative">
       <Image
         src={src}
         alt={pitcher.name}

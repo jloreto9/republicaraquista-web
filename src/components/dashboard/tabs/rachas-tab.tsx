@@ -308,7 +308,7 @@ function BatterStreakCard({
   return (
     <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between gap-3 hover:border-[#2A3D6B] transition-colors">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-12 h-12 rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
+        <div className="w-12 h-12 rounded-md bg-white border border-[#1D2B4E] overflow-hidden relative shrink-0">
           <Image
             src={photoUrl}
             alt={streak.playerName}
@@ -368,7 +368,7 @@ function PitcherStreakCard({ streak }: { streak: PitcherStreakItem }) {
   return (
     <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between gap-3 hover:border-[#2A3D6B] transition-colors">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-12 h-12 rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
+        <div className="w-12 h-12 rounded-md bg-white border border-[#1D2B4E] overflow-hidden relative shrink-0">
           <Image
             src={photoUrl}
             alt={streak.playerName}

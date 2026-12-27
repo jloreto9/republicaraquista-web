@@ -570,7 +570,7 @@ export function BattingTable({
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-full overflow-hidden bg-[#080D1A] border border-white/[0.1] relative shrink-0">
+                      <div className="w-6 h-6 rounded-full overflow-hidden bg-white border border-white/[0.1] relative shrink-0">
                         <Image
                           src={player.playerAvatar}
                           alt={player.playerName}

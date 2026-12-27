@@ -516,7 +516,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
               {/* Cabecera Bio */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-14 h-14 rounded-md overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0 flex items-center justify-center">
+                  <div className={`w-14 h-14 rounded-md overflow-hidden border border-[#1D2B4E] shrink-0 flex items-center justify-center ${!photoFailed ? "bg-white" : "bg-[#070B19]"}`}>
                     {!photoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

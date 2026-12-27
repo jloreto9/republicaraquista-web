@@ -390,7 +390,7 @@ export function FieldingTable({
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-6 h-6 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] relative shrink-0">
+                          <div className="w-6 h-6 rounded-full overflow-hidden bg-white border border-[#1D2B4E] relative shrink-0">
                             <Image
                               src={player.playerAvatar}
                               alt={player.playerName}

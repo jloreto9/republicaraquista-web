@@ -54,7 +54,7 @@ export function TeamLeadersTab({ batters, pitchers }: TeamLeadersTabProps) {
                   >
                     <td className="py-2 px-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-white border border-[#1D2B4E] overflow-hidden relative shrink-0">
                           <Image
                             src={b.avatarUrl}
                             alt={b.playerName}
@@ -157,7 +157,7 @@ export function TeamLeadersTab({ batters, pitchers }: TeamLeadersTabProps) {
                     >
                       <td className="py-2 px-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-white border border-[#1D2B4E] overflow-hidden relative shrink-0">
                             <Image
                               src={p.avatarUrl}
                               alt={p.playerName}

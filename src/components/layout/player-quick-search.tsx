@@ -341,7 +341,7 @@ export function PlayerQuickSearch({ compact = false, className }: PlayerQuickSea
                         )}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full overflow-hidden bg-[#070B19] border border-[#1E2B4D] shrink-0">
+                          <div className="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#1E2B4D] shrink-0">
                             <Image
                               src={p.avatarUrl}
                               alt={p.name}

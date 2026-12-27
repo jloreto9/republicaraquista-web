@@ -776,7 +776,7 @@ export function GlobalPlayerSearch({
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-md overflow-hidden bg-[var(--surface-canvas)] border border-[var(--border-subtle)] shrink-0">
+                        <div className="w-9 h-9 rounded-md overflow-hidden bg-white border border-[var(--border-subtle)] shrink-0">
                           <Image
                             src={p.avatarUrl}
                             alt={p.name}

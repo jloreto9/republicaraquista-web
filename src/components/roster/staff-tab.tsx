@@ -28,7 +28,7 @@ function StaffAvatar({
       alt={name}
       width={size}
       height={size}
-      className={className}
+      className={`${className} bg-white`}
       loading="lazy"
       onError={() => setFailed(true)}
     />
