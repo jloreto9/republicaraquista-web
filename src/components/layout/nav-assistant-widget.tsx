@@ -42,8 +42,7 @@ function renderSimpleBold(text: string) {
 }
 
 export function NavAssistantWidget() {
-  const { isPlaying, isExpanded, setIsExpanded } = useRadio();
-  const radioVisible = isPlaying || isExpanded;
+  const { setIsExpanded } = useRadio();
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -147,13 +146,11 @@ export function NavAssistantWidget() {
     void askQuestion(input);
   };
 
-  const positionClass = radioVisible
-    ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-24"
-    : "bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6";
-
   return (
     <div
-      className={`fixed ${positionClass} right-4 lg:right-6 z-40 flex flex-col items-end gap-2.5`}
+      className={`fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-6 ${
+        isOpen ? "z-50" : "z-40"
+      } flex flex-col items-end gap-2.5`}
     >
       {isOpen && (
         <section

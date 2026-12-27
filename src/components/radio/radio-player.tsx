@@ -11,7 +11,6 @@ import {
   ChevronDown,
   ExternalLink,
   RotateCw,
-  X,
 } from "lucide-react";
 import { useRadio } from "@/context/radio-context";
 import { RADIO_STATIONS, Station } from "./radio-stations";
@@ -118,8 +117,7 @@ export function RadioPlayer() {
     setIsExpanded(false);
   };
 
-  const showFloatingPlayer =
-    isPlaying || isExpanded || status === "buffering" || Boolean(errorMessage);
+  const isLiveOrBuffering = isPlaying || status === "buffering";
 
   return (
     <>
@@ -133,12 +131,95 @@ export function RadioPlayer() {
         className="hidden"
       />
 
-      {/* Contenedor flotante visible solo cuando la radio está abierta o activa */}
-      {showFloatingPlayer && (
-        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 lg:left-auto lg:right-6 z-40 max-w-md ml-auto pointer-events-auto">
-          {/* Panel Expandido */}
-          {isExpanded && (
-            <div className="mb-3 p-4 rounded-xl bg-[#11192E] border border-white/[0.12]">
+      {/* Bubble flotante siempre visible en esquina inferior izquierda */}
+      <div
+        className={cn(
+          "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 lg:left-6 pointer-events-auto",
+          isExpanded ? "z-50 w-[calc(100vw-2rem)] sm:w-[360px]" : "z-40"
+        )}
+      >
+        {!isExpanded ? (
+          isLiveOrBuffering ? (
+            <div className="h-11 px-2.5 sm:px-3 rounded-full bg-[#11192E] border border-[#FDB827]/70 shadow-lg inline-flex items-center gap-2 max-w-[calc(100vw-6rem)]">
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                aria-label="Expandir reproductor radial en vivo"
+                title="Expandir opciones de radio"
+                className="inline-flex items-center gap-2 min-w-0 cursor-pointer text-[#F4F7FC] hover:text-[#FDB827] transition-colors"
+              >
+                <span className="relative inline-flex items-center justify-center shrink-0">
+                  <Radio
+                    className={cn("w-4 h-4 text-[#FDB827]", isPlaying && "animate-pulse")}
+                    aria-hidden="true"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#11192E]"
+                  />
+                </span>
+                <span className="sm:hidden text-xs font-semibold whitespace-nowrap">
+                  {status === "buffering" ? "Cargando" : "En vivo"}
+                </span>
+                <span className="hidden sm:inline text-xs font-semibold truncate max-w-[160px]">
+                  {currentStation.name}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? "Pausar radio" : "Reproducir radio"}
+                title={isPlaying ? "Pausar" : "Escuchar en vivo"}
+                className="w-7 h-7 rounded-full bg-[#FDB827] text-[#080D1A] hover:bg-[#E5A31A] inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                {status === "buffering" ? (
+                  <RotateCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Pause className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                aria-label="Abrir opciones de radio"
+                title="Abrir opciones"
+                className="p-1 rounded-full text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors cursor-pointer shrink-0"
+              >
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              aria-label="Abrir circuito radial de Leones"
+              aria-expanded={false}
+              title="Circuito Radial Leones"
+              className="h-11 px-3 sm:px-3.5 rounded-full bg-[#11192E] border border-[#FDB827]/50 hover:border-[#FDB827] text-[#F4F7FC] shadow-lg inline-flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <span className="relative inline-flex items-center justify-center shrink-0">
+                <Radio className="w-5 h-5 text-[#FDB827]" aria-hidden="true" />
+                {errorMessage && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#11192E]"
+                  />
+                )}
+              </span>
+              <span className="sm:hidden text-xs font-semibold whitespace-nowrap">
+                Radio
+              </span>
+              <span className="hidden sm:inline text-xs font-semibold whitespace-nowrap">
+                Radio Leones
+              </span>
+            </button>
+          )
+        ) : (
+          <>
+            {/* Panel Expandido */}
+            <div className="mb-3 p-4 rounded-xl bg-[#11192E] border border-white/[0.12] shadow-2xl">
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#080D1A] border border-white/[0.12] flex items-center justify-center text-[#FDB827]">
@@ -309,12 +390,11 @@ export function RadioPlayer() {
                 </div>
               </div>
             </div>
-          )}
 
           {/* Barra Compacta Flotante (Mini-Player) */}
           <div
             className={cn(
-              "flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#11192E] border transition-colors",
+              "flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#11192E] border shadow-lg transition-colors",
               isPlaying
                 ? "border-[#FDB827]/60"
                 : "border-white/[0.12] hover:border-white/[0.2]"
@@ -387,37 +467,18 @@ export function RadioPlayer() {
 
               <button
                 type="button"
-                onClick={() => setIsExpanded((prev) => !prev)}
+                onClick={handleClose}
                 className="p-1.5 rounded-lg text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors cursor-pointer"
-                aria-label={
-                  isExpanded
-                    ? "Minimizar opciones de radio"
-                    : "Expandir opciones de radio"
-                }
-                title={isExpanded ? "Minimizar" : "Más opciones"}
+                aria-label="Minimizar opciones de radio"
+                title="Minimizar"
               >
-                {isExpanded ? (
-                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                )}
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
               </button>
-
-              {!isPlaying && status !== "buffering" && (
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="p-1.5 rounded-lg text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] transition-colors cursor-pointer"
-                  aria-label="Cerrar reproductor radial"
-                  title="Cerrar"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              )}
             </div>
           </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </>
   );
 }
