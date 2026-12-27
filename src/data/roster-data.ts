@@ -624,7 +624,7 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Lipso Nava",
     role: "Mánager",
     category: "manager",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
+    photoUrl: "/assets/staff/lipso-nava.png",
     bio: "Estratega experimentado, campeón de la LVBP y Serie del Caribe. Asume el mando melenudo para la temporada 2026-2027.",
   },
   {
@@ -648,7 +648,7 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Ramón Castro",
     role: "Coach de Bateo",
     category: "coach",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
+    photoUrl: "/assets/staff/ramon-castro.png",
     bio: "Exreceptor de Grandes Ligas y avezado instructor ofensivo con amplia trayectoria en Ligas Menores y la LVBP.",
   },
   {
@@ -656,7 +656,7 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Willie Romero",
     role: "Coach de Bateo Asociado",
     category: "coach",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
+    photoUrl: "/assets/staff/willie-romero.png",
     bio: "Mánager del Año en la LVBP y Liga Mexicana de Béisbol (LMB), especialista en analítica del swing y enfoque situacional.",
   },
   {
@@ -664,7 +664,7 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Roger Cedeño",
     role: "Coach de Primera Base / Corrido",
     category: "coach",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
+    photoUrl: "/assets/staff/roger-cedeno.png",
     bio: "Récord de 66 bases robadas en Grandes Ligas con los Mets de Nueva York en 1999. Leyenda de velocidad y agresividad en almohadillas.",
   },
   {
@@ -672,7 +672,6 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Franklin Font",
     role: "Coach de Tercera Base",
     category: "coach",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
     bio: "Amplia trayectoria en el sistema de los Cachorros de Chicago (anillo de Serie Mundial 2016) y técnico de fundamentos defensivos.",
   },
   {
@@ -680,13 +679,13 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Levi Romero",
     role: "Coach de Bullpen",
     category: "coach",
-    photoUrl: "https://cdn.tujonron.net/public_photos/no_picture.png",
     bio: "Relevista profesional en Japón (NPB) y el Caribe, encargado de la preparación y calentamiento del relevo melenudo.",
   },
   {
     name: "Alfredo González",
     role: "Catcher de Bullpen",
     category: "apoyo",
+    photoUrl: "/assets/staff/alfredo-gonzalez.png",
     bio: "Ex-receptor caraquista con experiencia en Grandes Ligas (White Sox), pilar de apoyo en sesiones de lanzadores.",
   },
   {
@@ -699,6 +698,7 @@ export const LEONES_COACHING_STAFF: StaffMember[] = [
     name: "Robinson Chirinos",
     role: "Gerente Deportivo",
     category: "directiva",
+    photoUrl: "/assets/staff/robinson-chirinos.png",
     bio: "Ex-receptor estrella de MLB (11 temporadas). Lidera las operaciones de béisbol, scouteo y estructuración de la plantilla.",
   },
 ];

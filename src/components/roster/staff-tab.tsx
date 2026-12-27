@@ -1,9 +1,39 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Award, Briefcase, Shield, User } from "lucide-react";
-import { StaffMember, LEONES_COACHING_STAFF } from "@/data/roster-data";
-import { cn } from "@/lib/utils";
+import { LEONES_COACHING_STAFF } from "@/data/roster-data";
+
+function StaffAvatar({
+  photoUrl,
+  name,
+  className,
+  fallback,
+  size,
+}: {
+  photoUrl?: string;
+  name: string;
+  className: string;
+  fallback: React.ReactNode;
+  size: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (!photoUrl || photoUrl.includes("no_picture") || failed) {
+    return <>{fallback}</>;
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photoUrl}
+      alt={name}
+      width={size}
+      height={size}
+      className={className}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export function StaffTab() {
   const manager = LEONES_COACHING_STAFF.find((s) => s.category === "manager");
@@ -18,7 +48,13 @@ export function StaffTab() {
       {manager && (
         <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0D152B] via-[#131E3D] to-[#0D152B] border border-[#FDB827]/40 shadow-[0_4px_25px_rgba(253,184,39,0.08)] flex flex-col md:flex-row items-center gap-5">
           <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-[#070B19] border-2 border-[#FDB827] shadow-[0_0_15px_rgba(253,184,39,0.3)] shrink-0 flex items-center justify-center">
-            <User className="w-10 h-10 text-[#FDB827]" />
+            <StaffAvatar
+              photoUrl={manager.photoUrl}
+              name={manager.name}
+              size={80}
+              className="w-full h-full object-cover object-top"
+              fallback={<User className="w-10 h-10 text-[#FDB827]" />}
+            />
             {manager.number && (
               <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-[#070B19]/90 text-[10px] font-mono font-bold text-[#FDB827] border border-[#FDB827]/40">
                 #{manager.number}
@@ -73,20 +109,13 @@ export function StaffTab() {
                 </div>
 
                 <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center shrink-0 text-slate-400">
-                  {staff.photoUrl && !staff.photoUrl.includes("no_picture") ? (
-                    <img
-                      src={staff.photoUrl}
-                      alt={staff.name}
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover object-top"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <User className="w-5 h-5 text-slate-400" />
-                  )}
+                  <StaffAvatar
+                    photoUrl={staff.photoUrl}
+                    name={staff.name}
+                    size={40}
+                    className="w-full h-full object-cover object-top"
+                    fallback={<User className="w-5 h-5 text-slate-400" />}
+                  />
                 </div>
               </div>
 
@@ -122,8 +151,14 @@ export function StaffTab() {
                     {staff.role}
                   </span>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center shrink-0 text-slate-400">
-                  <Award className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center shrink-0 text-slate-400">
+                  <StaffAvatar
+                    photoUrl={staff.photoUrl}
+                    name={staff.name}
+                    size={40}
+                    className="w-full h-full object-cover object-top"
+                    fallback={<Award className="w-4 h-4" />}
+                  />
                 </div>
               </div>
 
