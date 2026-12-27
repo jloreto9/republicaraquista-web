@@ -78,7 +78,10 @@ export function DashboardTabs({
 
     if (btnRect.left < listRect.left) {
       tablist.scrollTo({
-        left: Math.max(0, tablist.scrollLeft + (btnRect.left - listRect.left) - 16),
+        left: Math.max(
+          0,
+          tablist.scrollLeft + (btnRect.left - listRect.left) - 16
+        ),
         behavior: "smooth",
       });
     } else if (btnRect.right > listRect.right) {
@@ -89,7 +92,10 @@ export function DashboardTabs({
     }
   }, [activeTab]);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") {
       nextIndex = (index + 1) % TABS.length;
@@ -141,13 +147,13 @@ export function DashboardTabs({
 
   return (
     <section aria-label="Paneles de seguimiento de Leones del Caracas">
-      {/* Barra de pestañas en una sola fila con scroll horizontal limpio */}
-      <div className="relative border-b border-[#1D2B4E] flex items-center justify-between gap-4">
+      {/* Barra de pestañas en una sola fila con scroll horizontal limpio sin scrollbar */}
+      <div className="relative border-b border-white/[0.07] flex items-center justify-between gap-4">
         <div
           ref={tablistRef}
           role="tablist"
           aria-label="Secciones de Leones Stats"
-          className="flex flex-nowrap items-center gap-1 overflow-x-auto scroll-px-6 [scroll-snap-type:inline_proximity] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar scroll-px-6 [scroll-snap-type:inline_proximity]"
         >
           {TABS.map((tab, idx) => {
             const isActive = activeTab === tab.id;
@@ -172,8 +178,8 @@ export function DashboardTabs({
           })}
         </div>
 
-        <span className="hidden md:inline-flex text-[13px] text-[#7F91BD] shrink-0 pb-1">
-          Temporada Regular LVBP {seasonLabel}
+        <span className="hidden md:inline-flex text-xs text-[#7F91BD] shrink-0 pb-1">
+          LVBP {seasonLabel}
         </span>
       </div>
 

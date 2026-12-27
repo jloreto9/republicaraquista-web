@@ -7,14 +7,14 @@
 }
 
 @theme {
-  /* Paleta Oscuro Navy Editorial */
-  --color-surface-canvas: #070B19;
-  --color-surface-raised: #0D152B;
-  --color-surface-elevated: #121D3A;
-  --color-surface-row-caracas: #101C38;
+  /* Paleta App Deportiva Oscuro Navy (estilo PlayballRD calibrado para Leones) */
+  --color-surface-canvas: #080D1A;
+  --color-surface-raised: #11192E;
+  --color-surface-elevated: #17223B;
+  --color-surface-row-caracas: #15213F;
 
-  --color-border-subtle: #1D2B4E;
-  --color-border-strong: #2A3D6B;
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
 
   --color-ink-primary: #F4F7FC;
   --color-ink-secondary: #9BAAD0;
@@ -24,10 +24,10 @@
   --color-accent-gold-hover: #E5A31A;
 
   /* Compatibilidad con utilidades legadas en vistas en migración */
-  --color-navy-dark: #070B19;
-  --color-navy-card: #0D152B;
+  --color-navy-dark: #080D1A;
+  --color-navy-card: #11192E;
   --color-navy-border: #1D2B4E;
-  --color-navy-subtle: #121D3A;
+  --color-navy-subtle: #17223B;
   --color-gold-caraquista: #FDB827;
   --color-gold-hover: #E5A31A;
 }
@@ -41,14 +41,14 @@
   --font-display: var(--font-sans);
 
   /* Superficies */
-  --surface-canvas: #070B19;
-  --surface-raised: #0D152B;
-  --surface-elevated: #121D3A;
-  --surface-row-caracas: #101C38;
+  --surface-canvas: #080D1A;
+  --surface-raised: #11192E;
+  --surface-elevated: #17223B;
+  --surface-row-caracas: #15213F;
 
   /* Bordes */
-  --border-subtle: #1D2B4E;
-  --border-strong: #2A3D6B;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
 
   /* Tinta azulada calibrada para WCAG AA */
   --ink-primary: #F4F7FC;
@@ -79,7 +79,7 @@
 html {
   color-scheme: dark;
   overflow-x: clip;
-  /* Contraste >= 3:1 entre thumb (#4A639B) y track (#070B19), ancho accesible auto */
+  /* Contraste >= 3:1 entre thumb (#4A639B) y track (#080D1A), ancho accesible auto */
   scrollbar-color: #4A639B var(--surface-canvas);
   scrollbar-width: auto;
 }
@@ -110,7 +110,7 @@ select {
   outline-offset: 2px;
 }
 
-/* Encabezados suaves y legibles en Geist (sin bloque condensado pesado) */
+/* Encabezados suaves y legibles en Geist */
 .font-display {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -121,6 +121,16 @@ select {
 .tabular-data {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Ocultar barra de scroll solo en tiras horizontales táctiles (html conserva scrollbar-width: auto) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Superficie plana de compatibilidad para vistas que aún referencian .glass-panel */
@@ -134,7 +144,7 @@ select {
   background-color: var(--surface-raised);
   color: var(--ink-primary);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.375rem 0.625rem;
   min-inline-size: 8.5rem;
   font-size: 0.8125rem;
@@ -168,7 +178,7 @@ select {
     background-color: var(--surface-elevated);
     color: var(--ink-primary);
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: 10px;
     padding: 0.25rem;
     margin-block-start: 0.25rem;
     max-block-size: 20rem;
@@ -182,7 +192,7 @@ select {
 
   .season-select option {
     padding: 0.4375rem 0.625rem;
-    border-radius: 4px;
+    border-radius: 6px;
     color: var(--ink-primary);
     background-color: transparent;
     font-size: 0.8125rem;

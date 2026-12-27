@@ -27,17 +27,17 @@ export function PercentileSliders({
   return (
     <section
       aria-label={title}
-      className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden"
+      className="rounded-xl bg-[#11192E] border border-white/[0.07] overflow-hidden"
     >
       {/* Cabecera editorial y leyenda Savant */}
-      <div className="px-4 py-3 bg-[#070B19]/70 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="px-4 py-3 bg-[#080D1A]/70 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-bold text-[#F4F7FC] tracking-tight">
               {title}
             </h3>
             {sampleBadge && (
-              <span className="px-2 py-0.5 rounded-md bg-[#121D3A] border border-[#1D2B4E] text-xs font-medium text-[#FDB827]">
+              <span className="px-2 py-0.5 rounded-lg bg-[#17223B] border border-white/[0.08] text-xs font-medium text-[#FDB827]">
                 {sampleBadge}
               </span>
             )}
@@ -89,8 +89,8 @@ export function PercentileSliders({
           role="list"
           className={
             compact
-              ? "divide-y divide-[#1D2B4E]/60 px-4 py-1.5"
-              : "divide-y divide-[#1D2B4E]/60 px-4 py-2"
+              ? "divide-y divide-white/[0.05] px-4 py-1.5"
+              : "divide-y divide-white/[0.05] px-4 py-2"
           }
         >
           {items.map((item) => {
@@ -125,7 +125,7 @@ export function PercentileSliders({
 
                 {/* Barra 0–100 con línea vertical punteada en 50 y círculo de percentil */}
                 <div className="relative h-7 flex items-center px-3.5">
-                  <div className="relative w-full h-2 rounded-full bg-[#121D3A] border border-[#1D2B4E]">
+                  <div className="relative w-full h-2 rounded-full bg-[#0B1224] border border-white/[0.08]">
                     {/* Línea vertical punteada en percentil 50 */}
                     <span
                       aria-hidden="true"

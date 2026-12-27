@@ -11,8 +11,8 @@ export function Header({
   subtitle = "Estadísticas y seguimiento en vivo · LVBP",
 }: HeaderProps) {
   return (
-    <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-4 sm:px-6 lg:px-8 py-4">
-      <div className="max-w-[1800px] mx-auto">
+    <header className="w-full border-b border-white/[0.07] bg-[#080D1A]">
+      <div className="max-w-[1440px] mx-auto px-4 xl:px-6 py-4">
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink-primary)] leading-snug">
           {title}
         </h1>

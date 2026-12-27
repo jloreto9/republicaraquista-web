@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { TopNavbar } from "@/components/layout/top-navbar";
-import { SeasonStrip } from "@/components/layout/season-strip";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { LiveTicker } from "@/components/layout/live-ticker";
@@ -20,7 +19,7 @@ const geistSans = Geist({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#070B19",
+  themeColor: "#080D1A",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -74,9 +73,8 @@ export default function RootLayout({
             <LiveTicker />
             <TopNavbar />
             <MobileNav />
-            <SeasonStrip />
-            <div className="flex-1 flex flex-col min-w-0 pb-28 landscape-content-padding lg:pb-24 px-safe">
-              <div className="flex-1 flex flex-col min-w-0">
+            <div className="flex-1 flex flex-col w-full min-w-0 pb-20 landscape-content-padding lg:pb-10 px-safe">
+              <div className="flex-1 flex flex-col w-full max-w-[1440px] mx-auto min-w-0">
                 {children}
               </div>
               <Footer />

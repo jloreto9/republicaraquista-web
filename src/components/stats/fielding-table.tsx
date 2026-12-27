@@ -162,7 +162,7 @@ export function FieldingTable({
 
   if (!stats || stats.length === 0) {
     return (
-      <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm">
+      <div className="p-8 text-center rounded-xl bg-[#11192E] border border-white/[0.07] text-[#9BAAD0] text-sm">
         No se encontraron registros de fildeo con los filtros seleccionados.
       </div>
     );
@@ -171,7 +171,7 @@ export function FieldingTable({
   return (
     <div className="space-y-3">
       {/* Barra de filtros por posición, búsqueda y exportación */}
-      <div className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-3 rounded-xl bg-[#11192E] border border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {POSITION_FILTERS.map((pos) => {
             const active = positionFilter === pos.id;
@@ -180,10 +180,10 @@ export function FieldingTable({
                 key={pos.id}
                 type="button"
                 onClick={() => setPositionFilter(pos.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#FDB827] text-[#070B19] font-bold"
-                    : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
+                    ? "bg-[#FDB827] text-[#080D1A] font-bold"
+                    : "bg-[#0B1224] text-[#9BAAD0] hover:text-[#F4F7FC] border border-white/[0.07]"
                 }`}
               >
                 {pos.label}
@@ -200,14 +200,14 @@ export function FieldingTable({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar defensor por nombre..."
-              className="w-full bg-[#070B19] text-xs text-[#F4F7FC] placeholder:text-[#7F91BD] border border-[#1D2B4E] rounded-md pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#FDB827]"
+              className="w-full bg-[#080D1A] text-xs text-[#F4F7FC] placeholder:text-[#7F91BD] border border-white/[0.08] rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#FDB827]"
             />
           </div>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#070B19] hover:bg-[#121D3A] text-[#F4F7FC] border border-[#1D2B4E] transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0B1224] hover:bg-[#17223B] text-[#F4F7FC] border border-white/[0.07] transition-colors shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#FDB827]" />
             <span>Exportar CSV</span>
@@ -216,7 +216,7 @@ export function FieldingTable({
       </div>
 
       {sortedStats.length === 0 ? (
-        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-sm space-y-2">
+        <div className="p-8 text-center rounded-xl bg-[#11192E] border border-white/[0.07] text-[#9BAAD0] text-sm space-y-2">
           <p>No hay jugadores que coincidan con la posición o búsqueda actual.</p>
           <button
             type="button"
@@ -224,13 +224,16 @@ export function FieldingTable({
               setPositionFilter("ALL");
               setSearchQuery("");
             }}
-            className="px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#070B19] text-xs font-semibold transition-colors border border-[#1D2B4E] cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#17223B] hover:bg-[#FDB827] text-[#FDB827] hover:text-[#080D1A] text-xs font-semibold transition-colors border border-white/[0.08] cursor-pointer"
           >
             Restablecer filtro de posición
           </button>
         </div>
       ) : (
-        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+        <div className="rounded-xl bg-[#11192E] border border-white/[0.07] overflow-hidden">
+          <p className="sm:hidden px-3.5 py-1.5 text-xs text-[#7F91BD] bg-[#0B1224] border-b border-white/[0.06]">
+            Desliza de lado · toca una columna para ordenar
+          </p>
           <div
             role="region"
             aria-label="Tabla de líderes de fildeo LVBP"
@@ -238,12 +241,12 @@ export function FieldingTable({
             className="overflow-x-auto max-h-[75vh] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
           >
             <table className="w-full text-left text-xs min-w-[860px] border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#070B19] border-b border-[#1D2B4E]">
+              <thead className="sticky top-0 z-10 bg-[#080D1A] border-b border-white/[0.08]">
                 <tr className="text-[#9BAAD0] text-xs font-semibold">
                   <th className="py-2.5 px-2.5 text-right w-10">#</th>
                   <th
                     onClick={() => handleSort("playerName")}
-                    className="py-2.5 px-3 text-left cursor-pointer hover:text-[#F4F7FC] sticky left-0 z-20 bg-[#070B19]"
+                    className="py-2.5 px-3 text-left cursor-pointer hover:text-[#F4F7FC] sticky left-0 z-20 bg-[#080D1A]"
                   >
                     <div className="flex items-center gap-1">
                       <span>Jugador</span>
@@ -361,7 +364,7 @@ export function FieldingTable({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1D2B4E]/60">
+              <tbody className="divide-y divide-white/[0.05]">
                 {sortedStats.map((player, idx) => {
                   const isCaracas = player.teamId === 695;
                   const playerType = player.position === "P" ? "pitcher" : "batter";
@@ -374,8 +377,8 @@ export function FieldingTable({
                       key={`${player.playerId}-${player.teamId}-${player.position}`}
                       className={`transition-colors ${
                         isCaracas
-                          ? "bg-[#101C38] hover:bg-[#142347] text-[#F4F7FC]"
-                          : "hover:bg-[#121D3A]/60 text-[#F4F7FC]"
+                          ? "bg-[#15213F] hover:bg-[#1B2A50] text-[#F4F7FC]"
+                          : "hover:bg-[#17223B]/60 text-[#F4F7FC]"
                       }`}
                     >
                       <td className="py-2 px-2.5 text-right tabular-nums text-[#9BAAD0]">
@@ -383,7 +386,7 @@ export function FieldingTable({
                       </td>
                       <td
                         className={`py-2 px-3 font-semibold sticky left-0 z-10 ${
-                          isCaracas ? "bg-[#101C38]" : "bg-[#0D152B]"
+                          isCaracas ? "bg-[#15213F]" : "bg-[#11192E]"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">

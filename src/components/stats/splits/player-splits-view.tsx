@@ -22,6 +22,10 @@ import {
   computePitcherPercentiles,
 } from "@/lib/percentiles-engine";
 import {
+  computeBatterLeagueRanks,
+  computePitcherLeagueRanks,
+} from "@/lib/player-league-ranks";
+import {
   Search,
   Users,
   Calendar,
@@ -44,7 +48,12 @@ import {
   Compass,
   Crosshair,
 } from "lucide-react";
-import { getMlbFallbackHeadshotUrl, resolveModernSeason } from "@/lib/constants";
+import {
+  LVBP_TEAMS,
+  getMlbFallbackHeadshotUrl,
+  getPlayerHeadshotUrl,
+  resolveModernSeason,
+} from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
 
 interface LeaguePoolSnapshot<T> {
@@ -474,6 +483,29 @@ export function PlayerSplitsView({
     };
   }, [profile, activeSeason, battingPoolState, pitchingPoolState]);
 
+  const activeLeagueRanks = useMemo(() => {
+    if (!profile) return [];
+    if (profile.type === "batter") {
+      const snapshot =
+        clientBattingPoolCache.get(activeSeason) ??
+        (battingPoolState.season === activeSeason ? battingPoolState.snapshot : null);
+      if (!snapshot || snapshot.rows.length === 0) return [];
+      return computeBatterLeagueRanks(profile.playerId, snapshot.rows, {
+        teamGamesMap: snapshot.teamGamesMap,
+        maxGames: snapshot.maxGames,
+      }).items;
+    }
+
+    const snapshot =
+      clientPitchingPoolCache.get(activeSeason) ??
+      (pitchingPoolState.season === activeSeason ? pitchingPoolState.snapshot : null);
+    if (!snapshot || snapshot.rows.length === 0) return [];
+    return computePitcherLeagueRanks(profile.playerId, snapshot.rows, {
+      teamGamesMap: snapshot.teamGamesMap,
+      maxGames: snapshot.maxGames,
+    }).items;
+  }, [profile, activeSeason, battingPoolState, pitchingPoolState]);
+
   // Filtrar lista de jugadores sin acentos en bateadores y lanzadores
   const filteredPlayers = useMemo(() => {
     const q = normalizeSearch(searchQuery.trim());
@@ -500,9 +532,9 @@ export function PlayerSplitsView({
   const pitcherCountMatrix = profile?.pitcherCountMatrixSplits ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Barra de Control: Selector de Rol y Buscador Universal de Jugadores */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0D152B] p-3 sm:p-4 rounded-md border border-[#1D2B4E]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-[#11192E] p-2.5 sm:p-3 rounded-xl border border-white/[0.07]">
         {/* Conmutador Bateador / Lanzador */}
         <div className="flex items-center gap-1.5 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E] w-full md:w-auto">
           <button
@@ -723,108 +755,208 @@ export function PlayerSplitsView({
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {/* Header Card del Jugador */}
-          <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-[#070B19] border-2 border-[#FDB827]/50 relative shrink-0">
-                <Image
-                  src={profile.playerAvatar}
-                  alt={profile.playerName}
-                  fill
-                  className="object-cover"
-                  unoptimized
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    const mlbFallback = getMlbFallbackHeadshotUrl(profile.playerId);
-                    if (target.src !== mlbFallback && !target.src.includes("mlbstatic.com")) {
-                      target.src = mlbFallback;
-                    } else if (target.src !== profile.teamLogo) {
-                      target.src = profile.teamLogo;
-                    }
-                  }}
-                />
-              </div>
+        <div className="space-y-5">
+          {/* Cabecera inmersiva en color del equipo + marca de agua + 4 KPIs con ranking LVBP */}
+          {(() => {
+            const teamMeta = LVBP_TEAMS[profile.teamId];
+            const teamPrimary = teamMeta?.primaryColor ?? "#002D62";
+            const teamAccent = teamMeta?.secondaryColor ?? "#FDB827";
+            const heroLogo = teamMeta?.logoUrl || profile.teamLogo;
+            const heroPhoto = profile.playerAvatar || getPlayerHeadshotUrl(profile.playerId);
+            const fallbackKpis = [
+              {
+                key: "primary",
+                label: profile.overview.labelPrimary,
+                formattedValue: profile.overview.kpiPrimary,
+                rank: null as number | null,
+                total: 0,
+                isFallback: false,
+              },
+              {
+                key: "secondary",
+                label: profile.overview.labelSecondary,
+                formattedValue: profile.overview.kpiSecondary,
+                rank: null as number | null,
+                total: 0,
+                isFallback: false,
+              },
+              {
+                key: "games",
+                label: "Juegos",
+                formattedValue: String(profile.totalGames),
+                rank: null as number | null,
+                total: 0,
+                isFallback: false,
+              },
+              {
+                key: "season",
+                label: "Temporada",
+                formattedValue: `${profile.season}-${String(profile.season + 1).slice(-2)}`,
+                rank: null as number | null,
+                total: 0,
+                isFallback: false,
+              },
+            ];
+            const rankedKpis = activeLeagueRanks.length > 0 ? activeLeagueRanks : fallbackKpis;
 
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="w-5 h-5 relative shrink-0">
+            return (
+              <section
+                aria-label={`Cabecera de ${profile.playerName}`}
+                style={{
+                  backgroundImage: `linear-gradient(125deg, ${teamPrimary}55 0%, #11192E 60%, #11192E 100%)`,
+                }}
+                className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#11192E] p-5 sm:p-6"
+              >
+                {/* Escudo en marca de agua sutil */}
+                {heroLogo && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute -right-6 -bottom-8 w-44 h-44 sm:w-56 sm:h-56 opacity-[0.07]"
+                  >
                     <Image
-                      src={profile.teamLogo}
-                      alt={profile.teamAbbr}
-                      width={20}
-                      height={20}
+                      src={heroLogo}
+                      alt=""
+                      fill
                       className="object-contain"
+                      unoptimized
                     />
                   </div>
-                  <span className="text-xs font-semibold text-[#9BAAD0]">
-                    {profile.teamName}
-                  </span>
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-[#121D3A] border border-[#1D2B4E] text-[#FDB827] font-semibold">
-                    {profile.type === "batter" ? "Bateador" : "Lanzador"}
-                  </span>
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#9BAAD0] tabular-nums">
-                    LVBP {profile.season}-{String(profile.season + 1).slice(-2)}
-                  </span>
-                </div>
+                )}
 
-                <h2 className="text-xl sm:text-2xl font-bold text-[#F4F7FC] tracking-tight">
-                  {profile.playerName}
-                </h2>
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                  {/* Identidad del pelotero */}
+                  <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+                    <div
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#080D1A] border-2 relative shrink-0"
+                      style={{ borderColor: `${teamAccent}B3` }}
+                    >
+                      <Image
+                        src={heroPhoto}
+                        alt={profile.playerName}
+                        fill
+                        className="object-cover object-top"
+                        unoptimized
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          const mlbFallback = getMlbFallbackHeadshotUrl(profile.playerId);
+                          if (target.src !== mlbFallback && !target.src.includes("mlbstatic.com")) {
+                            target.src = mlbFallback;
+                          } else if (heroLogo && target.src !== heroLogo) {
+                            target.src = heroLogo;
+                          }
+                        }}
+                      />
+                    </div>
 
-                <div className="text-sm text-[#FDB827] font-semibold tabular-nums">
-                  {profile.overview.slashLine}
-                </div>
-              </div>
-            </div>
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {heroLogo && (
+                          <div className="w-5 h-5 relative shrink-0">
+                            <Image
+                              src={heroLogo}
+                              alt={profile.teamAbbr}
+                              width={20}
+                              height={20}
+                              className="object-contain"
+                              unoptimized
+                            />
+                          </div>
+                        )}
+                        <span className="text-xs font-semibold text-[#F4F7FC]">
+                          {profile.teamName}
+                        </span>
+                        <span className="text-xs px-2 py-0.5 rounded-lg bg-[#080D1A]/75 border border-white/[0.1] text-[#FDB827] font-semibold">
+                          {profile.type === "batter" ? "Bateador" : "Lanzador"}
+                        </span>
+                        <span className="text-xs px-2 py-0.5 rounded-lg bg-[#080D1A]/75 border border-white/[0.08] text-[#9BAAD0] tabular-nums">
+                          {profile.totalGames} JJ · {profile.season}-{String(profile.season + 1).slice(-2)}
+                        </span>
+                      </div>
 
-            {/* Tarjetas KPI Resumen planas con divisores 1px */}
-            <div className="grid grid-cols-3 divide-x divide-[#1D2B4E] rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden">
-              <div className="px-3.5 py-2.5 text-center">
-                <div className="text-xs text-[#9BAAD0]">
-                  {profile.overview.labelPrimary}
-                </div>
-                <div className="text-lg font-bold text-[#FDB827] tabular-nums mt-0.5">
-                  {profile.overview.kpiPrimary}
-                </div>
-              </div>
+                      <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F7FC] tracking-tight truncate">
+                        {profile.playerName}
+                      </h2>
 
-              <div className="px-3.5 py-2.5 text-center">
-                <div className="text-xs text-[#9BAAD0]">
-                  {profile.overview.labelSecondary}
-                </div>
-                <div className="text-lg font-bold text-[#F4F7FC] tabular-nums mt-0.5">
-                  {profile.overview.kpiSecondary}
-                </div>
-              </div>
+                      <div className="text-sm text-[#FDB827] font-semibold tabular-nums">
+                        {profile.overview.slashLine}
+                      </div>
+                    </div>
+                  </div>
 
-              <div className="px-3.5 py-2.5 text-center">
-                <div className="text-xs text-[#9BAAD0]">Juegos</div>
-                <div className="text-lg font-bold text-[#F4F7FC] tabular-nums mt-0.5">
-                  {profile.totalGames}
+                  {/* Tira de 4 KPIs con ranking real #N en la LVBP */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[440px]">
+                    {rankedKpis.map((kpi) => {
+                      const hasRank = typeof kpi.rank === "number" && kpi.rank > 0;
+                      const isTop5 = hasRank && (kpi.rank ?? 99) <= 5;
+                      return (
+                        <div
+                          key={kpi.key}
+                          title={
+                            hasRank
+                              ? `#${kpi.rank} de ${kpi.total} ${
+                                  kpi.isFallback
+                                    ? "jugadores activos en la LVBP"
+                                    : "jugadores en la LVBP"
+                                }`
+                              : undefined
+                          }
+                          className="rounded-xl bg-[#080D1A]/75 border border-white/[0.09] px-3 py-2.5 flex flex-col justify-between gap-1"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs text-[#9BAAD0] font-medium">
+                              {kpi.label}
+                            </span>
+                            {hasRank && (
+                              <span
+                                className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${
+                                  isTop5
+                                    ? "bg-[#FDB827]/20 text-[#FDB827]"
+                                    : "bg-white/[0.07] text-[#9BAAD0]"
+                                }`}
+                              >
+                                #{kpi.rank}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-lg sm:text-xl font-bold text-[#F4F7FC] tabular-nums leading-tight">
+                            {kpi.formattedValue}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
+              </section>
+            );
+          })()}
 
-          {/* Percentiles Savant LVBP */}
-          {activePercentiles ? (
-            <PercentileSliders
-              title={
-                profile.type === "batter"
-                  ? "Percentiles de Bateo LVBP"
-                  : "Percentiles de Pitcheo LVBP"
-              }
-              subtitle={activePercentiles.subtitle}
-              sampleBadge={activePercentiles.sampleBadge}
-              items={activePercentiles.items}
+          {/* Layout Desktop 2 columnas: Resumen de Splits (izq) + Percentiles LVBP 0–100 (der) */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+            <SplitSummaryCard
+              profile={profile}
+              leverageData={leverageData}
+              leverageLoading={leverageLoading}
+              leverageError={leverageError}
             />
-          ) : (
-            <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] px-4 py-3 text-xs text-[#9BAAD0] flex items-center gap-2">
-              <Loader2 className="w-3.5 h-3.5 text-[#FDB827] animate-spin shrink-0" />
-              <span>Calculando percentiles contra el universo calificado de la LVBP...</span>
-            </div>
-          )}
+
+            {activePercentiles ? (
+              <PercentileSliders
+                title={
+                  profile.type === "batter"
+                    ? "Percentiles de Bateo LVBP"
+                    : "Percentiles de Pitcheo LVBP"
+                }
+                subtitle={activePercentiles.subtitle}
+                sampleBadge={activePercentiles.sampleBadge}
+                items={activePercentiles.items}
+              />
+            ) : (
+              <div className="rounded-xl bg-[#11192E] border border-white/[0.07] px-4 py-8 text-xs text-[#9BAAD0] flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 text-[#FDB827] animate-spin shrink-0" />
+                <span>Calculando percentiles contra el universo calificado de la LVBP...</span>
+              </div>
+            )}
+          </div>
 
           {/* Accesos rápidos a Spray Chart BIS y Zona de Strike PBP para bateadores */}
           {profile.type === "batter" && (
@@ -935,14 +1067,6 @@ export function PlayerSplitsView({
 
           {/* Ficha Superior Estilo Baseball-Reference: Stats Generales, Defensivo y Bitácora */}
           <PlayerGeneralStatsCard profile={profile} />
-
-          {/* Tarjeta Resumen de Splits tipo StatMuse (splits reales + cruces PBP platoon × RISP) */}
-          <SplitSummaryCard
-            profile={profile}
-            leverageData={leverageData}
-            leverageLoading={leverageLoading}
-            leverageError={leverageError}
-          />
 
           {/* Tarjeta de LOB Tracker si el bateador la tiene disponible */}
           {profile.lobStats && (

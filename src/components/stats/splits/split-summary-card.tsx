@@ -240,7 +240,7 @@ export function SplitSummaryCard({
       </div>
 
       {/* Chips de consulta 1-clic */}
-      <div className="px-4 py-2.5 sm:px-5 flex items-center gap-1.5 overflow-x-auto border-b border-[#1D2B4E]/70 bg-[#070B19]/40">
+      <div className="px-4 py-2.5 sm:px-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-[#1D2B4E]/70 bg-[#070B19]/40">
         {chips.map((chip) => {
           const isActive = chip.id === selectedId;
           return (

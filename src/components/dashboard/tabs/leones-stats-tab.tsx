@@ -69,7 +69,7 @@ function RecordBarRow({
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-[#9BAAD0] truncate">{label}</span>
           {badge && (
-            <span className="px-1.5 py-0.5 rounded bg-[#121D3A] border border-[#1D2B4E] text-[11px] font-medium text-[#34D399] shrink-0">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#0B1224] border border-white/[0.06] text-[11px] font-medium text-[#34D399] shrink-0">
               {badge}
             </span>
           )}
@@ -81,7 +81,7 @@ function RecordBarRow({
           </span>
         </div>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-[#121D3A] overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-[#0B1224] overflow-hidden">
         <div
           className="h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
           style={{
@@ -169,13 +169,13 @@ export function LeonesStatsTab({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* ── A. Franja superior de pulso rápido (2x2 móvil, 4 cols desktop) ── */}
-      <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#070B19]/70 border-b border-[#1D2B4E] flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl bg-[#11192E] border border-white/[0.07] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#0B1224] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
-            <h3 className="font-display text-base font-semibold text-[#F4F7FC]">
+            <h3 className="text-[15px] font-semibold text-[#F4F7FC] tracking-tight">
               Leones del Caracas {seasonLabel}
             </h3>
           </div>
@@ -184,8 +184,8 @@ export function LeonesStatsTab({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#1D2B4E] tabular-data">
-          <div className="px-4 py-3 border-l-[3px] border-l-[#FDB827] bg-[#101C38]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-white/[0.06] tabular-data">
+          <div className="px-4 py-3 border-l-[3px] border-l-[#FDB827] bg-[#15213F]">
             <span className="text-xs text-[#9BAAD0] block">Juego N°</span>
             <span className="mt-0.5 text-xl font-semibold text-[#F4F7FC] block">
               {stats.totalGames}
@@ -231,12 +231,11 @@ export function LeonesStatsTab({
 
       {/* ── B. Splits situacionales con barras de % de victoria en 3 grupos ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Grupo 1: Localía y horario */}
-        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 flex flex-col">
-          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-[#1D2B4E]">
+        <div className="rounded-xl bg-[#11192E] border border-white/[0.07] p-4 flex flex-col">
+          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-white/[0.06]">
             Localía y horario
           </h4>
-          <div className="divide-y divide-[#1D2B4E]/50">
+          <div className="divide-y divide-white/[0.05]">
             <RecordBarRow label="Home Club" rawRecord={stats.homeRecord} />
             <RecordBarRow label="Visitante" rawRecord={stats.awayRecord} />
             <RecordBarRow label="De noche" rawRecord={stats.nightRecord} />
@@ -244,12 +243,11 @@ export function LeonesStatsTab({
           </div>
         </div>
 
-        {/* Grupo 2: Drama y cierres */}
-        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 flex flex-col">
-          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-[#1D2B4E]">
+        <div className="rounded-xl bg-[#11192E] border border-white/[0.07] p-4 flex flex-col">
+          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-white/[0.06]">
             Drama y cierres
           </h4>
-          <div className="divide-y divide-[#1D2B4E]/50">
+          <div className="divide-y divide-white/[0.05]">
             <RecordBarRow label="Por 1 carrera" rawRecord={stats.oneRun} />
             <RecordBarRow label="En extrainning" rawRecord={stats.extraInning} />
             <RecordBarRow
@@ -279,12 +277,11 @@ export function LeonesStatsTab({
           </div>
         </div>
 
-        {/* Grupo 3: Pitcheo y factor Rondón */}
-        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 flex flex-col">
-          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-[#1D2B4E]">
+        <div className="rounded-xl bg-[#11192E] border border-white/[0.07] p-4 flex flex-col">
+          <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-white/[0.06]">
             Pitcheo y factor Rondón
           </h4>
-          <div className="divide-y divide-[#1D2B4E]/50">
+          <div className="divide-y divide-white/[0.05]">
             <RecordBarRow label="Abridores" rawRecord={stats.starters} />
             <RecordBarRow label="Relevistas" rawRecord={stats.relievers} />
             <MetricCountRow label="Salvados" value={stats.saves} />
@@ -303,23 +300,23 @@ export function LeonesStatsTab({
       </div>
 
       {/* ── C. Ritmo por mes y por día de la semana ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4">
-          <div className="flex items-center gap-2 pb-2.5 mb-1 border-b border-[#1D2B4E]">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-5 rounded-xl bg-[#11192E] border border-white/[0.07] p-4">
+          <div className="flex items-center gap-2 pb-2.5 mb-1 border-b border-white/[0.06]">
             <Calendar className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
             <h4 className="text-[13px] font-semibold text-[#F4F7FC]">
               Ritmo por mes
             </h4>
           </div>
-          <div className="divide-y divide-[#1D2B4E]/50">
+          <div className="divide-y divide-white/[0.05]">
             {monthRows.map((m) => (
               <RecordBarRow key={m.label} label={m.label} rawRecord={m.value} />
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4">
-          <div className="flex items-center justify-between gap-2 pb-2.5 mb-1 border-b border-[#1D2B4E]">
+        <div className="xl:col-span-7 rounded-xl bg-[#11192E] border border-white/[0.07] p-4">
+          <div className="flex items-center justify-between gap-2 pb-2.5 mb-1 border-b border-white/[0.06]">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
               <h4 className="text-[13px] font-semibold text-[#F4F7FC]">
@@ -330,11 +327,11 @@ export function LeonesStatsTab({
               Rendimiento acumulado
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y divide-[#1D2B4E]/50 sm:divide-y-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y divide-white/[0.05] sm:divide-y-0">
             {WEEK_DAYS.map((day) => (
               <div
                 key={day.key}
-                className="sm:border-b sm:border-[#1D2B4E]/50 last:border-b-0"
+                className="sm:border-b sm:border-white/[0.05] last:border-b-0"
               >
                 <RecordBarRow
                   label={day.label}
@@ -348,11 +345,11 @@ export function LeonesStatsTab({
       </div>
 
       {/* ── D. Sub-navegación interna limpia: Series particulares / Canales de TV / Semana a semana ── */}
-      <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+      <div className="rounded-xl bg-[#11192E] border border-white/[0.07] overflow-hidden">
         <div
           role="tablist"
           aria-label="Desgloses detallados de Leones Stats"
-          className="px-4 bg-[#070B19]/70 border-b border-[#1D2B4E] flex flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="px-4 bg-[#0B1224] border-b border-white/[0.06] flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar"
         >
           {SUB_TABS.map((tab, idx) => {
             const isActive = subTab === tab.id;
@@ -384,11 +381,11 @@ export function LeonesStatsTab({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Swords className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
-                <h4 className="font-display text-base font-semibold text-[#F4F7FC]">
+                <h4 className="text-[15px] font-semibold text-[#F4F7FC]">
                   Series particulares (récord vs. rivales)
                 </h4>
               </div>
-              <span className="text-xs text-[#9BAAD0] bg-[#121D3A] px-2.5 py-1 rounded-md border border-[#1D2B4E]">
+              <span className="text-xs text-[#9BAAD0] bg-[#0B1224] px-2.5 py-1 rounded-lg border border-white/[0.06]">
                 <span className="text-[#FDB827] font-semibold">
                   Serie Regular:
                 </span>{" "}
@@ -397,11 +394,11 @@ export function LeonesStatsTab({
             </div>
 
             {h2hRecords.length === 0 ? (
-              <div className="p-6 text-center text-[13px] text-[#9BAAD0] bg-[#070B19] rounded-md border border-[#1D2B4E]">
+              <div className="p-6 text-center text-[13px] text-[#9BAAD0] bg-[#0B1224] rounded-lg border border-white/[0.05]">
                 No hay registros de series particulares disponibles.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {h2hRecords.map((rival) => {
                   const hasPlayed = rival.gamesPlayed > 0;
                   const isLeading = rival.wins > rival.losses;
@@ -417,11 +414,11 @@ export function LeonesStatsTab({
                   return (
                     <div
                       key={rival.rivalId}
-                      className="p-3.5 rounded-md bg-[#070B19] border border-[#1D2B4E] hover:border-[#2A3D6B] transition-colors flex flex-col justify-between space-y-3"
+                      className="p-3.5 rounded-lg bg-[#0B1224] border border-white/[0.05] hover:border-white/[0.14] transition-colors flex flex-col justify-between space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
+                          <div className="w-8 h-8 rounded-md bg-[#11192E] border border-white/[0.06] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
                             <Image
                               src={rival.rivalLogo}
                               alt={rival.rivalName}
@@ -433,7 +430,7 @@ export function LeonesStatsTab({
                           <div className="min-w-0">
                             <p className="text-[13px] font-semibold text-[#F4F7FC] truncate flex items-center gap-1.5">
                               <span>{rival.rivalName}</span>
-                              <span className="text-[11px] text-[#FDB827] bg-[#121D3A] px-1 rounded">
+                              <span className="text-[11px] text-[#FDB827] bg-[#17223B] px-1 rounded">
                                 {rival.rivalAbbr}
                               </span>
                             </p>
@@ -445,14 +442,14 @@ export function LeonesStatsTab({
                         </div>
 
                         <span
-                          className={`text-xs px-2 py-0.5 rounded border shrink-0 tabular-data ${
+                          className={`text-xs px-2 py-0.5 rounded-md border shrink-0 tabular-data ${
                             !hasPlayed
-                              ? "bg-[#121D3A] text-[#7F91BD] border-[#1D2B4E]"
+                              ? "bg-[#17223B] text-[#7F91BD] border-white/[0.07]"
                               : isLeading
                               ? "bg-emerald-500/15 text-[#34D399] border-emerald-500/35 font-semibold"
                               : isTrailing
                               ? "bg-rose-500/15 text-[#F87171] border-rose-500/35 font-semibold"
-                              : "bg-[#121D3A] text-[#FDB827] border-[#2A3D6B] font-semibold"
+                              : "bg-[#17223B] text-[#FDB827] border-white/[0.1] font-semibold"
                           }`}
                         >
                           {!hasPlayed
@@ -465,10 +462,9 @@ export function LeonesStatsTab({
                         </span>
                       </div>
 
-                      {/* Barra visual de ventaja sobre los juegos programados */}
                       <div
                         aria-label={`Serie contra ${rival.rivalName}: ${rival.wins} ganados, ${rival.losses} perdidos de ${totalScheduled}`}
-                        className="h-2 w-full rounded-full bg-[#121D3A] overflow-hidden flex"
+                        className="h-2 w-full rounded-full bg-[#17223B] overflow-hidden flex"
                       >
                         {winsWidth > 0 && (
                           <div
@@ -484,7 +480,7 @@ export function LeonesStatsTab({
                         )}
                       </div>
 
-                      <div className="flex items-baseline justify-between border-t border-[#1D2B4E]/60 pt-2 tabular-data">
+                      <div className="flex items-baseline justify-between border-t border-white/[0.06] pt-2 tabular-data">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-sm font-semibold text-[#FDB827]">
                             {rival.record}
@@ -506,7 +502,7 @@ export function LeonesStatsTab({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs tabular-data text-[#9BAAD0] pt-1 border-t border-[#1D2B4E]/40">
+                      <div className="grid grid-cols-2 gap-2 text-xs tabular-data text-[#9BAAD0] pt-1 border-t border-white/[0.05]">
                         <div>
                           <span className="text-[#7F91BD] block">Carreras:</span>
                           <span className="font-semibold text-[#F4F7FC]">
@@ -523,7 +519,7 @@ export function LeonesStatsTab({
                         </div>
                       </div>
 
-                      <div className="text-xs text-[#9BAAD0] bg-[#0D152B] px-2 py-1 rounded border border-[#1D2B4E] flex items-center justify-between gap-2">
+                      <div className="text-xs text-[#9BAAD0] bg-[#11192E] px-2.5 py-1.5 rounded-md border border-white/[0.06] flex items-center justify-between gap-2">
                         <span className="truncate">{rival.statusText}</span>
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -556,11 +552,11 @@ export function LeonesStatsTab({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Tv className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
-                <h4 className="font-display text-base font-semibold text-[#F4F7FC]">
+                <h4 className="text-[15px] font-semibold text-[#F4F7FC]">
                   Récord por canal de transmisión
                 </h4>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-[#9BAAD0] bg-[#121D3A] px-2.5 py-1 rounded-md border border-[#1D2B4E]">
+              <div className="flex items-center gap-1.5 text-xs text-[#9BAAD0] bg-[#0B1224] px-2.5 py-1 rounded-lg border border-white/[0.06]">
                 <ShieldCheck
                   className="w-3.5 h-3.5 text-[#34D399] shrink-0"
                   aria-hidden="true"
@@ -570,11 +566,11 @@ export function LeonesStatsTab({
             </div>
 
             {channelRecords.length === 0 ? (
-              <div className="p-6 text-center text-[13px] text-[#9BAAD0] bg-[#070B19] rounded-md border border-[#1D2B4E]">
+              <div className="p-6 text-center text-[13px] text-[#9BAAD0] bg-[#0B1224] rounded-lg border border-white/[0.05]">
                 No hay registros de canales de transmisión disponibles.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {channelRecords.map((ch) => {
                   const winPct =
                     ch.gamesPlayed > 0 ? ch.wins / ch.gamesPlayed : null;
@@ -585,10 +581,10 @@ export function LeonesStatsTab({
                   return (
                     <div
                       key={ch.channelKey}
-                      className="p-3.5 rounded-md bg-[#070B19] border border-[#1D2B4E] hover:border-[#2A3D6B] transition-colors flex flex-col justify-between space-y-2.5"
+                      className="p-3.5 rounded-lg bg-[#0B1224] border border-white/[0.05] hover:border-white/[0.14] transition-colors flex flex-col justify-between space-y-2.5"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded bg-white border border-[#1D2B4E] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
+                        <div className="w-8 h-8 rounded-md bg-white border border-white/[0.08] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
                           <Image
                             src={ch.logoUrl}
                             alt={ch.channelName}
@@ -608,7 +604,7 @@ export function LeonesStatsTab({
                         </div>
                       </div>
 
-                      <div className="h-1.5 w-full rounded-full bg-[#121D3A] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-[#17223B] overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
@@ -619,7 +615,7 @@ export function LeonesStatsTab({
                         />
                       </div>
 
-                      <div className="flex items-baseline justify-between pt-1 border-t border-[#1D2B4E]/60 tabular-data">
+                      <div className="flex items-baseline justify-between pt-1 border-t border-white/[0.06] tabular-data">
                         <span className="text-[13px] font-semibold text-[#FDB827]">
                           {ch.record}
                         </span>
@@ -644,7 +640,7 @@ export function LeonesStatsTab({
           >
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
-              <h4 className="font-display text-base font-semibold text-[#F4F7FC]">
+              <h4 className="text-[15px] font-semibold text-[#F4F7FC]">
                 Desglose semana a semana de campeonato
               </h4>
             </div>
@@ -653,36 +649,36 @@ export function LeonesStatsTab({
               role="region"
               aria-label="Desglose semana a semana de campeonato"
               tabIndex={0}
-              className="overflow-x-auto max-h-[65vh] overflow-y-auto rounded-md border border-[#1D2B4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
+              className="overflow-x-auto max-h-[65vh] overflow-y-auto rounded-lg bg-[#0B1224] border border-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
             >
               <table className="w-full text-left text-[13px] min-w-[600px] tabular-data border-separate border-spacing-0">
-                <thead className="sticky top-0 z-10 bg-[#070B19]">
+                <thead className="sticky top-0 z-10 bg-[#0B1224]">
                   <tr className="text-[#7F91BD] text-xs font-semibold">
-                    <th className="py-2.5 px-3 border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-3 border-b border-white/[0.07]">
                       Semana
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       Juegos
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       G
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       P
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       PCT
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       CF
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       CP
                     </th>
-                    <th className="py-2.5 px-2 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-2 text-right border-b border-white/[0.07]">
                       DIF
                     </th>
-                    <th className="py-2.5 px-3 text-right border-b border-[#1D2B4E]">
+                    <th className="py-2.5 px-3 text-right border-b border-white/[0.07]">
                       Récord
                     </th>
                   </tr>
@@ -691,31 +687,31 @@ export function LeonesStatsTab({
                   {weeklyRecords.map((week) => (
                     <tr
                       key={week.weekNum}
-                      className="hover:bg-[#121D3A] transition-colors"
+                      className="hover:bg-[#17223B]/60 transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-medium text-[#F4F7FC] whitespace-nowrap border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-3 font-medium text-[#F4F7FC] whitespace-nowrap border-b border-white/[0.05]">
                         {week.semana}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-white/[0.05]">
                         {week.juegos}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#34D399] font-semibold border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#34D399] font-semibold border-b border-white/[0.05]">
                         {week.w}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#F87171] font-semibold border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#F87171] font-semibold border-b border-white/[0.05]">
                         {week.l}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#FDB827] font-semibold border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#FDB827] font-semibold border-b border-white/[0.05]">
                         {week.pct}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-white/[0.05]">
                         {week.cf}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-2 text-right text-[#9BAAD0] border-b border-white/[0.05]">
                         {week.cp}
                       </td>
                       <td
-                        className={`py-2.5 px-2 text-right font-semibold border-b border-[#1D2B4E]/60 ${
+                        className={`py-2.5 px-2 text-right font-semibold border-b border-white/[0.05] ${
                           week.dif.startsWith("+")
                             ? "text-[#34D399]"
                             : week.dif.startsWith("-")
@@ -725,7 +721,7 @@ export function LeonesStatsTab({
                       >
                         {week.dif}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-semibold text-[#F4F7FC] whitespace-nowrap border-b border-[#1D2B4E]/60">
+                      <td className="py-2.5 px-3 text-right font-semibold text-[#F4F7FC] whitespace-nowrap border-b border-white/[0.05]">
                         {week.record}
                       </td>
                     </tr>

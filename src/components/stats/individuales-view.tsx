@@ -11,19 +11,23 @@ import { FieldingTable } from "@/components/stats/fielding-table";
 import { AwardsView } from "@/components/stats/awards-view";
 import { PlayerSplitsView } from "@/components/stats/splits/player-splits-view";
 import { StatheadIndividualSearch } from "@/components/stats/stathead-individual-search";
+import { StatsHubHero } from "@/components/stats/stats-hub-hero";
 import {
   Flame,
   Target,
   Shield,
   Loader2,
-  Calendar,
   Zap,
   Trophy,
   Search,
   ArrowUpRight,
+  TrendingUp,
+  Layers,
+  Crosshair,
+  Building2,
+  Percent,
 } from "lucide-react";
 import { useSeason } from "@/context/season-context";
-import { HISTORICAL_SEASONS, formatSeason } from "@/lib/constants";
 
 interface IndividualesViewProps {
   initialBattingStats: BattingStats[];
@@ -68,7 +72,7 @@ export function IndividualesView({
   initialTeamWinPctMap = {},
   initialMaxGames = 56,
 }: IndividualesViewProps) {
-  const { season: globalSeason, setSeason: setGlobalSeason } = useSeason();
+  const { season: globalSeason } = useSeason();
   const season = globalSeason || initialSeason;
   const loadedScopeRef = useRef<{ season: number; phase: string }>({
     season: initialSeason,
@@ -288,20 +292,62 @@ export function IndividualesView({
   };
 
   const tabButtonClass = (isActive: boolean) =>
-    `flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
+    `flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border shrink-0 whitespace-nowrap ${
       isActive
-        ? "bg-[#FDB827] text-[#070B19] border-[#FDB827] font-bold"
-        : "bg-[#0D152B] text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A] border-[#1D2B4E]"
+        ? "bg-[#FDB827] text-[#080D1A] border-[#FDB827] font-bold"
+        : "bg-[#11192E] text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B] border-white/[0.07]"
     }`;
 
+  const EXPLORE_MORE_LINKS = [
+    {
+      href: "/wpa",
+      title: "Win Expectancy y WPA",
+      desc: "Aporte real a la probabilidad de victoria",
+      icon: TrendingUp,
+    },
+    {
+      href: "/situacional",
+      title: "Splits Situacionales",
+      desc: "Corredores en base, RISP y outs clave",
+      icon: Layers,
+    },
+    {
+      href: "/pitching",
+      title: "Resumen de Pitcheo",
+      desc: "Perfiles de lanzadores y tarjetas visuales",
+      icon: Crosshair,
+    },
+    {
+      href: "/park-factors",
+      title: "Factores de Parque",
+      desc: "Efecto de cada estadio en carreras y poder",
+      icon: Building2,
+    },
+    {
+      href: "/probabilidades",
+      title: "Probabilidades",
+      desc: "Simulación de clasificación y proyección",
+      icon: Percent,
+    },
+  ] as const;
+
   return (
-    <div className="space-y-5">
-      {/* Selector de Pestañas Principales */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1D2B4E] pb-3">
+    <div className="space-y-4">
+      {/* Cabecera unificada Hub Stats */}
+      <StatsHubHero
+        season={season}
+        battingStats={battingStats}
+        pitchingStats={pitchingStats}
+        teamGamesMap={teamGamesMap}
+        maxGames={maxGames}
+      />
+
+      {/* Selector de Pestañas Principales (selector de temporada vive en TopNavbar y /mas) */}
+      <div className="border-b border-white/[0.07] pb-2.5">
         <div
           role="tablist"
           aria-label="Secciones de líderes individuales"
-          className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
         >
           <button
             type="button"
@@ -380,31 +426,6 @@ export function IndividualesView({
             />
             <span>Buscador</span>
           </button>
-        </div>
-
-        {/* Selector de Temporada */}
-        <div className="flex items-center gap-2 bg-[#0D152B] px-3 py-1.5 rounded-md border border-[#1D2B4E]">
-          <Calendar className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
-          <label
-            htmlFor="individuales-season-select"
-            className="text-xs text-[#9BAAD0] font-medium"
-          >
-            Temporada:
-          </label>
-          <select
-            id="individuales-season-select"
-            value={season}
-            onChange={(e) => {
-              setGlobalSeason(Number(e.target.value));
-            }}
-            className="bg-transparent text-[#FDB827] text-xs font-bold tabular-nums focus:outline-none cursor-pointer"
-          >
-            {HISTORICAL_SEASONS.map((yr) => (
-              <option key={yr} value={yr} className="bg-[#070B19] text-[#F4F7FC]">
-                {yr === 2026 ? "2026-27 (En Curso)" : formatSeason(yr)}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -598,6 +619,35 @@ export function IndividualesView({
           )}
         </div>
       )}
+
+      {/* Bloque Explora más al pie */}
+      <section
+        aria-label="Explora más herramientas analíticas"
+        className="pt-4 border-t border-white/[0.07] space-y-3"
+      >
+        <h2 className="text-sm font-semibold text-[#F4F7FC]">Explora más</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {EXPLORE_MORE_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group p-3.5 rounded-xl bg-[#11192E] border border-white/[0.07] hover:border-[#FDB827]/45 hover:bg-[#17223B] transition-colors space-y-1.5"
+              >
+                <div className="flex items-center justify-between">
+                  <Icon className="w-4 h-4 text-[#FDB827]" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#7F91BD] group-hover:text-[#FDB827] transition-colors" />
+                </div>
+                <div className="text-sm font-semibold text-[#F4F7FC] group-hover:text-[#FDB827] transition-colors">
+                  {item.title}
+                </div>
+                <p className="text-xs text-[#9BAAD0] leading-snug">{item.desc}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

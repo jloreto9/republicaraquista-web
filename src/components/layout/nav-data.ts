@@ -16,6 +16,7 @@ import {
   Tv,
   Landmark,
   TrendingUp,
+  History,
   LucideIcon,
 } from "lucide-react";
 
@@ -35,26 +36,14 @@ export interface NavGroup {
 }
 
 /**
- * 5 enlaces directos de 1 clic en el TopNavbar de escritorio.
+ * 6 accesos directos estilo app en el TopNavbar de escritorio (sin dropdowns).
  */
 export const primaryNavLinks: NavItem[] = [
   {
-    name: "Leones Stats",
+    name: "Leones",
     href: "/",
     icon: LayoutDashboard,
     description: "Rendimiento, splits y series de Leones del Caracas",
-  },
-  {
-    name: "Jugadores",
-    href: "/jugadores",
-    icon: Search,
-    description: "Perfiles activos y archivo histórico 1946–2026",
-  },
-  {
-    name: "Líderes",
-    href: "/individuales",
-    icon: Users,
-    description: "Bateo, pitcheo y fildeo con percentiles LVBP",
   },
   {
     name: "En Vivo",
@@ -68,6 +57,45 @@ export const primaryNavLinks: NavItem[] = [
     icon: Trophy,
     description: "Tabla LVBP, Power Rankings y probabilidades",
   },
+  {
+    name: "Stats",
+    href: "/individuales",
+    icon: Users,
+    description: "Bateo, pitcheo y fildeo con percentiles LVBP",
+  },
+  {
+    name: "Calendario",
+    href: "/calendario",
+    icon: Calendar,
+    description: "Agenda de juegos y transmisiones TV",
+  },
+  {
+    name: "NotiCueva",
+    href: "/noticueva",
+    icon: Newspaper,
+    description: "Noticias y reportes de los Leones",
+  },
+];
+
+const jugadoresHistoriaItems: NavItem[] = [
+  {
+    name: "Buscador de Jugadores",
+    href: "/jugadores",
+    icon: Search,
+    description: "Perfiles activos, splits, zonas y percentiles LVBP",
+  },
+  {
+    name: "Archivo Histórico LVBP",
+    href: "/jugadores?mode=historical",
+    icon: History,
+    description: "Temporadas y figuras desde 1946 hasta 2026",
+  },
+  {
+    name: "Líderes y Stats",
+    href: "/individuales",
+    icon: Users,
+    description: "Tablas de bateo, pitcheo y fildeo por temporada",
+  },
 ];
 
 const temporadaItems: NavItem[] = [
@@ -75,13 +103,13 @@ const temporadaItems: NavItem[] = [
     name: "Calendario Oficial",
     href: "/calendario",
     icon: Calendar,
-    description: "Agenda de juegos y transmisiones TV",
+    description: "Agenda de juegos, resultados y transmisiones TV",
   },
   {
     name: "Roster y Staff",
     href: "/roster",
     icon: UserCheck,
-    description: "Plantilla activa y cuerpo técnico",
+    description: "Plantilla activa semanal y cuerpo técnico",
   },
   {
     name: "Bullpen y Lineups",
@@ -93,11 +121,23 @@ const temporadaItems: NavItem[] = [
     name: "NotiCueva",
     href: "/noticueva",
     icon: Newspaper,
-    description: "Noticias y reportes de los Leones",
+    description: "Noticias y reportes diarios de los Leones",
   },
 ];
 
 const analiticaAvanzadaItems: NavItem[] = [
+  {
+    name: "Matchup 360 H2H",
+    href: "/matchup",
+    icon: GitCompare,
+    description: "Enfrentamientos directos bateador vs lanzador",
+  },
+  {
+    name: "Spray Charts y Zonas",
+    href: "/spray-charts",
+    icon: Target,
+    description: "Distribución de batazos y mapas de strike",
+  },
   {
     name: "Estadísticas Colectivas",
     href: "/colectivas",
@@ -111,12 +151,6 @@ const analiticaAvanzadaItems: NavItem[] = [
     description: "Repertorio, uso de lanzamientos y control",
   },
   {
-    name: "Matchup 360",
-    href: "/matchup",
-    icon: GitCompare,
-    description: "Enfrentamientos directos bateador vs lanzador",
-  },
-  {
     name: "Win Expectancy y WPA",
     href: "/wpa",
     icon: Activity,
@@ -127,12 +161,6 @@ const analiticaAvanzadaItems: NavItem[] = [
     href: "/situacional",
     icon: PieChart,
     description: "Rendimiento con corredores, outs y presión",
-  },
-  {
-    name: "Spray Charts",
-    href: "/spray-charts",
-    icon: Target,
-    description: "Distribución de batazos y dirección en el campo",
   },
   {
     name: "Factores de Parque",
@@ -149,7 +177,28 @@ const analiticaAvanzadaItems: NavItem[] = [
 ];
 
 /**
- * 2 menús desplegables secundarios en el TopNavbar de escritorio.
+ * Secciones del Hub a pantalla completa `/mas`.
+ */
+export const masHubSections: NavGroup[] = [
+  {
+    id: "jugadores-historia",
+    category: "Jugadores e Historia",
+    items: jugadoresHistoriaItems,
+  },
+  {
+    id: "temporada-equipo",
+    category: "Temporada y Equipo",
+    items: temporadaItems,
+  },
+  {
+    id: "analitica-avanzada",
+    category: "Analítica Avanzada",
+    items: analiticaAvanzadaItems,
+  },
+];
+
+/**
+ * Exports previos conservados por compatibilidad.
  */
 export const dropdownNavGroups: NavGroup[] = [
   {
@@ -164,33 +213,8 @@ export const dropdownNavGroups: NavGroup[] = [
   },
 ];
 
-/**
- * Grupos para el drawer móvil "Más" (Lo más buscado + Analítica Avanzada).
- */
-export const mobileDrawerGroups: NavGroup[] = [
-  {
-    id: "mas-buscado",
-    category: "Lo más buscado",
-    items: [
-      {
-        name: "Líderes Individuales",
-        href: "/individuales",
-        icon: Users,
-        description: "Bateo, pitcheo y fildeo con percentiles LVBP",
-      },
-      ...temporadaItems,
-    ],
-  },
-  {
-    id: "analitica-avanzada",
-    category: "Analítica Avanzada",
-    items: analiticaAvanzadaItems,
-  },
-];
+export const mobileDrawerGroups: NavGroup[] = masHubSections;
 
-/**
- * Exportación consolidada para compatibilidad con componentes externos.
- */
 export const navigationGroups: NavGroup[] = [
   {
     id: "principal",

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useId } from "react";
+import React, { useId } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { Grid2x2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   ACTIVE_SEASON,
@@ -12,10 +12,11 @@ import {
   supportsHistoricalSeasons,
 } from "@/lib/constants";
 import { useSeason } from "@/context/season-context";
-import { primaryNavLinks, dropdownNavGroups } from "./nav-data";
+import { primaryNavLinks } from "./nav-data";
 import { GlobalPlayerSearch } from "./global-player-search";
 import { ShareButton } from "./share-button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { RadioHeaderButton } from "@/components/radio/radio-header-button";
 
 function isHrefActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -29,77 +30,18 @@ export function TopNavbar() {
   const showHistorical = supportsHistoricalSeasons(pathname);
   const seasonOptions = showHistorical ? historicalSeasons : availableSeasons;
   const displaySeason = seasonOptions.includes(season) ? season : ACTIVE_SEASON;
-
-  const [menuState, setMenuState] = useState<{
-    openGroupId: string | null;
-    pinnedGroupId: string | null;
-    pathname: string;
-  }>({ openGroupId: null, pinnedGroupId: null, pathname });
-  const navRef = useRef<HTMLElement>(null);
-
-  const openGroupId =
-    menuState.pathname === pathname ? menuState.openGroupId : null;
-  const pinnedGroupId =
-    menuState.pathname === pathname ? menuState.pinnedGroupId : null;
-
-  const setOpenGroupId = (groupId: string | null) => {
-    setMenuState((prev) => ({
-      openGroupId: groupId,
-      pinnedGroupId: prev.pathname === pathname ? prev.pinnedGroupId : null,
-      pathname,
-    }));
-  };
-
-  const closeMenus = () => {
-    setMenuState({ openGroupId: null, pinnedGroupId: null, pathname });
-  };
-
-  // Cerrar al hacer clic fuera o presionar Escape
-  useEffect(() => {
-    if (!openGroupId) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setMenuState({ openGroupId: null, pinnedGroupId: null, pathname });
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuState({ openGroupId: null, pinnedGroupId: null, pathname });
-      }
-    };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [openGroupId, pathname]);
-
-  const handleTriggerClick = (groupId: string) => {
-    if (pinnedGroupId === groupId) {
-      closeMenus();
-    } else {
-      setMenuState({
-        openGroupId: groupId,
-        pinnedGroupId: groupId,
-        pathname,
-      });
-    }
-  };
+  const isMasActive = isHrefActive(pathname, "/mas");
 
   return (
-    <header className="hidden lg:block sticky top-0 z-40 h-14 bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] shrink-0">
-      <div className="max-w-[1800px] mx-auto h-full px-3 xl:px-6 flex items-center justify-between gap-2 xl:gap-4">
-        {/* Izquierda: Wordmark suave en Geist + Navegación 1-clic + 2 dropdowns */}
-        <div className="flex items-center gap-3 xl:gap-6 h-full min-w-0">
+    <header className="hidden lg:block sticky top-0 z-40 h-14 bg-[#080D1A]/95 backdrop-blur-md border-b border-white/[0.07] shrink-0">
+      <div className="max-w-[1440px] mx-auto h-full px-4 xl:px-6 flex items-center justify-between gap-3">
+        {/* Izquierda: Wordmark suave en Geist */}
+        <div className="flex items-center gap-4 xl:gap-6 h-full min-w-0">
           <Link
             href="/"
             className="flex items-center gap-2 shrink-0 rounded-md focus-visible:outline-2"
           >
-            <div className="relative w-8 h-8 rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-raised)] p-0.5 flex items-center justify-center shrink-0">
+            <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-white/[0.14] bg-[#11192E] p-0.5 flex items-center justify-center shrink-0">
               <Image
                 src="/assets/logo.png"
                 alt="República Caraquista"
@@ -115,13 +57,12 @@ export function TopNavbar() {
             </span>
           </Link>
 
+          {/* Centro: 6 enlaces directos + Más (/mas), cero dropdowns */}
           <nav
-            ref={navRef}
             aria-label="Navegación principal"
             className="h-full flex items-center min-w-0"
           >
             <ul className="flex items-center gap-0.5 xl:gap-1 h-full">
-              {/* 5 enlaces directos de 1 clic */}
               {primaryNavLinks.map((item) => {
                 const active = isHrefActive(pathname, item.href);
                 return (
@@ -129,11 +70,10 @@ export function TopNavbar() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      onClick={closeMenus}
                       className={cn(
-                        "relative h-full px-2 xl:px-2.5 inline-flex items-center text-[13px] font-medium transition-colors whitespace-nowrap",
+                        "relative h-full px-2.5 xl:px-3 inline-flex items-center text-[13px] font-medium transition-colors whitespace-nowrap",
                         active
-                          ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
+                          ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
                           : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                       )}
                     >
@@ -143,142 +83,28 @@ export function TopNavbar() {
                 );
               })}
 
-              {/* 2 menús desplegables secundarios (Temporada y Analítica Avanzada) */}
-              {dropdownNavGroups.map((group) => {
-                const isOpen = openGroupId === group.id;
-                const hasActiveChild = group.items.some((item) =>
-                  isHrefActive(pathname, item.href)
-                );
-                const panelId = `nav-panel-${group.id}`;
-                const isWideGrid = group.items.length > 5;
-
-                return (
-                  <li
-                    key={group.id}
-                    className="relative h-full flex items-center"
-                    onPointerEnter={(e) => {
-                      if (e.pointerType !== "touch") {
-                        setOpenGroupId(group.id);
-                      }
-                    }}
-                    onPointerLeave={(e) => {
-                      if (
-                        e.pointerType !== "touch" &&
-                        pinnedGroupId !== group.id
-                      ) {
-                        setOpenGroupId(null);
-                      }
-                    }}
-                    onBlur={(e) => {
-                      if (
-                        e.relatedTarget &&
-                        !e.currentTarget.contains(e.relatedTarget as Node)
-                      ) {
-                        closeMenus();
-                      }
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => handleTriggerClick(group.id)}
-                      className={cn(
-                        "relative h-full px-2 xl:px-2.5 inline-flex items-center gap-1 text-[13px] font-medium transition-colors whitespace-nowrap",
-                        hasActiveChild
-                          ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
-                          : isOpen
-                          ? "text-[var(--ink-primary)]"
-                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                      )}
-                    >
-                      <span>{group.category}</span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={cn(
-                          "w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150",
-                          isOpen && "rotate-180 text-[var(--accent-gold)]"
-                        )}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <div
-                        id={panelId}
-                        className={cn(
-                          "absolute top-full pt-1.5 z-50",
-                          isWideGrid
-                            ? "right-0 min-w-[500px]"
-                            : "left-0 min-w-[272px]"
-                        )}
-                      >
-                        <ul
-                          className={cn(
-                            "rounded-md bg-[var(--surface-elevated)] border border-[var(--border-strong)] p-1.5 shadow-lg",
-                            isWideGrid
-                              ? "grid grid-cols-2 gap-1"
-                              : "space-y-0.5"
-                          )}
-                        >
-                          {group.items.map((item) => {
-                            const active = isHrefActive(pathname, item.href);
-                            const Icon = item.icon;
-                            return (
-                              <li key={item.href}>
-                                <Link
-                                  href={item.href}
-                                  aria-current={active ? "page" : undefined}
-                                  onClick={closeMenus}
-                                  className={cn(
-                                    "flex items-start gap-2.5 px-2.5 py-2 rounded text-left transition-colors border-l-2",
-                                    active
-                                      ? "border-[var(--accent-gold)] bg-[var(--surface-row-caracas)] text-[var(--accent-gold)]"
-                                      : "border-transparent text-[var(--ink-primary)] hover:bg-[var(--surface-raised)]"
-                                  )}
-                                >
-                                  <Icon
-                                    aria-hidden="true"
-                                    className={cn(
-                                      "w-4 h-4 mt-0.5 shrink-0",
-                                      active
-                                        ? "text-[var(--accent-gold)]"
-                                        : "text-[var(--ink-muted)]"
-                                    )}
-                                  />
-                                  <div className="min-w-0">
-                                    <div
-                                      className={cn(
-                                        "text-[13px] font-medium leading-snug",
-                                        active
-                                          ? "text-[var(--accent-gold)] font-semibold"
-                                          : "text-[var(--ink-primary)]"
-                                      )}
-                                    >
-                                      {item.name}
-                                    </div>
-                                    {item.description && (
-                                      <p className="text-xs text-[var(--ink-secondary)] leading-snug mt-0.5">
-                                        {item.description}
-                                      </p>
-                                    )}
-                                  </div>
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
+              <li className="h-full flex items-center">
+                <Link
+                  href="/mas"
+                  aria-current={isMasActive ? "page" : undefined}
+                  className={cn(
+                    "relative h-full px-2.5 xl:px-3 inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
+                    isMasActive
+                      ? "text-[var(--ink-primary)] font-semibold after:content-[''] after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2px] after:bg-[var(--accent-gold)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  )}
+                >
+                  <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Más</span>
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>
 
         {/* Derecha: Buscador global, selector contextual de temporada, notificaciones y compartir */}
-        <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
-          <GlobalPlayerSearch className="min-w-[118px] xl:min-w-[208px]" />
+        <div className="flex items-center gap-2 shrink-0">
+          <GlobalPlayerSearch className="min-w-[150px] xl:min-w-[210px] bg-[#11192E] border-white/[0.08] rounded-lg" />
 
           <div className="flex items-center">
             <label htmlFor={selectId} className="sr-only">
@@ -300,11 +126,13 @@ export function TopNavbar() {
             </select>
           </div>
 
-          <NotificationBell className="rounded-md bg-[var(--surface-raised)] border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] hover:border-[var(--border-strong)]" />
+          <RadioHeaderButton />
+
+          <NotificationBell className="rounded-lg bg-[#11192E] border border-white/[0.08] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[#17223B] hover:border-white/[0.16]" />
 
           <ShareButton
             compact
-            className="[&>button]:rounded-md [&>button]:bg-[var(--surface-raised)] [&>button]:border-[var(--border-subtle)] [&>button]:text-[var(--ink-secondary)] [&>button]:hover:border-[var(--border-strong)]"
+            className="[&>button]:rounded-lg [&>button]:bg-[#11192E] [&>button]:border-white/[0.08] [&>button]:text-[var(--ink-secondary)] [&>button]:hover:border-white/[0.16]"
           />
         </div>
       </div>

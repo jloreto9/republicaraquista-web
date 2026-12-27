@@ -23,26 +23,26 @@ export function JugadoresHub({
   const [mode, setMode] = useState<"modern" | "historical">(initialMode);
 
   return (
-    <div className="space-y-5">
-      {/* Selector de Alcance */}
+    <div className="space-y-3.5">
+      {/* Control segmentado compacto de alcance */}
       <div
         role="tablist"
         aria-label="Modo de consulta de jugadores"
-        className="flex flex-wrap items-center gap-2 border-b border-[#1D2B4E] pb-3"
+        className="inline-flex flex-wrap gap-1 p-1 rounded-lg bg-[#11192E] border border-white/[0.07]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={mode === "modern"}
           onClick={() => setMode("modern")}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer border ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
             mode === "modern"
-              ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
-              : "bg-[#0D152B] text-[#9BAAD0] border-[#1D2B4E] hover:text-[#F4F7FC] hover:border-[#FDB827]/40"
+              ? "bg-[#FDB827] text-[#080D1A]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B]"
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>Temporada Activa y Percentiles (2025–2026)</span>
+          <span>Temporada Activa</span>
         </button>
 
         <button
@@ -50,14 +50,14 @@ export function JugadoresHub({
           role="tab"
           aria-selected={mode === "historical"}
           onClick={() => setMode("historical")}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer border ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
             mode === "historical"
-              ? "bg-[#FDB827] text-[#070B19] border-[#FDB827]"
-              : "bg-[#0D152B] text-[#9BAAD0] border-[#1D2B4E] hover:text-[#F4F7FC] hover:border-[#FDB827]/40"
+              ? "bg-[#FDB827] text-[#080D1A]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#17223B]"
           }`}
         >
           <History className="w-3.5 h-3.5" />
-          <span>Archivo Histórico LVBP (1946–2026)</span>
+          <span>Archivo Histórico (1946–2026)</span>
         </button>
       </div>
 
