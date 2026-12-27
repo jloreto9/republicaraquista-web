@@ -28,10 +28,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const ADSENSE_CLIENT = "ca-pub-7558055344628481";
+const enableAdSense =
+  process.env.VERCEL_ENV === "production" ||
+  process.env.NEXT_PUBLIC_ENABLE_ADSENSE === "true";
+
 export const metadata: Metadata = {
   title: "REPUBLICARAQUISTAPP • Leones del Caracas & LVBP",
   description:
     "Analítica avanzada, estadísticas en vivo y seguimiento oficial de Leones del Caracas en la LVBP.",
+  other: {
+    "google-adsense-account": ADSENSE_CLIENT,
+  },
   authors: [
     {
       name: "Jorge Leonardo Loreto",
@@ -67,6 +75,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={`${geistSans.variable} dark`}>
+      <head>
+        {enableAdSense && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
+        )}
+      </head>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] flex flex-col antialiased">
         <SeasonProvider>
           <RadioProvider>

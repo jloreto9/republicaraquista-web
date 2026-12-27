@@ -274,8 +274,7 @@ export default function PrivacyPage() {
             </p>
             <ul className="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
               <li>
-                <strong>Vercel Inc.</strong>: Alojamiento edge, CDN y analítica web agregada sin
-                cookies publicitarias.
+                <strong>Vercel Inc.</strong>: Alojamiento edge, CDN y analítica web agregada.
               </li>
               <li>
                 <strong>Supabase Inc. (PostgreSQL)</strong>: Almacenamiento relacional de
@@ -288,6 +287,31 @@ export default function PrivacyPage() {
               <li>
                 <strong>Google LLC (YouTube Data API v3)</strong>: Publicación y verificación de
                 duplicados en el canal oficial del propietario.
+              </li>
+              <li>
+                <strong>Google LLC (Google AdSense)</strong>: Servicio de publicidad de terceros.
+                Google y sus socios pueden usar cookies publicitarias para mostrar anuncios basados
+                en las visitas previas del usuario a este u otros sitios web (Third-party vendors,
+                including Google, use cookies to serve ads based on prior visits). Puedes
+                administrar o desactivar la personalización en{" "}
+                <a
+                  href="https://www.google.com/settings/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FDB827] underline underline-offset-2 hover:text-[#FDB827]/80"
+                >
+                  Configuración de Anuncios de Google
+                </a>{" "}
+                y revisar{" "}
+                <a
+                  href="https://policies.google.com/technologies/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FDB827] underline underline-offset-2 hover:text-[#FDB827]/80"
+                >
+                  cómo usa Google la información publicitaria
+                </a>
+                .
               </li>
             </ul>
           </section>

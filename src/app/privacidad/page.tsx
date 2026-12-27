@@ -151,6 +151,27 @@ export default function PrivacidadPage() {
               <li>
                 <strong>MLB Stats API</strong>: Origen de telemetría deportiva pública y play-by-play oficial.
               </li>
+              <li>
+                <strong>Google AdSense (Google LLC)</strong>: Proveedor de publicidad de terceros. Google y sus socios pueden utilizar cookies para mostrar anuncios en función de las visitas previas del usuario a este u otros sitios web. Puedes gestionar o desactivar la publicidad personalizada en la{" "}
+                <a
+                  href="https://www.google.com/settings/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FDB827] underline underline-offset-2 hover:text-[#FDB827]/80"
+                >
+                  Configuración de Anuncios de Google
+                </a>{" "}
+                y consultar más detalles sobre{" "}
+                <a
+                  href="https://policies.google.com/technologies/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FDB827] underline underline-offset-2 hover:text-[#FDB827]/80"
+                >
+                  cómo usa Google la información publicitaria
+                </a>
+                .
+              </li>
             </ul>
           </section>
 
