@@ -8,7 +8,7 @@ import { RachasTab } from "./tabs/rachas-tab";
 import { TeamLeadersTab } from "./tabs/team-leaders-tab";
 import { LeonesStatsTab } from "./tabs/leones-stats-tab";
 
-type TabId = "leones-stats" | "leaders" | "last-game" | "trends" | "rachas";
+type TabId = "last-game" | "leaders" | "trends" | "rachas";
 
 interface DashboardTabsProps {
   data: DashboardTabsData;
@@ -18,7 +18,6 @@ interface DashboardTabsProps {
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "last-game", label: "Último juego" },
-  { id: "leones-stats", label: "Leones Stats" },
   { id: "leaders", label: "Líderes del equipo" },
   { id: "trends", label: "Tendencias" },
   { id: "rachas", label: "Rachas" },
@@ -32,9 +31,8 @@ export function DashboardTabs({
   const [activeTab, setActiveTab] = useState<TabId>(defaultTab);
   const baseId = useId();
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
-    "leones-stats": null,
-    leaders: null,
     "last-game": null,
+    leaders: null,
     trends: null,
     rachas: null,
   });
@@ -119,15 +117,18 @@ export function DashboardTabs({
 
   const renderPanelContent = (id: TabId) => {
     switch (id) {
-      case "leones-stats":
+      case "last-game":
         return (
-          <LeonesStatsTab
-            stats={data.advancedStats}
-            weeklyRecords={data.weeklyRecords}
-            channelRecords={data.channelRecords}
-            h2hRecords={data.h2hRecords}
-            seasonLabel={seasonLabel}
-          />
+          <div className="space-y-6">
+            <LastGameTab lastGame={data.lastGame} />
+            <LeonesStatsTab
+              stats={data.advancedStats}
+              weeklyRecords={data.weeklyRecords}
+              channelRecords={data.channelRecords}
+              h2hRecords={data.h2hRecords}
+              seasonLabel={seasonLabel}
+            />
+          </div>
         );
       case "leaders":
         return (
@@ -136,8 +137,6 @@ export function DashboardTabs({
             pitchers={data.leaders.pitchers}
           />
         );
-      case "last-game":
-        return <LastGameTab lastGame={data.lastGame} />;
       case "trends":
         return <TrendsTab trends={data.trends} />;
       case "rachas":
