@@ -48,6 +48,20 @@ class TestIngestWeeklyRoster(unittest.TestCase):
         self.assertEqual(week_num, 8)
         self.assertEqual(date_range, "02 Dic - 08 Dic 2026")
 
+    def test_normalize_player_key_and_known_mlb_ids(self):
+        self.assertEqual(iwr.normalize_player_key("Marvin Alcàntara"), "marvin alcantara")
+        self.assertEqual(iwr.normalize_player_key("Wuilfredo Antúnez"), "wuilfredo antunez")
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Gleybert Torres")], 650402)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Lenin Sosa")], 672820)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Marvin Alcàntara")], 800421)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Tomohiro")], 823701)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Eduardo Figueroa")], 516148)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Steven Pérez")], 682897)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Melvin Pineda")], 703941)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Jesús Vargas")], 660788)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Wikelman González")], 682790)
+        self.assertEqual(iwr.KNOWN_MLB_IDS[iwr.normalize_player_key("Wilkel Hernández")], 665859)
+
 
 if __name__ == "__main__":
     unittest.main()

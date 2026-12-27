@@ -202,7 +202,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.350,
     wrcPlus: 118,
     iso: 0.091,
-    headshot: "https://midfield.mlbstatic.com/v1/people/541600/spots/120",
+    headshot: getPlayerHeadshotUrl(541600),
   },
   // Aldrem Corredor
   "aldrem corredor": {
@@ -216,7 +216,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.398,
     wrcPlus: 145,
     iso: 0.195,
-    headshot: "https://midfield.mlbstatic.com/v1/people/625506/spots/120",
+    headshot: getPlayerHeadshotUrl(625506),
   },
   // Yonathan Daza
   "yonathan daza": {
@@ -230,7 +230,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.338,
     wrcPlus: 108,
     iso: 0.157,
-    headshot: "https://midfield.mlbstatic.com/v1/people/602074/spots/120",
+    headshot: getPlayerHeadshotUrl(602074),
   },
   // Brainer Bonaci
   "brainer bonaci": {
@@ -244,7 +244,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.382,
     wrcPlus: 135,
     iso: 0.178,
-    headshot: "https://midfield.mlbstatic.com/v1/people/682900/spots/120",
+    headshot: getPlayerHeadshotUrl(682900),
   },
   // Harold Castro
   "harold castro": {
@@ -258,7 +258,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.364,
     wrcPlus: 125,
     iso: 0.149,
-    headshot: "https://midfield.mlbstatic.com/v1/people/605612/spots/120",
+    headshot: getPlayerHeadshotUrl(605612),
   },
   // José Rondón
   "jose rondon": {
@@ -272,7 +272,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.369,
     wrcPlus: 128,
     iso: 0.117,
-    headshot: "https://midfield.mlbstatic.com/v1/people/602922/spots/120",
+    headshot: getPlayerHeadshotUrl(602922),
   },
   // Lenyn Sosa
   "lenyn sosa": {
@@ -286,7 +286,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.400,
     wrcPlus: 146,
     iso: 0.261,
-    headshot: "https://midfield.mlbstatic.com/v1/people/672820/spots/120",
+    headshot: getPlayerHeadshotUrl(672820),
   },
   // Victor Bericoto
   "victor bericoto": {
@@ -300,7 +300,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.390,
     wrcPlus: 138,
     iso: 0.152,
-    headshot: "https://midfield.mlbstatic.com/v1/people/682674/spots/120",
+    headshot: getPlayerHeadshotUrl(682674),
   },
   // Jhonny Pereda
   "jhonny pereda": {
@@ -314,7 +314,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.350,
     wrcPlus: 115,
     iso: 0.121,
-    headshot: "https://midfield.mlbstatic.com/v1/people/640902/spots/120",
+    headshot: getPlayerHeadshotUrl(640902),
   },
   // Leandro Cedeño
   "leandro cedeno": {
@@ -328,7 +328,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.426,
     wrcPlus: 160,
     iso: 0.294,
-    headshot: "https://midfield.mlbstatic.com/v1/people/660681/spots/120",
+    headshot: getPlayerHeadshotUrl(660681),
   },
   // Oswaldo Arcia
   "oswaldo arcia": {
@@ -342,7 +342,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.319,
     wrcPlus: 98,
     iso: 0.151,
-    headshot: "https://midfield.mlbstatic.com/v1/people/542455/spots/120",
+    headshot: getPlayerHeadshotUrl(542455),
   },
   // Liván Soto
   "livan soto": {
@@ -356,7 +356,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.381,
     wrcPlus: 134,
     iso: 0.093,
-    headshot: "https://midfield.mlbstatic.com/v1/people/670869/spots/120",
+    headshot: getPlayerHeadshotUrl(670869),
   },
   // Salvador Perez
   "salvador perez": {
@@ -370,7 +370,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.376,
     wrcPlus: 132,
     iso: 0.185,
-    headshot: "https://midfield.mlbstatic.com/v1/people/521692/spots/120",
+    headshot: getPlayerHeadshotUrl(521692),
   },
   // Orlando Arcia
   "orlando arcia": {
@@ -384,7 +384,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.314,
     wrcPlus: 94,
     iso: 0.184,
-    headshot: "https://midfield.mlbstatic.com/v1/people/606115/spots/120",
+    headshot: getPlayerHeadshotUrl(606115),
   },
   // Freddy Fermin
   "freddy fermin": {
@@ -398,7 +398,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.326,
     wrcPlus: 102,
     iso: 0.100,
-    headshot: "https://midfield.mlbstatic.com/v1/people/666023/spots/120",
+    headshot: getPlayerHeadshotUrl(666023),
   },
   // Jeferson Morales
   "jeferson morales": {
@@ -412,7 +412,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.378,
     wrcPlus: 132,
     iso: 0.138,
-    headshot: "https://midfield.mlbstatic.com/v1/people/672373/spots/120",
+    headshot: getPlayerHeadshotUrl(672373),
   },
   // Gabriel Noriega
   "gabriel noriega": {
@@ -426,7 +426,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.328,
     wrcPlus: 102,
     iso: 0.125,
-    headshot: "https://midfield.mlbstatic.com/v1/people/527045/spots/120",
+    headshot: getPlayerHeadshotUrl(527045),
   },
   // Alfredo Duno
   "alfredo duno": {
@@ -440,7 +440,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.330,
     wrcPlus: 104,
     iso: 0.180,
-    headshot: "https://midfield.mlbstatic.com/v1/people/806957/spots/120",
+    headshot: getPlayerHeadshotUrl(806957),
   },
   // Kenedy Corona
   "kenedy corona": {
@@ -454,7 +454,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.340,
     wrcPlus: 109,
     iso: 0.155,
-    headshot: "https://midfield.mlbstatic.com/v1/people/678682/spots/120",
+    headshot: getPlayerHeadshotUrl(678682),
   },
   // Erick Brito
   "erick brito": {
@@ -468,7 +468,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.300,
     wrcPlus: 88,
     iso: 0.090,
-    headshot: "https://midfield.mlbstatic.com/v1/people/679001/spots/120",
+    headshot: getPlayerHeadshotUrl(679001),
   },
   // Gersel Pitre
   "gersel pitre": {
@@ -482,7 +482,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.290,
     wrcPlus: 82,
     iso: 0.085,
-    headshot: "https://midfield.mlbstatic.com/v1/people/642875/spots/120",
+    headshot: getPlayerHeadshotUrl(642875),
   },
   // Gabriel Lino
   "gabriel lino": {
@@ -496,7 +496,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.265,
     wrcPlus: 75,
     iso: 0.060,
-    headshot: "https://midfield.mlbstatic.com/v1/people/593449/spots/120",
+    headshot: getPlayerHeadshotUrl(593449),
   },
   // Leonel Espinoza
   "leonel espinoza": {
@@ -510,7 +510,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.321,
     wrcPlus: 100,
     iso: 0.052,
-    headshot: "https://midfield.mlbstatic.com/v1/people/696083/spots/120",
+    headshot: getPlayerHeadshotUrl(696083),
   },
   // Wuilfredo Antunez
   "wuilfredo antunez": {
@@ -524,7 +524,7 @@ export const LEONES_REAL_STATS_MAP: Record<string, TangoPlayer> = {
     woba: 0.325,
     wrcPlus: 102,
     iso: 0.062,
-    headshot: "https://midfield.mlbstatic.com/v1/people/686404/spots/120",
+    headshot: getPlayerHeadshotUrl(686404),
   },
 };
 
@@ -763,7 +763,7 @@ export function resolvePlayerStats(
     woba,
     wrcPlus: Math.round((woba / 0.320) * 100),
     iso,
-    headshot: `https://midfield.mlbstatic.com/v1/people/${cleanId}/spots/120`,
+    headshot: getPlayerHeadshotUrl(cleanId),
     statsSource: "synthetic",
   };
 }

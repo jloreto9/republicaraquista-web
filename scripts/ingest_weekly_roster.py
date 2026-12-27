@@ -23,6 +23,7 @@ import re
 import json
 import glob
 import logging
+import unicodedata
 from datetime import datetime, timedelta, timezone
 import urllib.request
 import urllib.error
@@ -44,79 +45,122 @@ DATA_DIR = os.path.join(BASE_DIR, "public", "data")
 DOCUMENTS_DIR = os.path.join(BASE_DIR, "public", "documents")
 SNAPSHOT_FILE = os.path.join(DATA_DIR, "roster_latest.json")
 
-# Diccionario maestro de mapeo de IDs de MLB para headshots de Leones
+def normalize_player_key(name: str) -> str:
+    """Normaliza un nombre a clave ASCII minúscula sin acentos ni signos."""
+    nfkd = unicodedata.normalize("NFKD", name or "")
+    ascii_only = nfkd.encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"[^a-zA-Z0-9\s]", " ", ascii_only).lower()
+    return " ".join(cleaned.split())
+
+
+# Diccionario maestro de mapeo de IDs de MLB para headshots de Leones (claves ASCII normalizadas)
 KNOWN_MLB_IDS = {
     "adbert alzolay": 640470,
-    "wilmer font": 521655,
-    "jesús vargas": 672842,
-    "jesus vargas": 672842,
-    "simón leandro": 814129,
-    "simon leandro": 814129,
-    "joan gonzalez": 802993,
-    "joan gonzález": 802993,
-    "eduardo figueroa": 543163,
-    "wikelman gonzalez": 678824,
-    "wikelman gonzález": 678824,
-    "leandro cedeno": 660681,
-    "leandro cedeño": 660681,
-    "victor bericoto": 682674,
-    "víctor bericoto": 682674,
+    "albert suarez": 544150,
+    "alberto leandro": 814129,
+    "alejandro torres": 687776,
     "aldrem corredor": 625506,
-    "marvin alcantara": 800421,
-    "marvin alcántara": 800421,
-    "yoimer camacho": 542467,
-    "melvin pineda": 687849,
-    "luarbert arias": 678215,
-    "wilkel hernandez": 678869,
-    "wilkel hernández": 678869,
-    "ricardo rodriguez": 600965,
-    "ricardo rodríguez": 600965,
-    "steven perez": 800408,
-    "steven pérez": 800408,
-    "jhonny pereda": 640902,
+    "alfredo duno": 806957,
+    "angel obando": 679752,
+    "brainer bonaci": 682900,
     "carlos romero": 673395,
-    "mikell manzano": 692350,
-    "gabriel lino": 593449,
-    "touki toussaint": 657053,
+    "cole ayers": 681408,
+    "connor scoyoc": 681854,
     "connor van scoyoc": 681854,
     "dale stanavich": 689359,
+    "dany toussaint": 657053,
+    "eduardo figueroa": 516148,
     "erick leal": 612797,
-    "juan sánchez": 678738,
+    "franklin gomez": 800338,
+    "freddy fermin": 666023,
+    "gabriel lino": 593449,
+    "gabriel noriega": 571997,
+    "gleyber torres": 650402,
+    "gleybert torres": 650402,
+    "harold castro": 605612,
+    "jaime barria": 642545,
+    "jesus vargas": 660788,
+    "jholbran herder": 800408,
+    "jhonny pereda": 640902,
+    "joan gonzalez": 802993,
+    "jose guedez": 803247,
+    "jose leandro": 805769,
+    "jose rondon": 602922,
+    "josue briceno": 800522,
+    "juan matheus": 801276,
     "juan sanchez": 678738,
-    "julio rodríguez": 680588,
     "julio rodriguez": 680588,
+    "keibert ruiz": 660688,
+    "kenedy corona": 685744,
+    "kevin valdez": 703936,
+    "leandro cedeno": 660681,
+    "lenin sosa": 672820,
+    "lenyn sosa": 672820,
+    "livan soto": 670869,
+    "luarbert arias": 678215,
     "luis curvelo": 681168,
     "luis palacios": 672712,
+    "magnus ellerts": 701884,
+    "marino santy": 696091,
+    "marvin alcantara": 800421,
+    "melvin pineda": 703941,
+    "mikell manzano": 692350,
+    "moises ballesteros": 694208,
+    "nate garkow": 828353,
     "nic swanson": 702462,
-    "norwith gudiño": 660508,
     "norwith gudino": 660508,
-    "livan soto": 670869,
-    "wilfredo tovar": 541600,
-    "lenyn sosa": 672820,
-    "josé rondón": 602922,
-    "jose rondon": 602922,
-    "brainer bonaci": 682900,
-    "wuilfredo antunez": 686404,
+    "raimon gomez": 703148,
     "ricardo cova": 699698,
-    "gabriel noriega": 571997,
-    "kenedy corona": 685744,
+    "ricardo rodriguez": 600965,
+    "salvador perez": 521692,
+    "sandy gaston": 682624,
+    "simon leandro": 814129,
+    "steven perez": 682897,
+    "tomohiro": 823701,
+    "tomohiro anraku": 823701,
+    "touki toussaint": 657053,
+    "victor bericoto": 682674,
+    "wikelman gonzalez": 682790,
+    "wilfredo tovar": 541600,
+    "wilkel hernandez": 665859,
+    "wilmer font": 521655,
+    "wuilfredo antunez": 686404,
+    "yoimer camacho": 542467,
+    "yonathan daza": 602074,
+    "yondrei rojas": 700292,
+    "zac kent": 687849,
+    "zak kent": 687849,
 }
 
 CANONICAL_NAMES = {
-    "simon leandro": "Simón Leandro",
+    "albert suarez": "Albert Suárez",
+    "alberto leandro": "Simón Leandro",
+    "connor scoyoc": "Connor Van Scoyoc",
+    "dany toussaint": "Touki Toussaint",
+    "freddy fermin": "Freddy Fermín",
+    "gleybert torres": "Gleyber Torres",
     "jesus vargas": "Jesús Vargas",
     "joan gonzalez": "Joan González",
-    "wikelman gonzalez": "Wikelman González",
-    "leandro cedeno": "Leandro Cedeño",
-    "victor bericoto": "Víctor Bericoto",
-    "marvin alcantara": "Marvin Alcántara",
-    "wilkel hernandez": "Wilkel Hernández",
-    "ricardo rodriguez": "Ricardo Rodríguez",
-    "steven perez": "Steven Pérez",
-    "julio rodriguez": "Julio Rodríguez",
-    "norwith gudino": "Norwith Gudiño",
+    "jose guedez": "José Guédez",
     "jose rondon": "José Rondón",
+    "josue briceno": "Josué Briceño",
+    "leandro cedeno": "Leandro Cedeño",
+    "lenin sosa": "Lenyn Sosa",
+    "marvin alcantara": "Marvin Alcántara",
+    "moises ballesteros": "Moisés Ballesteros",
+    "norwith gudino": "Norwith Gudiño",
+    "raimon gomez": "Raimon Gómez",
+    "ricardo rodriguez": "Ricardo Rodríguez",
+    "sandy gaston": "Sandy Gastón",
+    "simon leandro": "Simón Leandro",
+    "steven perez": "Steven Pérez",
+    "tomohiro": "Tomohiro Anraku",
+    "victor bericoto": "Víctor Bericoto",
+    "wikelman gonzalez": "Wikelman González",
+    "wilkel hernandez": "Wilkel Hernández",
     "wuilfredo antunez": "Wuilfredo Antúnez",
+    "julio rodriguez": "Julio Rodríguez",
+    "zac kent": "Zak Kent",
 }
 
 
@@ -258,18 +302,20 @@ def parse_players_from_pdf(pdf_path: str, prev_players_dict: dict) -> list:
             origin = m.group(10).lower()
 
             clean_name = " ".join(word.capitalize() for word in raw_name.split())
-            norm_key = clean_name.lower()
+            norm_key = normalize_player_key(clean_name)
             if norm_key in CANONICAL_NAMES:
                 clean_name = CANONICAL_NAMES[norm_key]
+                norm_key = normalize_player_key(clean_name)
 
-            # Buscar en jugadores previos
+            # Buscar en jugadores previos usando clave normalizada
             matched_prev = None
             for p_name, p_data in prev_players_dict.items():
-                if p_name.lower() in clean_name.lower() or clean_name.lower() in p_name.lower():
+                p_norm = normalize_player_key(p_name)
+                if p_norm and (p_norm == norm_key or p_norm in norm_key or norm_key in p_norm):
                     matched_prev = p_data
                     break
 
-            mlb_id = KNOWN_MLB_IDS.get(clean_name.lower(), 0)
+            mlb_id = KNOWN_MLB_IDS.get(norm_key, 0)
             if not mlb_id and matched_prev:
                 mlb_id = matched_prev.get("mlbId", 0)
 

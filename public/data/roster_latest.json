@@ -1,24 +1,28 @@
 {
   "meta": {
-    "officialDate": "15/12/2026",
-    "pdfUrl": "/documents/Leones_20261215.pdf",
-    "remotePdfUrl": "https://sapven.com/download/Leones_20261215.pdf?expires=1797490174&signature=5d194df26919ab9046b10a8853c737af75764adeb65b41e8e5122c1d85c05175",
+    "officialDate": "22/12/2026",
+    "pdfUrl": "/documents/Leones_20261222.pdf",
+    "remotePdfUrl": "https://sapven.com/download/Leones_20261222.pdf?expires=1798467068&signature=ce098ba26bf5abefbeaca08b65ee1b8be38f96bdbb5023f3d318ea92b47cddc9",
     "maxLimit": 34,
     "totalActive": 34,
-    "weekNumber": 10,
-    "dateRange": "15 Dic - 21 Dic 2026",
-    "updatedAt": "2026-12-16T06:56:28.471236+00:00",
+    "weekNumber": 11,
+    "dateRange": "22 Dic - 28 Dic 2026",
+    "updatedAt": "2026-12-27T14:12:03.516825+00:00",
     "source": "Liga Venezolana de Béisbol Profesional (LVBP) · TuJonron.com",
     "movements": {
       "entran": [
-        "Carlos Romero",
-        "Cole Ayers",
-        "Juan Matheus"
+        "Erick Leal",
+        "Jaime Barria",
+        "Julio Rodríguez",
+        "Keibert Ruiz",
+        "Yondrei Rojas"
       ],
       "salen": [
-        "Alejandro Torres",
-        "Wikelman González",
-        "Yoimer Camacho"
+        "Carlos Romero",
+        "Freddy Fermín",
+        "Moisés Ballesteros",
+        "Ricardo Rodríguez",
+        "Tomohiro Anraku"
       ]
     }
   },
@@ -42,7 +46,7 @@
     },
     {
       "number": 70,
-      "name": "Albert Suarez",
+      "name": "Albert Suárez",
       "position": "P",
       "positionCategory": "pitcher",
       "batsThrows": "D/D",
@@ -53,26 +57,9 @@
       "birthPlace": "GUAYANA ,BOLIVAR",
       "level": "MLB",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 544150,
       "isWeeklyActive": true,
-      "photoUrl": ""
-    },
-    {
-      "number": 59,
-      "name": "Carlos Romero",
-      "position": "P",
-      "positionCategory": "pitcher",
-      "batsThrows": "D/D",
-      "height": "1.98 m",
-      "weight": "82 kg",
-      "age": 27,
-      "birthDate": "15-07-1999",
-      "birthPlace": "SAN ANTONIO, MONAGAS",
-      "level": "OTRO",
-      "origin": "criollo",
-      "mlbId": 673395,
-      "isWeeklyActive": true,
-      "photoUrl": "/assets/players/673395.png"
+      "photoUrl": "/assets/players/544150.png"
     },
     {
       "number": 77,
@@ -87,9 +74,9 @@
       "birthPlace": "OHIO, ESTADOS UNIDOS",
       "level": "AA",
       "origin": "importado",
-      "mlbId": 0,
+      "mlbId": 681408,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/681408.png"
     },
     {
       "number": 67,
@@ -121,13 +108,47 @@
       "birthPlace": "BARQUISIMETO ,LARA",
       "level": "OTRO",
       "origin": "criollo",
-      "mlbId": 543163,
+      "mlbId": 516148,
       "isWeeklyActive": true,
-      "photoUrl": "/assets/players/543163.png"
+      "photoUrl": "/assets/players/516148.png"
+    },
+    {
+      "number": 33,
+      "name": "Erick Leal",
+      "position": "P",
+      "positionCategory": "pitcher",
+      "batsThrows": "D/D",
+      "height": "1.90 m",
+      "weight": "81 kg",
+      "age": 31,
+      "birthDate": "17-03-1995",
+      "birthPlace": "VALENCIA, EDO. CARABOBO",
+      "level": "IND. LEAGUE",
+      "origin": "criollo",
+      "mlbId": 612797,
+      "isWeeklyActive": true,
+      "photoUrl": "/assets/players/612797.png"
+    },
+    {
+      "number": 57,
+      "name": "Jaime Barria",
+      "position": "P",
+      "positionCategory": "pitcher",
+      "batsThrows": "D/D",
+      "height": "1.85 m",
+      "weight": "100 kg",
+      "age": 30,
+      "birthDate": "18-07-1996",
+      "birthPlace": "PANAMÁ",
+      "level": "AAA",
+      "origin": "importado",
+      "mlbId": 642545,
+      "isWeeklyActive": true,
+      "photoUrl": "/assets/players/642545.png"
     },
     {
       "number": 48,
-      "name": "Jose Guedez",
+      "name": "José Guédez",
       "position": "P",
       "positionCategory": "pitcher",
       "batsThrows": "D/D",
@@ -138,9 +159,9 @@
       "birthPlace": "MARACAY",
       "level": "AA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 803247,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/803247.png"
     },
     {
       "number": 31,
@@ -160,6 +181,23 @@
       "photoUrl": "/assets/players/678738.png"
     },
     {
+      "number": 87,
+      "name": "Julio Rodríguez",
+      "position": "P",
+      "positionCategory": "pitcher",
+      "batsThrows": "D/D",
+      "height": "1.91 m",
+      "weight": "81 kg",
+      "age": 26,
+      "birthDate": "10-02-2000",
+      "birthPlace": "CAMAGUEY, CUBA",
+      "level": "AAA",
+      "origin": "importado",
+      "mlbId": 680588,
+      "isWeeklyActive": true,
+      "photoUrl": "/assets/players/680588.png"
+    },
+    {
       "number": 91,
       "name": "Kevin Valdez",
       "position": "P",
@@ -172,9 +210,9 @@
       "birthPlace": "SANTO DOMINGO",
       "level": "AA",
       "origin": "importado",
-      "mlbId": 0,
+      "mlbId": 703936,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/703936.png"
     },
     {
       "number": 29,
@@ -206,9 +244,9 @@
       "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
       "level": "AAA",
       "origin": "importado",
-      "mlbId": 0,
+      "mlbId": 701884,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/701884.png"
     },
     {
       "number": 51,
@@ -223,9 +261,9 @@
       "birthPlace": "REPÚBLICA DOMINICANA",
       "level": "AA",
       "origin": "importado",
-      "mlbId": 0,
+      "mlbId": 696091,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/696091.png"
     },
     {
       "number": 85,
@@ -246,7 +284,7 @@
     },
     {
       "number": 18,
-      "name": "Raimon Gomez",
+      "name": "Raimon Gómez",
       "position": "P",
       "positionCategory": "pitcher",
       "batsThrows": "D/D",
@@ -257,26 +295,9 @@
       "birthPlace": "BARCELONA, ANZOATEGUI",
       "level": "A+",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 703148,
       "isWeeklyActive": true,
-      "photoUrl": ""
-    },
-    {
-      "number": 68,
-      "name": "Ricardo Rodríguez",
-      "position": "P",
-      "positionCategory": "pitcher",
-      "batsThrows": "D/D",
-      "height": "1.88 m",
-      "weight": "100 kg",
-      "age": 34,
-      "birthDate": "31-08-1992",
-      "birthPlace": "MARACAY ,ARAGUA",
-      "level": "AAA",
-      "origin": "criollo",
-      "mlbId": 600965,
-      "isWeeklyActive": true,
-      "photoUrl": "/assets/players/600965.png"
+      "photoUrl": "/assets/players/703148.png"
     },
     {
       "number": 88,
@@ -291,26 +312,9 @@
       "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 800408,
+      "mlbId": 682897,
       "isWeeklyActive": true,
-      "photoUrl": "/assets/players/800408.png"
-    },
-    {
-      "number": 49,
-      "name": "Tomohiro",
-      "position": "P",
-      "positionCategory": "pitcher",
-      "batsThrows": "D/D",
-      "height": "1.90 m",
-      "weight": "100 kg",
-      "age": 30,
-      "birthDate": "04-11-1996",
-      "birthPlace": "HYOGO, JAPÓN",
-      "level": "AAA",
-      "origin": "importado",
-      "mlbId": 0,
-      "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/682897.png"
     },
     {
       "number": 32,
@@ -325,9 +329,9 @@
       "birthPlace": "CARACAS ,DISTRITO CAPITAL",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 678869,
+      "mlbId": 665859,
       "isWeeklyActive": true,
-      "photoUrl": "/assets/players/678869.png"
+      "photoUrl": "/assets/players/665859.png"
     },
     {
       "number": 85,
@@ -347,6 +351,23 @@
       "photoUrl": "/assets/players/521655.png"
     },
     {
+      "number": 66,
+      "name": "Yondrei Rojas",
+      "position": "P",
+      "positionCategory": "pitcher",
+      "batsThrows": "D/D",
+      "height": "1.78 m",
+      "weight": "81 kg",
+      "age": 24,
+      "birthDate": "22-11-2002",
+      "birthPlace": "MARACAY, EDO .ARAGUA",
+      "level": "AAA",
+      "origin": "criollo",
+      "mlbId": 700292,
+      "isWeeklyActive": true,
+      "photoUrl": "/assets/players/700292.png"
+    },
+    {
       "number": 83,
       "name": "Alfredo Duno",
       "position": "C",
@@ -359,47 +380,30 @@
       "birthPlace": "CORO, FALCÓN",
       "level": "AA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 806957,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/806957.png"
     },
     {
-      "number": 78,
-      "name": "Freddy Fermín",
+      "number": 37,
+      "name": "Keibert Ruiz",
       "position": "C",
       "positionCategory": "catcher",
-      "batsThrows": "D/D",
-      "height": "1.75 m",
-      "weight": "91 kg",
-      "age": 31,
-      "birthDate": "16-05-1995",
-      "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
+      "batsThrows": "A/D",
+      "height": "1.81 m",
+      "weight": "70 kg",
+      "age": 28,
+      "birthDate": "20-07-1998",
+      "birthPlace": "VALENCIA ,CARABOBO",
       "level": "MLB",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 660688,
       "isWeeklyActive": true,
-      "photoUrl": ""
-    },
-    {
-      "number": 52,
-      "name": "Moisés Ballesteros",
-      "position": "C",
-      "positionCategory": "catcher",
-      "batsThrows": "Z/D",
-      "height": "1.75 m",
-      "weight": "90 kg",
-      "age": 23,
-      "birthDate": "08-11-2003",
-      "birthPlace": "LOS TEQUES, EDO. MIRANDA",
-      "level": "MLB",
-      "origin": "criollo",
-      "mlbId": 0,
-      "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/660688.png"
     },
     {
       "number": 4,
-      "name": "Gleybert Torres",
+      "name": "Gleyber Torres",
       "position": "IF",
       "positionCategory": "infielder",
       "batsThrows": "D/D",
@@ -410,9 +414,9 @@
       "birthPlace": "MARACAY ,ARAGUA",
       "level": "MLB",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 650402,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/650402.png"
     },
     {
       "number": 10,
@@ -427,9 +431,9 @@
       "birthPlace": "MARACAY, ARAGUA",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 800522,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/800522.png"
     },
     {
       "number": 9,
@@ -444,9 +448,9 @@
       "birthPlace": "BARQUISIMETO, LARA",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 801276,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/801276.png"
     },
     {
       "number": 61,
@@ -467,7 +471,7 @@
     },
     {
       "number": 50,
-      "name": "Lenin Sosa",
+      "name": "Lenyn Sosa",
       "position": "IF",
       "positionCategory": "infielder",
       "batsThrows": "D/D",
@@ -478,9 +482,9 @@
       "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
       "level": "MLB",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 672820,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/672820.png"
     },
     {
       "number": 19,
@@ -501,7 +505,7 @@
     },
     {
       "number": 21,
-      "name": "Marvin Alcàntara",
+      "name": "Marvin Alcántara",
       "position": "IF",
       "positionCategory": "infielder",
       "batsThrows": "D/D",
@@ -512,9 +516,9 @@
       "birthPlace": "LA VICTORIA, EDO ARAGUA",
       "level": "AA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 800421,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/800421.png"
     },
     {
       "number": 7,
@@ -580,9 +584,9 @@
       "birthPlace": "RIO TUCANI, EDO MÉRIDA",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 686404,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/686404.png"
     },
     {
       "number": 22,
@@ -597,31 +601,35 @@
       "birthPlace": "MARACAY ,ARAGUA",
       "level": "AAA",
       "origin": "criollo",
-      "mlbId": 0,
+      "mlbId": 602074,
       "isWeeklyActive": true,
-      "photoUrl": ""
+      "photoUrl": "/assets/players/602074.png"
     }
   ],
   "weeks": [
     {
-      "weekNumber": 10,
+      "weekNumber": 11,
       "season": "2026-2027",
-      "dateRange": "15 Dic - 21 Dic 2026",
-      "officialDate": "15/12/2026",
-      "pdfUrl": "/documents/Leones_20261215.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261215.pdf?expires=1797490174&signature=5d194df26919ab9046b10a8853c737af75764adeb65b41e8e5122c1d85c05175",
+      "dateRange": "22 Dic - 28 Dic 2026",
+      "officialDate": "22/12/2026",
+      "pdfUrl": "/documents/Leones_20261222.pdf",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261222.pdf?expires=1798467068&signature=ce098ba26bf5abefbeaca08b65ee1b8be38f96bdbb5023f3d318ea92b47cddc9",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
         "entran": [
-          "Carlos Romero",
-          "Cole Ayers",
-          "Juan Matheus"
+          "Erick Leal",
+          "Jaime Barria",
+          "Julio Rodríguez",
+          "Keibert Ruiz",
+          "Yondrei Rojas"
         ],
         "salen": [
-          "Alejandro Torres",
-          "Wikelman González",
-          "Yoimer Camacho"
+          "Carlos Romero",
+          "Freddy Fermín",
+          "Moisés Ballesteros",
+          "Ricardo Rodríguez",
+          "Tomohiro Anraku"
         ]
       },
       "players": [
@@ -644,7 +652,7 @@
         },
         {
           "number": 70,
-          "name": "Albert Suarez",
+          "name": "Albert Suárez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -655,26 +663,9 @@
           "birthPlace": "GUAYANA ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 544150,
           "isWeeklyActive": true,
-          "photoUrl": ""
-        },
-        {
-          "number": 59,
-          "name": "Carlos Romero",
-          "position": "P",
-          "positionCategory": "pitcher",
-          "batsThrows": "D/D",
-          "height": "1.98 m",
-          "weight": "82 kg",
-          "age": 27,
-          "birthDate": "15-07-1999",
-          "birthPlace": "SAN ANTONIO, MONAGAS",
-          "level": "OTRO",
-          "origin": "criollo",
-          "mlbId": 673395,
-          "isWeeklyActive": true,
-          "photoUrl": "/assets/players/673395.png"
+          "photoUrl": "/assets/players/544150.png"
         },
         {
           "number": 77,
@@ -689,9 +680,9 @@
           "birthPlace": "OHIO, ESTADOS UNIDOS",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681408,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681408.png"
         },
         {
           "number": 67,
@@ -723,13 +714,47 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
+        },
+        {
+          "number": 33,
+          "name": "Erick Leal",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "81 kg",
+          "age": 31,
+          "birthDate": "17-03-1995",
+          "birthPlace": "VALENCIA, EDO. CARABOBO",
+          "level": "IND. LEAGUE",
+          "origin": "criollo",
+          "mlbId": 612797,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/612797.png"
+        },
+        {
+          "number": 57,
+          "name": "Jaime Barria",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.85 m",
+          "weight": "100 kg",
+          "age": 30,
+          "birthDate": "18-07-1996",
+          "birthPlace": "PANAMÁ",
+          "level": "AAA",
+          "origin": "importado",
+          "mlbId": 642545,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/642545.png"
         },
         {
           "number": 48,
-          "name": "Jose Guedez",
+          "name": "José Guédez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -740,9 +765,9 @@
           "birthPlace": "MARACAY",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 803247,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/803247.png"
         },
         {
           "number": 31,
@@ -762,6 +787,23 @@
           "photoUrl": "/assets/players/678738.png"
         },
         {
+          "number": 87,
+          "name": "Julio Rodríguez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.91 m",
+          "weight": "81 kg",
+          "age": 26,
+          "birthDate": "10-02-2000",
+          "birthPlace": "CAMAGUEY, CUBA",
+          "level": "AAA",
+          "origin": "importado",
+          "mlbId": 680588,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/680588.png"
+        },
+        {
           "number": 91,
           "name": "Kevin Valdez",
           "position": "P",
@@ -774,9 +816,9 @@
           "birthPlace": "SANTO DOMINGO",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 703936,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703936.png"
         },
         {
           "number": 29,
@@ -808,9 +850,9 @@
           "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 701884,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/701884.png"
         },
         {
           "number": 51,
@@ -825,9 +867,9 @@
           "birthPlace": "REPÚBLICA DOMINICANA",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 696091,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/696091.png"
         },
         {
           "number": 85,
@@ -848,7 +890,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -859,26 +901,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
-        },
-        {
-          "number": 68,
-          "name": "Ricardo Rodríguez",
-          "position": "P",
-          "positionCategory": "pitcher",
-          "batsThrows": "D/D",
-          "height": "1.88 m",
-          "weight": "100 kg",
-          "age": 34,
-          "birthDate": "31-08-1992",
-          "birthPlace": "MARACAY ,ARAGUA",
-          "level": "AAA",
-          "origin": "criollo",
-          "mlbId": 600965,
-          "isWeeklyActive": true,
-          "photoUrl": "/assets/players/600965.png"
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 88,
@@ -893,26 +918,9 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
-        },
-        {
-          "number": 49,
-          "name": "Tomohiro",
-          "position": "P",
-          "positionCategory": "pitcher",
-          "batsThrows": "D/D",
-          "height": "1.90 m",
-          "weight": "100 kg",
-          "age": 30,
-          "birthDate": "04-11-1996",
-          "birthPlace": "HYOGO, JAPÓN",
-          "level": "AAA",
-          "origin": "importado",
-          "mlbId": 0,
-          "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 32,
@@ -927,9 +935,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 85,
@@ -949,6 +957,23 @@
           "photoUrl": "/assets/players/521655.png"
         },
         {
+          "number": 66,
+          "name": "Yondrei Rojas",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.78 m",
+          "weight": "81 kg",
+          "age": 24,
+          "birthDate": "22-11-2002",
+          "birthPlace": "MARACAY, EDO .ARAGUA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 700292,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/700292.png"
+        },
+        {
           "number": 83,
           "name": "Alfredo Duno",
           "position": "C",
@@ -961,47 +986,30 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
-          "number": 78,
-          "name": "Freddy Fermín",
+          "number": 37,
+          "name": "Keibert Ruiz",
           "position": "C",
           "positionCategory": "catcher",
-          "batsThrows": "D/D",
-          "height": "1.75 m",
-          "weight": "91 kg",
-          "age": 31,
-          "birthDate": "16-05-1995",
-          "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
+          "batsThrows": "A/D",
+          "height": "1.81 m",
+          "weight": "70 kg",
+          "age": 28,
+          "birthDate": "20-07-1998",
+          "birthPlace": "VALENCIA ,CARABOBO",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 660688,
           "isWeeklyActive": true,
-          "photoUrl": ""
-        },
-        {
-          "number": 52,
-          "name": "Moisés Ballesteros",
-          "position": "C",
-          "positionCategory": "catcher",
-          "batsThrows": "Z/D",
-          "height": "1.75 m",
-          "weight": "90 kg",
-          "age": 23,
-          "birthDate": "08-11-2003",
-          "birthPlace": "LOS TEQUES, EDO. MIRANDA",
-          "level": "MLB",
-          "origin": "criollo",
-          "mlbId": 0,
-          "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/660688.png"
         },
         {
           "number": 4,
-          "name": "Gleybert Torres",
+          "name": "Gleyber Torres",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1012,9 +1020,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 650402,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/650402.png"
         },
         {
           "number": 10,
@@ -1029,9 +1037,9 @@
           "birthPlace": "MARACAY, ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800522,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800522.png"
         },
         {
           "number": 9,
@@ -1046,9 +1054,9 @@
           "birthPlace": "BARQUISIMETO, LARA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 801276,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/801276.png"
         },
         {
           "number": 61,
@@ -1069,7 +1077,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1080,9 +1088,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -1103,7 +1111,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1114,9 +1122,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 7,
@@ -1182,9 +1190,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -1199,9 +1207,611 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
+        }
+      ]
+    },
+    {
+      "weekNumber": 10,
+      "season": "2026-2027",
+      "dateRange": "15 Dic - 21 Dic 2026",
+      "officialDate": "15/12/2026",
+      "pdfUrl": "/documents/Leones_20261215.pdf",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261215.pdf?expires=1798467068&signature=965c8cb7059c70bf40aa0f7783ddf2026bc4e63d003d84e1cdee4773caa4322e",
+      "maxLimit": 34,
+      "totalActive": 34,
+      "movements": {
+        "entran": [
+          "Carlos Romero",
+          "Cole Ayers",
+          "Juan Matheus"
+        ],
+        "salen": [
+          "Alejandro Torres",
+          "Wikelman González",
+          "Yoimer Camacho"
+        ]
+      },
+      "players": [
+        {
+          "number": 73,
+          "name": "Adbert Alzolay",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.79 m",
+          "weight": "6 kg",
+          "age": 31,
+          "birthDate": "01-03-1995",
+          "birthPlace": "UPATA ,BOLIVAR",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 640470,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/640470.png"
+        },
+        {
+          "number": 70,
+          "name": "Albert Suárez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.91 m",
+          "weight": "106 kg",
+          "age": 37,
+          "birthDate": "08-10-1989",
+          "birthPlace": "GUAYANA ,BOLIVAR",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 544150,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/544150.png"
+        },
+        {
+          "number": 59,
+          "name": "Carlos Romero",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.98 m",
+          "weight": "82 kg",
+          "age": 27,
+          "birthDate": "15-07-1999",
+          "birthPlace": "SAN ANTONIO, MONAGAS",
+          "level": "OTRO",
+          "origin": "criollo",
+          "mlbId": 673395,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/673395.png"
+        },
+        {
+          "number": 77,
+          "name": "Cole Ayers",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "100 kg",
+          "age": 27,
+          "birthDate": "19-08-1999",
+          "birthPlace": "OHIO, ESTADOS UNIDOS",
+          "level": "AA",
+          "origin": "importado",
+          "mlbId": 681408,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/681408.png"
+        },
+        {
+          "number": 67,
+          "name": "Dale Stanavich",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "Z/Z",
+          "height": "1.78 m",
+          "weight": "90 kg",
+          "age": 27,
+          "birthDate": "13-06-1999",
+          "birthPlace": "NEW YORK",
+          "level": "AAA",
+          "origin": "importado",
+          "mlbId": 689359,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/689359.png"
+        },
+        {
+          "number": 38,
+          "name": "Eduardo Figueroa",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.85 m",
+          "weight": "84 kg",
+          "age": 38,
+          "birthDate": "30-11-1988",
+          "birthPlace": "BARQUISIMETO ,LARA",
+          "level": "OTRO",
+          "origin": "criollo",
+          "mlbId": 516148,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/516148.png"
+        },
+        {
+          "number": 48,
+          "name": "José Guédez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.84 m",
+          "weight": "92 kg",
+          "age": 25,
+          "birthDate": "27-09-2001",
+          "birthPlace": "MARACAY",
+          "level": "AA",
+          "origin": "criollo",
+          "mlbId": 803247,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/803247.png"
+        },
+        {
+          "number": 31,
+          "name": "Juan Sanchez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "Z/Z",
+          "height": "1.90 m",
+          "weight": "90 kg",
+          "age": 26,
+          "birthDate": "12-11-2000",
+          "birthPlace": "VALENCIA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 678738,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/678738.png"
+        },
+        {
+          "number": 91,
+          "name": "Kevin Valdez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.98 m",
+          "weight": "100 kg",
+          "age": 25,
+          "birthDate": "13-11-2001",
+          "birthPlace": "SANTO DOMINGO",
+          "level": "AA",
+          "origin": "importado",
+          "mlbId": 703936,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/703936.png"
+        },
+        {
+          "number": 29,
+          "name": "Luarbert Arias",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.88 m",
+          "weight": "89 kg",
+          "age": 26,
+          "birthDate": "12-12-2000",
+          "birthPlace": "MARACAY, EDO. ARAGUA",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 678215,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/678215.png"
+        },
+        {
+          "number": 86,
+          "name": "Magnus Ellerts",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "100 kg",
+          "age": 25,
+          "birthDate": "16-03-2001",
+          "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
+          "level": "AAA",
+          "origin": "importado",
+          "mlbId": 701884,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/701884.png"
+        },
+        {
+          "number": 51,
+          "name": "Marino Santy",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "Z/Z",
+          "height": "1.85 m",
+          "weight": "100 kg",
+          "age": 24,
+          "birthDate": "04-03-2002",
+          "birthPlace": "REPÚBLICA DOMINICANA",
+          "level": "AA",
+          "origin": "importado",
+          "mlbId": 696091,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/696091.png"
+        },
+        {
+          "number": 85,
+          "name": "Norwith Gudiño",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "0.92 m",
+          "weight": "62 kg",
+          "age": 31,
+          "birthDate": "22-11-1995",
+          "birthPlace": "PUERTO CABELLO ,CARABOBO",
+          "level": "IND. LEAGUE",
+          "origin": "criollo",
+          "mlbId": 660508,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/660508.png"
+        },
+        {
+          "number": 18,
+          "name": "Raimon Gómez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.75 m",
+          "weight": "80 kg",
+          "age": 25,
+          "birthDate": "06-09-2001",
+          "birthPlace": "BARCELONA, ANZOATEGUI",
+          "level": "A+",
+          "origin": "criollo",
+          "mlbId": 703148,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/703148.png"
+        },
+        {
+          "number": 68,
+          "name": "Ricardo Rodríguez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.88 m",
+          "weight": "100 kg",
+          "age": 34,
+          "birthDate": "31-08-1992",
+          "birthPlace": "MARACAY ,ARAGUA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 600965,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/600965.png"
+        },
+        {
+          "number": 88,
+          "name": "Steven Pérez",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "Z/Z",
+          "height": "1.83 m",
+          "weight": "80 kg",
+          "age": 25,
+          "birthDate": "21-04-2001",
+          "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 682897,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/682897.png"
+        },
+        {
+          "number": 49,
+          "name": "Tomohiro Anraku",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "100 kg",
+          "age": 30,
+          "birthDate": "04-11-1996",
+          "birthPlace": "HYOGO, JAPÓN",
+          "level": "AAA",
+          "origin": "importado",
+          "mlbId": 823701,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/823701.png"
+        },
+        {
+          "number": 32,
+          "name": "Wilkel Hernández",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.93 m",
+          "weight": "100 kg",
+          "age": 27,
+          "birthDate": "13-04-1999",
+          "birthPlace": "CARACAS ,DISTRITO CAPITAL",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 665859,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/665859.png"
+        },
+        {
+          "number": 85,
+          "name": "Wilmer Font",
+          "position": "P",
+          "positionCategory": "pitcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "85 kg",
+          "age": 36,
+          "birthDate": "24-05-1990",
+          "birthPlace": "LA GUAIRA ,VARGAS",
+          "level": "IND. LEAGUE",
+          "origin": "criollo",
+          "mlbId": 521655,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/521655.png"
+        },
+        {
+          "number": 83,
+          "name": "Alfredo Duno",
+          "position": "C",
+          "positionCategory": "catcher",
+          "batsThrows": "D/D",
+          "height": "1.90 m",
+          "weight": "100 kg",
+          "age": 20,
+          "birthDate": "07-01-2006",
+          "birthPlace": "CORO, FALCÓN",
+          "level": "AA",
+          "origin": "criollo",
+          "mlbId": 806957,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/806957.png"
+        },
+        {
+          "number": 78,
+          "name": "Freddy Fermín",
+          "position": "C",
+          "positionCategory": "catcher",
+          "batsThrows": "D/D",
+          "height": "1.75 m",
+          "weight": "91 kg",
+          "age": 31,
+          "birthDate": "16-05-1995",
+          "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 666023,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/666023.png"
+        },
+        {
+          "number": 52,
+          "name": "Moisés Ballesteros",
+          "position": "C",
+          "positionCategory": "catcher",
+          "batsThrows": "Z/D",
+          "height": "1.75 m",
+          "weight": "90 kg",
+          "age": 23,
+          "birthDate": "08-11-2003",
+          "birthPlace": "LOS TEQUES, EDO. MIRANDA",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 694208,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/694208.png"
+        },
+        {
+          "number": 4,
+          "name": "Gleyber Torres",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "D/D",
+          "height": "1.80 m",
+          "weight": "100 kg",
+          "age": 30,
+          "birthDate": "13-12-1996",
+          "birthPlace": "MARACAY ,ARAGUA",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 650402,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/650402.png"
+        },
+        {
+          "number": 10,
+          "name": "Josué Briceño",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "Z/D",
+          "height": "1.93 m",
+          "weight": "91 kg",
+          "age": 22,
+          "birthDate": "23-09-2004",
+          "birthPlace": "MARACAY, ARAGUA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 800522,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/800522.png"
+        },
+        {
+          "number": 9,
+          "name": "Juan Matheus",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "A/D",
+          "height": "1.70 m",
+          "weight": "70 kg",
+          "age": 22,
+          "birthDate": "29-04-2004",
+          "birthPlace": "BARQUISIMETO, LARA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 801276,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/801276.png"
+        },
+        {
+          "number": 61,
+          "name": "Leandro Cedeño",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "D/D",
+          "height": "1.88 m",
+          "weight": "113 kg",
+          "age": 28,
+          "birthDate": "22-08-1998",
+          "birthPlace": "GUATIRE, EDO. MIRANDA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 660681,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/660681.png"
+        },
+        {
+          "number": 50,
+          "name": "Lenyn Sosa",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "D/D",
+          "height": "1.57 m",
+          "weight": "80 kg",
+          "age": 26,
+          "birthDate": "25-01-2000",
+          "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
+          "level": "MLB",
+          "origin": "criollo",
+          "mlbId": 672820,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/672820.png"
+        },
+        {
+          "number": 19,
+          "name": "Livan Soto",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "Z/D",
+          "height": "1.78 m",
+          "weight": "73 kg",
+          "age": 27,
+          "birthDate": "22-06-1999",
+          "birthPlace": "VALENCIA ,CARABOBO",
+          "level": "IND. LEAGUE",
+          "origin": "criollo",
+          "mlbId": 670869,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/670869.png"
+        },
+        {
+          "number": 21,
+          "name": "Marvin Alcántara",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "D/D",
+          "height": "0.78 m",
+          "weight": "68 kg",
+          "age": 22,
+          "birthDate": "02-11-2004",
+          "birthPlace": "LA VICTORIA, EDO ARAGUA",
+          "level": "AA",
+          "origin": "criollo",
+          "mlbId": 800421,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/800421.png"
+        },
+        {
+          "number": 7,
+          "name": "Wilfredo Tovar",
+          "position": "IF",
+          "positionCategory": "infielder",
+          "batsThrows": "D/D",
+          "height": "1.71 m",
+          "weight": "82 kg",
+          "age": 35,
+          "birthDate": "11-08-1991",
+          "birthPlace": "SANTA TERESA, EDO. MIRANDA",
+          "level": "IND. LEAGUE",
+          "origin": "criollo",
+          "mlbId": 541600,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/541600.png"
+        },
+        {
+          "number": 28,
+          "name": "Kenedy Corona",
+          "position": "OF",
+          "positionCategory": "outfielder",
+          "batsThrows": "D/D",
+          "height": "1.75 m",
+          "weight": "85 kg",
+          "age": 26,
+          "birthDate": "21-03-2000",
+          "birthPlace": "MARACAIBO, ESTADO ZULIA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 685744,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/685744.png"
+        },
+        {
+          "number": 71,
+          "name": "Víctor Bericoto",
+          "position": "OF",
+          "positionCategory": "outfielder",
+          "batsThrows": "D/D",
+          "height": "1.85 m",
+          "weight": "70 kg",
+          "age": 25,
+          "birthDate": "03-12-2001",
+          "birthPlace": "MARACAY, EDO. ARAGUA",
+          "level": "AA",
+          "origin": "criollo",
+          "mlbId": 682674,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/682674.png"
+        },
+        {
+          "number": 43,
+          "name": "Wuilfredo Antúnez",
+          "position": "OF",
+          "positionCategory": "outfielder",
+          "batsThrows": "Z/Z",
+          "height": "1.83 m",
+          "weight": "68 kg",
+          "age": 24,
+          "birthDate": "16-05-2002",
+          "birthPlace": "RIO TUCANI, EDO MÉRIDA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 686404,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/686404.png"
+        },
+        {
+          "number": 22,
+          "name": "Yonathan Daza",
+          "position": "OF",
+          "positionCategory": "outfielder",
+          "batsThrows": "D/D",
+          "height": "1.83 m",
+          "weight": "89 kg",
+          "age": 32,
+          "birthDate": "28-02-1994",
+          "birthPlace": "MARACAY ,ARAGUA",
+          "level": "AAA",
+          "origin": "criollo",
+          "mlbId": 602074,
+          "isWeeklyActive": true,
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -1211,7 +1821,7 @@
       "dateRange": "08 Dic - 14 Dic 2026",
       "officialDate": "08/12/2026",
       "pdfUrl": "/documents/Leones_20261208.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261208.pdf?expires=1797490174&signature=bdb2adec9d5e021f1a141b4401a566058e3cfa220e7f9e47ff9aff3e99c10691",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261208.pdf?expires=1798467068&signature=968f724dd8941a5904e2186e8cf8f773cb98cfe1212232f9b06e38bfd2144519",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -1246,7 +1856,7 @@
         },
         {
           "number": 70,
-          "name": "Albert Suarez",
+          "name": "Albert Suárez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1257,9 +1867,9 @@
           "birthPlace": "GUAYANA ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 544150,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/544150.png"
         },
         {
           "number": 66,
@@ -1274,9 +1884,9 @@
           "birthPlace": "FLORIDA, ESTADOS UNIDOS",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687776,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687776.png"
         },
         {
           "number": 67,
@@ -1308,13 +1918,13 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
         },
         {
           "number": 48,
-          "name": "Jose Guedez",
+          "name": "José Guédez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1325,9 +1935,9 @@
           "birthPlace": "MARACAY",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 803247,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/803247.png"
         },
         {
           "number": 31,
@@ -1359,9 +1969,9 @@
           "birthPlace": "SANTO DOMINGO",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 703936,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703936.png"
         },
         {
           "number": 29,
@@ -1393,9 +2003,9 @@
           "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 701884,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/701884.png"
         },
         {
           "number": 51,
@@ -1410,9 +2020,9 @@
           "birthPlace": "REPÚBLICA DOMINICANA",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 696091,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/696091.png"
         },
         {
           "number": 85,
@@ -1433,7 +2043,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1444,9 +2054,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -1478,13 +2088,13 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 15,
-          "name": "Tomohiro",
+          "name": "Tomohiro Anraku",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1495,9 +2105,9 @@
           "birthPlace": "HYOGO, JAPÓN",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 823701,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/823701.png"
         },
         {
           "number": 58,
@@ -1512,9 +2122,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -1529,9 +2139,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 85,
@@ -1580,9 +2190,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 78,
@@ -1597,9 +2207,9 @@
           "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 666023,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/666023.png"
         },
         {
           "number": 52,
@@ -1614,13 +2224,13 @@
           "birthPlace": "LOS TEQUES, EDO. MIRANDA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 694208,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/694208.png"
         },
         {
           "number": 4,
-          "name": "Gleybert Torres",
+          "name": "Gleyber Torres",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1631,9 +2241,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 650402,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/650402.png"
         },
         {
           "number": 10,
@@ -1648,9 +2258,9 @@
           "birthPlace": "MARACAY, ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800522,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800522.png"
         },
         {
           "number": 61,
@@ -1671,7 +2281,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1682,9 +2292,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -1705,7 +2315,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -1716,9 +2326,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 7,
@@ -1784,9 +2394,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -1801,9 +2411,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -1813,16 +2423,16 @@
       "dateRange": "02 Dic - 08 Dic 2026",
       "officialDate": "02/12/2026",
       "pdfUrl": "/documents/Leones_20261202.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261202.pdf?expires=1797490174&signature=0186f2c506d5307dadff7994da56589f82855c4a0dc0b7bf5497807f0945d4b8",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261202.pdf?expires=1798467068&signature=1a4035b485d549837c4b7b8803c0beb835fc9ae057897c0fc7beeb4075255d5d",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
         "entran": [
-          "Albert Suarez",
+          "Albert Suárez",
           "Freddy Fermín",
-          "Gleybert Torres",
-          "Jose Guedez",
-          "Josué Briceño"
+          "Gleyber Torres",
+          "Josué Briceño",
+          "José Guédez"
         ],
         "salen": [
           "Aldrem Corredor",
@@ -1852,7 +2462,7 @@
         },
         {
           "number": 70,
-          "name": "Albert Suarez",
+          "name": "Albert Suárez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1863,9 +2473,9 @@
           "birthPlace": "GUAYANA ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 544150,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/544150.png"
         },
         {
           "number": 66,
@@ -1880,9 +2490,9 @@
           "birthPlace": "FLORIDA, ESTADOS UNIDOS",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687776,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687776.png"
         },
         {
           "number": 67,
@@ -1914,13 +2524,13 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
         },
         {
           "number": 48,
-          "name": "Jose Guedez",
+          "name": "José Guédez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -1931,9 +2541,9 @@
           "birthPlace": "MARACAY",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 803247,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/803247.png"
         },
         {
           "number": 31,
@@ -1965,9 +2575,9 @@
           "birthPlace": "SANTO DOMINGO",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 703936,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703936.png"
         },
         {
           "number": 29,
@@ -2016,9 +2626,9 @@
           "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 701884,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/701884.png"
         },
         {
           "number": 91,
@@ -2033,9 +2643,9 @@
           "birthPlace": "CALIFORNIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 828353,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/828353.png"
         },
         {
           "number": 85,
@@ -2056,7 +2666,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -2067,9 +2677,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -2101,13 +2711,13 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 15,
-          "name": "Tomohiro",
+          "name": "Tomohiro Anraku",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -2118,9 +2728,9 @@
           "birthPlace": "HYOGO, JAPÓN",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 823701,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/823701.png"
         },
         {
           "number": 58,
@@ -2135,9 +2745,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -2152,9 +2762,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 85,
@@ -2186,9 +2796,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 78,
@@ -2203,9 +2813,9 @@
           "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 666023,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/666023.png"
         },
         {
           "number": 10,
@@ -2220,13 +2830,13 @@
           "birthPlace": "MARACAY, ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800522,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800522.png"
         },
         {
           "number": 4,
-          "name": "Gleybert Torres",
+          "name": "Gleyber Torres",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -2237,9 +2847,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 650402,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/650402.png"
         },
         {
           "number": 63,
@@ -2254,9 +2864,9 @@
           "birthPlace": "BARQUISIMETO, LARA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 801276,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/801276.png"
         },
         {
           "number": 61,
@@ -2277,7 +2887,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -2288,9 +2898,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -2311,7 +2921,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -2322,9 +2932,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 7,
@@ -2390,9 +3000,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -2407,9 +3017,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -2419,7 +3029,7 @@
       "dateRange": "24 Nov - 30 Nov 2026",
       "officialDate": "24/11/2026",
       "pdfUrl": "/documents/Leones_20261124.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261124.pdf?expires=1797490173&signature=4bdf758e899d61c8df8e066c4c9ebcecf7c9daae18df2d4c88626243d443f8ca",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261124.pdf?expires=1798467068&signature=fb026a6c0a7c2b88fdd5a392312e357eff29ac653992d83411c5b39ed7540c26",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -2432,12 +3042,12 @@
           "Wilmer Font"
         ],
         "salen": [
-          "Connor Scoyoc",
+          "Connor Van Scoyoc",
           "Freddy Fermín",
           "Julio Rodríguez",
           "Luis Curvelo",
-          "Sandy Gaston",
-          "Zac Kent"
+          "Sandy Gastón",
+          "Zak Kent"
         ]
       },
       "players": [
@@ -2471,9 +3081,9 @@
           "birthPlace": "FLORIDA, ESTADOS UNIDOS",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687776,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687776.png"
         },
         {
           "number": 67,
@@ -2505,9 +3115,9 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
         },
         {
           "number": 33,
@@ -2539,9 +3149,9 @@
           "birthPlace": "LA GUAIRA, VARGAS",
           "level": "IND. LEAGUE",
           "origin": "criollo",
-          "mlbId": 672842,
+          "mlbId": 660788,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/672842.png"
+          "photoUrl": "/assets/players/660788.png"
         },
         {
           "number": 31,
@@ -2573,9 +3183,9 @@
           "birthPlace": "SANTO DOMINGO",
           "level": "AA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 703936,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703936.png"
         },
         {
           "number": 29,
@@ -2624,9 +3234,9 @@
           "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 701884,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/701884.png"
         },
         {
           "number": 91,
@@ -2641,9 +3251,9 @@
           "birthPlace": "CALIFORNIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 828353,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/828353.png"
         },
         {
           "number": 85,
@@ -2664,7 +3274,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -2675,9 +3285,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -2709,13 +3319,13 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 15,
-          "name": "Tomohiro",
+          "name": "Tomohiro Anraku",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -2726,9 +3336,9 @@
           "birthPlace": "HYOGO, JAPÓN",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 823701,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/823701.png"
         },
         {
           "number": 58,
@@ -2743,9 +3353,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -2760,9 +3370,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 85,
@@ -2794,9 +3404,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 89,
@@ -2845,9 +3455,9 @@
           "birthPlace": "BARQUISIMETO, LARA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 801276,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/801276.png"
         },
         {
           "number": 61,
@@ -2868,7 +3478,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -2879,9 +3489,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -2902,7 +3512,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -2913,9 +3523,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 7,
@@ -2998,9 +3608,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -3015,9 +3625,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -3027,7 +3637,7 @@
       "dateRange": "17 Nov - 23 Nov 2026",
       "officialDate": "17/11/2026",
       "pdfUrl": "/documents/Leones_20261117.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261117.pdf?expires=1797490173&signature=19934f2b62b8c4ff22b2dea9a725bee6d01f166b9f285827b4dcc672865b1581",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261117.pdf?expires=1798467068&signature=83d144392f3a58e00d7dd22a39d15b14f397f4b29a99e3142f48bf44953e52d9",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -3036,7 +3646,7 @@
           "Livan Soto",
           "Magnus Ellerts",
           "Nate Garkow",
-          "Tomohiro"
+          "Tomohiro Anraku"
         ],
         "salen": [
           "Brainer Bonaci",
@@ -3066,7 +3676,7 @@
         },
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3077,9 +3687,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -3128,9 +3738,9 @@
           "birthPlace": "LA GUAIRA, VARGAS",
           "level": "IND. LEAGUE",
           "origin": "criollo",
-          "mlbId": 672842,
+          "mlbId": 660788,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/672842.png"
+          "photoUrl": "/assets/players/660788.png"
         },
         {
           "number": 31,
@@ -3213,9 +3823,9 @@
           "birthPlace": "VIRGINIA, ESTADOS UNIDOS",
           "level": "NINGUNO",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 701884,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/701884.png"
         },
         {
           "number": 91,
@@ -3230,9 +3840,9 @@
           "birthPlace": "CALIFORNIA, ESTADOS UNIDOS",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 828353,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/828353.png"
         },
         {
           "number": 85,
@@ -3253,7 +3863,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3264,9 +3874,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -3287,7 +3897,7 @@
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3298,9 +3908,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 88,
@@ -3315,13 +3925,13 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 15,
-          "name": "Tomohiro",
+          "name": "Tomohiro Anraku",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3332,9 +3942,9 @@
           "birthPlace": "HYOGO, JAPÓN",
           "level": "OTRO",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 823701,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/823701.png"
         },
         {
           "number": 58,
@@ -3349,9 +3959,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -3366,13 +3976,13 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3383,9 +3993,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 83,
@@ -3400,9 +4010,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 78,
@@ -3417,9 +4027,9 @@
           "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 666023,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/666023.png"
         },
         {
           "number": 89,
@@ -3474,7 +4084,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -3485,9 +4095,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -3508,7 +4118,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -3519,9 +4129,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 7,
@@ -3604,9 +4214,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -3621,9 +4231,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -3633,7 +4243,7 @@
       "dateRange": "10 Nov - 16 Nov 2026",
       "officialDate": "10/11/2026",
       "pdfUrl": "/documents/Leones_20261110.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261110.pdf?expires=1797490173&signature=dbed661426b49d3701fdae6d2fe908f6fb8819805264e488099590f4ef544bac",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261110.pdf?expires=1798467068&signature=2b280243af2f4789be40e3b1d911ead878aba4c34d6804edff82616401542687",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -3670,7 +4280,7 @@
         },
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3681,9 +4291,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -3732,9 +4342,9 @@
           "birthPlace": "LA GUAIRA, VARGAS",
           "level": "IND. LEAGUE",
           "origin": "criollo",
-          "mlbId": 672842,
+          "mlbId": 660788,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/672842.png"
+          "photoUrl": "/assets/players/660788.png"
         },
         {
           "number": 31,
@@ -3857,7 +4467,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3868,9 +4478,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -3891,7 +4501,7 @@
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3902,9 +4512,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 88,
@@ -3919,9 +4529,9 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 58,
@@ -3936,9 +4546,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -3953,9 +4563,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 85,
@@ -3976,7 +4586,7 @@
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -3987,9 +4597,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 83,
@@ -4004,9 +4614,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 78,
@@ -4021,9 +4631,9 @@
           "birthPlace": "PUERTO ORDAZ, EDO. BOLÍVAR",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 666023,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/666023.png"
         },
         {
           "number": 89,
@@ -4078,7 +4688,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -4089,13 +4699,13 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -4106,9 +4716,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 81,
@@ -4208,9 +4818,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -4225,9 +4835,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -4237,7 +4847,7 @@
       "dateRange": "03 Nov - 09 Nov 2026",
       "officialDate": "03/11/2026",
       "pdfUrl": "/documents/Leones_20261103.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261103.pdf?expires=1797490173&signature=4b47b5954e55069ab567e14331392903eef34d7a37ec9ea9f44444b911c63df4",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261103.pdf?expires=1798467068&signature=1ab5e3ce3c4739420c0b9644d5a718bb3d0cc2bfabe2d6546cf95c2e7da7d516",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -4276,7 +4886,7 @@
         },
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -4287,9 +4897,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -4338,9 +4948,9 @@
           "birthPlace": "LA GUAIRA, VARGAS",
           "level": "IND. LEAGUE",
           "origin": "criollo",
-          "mlbId": 672842,
+          "mlbId": 660788,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/672842.png"
+          "photoUrl": "/assets/players/660788.png"
         },
         {
           "number": 51,
@@ -4463,7 +5073,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -4474,9 +5084,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "A+",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -4497,7 +5107,7 @@
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -4508,9 +5118,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 95,
@@ -4542,9 +5152,9 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 58,
@@ -4559,9 +5169,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 85,
@@ -4582,7 +5192,7 @@
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -4593,9 +5203,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 10,
@@ -4610,9 +5220,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 89,
@@ -4667,7 +5277,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -4678,9 +5288,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -4701,7 +5311,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -4712,9 +5322,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 81,
@@ -4814,9 +5424,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -4831,9 +5441,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -4843,7 +5453,7 @@
       "dateRange": "27 Oct - 02 Nov 2026",
       "officialDate": "27/10/2026",
       "pdfUrl": "/documents/Leones_20261027.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261027.pdf?expires=1797490173&signature=026bb22526dd04ff7e76e70dbb31d26383c0198e8de26d32f28f2ccc8b075aaf",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261027.pdf?expires=1798467068&signature=3718b01704754ad8fb742d4cd5ce3f4548a099245257804a36a06e00867d4250",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -4863,7 +5473,7 @@
       "players": [
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -4874,9 +5484,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -4908,9 +5518,9 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
         },
         {
           "number": 33,
@@ -5027,9 +5637,9 @@
           "birthPlace": "SAN FELIPE, EDO. YARACUY",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 687849,
+          "mlbId": 703941,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/687849.png"
+          "photoUrl": "/assets/players/703941.png"
         },
         {
           "number": 90,
@@ -5067,7 +5677,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5078,9 +5688,9 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "ROK",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 68,
@@ -5101,7 +5711,7 @@
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5112,9 +5722,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 88,
@@ -5129,9 +5739,9 @@
           "birthPlace": "SAN FERNANDO DE APURE, VENEZUELA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 800408,
+          "mlbId": 682897,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/800408.png"
+          "photoUrl": "/assets/players/682897.png"
         },
         {
           "number": 58,
@@ -5146,9 +5756,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -5163,9 +5773,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 74,
@@ -5186,7 +5796,7 @@
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5197,9 +5807,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 10,
@@ -5214,9 +5824,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 89,
@@ -5271,7 +5881,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -5282,9 +5892,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -5305,7 +5915,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -5316,9 +5926,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 81,
@@ -5418,9 +6028,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -5435,9 +6045,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -5447,21 +6057,19 @@
       "dateRange": "20 Oct - 26 Oct 2026",
       "officialDate": "20/10/2026",
       "pdfUrl": "/documents/Leones_20261020.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261020.pdf?expires=1797490173&signature=9e67a01789b2827552d50388137ad837a1d5f3dba936ca64aa463e61e18f654a",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261020.pdf?expires=1798467068&signature=14dfadeb6738b4b6ba6bc6f1b9dc6e7e81ccd8194df30e57441f6ceea25c462b",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
         "entran": [
           "Eduardo Figueroa",
-          "Simón Leandro",
           "Víctor Bericoto",
           "Wikelman González"
         ],
         "salen": [
-          "Alberto Leandro",
-          "Dany Toussaint",
           "Joan González",
-          "Kenedy Corona"
+          "Kenedy Corona",
+          "Touki Toussaint"
         ]
       },
       "players": [
@@ -5484,7 +6092,7 @@
         },
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5495,9 +6103,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -5529,9 +6137,9 @@
           "birthPlace": "BARQUISIMETO ,LARA",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 543163,
+          "mlbId": 516148,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/543163.png"
+          "photoUrl": "/assets/players/516148.png"
         },
         {
           "number": 33,
@@ -5688,7 +6296,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5699,13 +6307,13 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "ROK",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5716,9 +6324,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 95,
@@ -5750,9 +6358,9 @@
           "birthPlace": "MARACAY, EDO ARAGUA",
           "level": "NINGUNO",
           "origin": "criollo",
-          "mlbId": 678824,
+          "mlbId": 682790,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678824.png"
+          "photoUrl": "/assets/players/682790.png"
         },
         {
           "number": 32,
@@ -5767,9 +6375,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 74,
@@ -5790,7 +6398,7 @@
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -5801,9 +6409,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 10,
@@ -5818,9 +6426,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 75,
@@ -5875,7 +6483,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -5886,9 +6494,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -5909,7 +6517,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -5920,9 +6528,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 81,
@@ -6022,9 +6630,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -6039,9 +6647,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     },
@@ -6051,7 +6659,7 @@
       "dateRange": "13 Oct - 19 Oct 2026",
       "officialDate": "13/10/2026",
       "pdfUrl": "/documents/Leones_20261013.pdf",
-      "remotePdfUrl": "https://sapven.com/download/Leones_20261013.pdf?expires=1797490173&signature=5ee25db18d1b0899df8d66c279c6e63029a18da2c75b5c01aa949cb7dfb35dc2",
+      "remotePdfUrl": "https://sapven.com/download/Leones_20261013.pdf?expires=1798467068&signature=9822e90e87b23330aa9749debb6a8a99aafe56f08020b2162758fb552c106f45",
       "maxLimit": 34,
       "totalActive": 34,
       "movements": {
@@ -6061,7 +6669,7 @@
       "players": [
         {
           "number": 88,
-          "name": "Dany Toussaint",
+          "name": "Touki Toussaint",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6072,13 +6680,13 @@
           "birthPlace": "FLORIDA, USA",
           "level": "OTRO",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 657053,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/657053.png"
         },
         {
           "number": 95,
-          "name": "Alberto Leandro",
+          "name": "Simón Leandro",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6089,9 +6697,9 @@
           "birthPlace": "CARACAS, VENEZUELA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 814129,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/814129.png"
         },
         {
           "number": 59,
@@ -6112,7 +6720,7 @@
         },
         {
           "number": 48,
-          "name": "Connor Scoyoc",
+          "name": "Connor Van Scoyoc",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6123,9 +6731,9 @@
           "birthPlace": "IOWA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 681854,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/681854.png"
         },
         {
           "number": 67,
@@ -6265,7 +6873,7 @@
         },
         {
           "number": 21,
-          "name": "Marvin Alcàntara",
+          "name": "Marvin Alcántara",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6276,9 +6884,9 @@
           "birthPlace": "LA VICTORIA, EDO ARAGUA",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 800421,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/800421.png"
         },
         {
           "number": 63,
@@ -6333,7 +6941,7 @@
         },
         {
           "number": 18,
-          "name": "Raimon Gomez",
+          "name": "Raimon Gómez",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6344,13 +6952,13 @@
           "birthPlace": "BARCELONA, ANZOATEGUI",
           "level": "ROK",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 703148,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/703148.png"
         },
         {
           "number": 97,
-          "name": "Sandy Gaston",
+          "name": "Sandy Gastón",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6361,9 +6969,9 @@
           "birthPlace": "MATANZAS, CUBA",
           "level": "AAA",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 682624,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/682624.png"
         },
         {
           "number": 32,
@@ -6378,9 +6986,9 @@
           "birthPlace": "CARACAS ,DISTRITO CAPITAL",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 678869,
+          "mlbId": 665859,
           "isWeeklyActive": true,
-          "photoUrl": "/assets/players/678869.png"
+          "photoUrl": "/assets/players/665859.png"
         },
         {
           "number": 73,
@@ -6401,7 +7009,7 @@
         },
         {
           "number": 49,
-          "name": "Zac Kent",
+          "name": "Zak Kent",
           "position": "P",
           "positionCategory": "pitcher",
           "batsThrows": "D/D",
@@ -6412,9 +7020,9 @@
           "birthPlace": "VIRGINIA",
           "level": "MLB",
           "origin": "importado",
-          "mlbId": 0,
+          "mlbId": 687849,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/687849.png"
         },
         {
           "number": 10,
@@ -6429,9 +7037,9 @@
           "birthPlace": "CORO, FALCÓN",
           "level": "AA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 806957,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/806957.png"
         },
         {
           "number": 75,
@@ -6486,7 +7094,7 @@
         },
         {
           "number": 50,
-          "name": "Lenin Sosa",
+          "name": "Lenyn Sosa",
           "position": "IF",
           "positionCategory": "infielder",
           "batsThrows": "D/D",
@@ -6497,9 +7105,9 @@
           "birthPlace": "CIUDAD BOLIVAR ,BOLIVAR",
           "level": "MLB",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 672820,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/672820.png"
         },
         {
           "number": 19,
@@ -6616,9 +7224,9 @@
           "birthPlace": "RIO TUCANI, EDO MÉRIDA",
           "level": "AAA",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 686404,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/686404.png"
         },
         {
           "number": 22,
@@ -6633,9 +7241,9 @@
           "birthPlace": "MARACAY ,ARAGUA",
           "level": "OTRO",
           "origin": "criollo",
-          "mlbId": 0,
+          "mlbId": 602074,
           "isWeeklyActive": true,
-          "photoUrl": ""
+          "photoUrl": "/assets/players/602074.png"
         }
       ]
     }

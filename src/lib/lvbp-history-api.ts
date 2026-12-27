@@ -80,6 +80,14 @@ export function toArchivePhaseCode(phase: string): string {
   return "09";
 }
 
+function getHistoricalPlayerAvatarUrl(pidRaw: string): string {
+  const clean = (pidRaw || "").trim();
+  if (/^[a-zA-Z0-9_-]+$/.test(clean)) {
+    return `/api/history/players/${encodeURIComponent(clean)}/photo`;
+  }
+  return getPlayerHeadshotUrl(0);
+}
+
 function stableNumericId(raw: string): number {
   let hash = 0;
   for (let i = 0; i < raw.length; i += 1) {
@@ -405,7 +413,7 @@ export async function getHistoricalBattingStats(
     stats.push({
       playerId: numericPid,
       playerName: String(r.full_name || pidRaw),
-      playerAvatar: getPlayerHeadshotUrl(0),
+      playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
       teamAbbr: info.teamAbbr,
@@ -482,7 +490,7 @@ export async function getHistoricalPitchingStats(
     stats.push({
       playerId: stableNumericId(pidRaw),
       playerName: String(r.full_name || pidRaw),
-      playerAvatar: getPlayerHeadshotUrl(0),
+      playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
       teamAbbr: info.teamAbbr,
@@ -553,7 +561,7 @@ export async function getHistoricalFieldingStats(
     stats.push({
       playerId: stableNumericId(pidRaw),
       playerName: String(r.full_name || pidRaw),
-      playerAvatar: getPlayerHeadshotUrl(0),
+      playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
       teamAbbr: info.teamAbbr,
