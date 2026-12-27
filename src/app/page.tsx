@@ -27,10 +27,31 @@ function formatShortMilestoneValue(info: MilestoneMagicInfo): string {
   return `M# ${info.magicNumber}`;
 }
 
+type HomeTabId = "last-game" | "leones-stats" | "leaders" | "trends" | "rachas";
+
+const VALID_HOME_TABS: readonly HomeTabId[] = [
+  "last-game",
+  "leones-stats",
+  "leaders",
+  "trends",
+  "rachas",
+];
+
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
-  const activeSeason = await getActiveSeason();
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string }>;
+}) {
+  const [activeSeason, resolvedSearchParams] = await Promise.all([
+    getActiveSeason(),
+    searchParams ?? Promise.resolve({} as { tab?: string }),
+  ]);
+  const rawTab = resolvedSearchParams?.tab;
+  const initialTab: HomeTabId = VALID_HOME_TABS.includes(rawTab as HomeTabId)
+    ? (rawTab as HomeTabId)
+    : "last-game";
   const [
     kpis,
     recentGames,
@@ -92,9 +113,10 @@ export default async function DashboardPage() {
 
             {/* 3. Último juego, Líderes del equipo, Tendencias y Rachas */}
             <DashboardTabs
+              key={initialTab}
               data={tabsData}
               seasonLabel={seasonLabel}
-              defaultTab="last-game"
+              defaultTab={initialTab}
             />
 
             {/* 4. Destacados de Leones (tira horizontal solo en móvil < lg) */}

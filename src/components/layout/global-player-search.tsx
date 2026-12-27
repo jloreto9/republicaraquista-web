@@ -16,10 +16,27 @@ import {
   ArrowRight,
   History,
   User,
+  Compass,
+  Radio,
+  RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSeason } from "@/context/season-context";
-import { getMlbFallbackHeadshotUrl, formatSeason } from "@/lib/constants";
+import { useRadio } from "@/context/radio-context";
+import {
+  getMlbFallbackHeadshotUrl,
+  formatSeason,
+  getTeam,
+} from "@/lib/constants";
+import {
+  filterAndRankPlayers,
+  normalizeSearchText,
+} from "@/lib/player-search-utils";
+import {
+  routeLocally,
+  type NavAssistantLink,
+} from "@/lib/nav-assistant-catalog";
 import type { PlayerSelectorItem } from "@/types/player-splits";
 
 interface GlobalPlayerSearchProps {
@@ -39,7 +56,8 @@ interface HistoricalPlayerItem {
 
 type UnifiedResult =
   | { kind: "active"; item: PlayerSelectorItem }
-  | { kind: "historical"; item: HistoricalPlayerItem };
+  | { kind: "historical"; item: HistoricalPlayerItem }
+  | { kind: "route"; item: NavAssistantLink };
 
 const SCOPE_OPTIONS: Array<{ id: SearchScope; label: string }> = [
   { id: "all", label: "Todos" },
@@ -50,13 +68,6 @@ const SCOPE_OPTIONS: Array<{ id: SearchScope; label: string }> = [
 // Caché en memoria por temporada (activos) y por consulta (históricos)
 const activePlayersCache = new Map<number, PlayerSelectorItem[]>();
 const historicalSearchCache = new Map<string, HistoricalPlayerItem[]>();
-
-function normalizeText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -75,6 +86,7 @@ export function GlobalPlayerSearch({
 }: GlobalPlayerSearchProps) {
   const router = useRouter();
   const { modernSeason: season } = useSeason();
+  const { setIsExpanded } = useRadio();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -84,12 +96,19 @@ export function GlobalPlayerSearch({
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [retryTick, setRetryTick] = useState(0);
 
   const [fetchedActive, setFetchedActive] = useState<
     Record<number, PlayerSelectorItem[]>
   >({});
+  const [activeErrorBySeason, setActiveErrorBySeason] = useState<
+    Record<number, boolean>
+  >({});
   const [fetchedHistorical, setFetchedHistorical] = useState<
     Record<string, HistoricalPlayerItem[]>
+  >({});
+  const [historicalErrorByKey, setHistoricalErrorByKey] = useState<
+    Record<string, boolean>
   >({});
 
   const cachedActive = activePlayersCache.get(season);
@@ -97,15 +116,21 @@ export function GlobalPlayerSearch({
     () => cachedActive ?? fetchedActive[season] ?? [],
     [cachedActive, fetchedActive, season]
   );
+  const activeError =
+    scope !== "historical" &&
+    cachedActive === undefined &&
+    fetchedActive[season] === undefined &&
+    Boolean(activeErrorBySeason[season]);
   const activeLoading =
     isOpen &&
     scope !== "historical" &&
     cachedActive === undefined &&
-    fetchedActive[season] === undefined;
+    fetchedActive[season] === undefined &&
+    !activeError;
 
   const trimmedQuery = query.trim();
   const historicalQueryKey =
-    trimmedQuery.length >= 2 ? normalizeText(trimmedQuery) : "";
+    trimmedQuery.length >= 2 ? normalizeSearchText(trimmedQuery) : "";
   const cachedHistorical = historicalQueryKey
     ? historicalSearchCache.get(historicalQueryKey)
     : undefined;
@@ -116,12 +141,19 @@ export function GlobalPlayerSearch({
         : [],
     [historicalQueryKey, cachedHistorical, fetchedHistorical]
   );
+  const historicalError =
+    scope !== "active" &&
+    Boolean(historicalQueryKey) &&
+    cachedHistorical === undefined &&
+    fetchedHistorical[historicalQueryKey] === undefined &&
+    Boolean(historicalErrorByKey[historicalQueryKey]);
   const historicalLoading =
     isOpen &&
     scope !== "active" &&
     Boolean(historicalQueryKey) &&
     cachedHistorical === undefined &&
-    fetchedHistorical[historicalQueryKey] === undefined;
+    fetchedHistorical[historicalQueryKey] === undefined &&
+    !historicalError;
 
   const openDialog = useCallback((initialQuery = "") => {
     const dialog = dialogRef.current;
@@ -247,8 +279,10 @@ export function GlobalPlayerSearch({
   useEffect(() => {
     if (
       !isOpen ||
+      scope === "historical" ||
       cachedActive !== undefined ||
-      fetchedActive[season] !== undefined
+      fetchedActive[season] !== undefined ||
+      activeErrorBySeason[season]
     ) {
       return;
     }
@@ -259,7 +293,10 @@ export function GlobalPlayerSearch({
     fetch(`/api/stats/player-splits?mode=list&season=${season}`, {
       signal: controller.signal,
     })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((json) => {
         if (!alive) return;
         const list: PlayerSelectorItem[] = Array.isArray(json?.players)
@@ -267,19 +304,27 @@ export function GlobalPlayerSearch({
           : [];
         if (list.length > 0) {
           activePlayersCache.set(season, list);
+          setActiveErrorBySeason((prev) => {
+            if (!prev[season]) return prev;
+            const next = { ...prev };
+            delete next[season];
+            return next;
+          });
+          setFetchedActive((prev) => ({ ...prev, [season]: list }));
+        } else {
+          setActiveErrorBySeason((prev) => ({ ...prev, [season]: true }));
         }
-        setFetchedActive((prev) => ({ ...prev, [season]: list }));
       })
       .catch((err) => {
         if (!alive || (err instanceof Error && err.name === "AbortError")) return;
-        setFetchedActive((prev) => ({ ...prev, [season]: [] }));
+        setActiveErrorBySeason((prev) => ({ ...prev, [season]: true }));
       });
 
     return () => {
       alive = false;
       controller.abort();
     };
-  }, [isOpen, season, cachedActive, fetchedActive]);
+  }, [isOpen, scope, season, cachedActive, fetchedActive, activeErrorBySeason, retryTick]);
 
   // Consultar archivo histórico (/api/history/players) con debounce cuando hay >= 2 letras
   useEffect(() => {
@@ -288,7 +333,8 @@ export function GlobalPlayerSearch({
       scope === "active" ||
       !historicalQueryKey ||
       cachedHistorical !== undefined ||
-      fetchedHistorical[historicalQueryKey] !== undefined
+      fetchedHistorical[historicalQueryKey] !== undefined ||
+      historicalErrorByKey[historicalQueryKey]
     ) {
       return;
     }
@@ -301,13 +347,22 @@ export function GlobalPlayerSearch({
         `/api/history/players?q=${encodeURIComponent(trimmedQuery)}&limit=12`,
         { signal: controller.signal }
       )
-        .then((res) => (res.ok ? res.json() : null))
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then((json) => {
           if (!alive) return;
           const items: HistoricalPlayerItem[] = Array.isArray(json?.items)
             ? json.items
             : [];
           historicalSearchCache.set(historicalQueryKey, items);
+          setHistoricalErrorByKey((prev) => {
+            if (!prev[historicalQueryKey]) return prev;
+            const next = { ...prev };
+            delete next[historicalQueryKey];
+            return next;
+          });
           setFetchedHistorical((prev) => ({
             ...prev,
             [historicalQueryKey]: items,
@@ -317,9 +372,9 @@ export function GlobalPlayerSearch({
           if (!alive || (err instanceof Error && err.name === "AbortError")) {
             return;
           }
-          setFetchedHistorical((prev) => ({
+          setHistoricalErrorByKey((prev) => ({
             ...prev,
-            [historicalQueryKey]: [],
+            [historicalQueryKey]: true,
           }));
         });
     }, 220);
@@ -336,21 +391,25 @@ export function GlobalPlayerSearch({
     historicalQueryKey,
     cachedHistorical,
     fetchedHistorical,
+    historicalErrorByKey,
+    retryTick,
   ]);
 
   const filteredActive = useMemo(() => {
     if (scope === "historical") return [];
-    const normalizedQuery = normalizeText(query.trim());
-    return activePlayers
-      .filter((p) => {
-        if (!normalizedQuery) return true;
-        return (
-          normalizeText(p.name || "").includes(normalizedQuery) ||
-          normalizeText(p.teamAbbr || "").includes(normalizedQuery) ||
-          normalizeText(p.subtitle || "").includes(normalizedQuery)
-        );
-      })
-      .slice(0, scope === "active" ? 30 : 12);
+    return filterAndRankPlayers(
+      activePlayers,
+      query,
+      (p) => ({
+        name: p.name || "",
+        teamAbbr: p.teamAbbr,
+        teamName: getTeam(p.teamId)?.name,
+        subtitle: p.subtitle,
+        role: p.type,
+        isLeones: p.teamId === 695,
+      }),
+      scope === "active" ? 30 : 12
+    );
   }, [activePlayers, query, scope]);
 
   const unifiedResults = useMemo<UnifiedResult[]>(() => {
@@ -359,23 +418,34 @@ export function GlobalPlayerSearch({
       item,
     }));
 
-    if (scope !== "active" && query.trim().length >= 2) {
+    if (scope !== "active" && trimmedQuery.length >= 2) {
       const activeNames = new Set(
-        filteredActive.map((a) => normalizeText(a.name || ""))
+        filteredActive.map((a) => normalizeSearchText(a.name || ""))
       );
       for (const h of historicalResults) {
         if (
           scope === "all" &&
           h.full_name &&
-          activeNames.has(normalizeText(h.full_name))
+          activeNames.has(normalizeSearchText(h.full_name))
         ) {
           continue;
         }
         out.push({ kind: "historical", item: h });
       }
     }
+
+    if (scope === "all" && trimmedQuery.length >= 2) {
+      const local = routeLocally(trimmedQuery);
+      if (local.confident && (local.bestScore >= 10 || out.length === 0)) {
+        const routeLimit = out.length === 0 ? 3 : 2;
+        for (const link of local.links.slice(0, routeLimit)) {
+          out.push({ kind: "route", item: link });
+        }
+      }
+    }
+
     return out;
-  }, [filteredActive, historicalResults, query, scope]);
+  }, [filteredActive, historicalResults, trimmedQuery, scope]);
 
   const safeActiveIndex =
     unifiedResults.length === 0
@@ -389,14 +459,37 @@ export function GlobalPlayerSearch({
         router.push(
           `/jugadores?player=${entry.item.id}&type=${entry.item.type}&season=${season}`
         );
-      } else {
+      } else if (entry.kind === "historical") {
         router.push(
           `/jugadores?mode=historical&hid=${encodeURIComponent(entry.item.player_id)}`
         );
+      } else if (entry.item.action === "open-radio") {
+        setIsExpanded(true);
+      } else {
+        router.push(entry.item.href);
       }
     },
-    [closeDialog, router, season]
+    [closeDialog, router, season, setIsExpanded]
   );
+
+  const handleRetryActive = useCallback(() => {
+    setActiveErrorBySeason((prev) => {
+      const next = { ...prev };
+      delete next[season];
+      return next;
+    });
+    setRetryTick((t) => t + 1);
+  }, [season]);
+
+  const handleRetryHistorical = useCallback(() => {
+    if (!historicalQueryKey) return;
+    setHistoricalErrorByKey((prev) => {
+      const next = { ...prev };
+      delete next[historicalQueryKey];
+      return next;
+    });
+    setRetryTick((t) => t + 1);
+  }, [historicalQueryKey]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -586,13 +679,83 @@ export function GlobalPlayerSearch({
               <div className="py-10 px-4 text-center text-[13px] text-[var(--ink-secondary)]">
                 Escribe al menos 2 letras para buscar en el archivo histórico LVBP (1946–2026).
               </div>
-            ) : unifiedResults.length === 0 && !historicalLoading ? (
+            ) : activeError && unifiedResults.length === 0 ? (
+              <div className="py-8 px-4 flex flex-col items-center justify-center gap-2.5 text-center">
+                <div className="flex items-center gap-2 text-[13px] text-[var(--ink-secondary)]">
+                  <AlertCircle className="w-4 h-4 text-[var(--accent-gold)] shrink-0" aria-hidden="true" />
+                  <span>No se pudo cargar la lista de jugadores activos.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRetryActive}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--surface-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reintentar</span>
+                </button>
+              </div>
+            ) : unifiedResults.length === 0 && !historicalLoading && !historicalError ? (
               <div className="py-10 px-4 text-center text-[13px] text-[var(--ink-secondary)]">
-                No se encontraron jugadores para &ldquo;{query}&rdquo;.
+                No se encontraron jugadores ni secciones para &ldquo;{query}&rdquo;.
               </div>
             ) : (
               unifiedResults.map((entry, idx) => {
                 const isSelected = idx === safeActiveIndex;
+
+                if (entry.kind === "route") {
+                  const link = entry.item;
+                  const isRadio = link.action === "open-radio";
+                  return (
+                    <button
+                      key={`route-${link.href}`}
+                      type="button"
+                      data-result-idx={idx}
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => handleSelectResult(entry)}
+                      className={cn(
+                        "w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left transition-colors border",
+                        isSelected
+                          ? "bg-[var(--surface-row-caracas)] border-[var(--accent-gold)] text-[var(--ink-primary)]"
+                          : "bg-transparent border-transparent hover:bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                      )}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-md bg-[var(--surface-canvas)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--accent-gold)]">
+                          {isRadio ? (
+                            <Radio className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <Compass className="w-4 h-4" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                            {link.title}
+                          </div>
+                          <div className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
+                            {isRadio ? "Reproductor en vivo" : link.href}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--surface-canvas)] border border-[var(--border-subtle)] text-[var(--ink-secondary)]">
+                          Sección
+                        </span>
+                        <ArrowRight
+                          aria-hidden="true"
+                          className={cn(
+                            "w-4 h-4 transition-opacity",
+                            isSelected
+                              ? "text-[var(--accent-gold)] opacity-100"
+                              : "opacity-0"
+                          )}
+                        />
+                      </div>
+                    </button>
+                  );
+                }
 
                 if (entry.kind === "active") {
                   const p = entry.item;
@@ -732,6 +895,34 @@ export function GlobalPlayerSearch({
                   </button>
                 );
               })
+            )}
+
+            {activeError && unifiedResults.length > 0 && (
+              <div className="py-2 px-3 flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)] border-t border-[var(--border-subtle)]">
+                <span>No se pudieron cargar los jugadores activos.</span>
+                <button
+                  type="button"
+                  onClick={handleRetryActive}
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                  <span>Reintentar</span>
+                </button>
+              </div>
+            )}
+
+            {historicalError && (
+              <div className="py-2 px-3 flex items-center justify-between gap-2 text-xs text-[var(--ink-secondary)] border-t border-[var(--border-subtle)]">
+                <span>Error al consultar el archivo histórico (1946–2026).</span>
+                <button
+                  type="button"
+                  onClick={handleRetryHistorical}
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                  <span>Reintentar</span>
+                </button>
+              </div>
             )}
 
             {historicalLoading && (

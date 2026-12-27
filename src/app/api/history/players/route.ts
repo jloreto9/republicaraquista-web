@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isHistoryApiConfigured, searchHistoricalPlayers } from "@/lib/lvbp-history-api";
+import { isHistoryApiConfigured, searchHistoricalPlayersSmart } from "@/lib/lvbp-history-api";
 
 export const dynamic = "force-dynamic";
 
@@ -17,15 +17,13 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "30", 10);
     const offset = parseInt(searchParams.get("offset") || "0", 10);
 
-    const data = await searchHistoricalPlayers({
+    const data = await searchHistoricalPlayersSmart({
       q,
       season,
       limit: Number.isFinite(limit) ? limit : 30,
       offset: Number.isFinite(offset) ? offset : 0,
     });
-    const cleanItems = (data.items || []).filter(
-      (item) => !/^\d+$/.test((item.full_name || item.player_id || "").trim())
-    );
+    const cleanItems = data.items || [];
 
     return NextResponse.json(
       { success: true, ...data, items: cleanItems, count: cleanItems.length },

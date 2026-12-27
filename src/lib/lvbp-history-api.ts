@@ -1,6 +1,11 @@
 import { getPlayerHeadshotUrl, LVBP_TEAMS } from "@/lib/constants";
 import { formatHistoricalPlayerName } from "@/lib/historical-player-name";
 import {
+  normalizeSearchText,
+  scorePlayerMatch,
+  tokenizeSearch,
+} from "@/lib/player-search-utils";
+import {
   BattingStats,
   FieldingStats,
   PitchingStats,
@@ -231,6 +236,123 @@ export async function searchHistoricalPlayers(params: {
       extra?: Record<string, unknown>;
     }>
   >(`/v1/players?${qs.toString()}`);
+}
+
+export async function searchHistoricalPlayersSmart(params: {
+  q?: string;
+  season?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  const limit = Math.min(100, Math.max(1, params.limit ?? 30));
+  const rawQ = (params.q || "").trim();
+
+  const normalizeItems = <
+    T extends {
+      player_id: string;
+      full_name: string | null;
+      extra?: Record<string, unknown>;
+    },
+  >(
+    items: readonly T[] | undefined
+  ): T[] => {
+    const out: T[] = [];
+    for (const item of items || []) {
+      const formatted = formatHistoricalPlayerName({
+        full_name: item.full_name,
+        player_id: item.player_id,
+        extra: item.extra,
+      });
+      const cleanName = (formatted || item.full_name || "").trim();
+      if (!cleanName || /^\d+$/.test(cleanName)) continue;
+      if (/^\d+$/.test((item.player_id || "").trim()) && !formatted) continue;
+      out.push({ ...item, full_name: cleanName });
+    }
+    return out;
+  };
+
+  const rankByQuery = <T extends { full_name: string | null }>(
+    items: T[],
+    query: string
+  ): T[] => {
+    if (!query || items.length === 0) return items;
+    const scored = items.map((item, index) => ({
+      item,
+      index,
+      score: scorePlayerMatch(query, { name: item.full_name || "" }),
+    }));
+    const anyPositive = scored.some((s) => s.score > 0);
+    if (!anyPositive) return items;
+    return scored
+      .filter((s) => s.score > 0)
+      .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.index - b.index))
+      .map((s) => s.item);
+  };
+
+  const primary = await searchHistoricalPlayers({ ...params, q: rawQ, limit });
+  let items = normalizeItems(primary.items);
+
+  if (rawQ && items.length === 0) {
+    const normQ = normalizeSearchText(rawQ);
+    const tokens = tokenizeSearch(rawQ);
+
+    // Reintento A: versión sin tildes ni puntuación
+    if (normQ && normQ !== rawQ.toLowerCase()) {
+      const retryAscii = await searchHistoricalPlayers({
+        ...params,
+        q: normQ,
+        limit: Math.max(limit, 40),
+      });
+      items = normalizeItems(retryAscii.items);
+    }
+
+    // Reintento B: buscar por apellido (último token >= 3 letras o el más largo) y filtrar en memoria
+    if (items.length === 0 && tokens.length >= 2) {
+      const longTokens = tokens.filter((t) => t.length >= 3);
+      const fallbackToken =
+        tokens[tokens.length - 1].length >= 3
+          ? tokens[tokens.length - 1]
+          : longTokens.sort((a, b) => b.length - a.length)[0];
+      if (fallbackToken) {
+        const retryLast = await searchHistoricalPlayers({
+          ...params,
+          q: fallbackToken,
+          limit: 60,
+          offset: 0,
+        });
+        const candidates = normalizeItems(retryLast.items);
+        const filtered = candidates.filter(
+          (c) => scorePlayerMatch(rawQ, { name: c.full_name || "" }) > 0
+        );
+        if (filtered.length > 0) items = filtered;
+      }
+    }
+
+    // Reintento C: posible typo en 1 token >= 4 letras -> consultar prefijo de 4 letras
+    if (items.length === 0 && tokens.length === 1 && tokens[0].length >= 4) {
+      const prefix = tokens[0].slice(0, 4);
+      const retryPrefix = await searchHistoricalPlayers({
+        ...params,
+        q: prefix,
+        limit: 60,
+        offset: 0,
+      });
+      const candidates = normalizeItems(retryPrefix.items);
+      const filtered = candidates.filter(
+        (c) => scorePlayerMatch(rawQ, { name: c.full_name || "" }) > 0
+      );
+      if (filtered.length > 0) items = filtered;
+    }
+  }
+
+  const ranked = rawQ ? rankByQuery(items, rawQ) : items;
+  const finalItems = ranked.slice(0, limit);
+
+  return {
+    ...primary,
+    items: finalItems,
+    count: finalItems.length,
+  };
 }
 
 export async function getHistoricalPlayerDetail(playerId: string) {

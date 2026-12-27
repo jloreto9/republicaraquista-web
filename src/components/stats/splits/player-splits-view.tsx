@@ -25,6 +25,7 @@ import {
   computeBatterLeagueRanks,
   computePitcherLeagueRanks,
 } from "@/lib/player-league-ranks";
+import { filterAndRankPlayers } from "@/lib/player-search-utils";
 import {
   Search,
   Users,
@@ -80,13 +81,6 @@ interface PlayerSplitsViewProps {
 }
 
 type SelectorRoleFilter = "all" | "batter" | "pitcher";
-
-function normalizeSearch(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
 
 export function PlayerSplitsView({
   initialPlayerId,
@@ -506,20 +500,24 @@ export function PlayerSplitsView({
     }).items;
   }, [profile, activeSeason, battingPoolState, pitchingPoolState]);
 
-  // Filtrar lista de jugadores sin acentos en bateadores y lanzadores
+  // Filtrar y rankear jugadores por relevancia (acentos, orden, equipo, rol y 1 typo)
   const filteredPlayers = useMemo(() => {
-    const q = normalizeSearch(searchQuery.trim());
-    return playersList.filter((p) => {
-      if (selectorRoleFilter !== "all" && p.type !== selectorRoleFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        normalizeSearch(p.name || "").includes(q) ||
-        normalizeSearch(p.teamAbbr || "").includes(q) ||
-        normalizeSearch(p.subtitle || "").includes(q)
-      );
-    });
+    const rolePool =
+      selectorRoleFilter === "all"
+        ? playersList
+        : playersList.filter((p) => p.type === selectorRoleFilter);
+    return filterAndRankPlayers(
+      rolePool,
+      searchQuery,
+      (p) => ({
+        name: p.name || "",
+        teamAbbr: p.teamAbbr,
+        subtitle: p.subtitle,
+        role: p.type,
+        isLeones: p.teamId === 695,
+      }),
+      rolePool.length
+    );
   }, [playersList, selectorRoleFilter, searchQuery]);
 
   const selectedPlayerMeta = useMemo(() => {

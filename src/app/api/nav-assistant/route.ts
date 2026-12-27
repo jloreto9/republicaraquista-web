@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   buildCompactCatalogForPrompt,
+  extractBarePlayerCandidate,
   extractPlayerCandidate,
-  normalizeQuery,
   parseLlmJsonResponse,
   routeLocally,
   sanitizeAssistantLinks,
   type NavAssistantLink,
 } from "@/lib/nav-assistant-catalog";
-import { getActiveSeason } from "@/lib/constants";
-import { getBattingStats, getPitchingStats } from "@/lib/supabase";
+import { getActiveSeason, getTeam } from "@/lib/constants";
+import { getAllAvailablePlayersForSplits } from "@/lib/player-splits-service";
+import { scorePlayerMatch } from "@/lib/player-search-utils";
 import {
   isHistoryApiConfigured,
-  searchHistoricalPlayers,
+  searchHistoricalPlayersSmart,
 } from "@/lib/lvbp-history-api";
+import type { PlayerSelectorItem } from "@/types/player-splits";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +23,15 @@ const MAX_QUESTION_LEN = 240;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const GEMMA_TIMEOUT_MS = 8_000;
+const ACTIVE_PLAYERS_CACHE_TTL_MS = 5 * 60_000;
 
 const GEMMA_FREE_MODELS = ["gemma-3-27b-it", "gemma-3-12b-it"] as const;
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const activePlayersCache = new Map<
+  number,
+  { players: PlayerSelectorItem[]; expiresAt: number }
+>();
 
 function getClientIp(req: NextRequest): string {
   const fwd = req.headers.get("x-forwarded-for");
@@ -46,44 +53,54 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-async function lookupPlayers(candidate: string): Promise<NavAssistantLink[]> {
-  const activeSeason = await getActiveSeason();
-  const normCandidate = normalizeQuery(candidate);
-  const tokens = normCandidate.split(" ").filter((t) => t.length >= 2);
-  if (tokens.length === 0) return [];
+async function getCachedActivePlayers(season: number): Promise<PlayerSelectorItem[]> {
+  const now = Date.now();
+  const cached = activePlayersCache.get(season);
+  if (cached && cached.expiresAt > now && cached.players.length > 0) {
+    return cached.players;
+  }
+  const players = await getAllAvailablePlayersForSplits(season).catch(() => []);
+  if (players.length > 0) {
+    activePlayersCache.set(season, {
+      players,
+      expiresAt: now + ACTIVE_PLAYERS_CACHE_TTL_MS,
+    });
+  }
+  return players;
+}
 
-  const [batting, pitching, histRes] = await Promise.all([
-    getBattingStats(activeSeason, "R", "all", 250).catch(() => []),
-    getPitchingStats(activeSeason, "R", "all", 250).catch(() => []),
+async function lookupPlayers(candidate: string): Promise<{
+  links: NavAssistantLink[];
+  bestMatchScore: number;
+}> {
+  const activeSeason = await getActiveSeason();
+  const [activePlayers, histRes] = await Promise.all([
+    getCachedActivePlayers(activeSeason),
     isHistoryApiConfigured()
-      ? searchHistoricalPlayers({ q: candidate, limit: 4 }).catch(() => null)
+      ? searchHistoricalPlayersSmart({ q: candidate, limit: 4 }).catch(() => null)
       : Promise.resolve(null),
   ]);
 
-  const matches: Array<{ link: NavAssistantLink; priority: number }> = [];
+  const matches: Array<{ link: NavAssistantLink; score: number }> = [];
   const seen = new Set<string>();
 
-  for (const b of batting) {
-    const nName = normalizeQuery(b.playerName || "");
-    if (!tokens.every((t) => nName.includes(t))) continue;
-    const href = `/jugadores?player=${b.playerId}&type=batter&season=${activeSeason}`;
-    if (seen.has(href)) continue;
-    seen.add(href);
-    matches.push({
-      link: { title: `${b.playerName} (${b.teamAbbr || "LVBP"} · Bateo)`, href },
-      priority: b.teamId === 695 ? 1 : 2,
+  for (const p of activePlayers) {
+    const score = scorePlayerMatch(candidate, {
+      name: p.name || "",
+      teamAbbr: p.teamAbbr,
+      teamName: getTeam(p.teamId)?.name,
+      subtitle: p.subtitle,
+      role: p.type,
+      isLeones: p.teamId === 695,
     });
-  }
-
-  for (const p of pitching) {
-    const nName = normalizeQuery(p.playerName || "");
-    if (!tokens.every((t) => nName.includes(t))) continue;
-    const href = `/jugadores?player=${p.playerId}&type=pitcher&season=${activeSeason}`;
+    if (score <= 0) continue;
+    const href = `/jugadores?player=${p.id}&type=${p.type}&season=${activeSeason}`;
     if (seen.has(href)) continue;
     seen.add(href);
+    const roleLabel = p.type === "batter" ? "Bateo" : "Pitcheo";
     matches.push({
-      link: { title: `${p.playerName} (${p.teamAbbr || "LVBP"} · Pitcheo)`, href },
-      priority: p.teamId === 695 ? 1 : 2,
+      link: { title: `${p.name} (${p.teamAbbr || "LVBP"} · ${roleLabel})`, href },
+      score: score + 20, // Priorizar perfiles activos ante empate
     });
   }
 
@@ -94,17 +111,34 @@ async function lookupPlayers(candidate: string): Promise<NavAssistantLink[]> {
       const href = `/jugadores?mode=historical&hid=${encodeURIComponent(h.player_id)}`;
       if (seen.has(href)) continue;
       seen.add(href);
+      const score = scorePlayerMatch(candidate, { name: cleanName });
+      if (score <= 0) continue;
       const span =
         h.first_season && h.last_season ? ` · ${h.first_season}-${h.last_season}` : "";
       matches.push({
         link: { title: `${cleanName} (Histórico${span})`, href },
-        priority: 3,
+        score,
       });
     }
   }
 
-  matches.sort((a, b) => a.priority - b.priority);
-  return sanitizeAssistantLinks(matches.slice(0, 3).map((m) => m.link));
+  matches.sort((a, b) => b.score - a.score);
+  const topLinks = sanitizeAssistantLinks(matches.slice(0, 3).map((m) => m.link));
+  const bestMatchScore = matches[0]?.score ?? 0;
+
+  return { links: topLinks, bestMatchScore };
+}
+
+function mergeContextualRoute(
+  playerLinks: NavAssistantLink[],
+  local: ReturnType<typeof routeLocally>
+): NavAssistantLink[] {
+  if (!local.confident) return playerLinks;
+  const ctxLink = local.links.find((l) => !l.href.startsWith("/jugadores"));
+  if (!ctxLink || playerLinks.some((p) => p.href === ctxLink.href)) {
+    return playerLinks;
+  }
+  return [...playerLinks.slice(0, 2), ctxLink];
 }
 
 async function askGemmaFree(question: string): Promise<{
@@ -212,21 +246,42 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Capa 0: Si pregunta por un jugador concreto, buscar ficha real ($0)
-  const playerCandidate = extractPlayerCandidate(rawQuestion);
-  if (playerCandidate) {
-    const playerLinks = await lookupPlayers(playerCandidate);
-    if (playerLinks.length > 0) {
+  const local = routeLocally(rawQuestion);
+
+  // Capa 0A: Patrón explícito de jugador ("números de Leal", "cuántos jonrones tiene Bericoto")
+  const explicitCandidate = extractPlayerCandidate(rawQuestion);
+  if (explicitCandidate) {
+    const found = await lookupPlayers(explicitCandidate);
+    if (found.links.length > 0) {
       return NextResponse.json({
         source: "player-lookup",
-        answer: `Encontré estos perfiles para **${playerCandidate}**. Toca el que buscas para abrir sus números:`,
-        links: playerLinks,
+        answer: `Encontré estos perfiles para **${explicitCandidate}**. Toca el que buscas para abrir sus números:`,
+        links: mergeContextualRoute(found.links, local),
+      });
+    }
+  }
+
+  // Capa 0B: Nombre directo o "<jugador> + métrica" ("Erick Leal", "Bericoto OPS", "Rondón spray chart")
+  const bareCandidate = extractBarePlayerCandidate(rawQuestion);
+  const queryWordCount = rawQuestion.trim().split(/\s+/).filter(Boolean).length;
+  if (
+    bareCandidate &&
+    (!local.confident || local.bestScore < 12 || queryWordCount >= 2)
+  ) {
+    const found = await lookupPlayers(bareCandidate);
+    if (
+      found.links.length > 0 &&
+      (found.bestMatchScore >= 40 || !local.confident)
+    ) {
+      return NextResponse.json({
+        source: "player-lookup",
+        answer: `Encontré estos perfiles para **${bareCandidate}**. Toca el que buscas para abrir sus números:`,
+        links: mergeContextualRoute(found.links, local),
       });
     }
   }
 
   // Capa 1: Router local determinístico ($0)
-  const local = routeLocally(rawQuestion);
   if (local.confident) {
     return NextResponse.json({
       source: "local",
@@ -235,7 +290,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Capa 2: Gemma Free (solo cuando Capa 1 no estuvo segura)
+  // Capa 2: Gemma Free (solo cuando Capa 0 y Capa 1 no estuvieron seguras)
   const gemma = await askGemmaFree(rawQuestion);
   if (gemma) {
     return NextResponse.json({
