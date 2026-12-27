@@ -182,7 +182,7 @@ export function ChannelLogoIcon({ channelId, size = 20, className = "" }: Channe
 
   return (
     <div
-      className={`relative flex items-center justify-center shrink-0 rounded bg-slate-800 text-[10px] font-mono text-slate-300 ${className}`}
+      className={`relative flex items-center justify-center shrink-0 rounded bg-[#121D3A] text-[10px] font-semibold text-[#9BAAD0] ${className}`}
       style={{ width: size, height: size }}
     >
       TV
@@ -223,12 +223,12 @@ export function ChannelIconStack({
       className="flex items-center gap-1 shrink-0"
       title={`Transmisión: ${transmission}`}
     >
-      <div className="flex items-center -space-x-1.5 hover:space-x-1 transition-all">
+      <div className="flex items-center -space-x-1.5 hover:space-x-1">
         {displayChannels.map((ch) => (
           <div
             key={ch.id}
             title={`${ch.name} (${ch.typeLabel})`}
-            className="w-5 h-5 rounded-md bg-white border border-slate-200 ring-1 ring-white/20 p-0.5 flex items-center justify-center shadow-sm hover:scale-125 hover:z-30 hover:border-[#FDB827]/80 transition-all duration-150 cursor-pointer"
+            className="w-5 h-5 rounded bg-white border border-slate-200 p-0.5 flex items-center justify-center hover:scale-110 hover:z-30 hover:border-[#FDB827] transition-transform duration-150 cursor-pointer"
           >
             <ChannelLogoIcon channelId={ch.id} size={iconSize - 2} />
           </div>
@@ -238,7 +238,7 @@ export function ChannelIconStack({
       {remainingCount > 0 ? (
         <span
           title={`+${remainingCount} canal(es) adicional(es)`}
-          className="text-[8px] font-mono font-bold text-slate-300 bg-[#131E3D] px-1 py-0.5 rounded-full border border-[#1E2B4D]"
+          className="text-[9px] tabular-data font-bold text-[#9BAAD0] bg-[#121D3A] px-1 py-0.5 rounded border border-[#1D2B4E]"
         >
           +{remainingCount}
         </span>
@@ -257,16 +257,16 @@ interface ChannelBadgeCardProps {
 export function ChannelBadgeCard({ channel }: ChannelBadgeCardProps) {
   return (
     <div
-      className="flex items-center gap-3 p-2.5 rounded-xl border border-[#1E2B4D] bg-[#070B19]/90 hover:bg-[#131E3D] hover:border-[#FDB827]/40 transition-all shadow-md group"
+      className="flex items-center gap-3 p-2.5 rounded-md border border-[#1D2B4E] bg-[#0D152B] hover:bg-[#121D3A] hover:border-[#FDB827]/50 transition-colors group"
     >
-      <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 group-hover:border-[#FDB827]/80 transition-all">
+      <div className="w-10 h-10 rounded-md bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#FDB827] transition-colors">
         <ChannelLogoIcon channelId={channel.id} size={30} />
       </div>
       <div className="flex flex-col min-w-0">
-        <span className="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-[#FDB827] transition-colors truncate">
+        <span className="text-xs sm:text-sm font-bold text-[#F4F7FC] group-hover:text-[#FDB827] transition-colors truncate">
           {channel.name}
         </span>
-        <span className={`text-[10px] font-mono uppercase tracking-wider font-semibold ${channel.badgeText}`}>
+        <span className={`text-[11px] font-semibold ${channel.badgeText}`}>
           {channel.typeLabel}
         </span>
       </div>

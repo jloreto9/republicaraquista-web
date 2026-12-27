@@ -102,10 +102,10 @@ export function CalendarGrid({
           return (
             <div
               key={name}
-              className={`py-2 px-1 rounded-lg text-xs font-mono font-bold tracking-wider ${
+              className={`py-2 px-1 rounded-md text-xs font-bold tracking-wider ${
                 isWeekend
-                  ? "bg-[#131E3D] text-[#FDB827] border border-[#FDB827]/20"
-                  : "bg-[#0D152B] text-slate-300 border border-[#1E2B4D]/60"
+                  ? "bg-[#121D3A] text-[#FDB827] border border-[#FDB827]/25"
+                  : "bg-[#0D152B] text-[#9BAAD0] border border-[#1D2B4E]"
               }`}
             >
               <span className="hidden sm:inline">{name}</span>

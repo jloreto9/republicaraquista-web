@@ -298,7 +298,7 @@ function renderDeltaBadge(hasPrev: boolean, delta?: DeltaMetric) {
   if (!hasPrev) {
     return (
       <span
-        className="text-[10px] font-mono text-slate-400"
+        className="text-[10px] tabular-nums text-[#9BAAD0]"
         title="Sin registros en el rango de comparación"
       >
         --
@@ -307,7 +307,7 @@ function renderDeltaBadge(hasPrev: boolean, delta?: DeltaMetric) {
   }
   if (!delta || delta.value === 0) {
     return (
-      <span className="inline-flex items-center text-[10px] text-slate-400 font-mono">
+      <span className="inline-flex items-center text-[10px] text-[#9BAAD0] tabular-nums">
         <Minus className="w-2.5 h-2.5 mr-0.5 opacity-75" />
         {(0).toFixed(delta?.decimals ?? 0)}
       </span>
@@ -322,7 +322,7 @@ function renderDeltaBadge(hasPrev: boolean, delta?: DeltaMetric) {
   return (
     <span
       className={cn(
-        "inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded border font-semibold whitespace-nowrap",
+        "inline-flex items-center text-[10px] tabular-nums px-1.5 py-0.5 rounded border font-semibold whitespace-nowrap",
         colorClass
       )}
     >
@@ -382,7 +382,7 @@ function PlayerHeadshot({
       style={{ width: size, height: size }}
       className={cn(
         "rounded-full overflow-hidden bg-[#070B19] border relative shrink-0",
-        highlight ? "border-[#FDB827]/70" : "border-[#1E2B4D]"
+        highlight ? "border-[#FDB827]/70" : "border-[#1D2B4E]"
       )}
     >
       <Image
@@ -439,7 +439,7 @@ function SortableHeader({
       aria-sort={ariaSort}
       title={title}
       className={cn(
-        "py-3 px-2 font-mono text-[11px] select-none whitespace-nowrap",
+        "py-3 px-2 tabular-nums text-[11px] select-none whitespace-nowrap",
         align === "center" ? "text-center" : "text-left",
         highlight && "bg-[#FDB827]/10 text-[#FDB827]",
         className
@@ -503,13 +503,13 @@ function PlusStatBadge({
   const rounded =
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
   if (rounded <= 0) {
-    return <span className="text-slate-500 font-mono">--</span>;
+    return <span className="text-[#7F91BD] tabular-nums">--</span>;
   }
   return (
     <span
       title={tooltip}
       className={cn(
-        "inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] font-mono tabular-nums",
+        "inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] tabular-nums",
         getPlusBadgeClass(rounded)
       )}
     >
@@ -532,7 +532,7 @@ function StatValueCell({
   className?: string;
 }) {
   return (
-    <td className={cn("py-2.5 px-2 text-center font-mono tabular-nums", className)}>
+    <td className={cn("py-2.5 px-2 text-center tabular-nums", className)}>
       <div className="flex flex-col items-center gap-0.5">
         <span>{display}</span>
         {compareEnabled && renderDeltaBadge(hasPrev, delta)}
@@ -560,7 +560,7 @@ function TeamBadge({
           unoptimized
         />
       ) : null}
-      <span className="text-[11px] text-slate-300 font-semibold font-mono">
+      <span className="text-[11px] text-slate-300 font-semibold tabular-nums">
         {teamAbbr}
       </span>
     </div>
@@ -581,14 +581,14 @@ function LeaderKpiCard({
   return (
     <div
       className={cn(
-        "rounded-xl border p-3.5 transition-colors flex flex-col justify-between gap-3",
+        "rounded-md border p-3.5 transition-colors flex flex-col justify-between gap-3",
         isCaracas
           ? "bg-[#0D152B] border-[#FDB827]/50"
-          : "bg-[#0D152B] border-[#1E2B4D]"
+          : "bg-[#0D152B] border-[#1D2B4E]"
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-mono font-bold text-slate-300 uppercase tracking-wide">
+        <span className="text-[11px] tabular-nums font-bold text-slate-300 uppercase tracking-wide">
           {card.title}
         </span>
         <TeamBadge teamLogo={card.teamLogo} teamAbbr={card.teamAbbr} />
@@ -604,7 +604,7 @@ function LeaderKpiCard({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-xl font-black font-mono tabular-nums text-[#FDB827] leading-none">
+            <span className="text-xl font-black tabular-nums text-[#FDB827] leading-none">
               {card.valueText}
             </span>
             {compareEnabled && renderDeltaBadge(card.hasPrev, card.delta)}
@@ -1569,8 +1569,8 @@ export function StatheadIndividualSearch({
   return (
     <div className="space-y-5">
       {/* ── Panel Superior de Control y Rango de Fechas ── */}
-      <div className="bg-[#0B132B] border border-[#1E2B4D] rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 sm:p-6 shadow-xl relative overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-100 tracking-tight flex items-center gap-2">
               <Search className="w-5 h-5 text-[#FDB827] shrink-0" />
@@ -1582,12 +1582,12 @@ export function StatheadIndividualSearch({
           </div>
 
           {/* Toggle de 3 grupos de estadísticas */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#070B19] p-1 rounded-xl border border-[#1E2B4D] self-start lg:self-auto">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E] self-start lg:self-auto">
             <button
               type="button"
               onClick={() => handleGroupChange("batting")}
               className={cn(
-                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                 group === "batting"
                   ? "bg-[#FDB827] text-slate-950 shadow-md font-black"
                   : "text-slate-300 hover:text-slate-100"
@@ -1599,7 +1599,7 @@ export function StatheadIndividualSearch({
               type="button"
               onClick={() => handleGroupChange("pitching")}
               className={cn(
-                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                 group === "pitching"
                   ? "bg-[#FDB827] text-slate-950 shadow-md font-black"
                   : "text-slate-300 hover:text-slate-100"
@@ -1611,7 +1611,7 @@ export function StatheadIndividualSearch({
               type="button"
               onClick={() => handleGroupChange("fielding")}
               className={cn(
-                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                 group === "fielding"
                   ? "bg-[#FDB827] text-slate-950 shadow-md font-black"
                   : "text-slate-300 hover:text-slate-100"
@@ -1644,10 +1644,10 @@ export function StatheadIndividualSearch({
                 type="button"
                 onClick={() => applyPreset(preset.id)}
                 className={cn(
-                  "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                  "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                   isSelected
                     ? "bg-[#1E2B4D] text-[#FDB827] border-[#FDB827]/60"
-                    : "bg-[#111C3D] hover:bg-[#1A2A57] text-slate-200 border-[#1E2B4D]"
+                    : "bg-[#111C3D] hover:bg-[#1A2A57] text-slate-200 border-[#1D2B4E]"
                 )}
               >
                 {preset.label}
@@ -1665,13 +1665,13 @@ export function StatheadIndividualSearch({
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 pt-4"
         >
           {/* Rango temporada actual */}
-          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-xl border border-[#1E2B4D] space-y-2">
+          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-md border border-[#1D2B4E] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#FDB827]" />
                 Temporada {season} (Actual)
               </span>
-              <span className="text-[11px] font-mono text-slate-300">
+              <span className="text-[11px] tabular-nums text-slate-300">
                 Rango Principal
               </span>
             </div>
@@ -1688,7 +1688,7 @@ export function StatheadIndividualSearch({
                   type="date"
                   value={startDate}
                   onChange={(e) => handleCurrentDateChange(e.target.value, endDate)}
-                  className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono outline-none focus:border-[#FDB827]"
+                  className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 tabular-nums outline-none focus:border-[#FDB827]"
                 />
               </div>
               <div>
@@ -1703,27 +1703,27 @@ export function StatheadIndividualSearch({
                   type="date"
                   value={endDate}
                   onChange={(e) => handleCurrentDateChange(startDate, e.target.value)}
-                  className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono outline-none focus:border-[#FDB827]"
+                  className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 tabular-nums outline-none focus:border-[#FDB827]"
                 />
               </div>
             </div>
           </div>
 
           {/* Toggle opcional de comparación interanual */}
-          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-xl border border-[#1E2B4D] space-y-2">
+          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-md border border-[#1D2B4E] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-bold text-slate-200 flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={compareEnabled}
                   onChange={(e) => handleToggleCompare(e.target.checked)}
-                  className="rounded border-[#1E2B4D] accent-[#FDB827] bg-[#0D152B] cursor-pointer"
+                  className="rounded border-[#1D2B4E] accent-[#FDB827] bg-[#0D152B] cursor-pointer"
                 />
                 <span className={compareEnabled ? "text-[#FDB827]" : "text-slate-200"}>
                   Comparar con temporada anterior (Δ)
                 </span>
               </label>
-              <span className="text-[11px] font-mono text-slate-300 shrink-0">
+              <span className="text-[11px] tabular-nums text-slate-300 shrink-0">
                 {compareSeason}
               </span>
             </div>
@@ -1742,7 +1742,7 @@ export function StatheadIndividualSearch({
                     type="date"
                     value={prevStartDate}
                     onChange={(e) => setPrevStartDate(e.target.value)}
-                    className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono outline-none focus:border-[#FDB827]"
+                    className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 tabular-nums outline-none focus:border-[#FDB827]"
                   />
                 </div>
                 <div>
@@ -1757,7 +1757,7 @@ export function StatheadIndividualSearch({
                     type="date"
                     value={prevEndDate}
                     onChange={(e) => setPrevEndDate(e.target.value)}
-                    className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono outline-none focus:border-[#FDB827]"
+                    className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-lg px-2.5 py-1.5 text-xs text-slate-100 tabular-nums outline-none focus:border-[#FDB827]"
                   />
                 </div>
               </div>
@@ -1773,7 +1773,7 @@ export function StatheadIndividualSearch({
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-[62px] bg-[#FDB827] hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex flex-col items-center justify-center gap-1 transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              className="w-full h-[62px] bg-[#FDB827] hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-black text-xs uppercase tracking-wider rounded-md shadow-lg flex flex-col items-center justify-center gap-1 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
             >
               {loading ? (
                 <>
@@ -1802,7 +1802,7 @@ export function StatheadIndividualSearch({
       </div>
 
       {/* ── Barra de Filtros Instantáneos sobre el Pool del Período ── */}
-      <div className="bg-[#0B132B] border border-[#1E2B4D] rounded-xl p-4 space-y-3">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Franquicia + Búsqueda por Nombre */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
@@ -1810,7 +1810,7 @@ export function StatheadIndividualSearch({
               <Filter className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
               <label
                 htmlFor="stathead-team-select"
-                className="text-xs font-mono text-slate-300 shrink-0"
+                className="text-xs tabular-nums text-slate-300 shrink-0"
               >
                 Franquicia:
               </label>
@@ -1818,7 +1818,7 @@ export function StatheadIndividualSearch({
                 id="stathead-team-select"
                 value={selectedTeam}
                 onChange={(e) => setSelectedTeam(e.target.value)}
-                className="bg-[#070B19] text-xs font-semibold text-slate-100 border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#FDB827]"
+                className="bg-[#070B19] text-xs font-semibold text-slate-100 border border-[#1D2B4E] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#FDB827]"
               >
                 <option value="all">Toda la LVBP (8 equipos)</option>
                 {LVBP_TEAM_IDS.map((id) => (
@@ -1837,7 +1837,7 @@ export function StatheadIndividualSearch({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar jugador..."
                 aria-label="Buscar jugador"
-                className="w-full bg-[#070B19] text-xs text-slate-100 placeholder:text-slate-400 border border-[#1E2B4D] rounded-lg pl-8 pr-8 py-1.5 focus:outline-none focus:border-[#FDB827]"
+                className="w-full bg-[#070B19] text-xs text-slate-100 placeholder:text-[#9BAAD0] border border-[#1D2B4E] rounded-lg pl-8 pr-8 py-1.5 focus:outline-none focus:border-[#FDB827]"
               />
               {searchQuery && (
                 <button
@@ -1862,10 +1862,10 @@ export function StatheadIndividualSearch({
                   type="button"
                   onClick={() => setMinPreset(preset.id)}
                   className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                    "px-2.5 py-1 rounded-lg text-[11px] tabular-nums font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                     active
                       ? "bg-[#1E2B4D] text-[#FDB827] border-[#FDB827]/60"
-                      : "bg-[#070B19] text-slate-300 border-[#1E2B4D] hover:text-slate-100"
+                      : "bg-[#070B19] text-slate-300 border-[#1D2B4E] hover:text-slate-100"
                   )}
                 >
                   {preset.label}
@@ -1877,8 +1877,8 @@ export function StatheadIndividualSearch({
 
         {/* Pills de posición para Fildeo */}
         {group === "fielding" && (
-          <div className="pt-2 border-t border-[#1E2B4D] flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-mono text-slate-300 mr-1">
+          <div className="pt-2 border-t border-[#1D2B4E] flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] tabular-nums text-slate-300 mr-1">
               Posición:
             </span>
             {FIELDING_POSITION_PILLS.map((pos) => {
@@ -1889,10 +1889,10 @@ export function StatheadIndividualSearch({
                   type="button"
                   onClick={() => setPositionFilter(pos.id)}
                   className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
+                    "px-2.5 py-1 rounded-lg text-[11px] tabular-nums font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]",
                     active
                       ? "bg-[#FDB827] text-slate-950 border-[#FDB827] font-bold"
-                      : "bg-[#070B19] text-slate-300 border-[#1E2B4D] hover:text-slate-100"
+                      : "bg-[#070B19] text-slate-300 border-[#1D2B4E] hover:text-slate-100"
                   )}
                 >
                   {pos.label}
@@ -1919,14 +1919,14 @@ export function StatheadIndividualSearch({
 
       {/* ── Estado de Carga / Vacío / Tabla Ordenable ── */}
       {loading ? (
-        <div className="p-12 flex flex-col items-center justify-center gap-3 rounded-2xl bg-[#0B132B] border border-[#1E2B4D]">
+        <div className="p-12 flex flex-col items-center justify-center gap-3 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
           <Loader2 className="w-6 h-6 text-[#FDB827] animate-spin" />
-          <span className="text-xs font-mono text-slate-300">
+          <span className="text-xs tabular-nums text-slate-300">
             Consultando estadísticas del período {startDate} – {endDate}...
           </span>
         </div>
       ) : activeTotalPoolCount === 0 ? (
-        <div className="p-8 text-center rounded-2xl bg-[#0B132B] border border-[#1E2B4D] text-slate-300 text-xs space-y-3">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-slate-300 text-xs space-y-3">
           <p>
             No se encontraron registros individuales entre {startDate} y {endDate} para la temporada {season}.
           </p>
@@ -1939,7 +1939,7 @@ export function StatheadIndividualSearch({
           </button>
         </div>
       ) : activeFilteredCount === 0 && activePreMinCount > 0 && minPreset !== "all" ? (
-        <div className="p-8 text-center rounded-2xl bg-[#0B132B] border border-[#1E2B4D] text-slate-300 text-xs space-y-3">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-slate-300 text-xs space-y-3">
           <p>
             Ningún jugador alcanza el mínimo seleccionado en el período ({activePreMinCount} disponibles sin restricción).
           </p>
@@ -1952,7 +1952,7 @@ export function StatheadIndividualSearch({
           </button>
         </div>
       ) : activeFilteredCount === 0 ? (
-        <div className="p-8 text-center rounded-2xl bg-[#0B132B] border border-[#1E2B4D] text-slate-300 text-xs space-y-3">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-slate-300 text-xs space-y-3">
           <p>
             No hay jugadores que coincidan con los filtros actuales.
           </p>
@@ -1970,8 +1970,8 @@ export function StatheadIndividualSearch({
           </button>
         </div>
       ) : (
-        <div className="bg-[#0B132B] border border-[#1E2B4D] rounded-2xl shadow-xl overflow-hidden">
-          <div className="px-4 py-3 bg-[#070B19] border-b border-[#1E2B4D] space-y-2.5">
+        <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md shadow-xl overflow-hidden">
+          <div className="px-4 py-3 bg-[#070B19] border-b border-[#1D2B4E] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-slate-100">
@@ -1981,14 +1981,14 @@ export function StatheadIndividualSearch({
                     ? "Pitcheo Individual"
                     : "Fildeo Individual"}
                 </span>
-                <span className="text-[11px] text-slate-300 font-mono">
+                <span className="text-[11px] text-slate-300 tabular-nums">
                   ({startDate} → {endDate})
                 </span>
-                <span className="text-[11px] font-mono text-slate-300">
+                <span className="text-[11px] tabular-nums text-slate-300">
                   • Mostrando {activeFilteredCount} de {activePreMinCount}
                 </span>
                 {compareEnabled && (
-                  <span className="text-[10px] text-[#FDB827] bg-[#FDB827]/10 px-2 py-0.5 rounded font-mono border border-[#FDB827]/30">
+                  <span className="text-[10px] text-[#FDB827] bg-[#FDB827]/10 px-2 py-0.5 rounded tabular-nums border border-[#FDB827]/30">
                     vs {compareSeason} ({prevStartDate} → {prevEndDate})
                   </span>
                 )}
@@ -1999,11 +1999,11 @@ export function StatheadIndividualSearch({
             </div>
 
             {(group === "batting" || group === "pitching") && (
-              <div className="pt-2 border-t border-[#1E2B4D]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <div className="pt-2 border-t border-[#1D2B4E]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                 <div
                   role="group"
                   aria-label="Vista de columnas del buscador"
-                  className="inline-flex flex-wrap items-center gap-1 bg-[#0B132B] p-1 rounded-lg border border-[#1E2B4D] self-start"
+                  className="inline-flex flex-wrap items-center gap-1 bg-[#0D152B] p-1 rounded-lg border border-[#1D2B4E] self-start"
                 >
                   {COLUMN_VIEW_OPTIONS.map((option) => {
                     const active = columnView === option.id;
@@ -2026,7 +2026,7 @@ export function StatheadIndividualSearch({
                   })}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] tabular-nums">
                   <span className="text-slate-300 font-semibold mr-1">
                     {group === "batting"
                       ? "100 = Promedio LVBP • OPS+ y wRC+ ajustados por parque"
@@ -2058,8 +2058,8 @@ export function StatheadIndividualSearch({
                 )}
               >
                 <thead>
-                  <tr className="bg-[#0D152B] border-b border-[#1E2B4D]">
-                    <th className="py-3 px-3 text-center w-10 font-mono text-[11px] text-slate-300">
+                  <tr className="bg-[#0D152B] border-b border-[#1D2B4E]">
+                    <th className="py-3 px-3 text-center w-10 tabular-nums text-[11px] text-slate-300">
                       #
                     </th>
                     <SortableHeader
@@ -2071,7 +2071,7 @@ export function StatheadIndividualSearch({
                       align="left"
                       className="px-3"
                     />
-                    <th className="py-3 px-2 text-center font-mono text-[11px] text-slate-300">
+                    <th className="py-3 px-2 text-center tabular-nums text-[11px] text-slate-300">
                       EQ
                     </th>
                     <SortableHeader label="JJ" field="games" sortField={sortField} sortAsc={sortAsc} onSort={handleSort} />
@@ -2156,7 +2156,7 @@ export function StatheadIndividualSearch({
                             : "bg-[#070B19] hover:bg-[#131E3D]/70 text-slate-200"
                         )}
                       >
-                        <td className="py-2.5 px-3 text-center font-mono text-slate-300 text-[11px]">
+                        <td className="py-2.5 px-3 text-center tabular-nums text-slate-300 text-[11px]">
                           {idx + 1}
                         </td>
                         <td className="py-2.5 px-3">
@@ -2194,7 +2194,7 @@ export function StatheadIndividualSearch({
                         <td className="py-2.5 px-2 text-center">
                           <TeamBadge teamLogo={player.teamLogo} teamAbbr={player.teamAbbr} />
                         </td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.games}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{player.games}</td>
                         <StatValueCell
                           display={currPa}
                           compareEnabled={compareEnabled}
@@ -2204,7 +2204,7 @@ export function StatheadIndividualSearch({
                         />
                         {showTraditionalCols && (
                           <>
-                            <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.atBats}</td>
+                            <td className="py-2.5 px-2 text-center tabular-nums">{player.atBats}</td>
                             <StatValueCell
                               display={player.runs}
                               compareEnabled={compareEnabled}
@@ -2218,8 +2218,8 @@ export function StatheadIndividualSearch({
                               delta={hasPrev ? computeDelta(player.hits, prev.hits, true, 0) : undefined}
                               className="font-bold text-slate-100"
                             />
-                            <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.doubles}</td>
-                            <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.triples}</td>
+                            <td className="py-2.5 px-2 text-center tabular-nums">{player.doubles}</td>
+                            <td className="py-2.5 px-2 text-center tabular-nums">{player.triples}</td>
                             <StatValueCell
                               display={player.homeRuns}
                               compareEnabled={compareEnabled}
@@ -2246,7 +2246,7 @@ export function StatheadIndividualSearch({
                               delta={hasPrev ? computeDelta(player.strikeouts, prev.strikeouts, false, 0) : undefined}
                               className="text-slate-300"
                             />
-                            <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                            <td className="py-2.5 px-2 text-center tabular-nums text-slate-300">
                               {player.gidp ?? 0}
                             </td>
                             <StatValueCell
@@ -2324,7 +2324,7 @@ export function StatheadIndividualSearch({
                                 Number.isFinite(player.woba) ? (
                                   formatRate3(player.woba)
                                 ) : (
-                                  <span className="text-slate-500">--</span>
+                                  <span className="text-[#7F91BD]">--</span>
                                 )
                               }
                               compareEnabled={compareEnabled}
@@ -2401,8 +2401,8 @@ export function StatheadIndividualSearch({
                 )}
               >
                 <thead>
-                  <tr className="bg-[#0D152B] border-b border-[#1E2B4D]">
-                    <th className="py-3 px-3 text-center w-10 font-mono text-[11px] text-slate-300">
+                  <tr className="bg-[#0D152B] border-b border-[#1D2B4E]">
+                    <th className="py-3 px-3 text-center w-10 tabular-nums text-[11px] text-slate-300">
                       #
                     </th>
                     <SortableHeader
@@ -2414,7 +2414,7 @@ export function StatheadIndividualSearch({
                       align="left"
                       className="px-3"
                     />
-                    <th className="py-3 px-2 text-center font-mono text-[11px] text-slate-300">
+                    <th className="py-3 px-2 text-center tabular-nums text-[11px] text-slate-300">
                       EQ
                     </th>
                     <SortableHeader label="JJ" field="games" sortField={sortField} sortAsc={sortAsc} onSort={handleSort} />
@@ -2488,7 +2488,7 @@ export function StatheadIndividualSearch({
                             : "bg-[#070B19] hover:bg-[#131E3D]/70 text-slate-200"
                         )}
                       >
-                        <td className="py-2.5 px-3 text-center font-mono text-slate-300 text-[11px]">
+                        <td className="py-2.5 px-3 text-center tabular-nums text-slate-300 text-[11px]">
                           {idx + 1}
                         </td>
                         <td className="py-2.5 px-3">
@@ -2531,10 +2531,10 @@ export function StatheadIndividualSearch({
                             teamAbbr={pitcher.teamAbbr}
                           />
                         </td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{pitcher.games}</td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{pitcher.gamesStarted}</td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{pitcher.wins ?? 0}</td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{pitcher.losses ?? 0}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{pitcher.games}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{pitcher.gamesStarted}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{pitcher.wins ?? 0}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{pitcher.losses ?? 0}</td>
                         <StatValueCell
                           display={pitcher.saves ?? 0}
                           compareEnabled={compareEnabled}
@@ -2601,7 +2601,7 @@ export function StatheadIndividualSearch({
                               hasPrev={hasPrev}
                               delta={hasPrev ? computeDelta(pitcher.homeRuns, prev.homeRuns, false, 0) : undefined}
                             />
-                            <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                            <td className="py-2.5 px-2 text-center tabular-nums text-slate-300">
                               {pitcher.gidp ?? 0}
                             </td>
                           </>
@@ -2649,7 +2649,7 @@ export function StatheadIndividualSearch({
                                 Number.isFinite(pitcher.fip) ? (
                                   formatFixed(pitcher.fip, 2)
                                 ) : (
-                                  <span className="text-slate-500">--</span>
+                                  <span className="text-[#7F91BD]">--</span>
                                 )
                               }
                               compareEnabled={compareEnabled}
@@ -2721,8 +2721,8 @@ export function StatheadIndividualSearch({
             ) : (
               <table className="w-full text-left text-xs border-collapse min-w-[960px]">
                 <thead>
-                  <tr className="bg-[#0D152B] border-b border-[#1E2B4D]">
-                    <th className="py-3 px-3 text-center w-10 font-mono text-[11px] text-slate-300">
+                  <tr className="bg-[#0D152B] border-b border-[#1D2B4E]">
+                    <th className="py-3 px-3 text-center w-10 tabular-nums text-[11px] text-slate-300">
                       #
                     </th>
                     <SortableHeader
@@ -2734,7 +2734,7 @@ export function StatheadIndividualSearch({
                       align="left"
                       className="px-3"
                     />
-                    <th className="py-3 px-2 text-center font-mono text-[11px] text-slate-300">
+                    <th className="py-3 px-2 text-center tabular-nums text-[11px] text-slate-300">
                       EQ
                     </th>
                     <SortableHeader label="POS" field="position" sortField={sortField} sortAsc={sortAsc} onSort={handleSort} />
@@ -2779,7 +2779,7 @@ export function StatheadIndividualSearch({
                             : "bg-[#070B19] hover:bg-[#131E3D]/70 text-slate-200"
                         )}
                       >
-                        <td className="py-2.5 px-3 text-center font-mono text-slate-300 text-[11px]">
+                        <td className="py-2.5 px-3 text-center tabular-nums text-slate-300 text-[11px]">
                           {idx + 1}
                         </td>
                         <td className="py-2.5 px-3">
@@ -2823,13 +2823,13 @@ export function StatheadIndividualSearch({
                           />
                         </td>
                         <td className="py-2.5 px-2 text-center">
-                          <span className="px-1.5 py-0.5 rounded bg-[#070B19] text-[#FDB827] text-[10px] font-mono font-bold border border-[#1E2B4D]">
+                          <span className="px-1.5 py-0.5 rounded bg-[#070B19] text-[#FDB827] text-[10px] tabular-nums font-bold border border-[#1D2B4E]">
                             {player.position}
                           </span>
                         </td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.games}</td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.gamesStarted ?? 0}</td>
-                        <td className="py-2.5 px-2 text-center font-mono tabular-nums">{player.innings ?? "0.0"}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{player.games}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{player.gamesStarted ?? 0}</td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">{player.innings ?? "0.0"}</td>
                         <StatValueCell
                           display={player.putouts}
                           compareEnabled={compareEnabled}
@@ -2889,7 +2889,7 @@ export function StatheadIndividualSearch({
                                 )
                               : undefined
                           }
-                          className={isCatcher ? "text-[#FDB827] font-semibold" : "text-slate-400"}
+                          className={isCatcher ? "text-[#FDB827] font-semibold" : "text-[#9BAAD0]"}
                         />
                         <StatValueCell
                           display={isCatcher ? player.stolenBases ?? 0 : "--"}
@@ -2905,7 +2905,7 @@ export function StatheadIndividualSearch({
                                 )
                               : undefined
                           }
-                          className={isCatcher ? "text-slate-200" : "text-slate-400"}
+                          className={isCatcher ? "text-slate-200" : "text-[#9BAAD0]"}
                         />
                         <StatValueCell
                           display={
@@ -2923,7 +2923,7 @@ export function StatheadIndividualSearch({
                                 )
                               : undefined
                           }
-                          className={isCatcher ? "text-sky-300 font-semibold" : "text-slate-400"}
+                          className={isCatcher ? "text-sky-300 font-semibold" : "text-[#9BAAD0]"}
                         />
                         <StatValueCell
                           display={isCatcher ? player.passedBalls ?? 0 : "--"}
@@ -2939,7 +2939,7 @@ export function StatheadIndividualSearch({
                                 )
                               : undefined
                           }
-                          className={isCatcher ? "text-slate-200" : "text-slate-400"}
+                          className={isCatcher ? "text-slate-200" : "text-[#9BAAD0]"}
                         />
                       </tr>
                     );

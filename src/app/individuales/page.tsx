@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { Header } from "@/components/layout/header";
 import { IndividualesView } from "@/components/stats/individuales-view";
 import { getBattingStats, getPitchingStats, getFieldingStats, getTeamGamesMap } from "@/lib/supabase";
 import { getActiveSeason } from "@/lib/constants";
@@ -27,16 +26,11 @@ export default async function IndividualesPage() {
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
-      <Header
-        title="Líderes Individuales"
-        subtitle="Líderes de Bateo, Pitcheo, Premios y Fildeo • LVBP"
-        season={activeSeason}
-      />
-
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
+      <main className="flex-1 p-4 sm:p-5 xl:px-6 space-y-4 max-w-[1440px] w-full mx-auto">
+        <h1 className="sr-only">Líderes Individuales LVBP</h1>
         <Suspense
           fallback={
-            <div className="p-12 text-center text-slate-400 font-mono text-xs">
+            <div className="p-12 text-center text-[#9BAAD0] text-sm rounded-xl bg-[#11192E] border border-white/[0.07]">
               Cargando estadísticas individuales...
             </div>
           }

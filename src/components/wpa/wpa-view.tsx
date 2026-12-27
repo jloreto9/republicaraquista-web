@@ -147,23 +147,23 @@ export function WpaView({
   return (
     <div className="space-y-6">
       {/* Selector de Partido y Control */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D] shadow-lg">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
+            <div className="flex items-center gap-2 font-display text-base font-bold text-[#F4F7FC]">
               <Activity className="w-4 h-4 text-[#FDB827]" />
               <span>Probabilidad de Victoria & Leverage Index</span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 font-mono font-bold">
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 tabular-data font-bold">
               {activeSeason}-{String(activeSeason + 1).slice(-2)}
             </span>
             {loading && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono animate-pulse">
+              <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 animate-pulse">
                 Cargando...
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#9BAAD0]">
             Curvas de Win Expectancy en vivo y registro jugada a jugada para Leones ({gamesList.length} {gamesList.length === 1 ? "juego" : "juegos"} disponibles).
           </p>
         </div>
@@ -171,12 +171,12 @@ export function WpaView({
         {/* Controles de Selección: Temporada y Partido */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Selector de Temporada */}
-          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-            <span className="text-[11px] text-slate-400 font-medium">Temporada:</span>
+          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-md border border-[#1D2B4E]">
+            <span className="text-[11px] text-[#9BAAD0] font-medium">Temporada:</span>
             <select
               value={activeSeason}
               onChange={(e) => handleSeasonChange(Number(e.target.value))}
-              className="bg-transparent text-slate-200 text-xs font-bold font-mono focus:outline-none cursor-pointer"
+              className="bg-transparent text-[#F4F7FC] text-xs font-bold tabular-data focus:outline-none cursor-pointer"
             >
               <option value={2026} className="bg-[#070B19]">2026-27 (En Curso)</option>
               <option value={2025} className="bg-[#070B19]">2025-26</option>
@@ -185,12 +185,12 @@ export function WpaView({
 
           {/* Selector de Juego */}
           <div className="flex items-center gap-2 max-w-full sm:max-w-md">
-            <span className="text-xs text-slate-400 font-medium shrink-0">Partido:</span>
+            <span className="text-xs text-[#9BAAD0] font-medium shrink-0">Partido:</span>
             <div className="relative flex-1">
               <select
                 value={selectedGameId}
                 onChange={(e) => setSelectedGameId(Number(e.target.value))}
-                className="appearance-none w-full bg-[#070B19] border border-[#1E2B4D] text-slate-200 text-xs font-medium rounded-lg px-3 py-1.5 pr-8 focus:outline-none focus:border-[#FDB827]/50 cursor-pointer"
+                className="appearance-none w-full bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] text-xs font-medium rounded-md px-3 py-1.5 pr-8 focus:outline-none focus:border-[#FDB827]/50 cursor-pointer"
               >
                 {gamesList.map((g) => (
                   <option key={g.id} value={g.id} className="bg-[#070B19]">
@@ -198,7 +198,7 @@ export function WpaView({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#9BAAD0] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -206,20 +206,20 @@ export function WpaView({
 
       {/* Tarjeta de Resumen del Encuentro */}
       {gameData && (
-        <div className="p-4 rounded-xl bg-[#0D152B]/80 border border-[#1E2B4D] flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-3">
-            <span className="font-bold text-sm text-slate-100">
+            <span className="font-display font-bold text-base text-[#F4F7FC]">
               {gameData.homeTeam}
             </span>
-            <span className="px-2.5 py-1 rounded bg-[#070B19] border border-[#1E2B4D] font-mono font-extrabold text-sm text-[#FDB827]">
+            <span className="px-2.5 py-1 rounded-md bg-[#070B19] border border-[#1D2B4E] tabular-data font-extrabold text-sm text-[#FDB827]">
               {gameData.homeFinalScore} - {gameData.awayFinalScore}
             </span>
-            <span className="font-bold text-sm text-slate-100">
+            <span className="font-display font-bold text-base text-[#F4F7FC]">
               {gameData.awayTeam}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-400 font-mono">
+          <div className="flex items-center gap-4 text-[#9BAAD0] tabular-data">
             <span>Fecha: {gameData.gameDate}</span>
             <span>•</span>
             <span>Total Jugadas: {gameData.totalPlays}</span>
@@ -233,87 +233,87 @@ export function WpaView({
 
       {/* Cuadrantes de KPIs de Impacto */}
       <div className="grid grid-cols-2 landscape:grid-cols-4 md:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>MAYOR IMPACTO POSITIVO</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Mayor impacto positivo</span>
             <TrendingUp className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-emerald-400">
+          <div className="text-xl tabular-data font-extrabold text-emerald-400">
             {topPositivePlay ? `+${(topPositivePlay.wpa * 100).toFixed(1)}%` : "0.0%"}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1 truncate">
+          <div className="text-[11px] text-[#9BAAD0] mt-1 truncate">
             {topPositivePlay ? `${topPositivePlay.batter} (${topPositivePlay.eventType})` : "-"}
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>SWING WPA MÁS ALTO</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Swing WPA más alto</span>
             <Zap className="w-4 h-4 text-[#FDB827]" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-[#FDB827]">
+          <div className="text-xl tabular-data font-extrabold text-[#FDB827]">
             {maxSwingPlay ? `±${(Math.abs(maxSwingPlay.wpa) * 100).toFixed(1)}%` : "0.0%"}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1 truncate">
+          <div className="text-[11px] text-[#9BAAD0] mt-1 truncate">
             {maxSwingPlay ? `${maxSwingPlay.batter} (Inn ${maxSwingPlay.inning})` : "-"}
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>APALANCAMIENTO PROM.</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Apalancamiento prom.</span>
             <Flame className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             {avgLi.toFixed(2)} LI
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-[#9BAAD0] mt-1">
             {avgLi > 1.2 ? "Alta presión (Clutch)" : "Apalancamiento regular"}
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>ESTADOS RE24 TANGO</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Estados RE24 Tango</span>
             <ShieldAlert className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             24 Estados
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-[#9BAAD0] mt-1">
             Matriz Outs (0-2) x Bases (0-7)
           </div>
         </div>
       </div>
 
       {/* Tabs de Navegación del Módulo */}
-      <div className="flex border-b border-[#1E2B4D] gap-2">
+      <div className="flex border-b border-[#1D2B4E] gap-2" role="tablist" aria-label="Vistas de WPA y probabilidad de victoria">
         <button
           onClick={() => setActiveTab("chart")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors ${
             activeTab === "chart"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           Curva de Probabilidad & Jugadas Clave
         </button>
         <button
           onClick={() => setActiveTab("leaders")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors ${
             activeTab === "leaders"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           Líderes de Temporada (WPA & Clutch)
         </button>
         <button
           onClick={() => setActiveTab("plays")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors ${
             activeTab === "plays"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           Bitácora Completa Jugada por Jugada
@@ -323,14 +323,14 @@ export function WpaView({
       {/* Contenido de Tab 1: Curva y Jugadas Cruciales */}
       {activeTab === "chart" && (
         <div className="space-y-6">
-          <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-            <h2 className="text-sm font-bold text-slate-100 mb-4 flex items-center gap-2">
+          <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+            <h2 className="font-display text-base font-bold text-[#F4F7FC] mb-4 flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-[#FDB827]" />
               Evolución de Probabilidad de Victoria (Win Expectancy)
             </h2>
 
             {loading ? (
-              <div className="h-64 flex items-center justify-center text-slate-400 text-xs">
+              <div className="h-64 flex items-center justify-center text-[#9BAAD0] text-xs">
                 Cargando feed analítico de jugadas...
               </div>
             ) : gameData ? (
@@ -339,26 +339,26 @@ export function WpaView({
           </div>
 
           {/* Tabla de Jugadas Clave (Pivotal Plays) */}
-          <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
+          <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
                   <Award className="w-4 h-4 text-[#FDB827]" />
                   Momentos Cruciales del Encuentro (Pivotal Plays)
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#9BAAD0] mt-0.5">
                   Jugadas con el mayor cambio neto en la probabilidad de victoria.
                 </p>
               </div>
-              <span className="text-[10px] font-mono px-2 py-1 rounded bg-[#070B19] border border-[#1E2B4D] text-[#FDB827]">
+              <span className="text-[11px] tabular-data px-2 py-1 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#FDB827]">
                 Top 7 Jugadas
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de jugadas cruciales del encuentro">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-[#1E2B4D] text-[10px] uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[#1D2B4E] text-[11px] font-semibold text-[#9BAAD0]">
                     <th className="py-2.5 px-3">Inning</th>
                     <th className="py-2.5 px-3">Outs</th>
                     <th className="py-2.5 px-3">Bases</th>
@@ -370,19 +370,19 @@ export function WpaView({
                     <th className="py-2.5 px-3 text-right">Score</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2B4D]/60 font-mono">
+                <tbody className="divide-y divide-[#1D2B4E]/60 tabular-data">
                   {pivotalPlays.map((p) => (
-                    <tr key={p.atbatIndex} className="hover:bg-[#070B19]/50 transition-colors">
+                    <tr key={p.atbatIndex} className="hover:bg-[#121D3A]/60 transition-colors">
                       <td className="py-2.5 px-3">
                         <span className="px-1.5 py-0.5 rounded bg-[#FDB827]/20 text-[#FDB827] font-semibold text-[11px]">
                           {p.isBottom ? "▼" : "▲"} {p.inning}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">{p.outsBefore}</td>
+                      <td className="py-2.5 px-3 text-[#9BAAD0]">{p.outsBefore}</td>
                       <td className="py-2.5 px-3 text-[#FDB827] tracking-wider">{p.baseIcons}</td>
-                      <td className="py-2.5 px-3 font-sans font-bold text-slate-100">{p.batter}</td>
-                      <td className="py-2.5 px-3 font-sans text-slate-300">{p.pitcher}</td>
-                      <td className="py-2.5 px-3 font-sans">
+                      <td className="py-2.5 px-3 font-bold text-[#F4F7FC]">{p.batter}</td>
+                      <td className="py-2.5 px-3 text-[#9BAAD0]">{p.pitcher}</td>
+                      <td className="py-2.5 px-3">
                         <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-medium text-[11px]">
                           {p.eventType}
                         </span>
@@ -396,8 +396,8 @@ export function WpaView({
                           {p.wpa >= 0 ? `+${(p.wpa * 100).toFixed(1)}%` : `${(p.wpa * 100).toFixed(1)}%`}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-200">{p.li.toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right text-slate-100 font-bold">{p.scoreStr}</td>
+                      <td className="py-2.5 px-3 text-[#F4F7FC]">{p.li.toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right text-[#F4F7FC] font-bold">{p.scoreStr}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -409,25 +409,25 @@ export function WpaView({
 
       {/* Contenido de Tab 2: Líderes de Temporada */}
       {activeTab === "leaders" && (
-        <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+              <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#FDB827]" />
                 Líderes de Probabilidad de Victoria (WPA & Clutch) — Temporada {activeSeason}-{String(activeSeason + 1).slice(-2)}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#9BAAD0] mt-0.5">
                 Clutch = WPA − (WPA/LI). Mide el desempeño en situaciones de alta presión comparado con situaciones neutrales.
               </p>
             </div>
 
-            <div className="flex bg-[#070B19] rounded-lg p-1 border border-[#1E2B4D]">
+            <div className="flex bg-[#070B19] rounded-md p-1 border border-[#1D2B4E]">
               <button
                 onClick={() => setLeaderTab("batter")}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                   leaderTab === "batter"
                     ? "bg-[#FDB827] text-[#070B19]"
-                    : "text-slate-400 hover:text-slate-200"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 }`}
               >
                 Bateadores
@@ -437,7 +437,7 @@ export function WpaView({
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                   leaderTab === "pitcher"
                     ? "bg-[#FDB827] text-[#070B19]"
-                    : "text-slate-400 hover:text-slate-200"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                 }`}
               >
                 Lanzadores
@@ -445,10 +445,10 @@ export function WpaView({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de líderes de temporada en WPA y Clutch">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-[#1E2B4D] text-[10px] uppercase tracking-wider text-slate-400 font-sans">
+                <tr className="border-b border-[#1D2B4E] text-[11px] font-semibold text-[#9BAAD0]">
                   <th className="py-2.5 px-3">Jugador</th>
                   <th className="py-2.5 px-3 text-center">JJ</th>
                   <th className="py-2.5 px-3 text-center">
@@ -460,20 +460,20 @@ export function WpaView({
                   <th className="py-2.5 px-3 text-right">Clutch</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2B4D]/60 font-mono">
+              <tbody className="divide-y divide-[#1D2B4E]/60 tabular-data">
                 {filteredLeaders.map((lead, idx) => (
-                  <tr key={lead.playerId} className="hover:bg-[#070B19]/50 transition-colors">
-                    <td className="py-2.5 px-3 font-sans font-bold text-slate-100 flex items-center gap-2">
-                      <span className="text-[#FDB827] text-xs font-mono">{idx + 1}.</span>
+                  <tr key={lead.playerId} className="hover:bg-[#121D3A]/60 transition-colors">
+                    <td className="py-2.5 px-3 font-bold text-[#F4F7FC] flex items-center gap-2">
+                      <span className="text-[#FDB827] text-xs tabular-data">{idx + 1}.</span>
                       {lead.player}
                     </td>
-                    <td className="py-2.5 px-3 text-center text-slate-300">{lead.games}</td>
-                    <td className="py-2.5 px-3 text-center text-slate-200">{lead.paOrBf}</td>
+                    <td className="py-2.5 px-3 text-center text-[#9BAAD0]">{lead.games}</td>
+                    <td className="py-2.5 px-3 text-center text-[#F4F7FC]">{lead.paOrBf}</td>
                     <td className="py-2.5 px-3 text-right font-bold text-emerald-400">
                       +{lead.wpa.toFixed(2)}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{lead.wpaLi.toFixed(2)}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-200">{lead.liAvg.toFixed(2)}</td>
+                    <td className="py-2.5 px-3 text-right text-[#9BAAD0]">{lead.wpaLi.toFixed(2)}</td>
+                    <td className="py-2.5 px-3 text-right text-[#F4F7FC]">{lead.liAvg.toFixed(2)}</td>
                     <td className="py-2.5 px-3 text-right">
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-bold ${
@@ -495,14 +495,14 @@ export function WpaView({
 
       {/* Contenido de Tab 3: Bitácora Completa */}
       {activeTab === "plays" && (
-        <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <h3 className="text-sm font-bold text-slate-100 mb-3">
+        <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <h3 className="font-display text-base font-bold text-[#F4F7FC] mb-3">
             Bitácora de Todas las Jugadas del Partido ({plays.length} jugadas)
           </h3>
-          <div className="overflow-x-auto max-h-[500px]">
+          <div className="overflow-x-auto max-h-[500px]" tabIndex={0} role="region" aria-label="Bitácora completa jugada por jugada">
             <table className="w-full text-xs text-left">
-              <thead className="sticky top-0 bg-[#0D152B] border-b border-[#1E2B4D]">
-                <tr className="text-[10px] uppercase tracking-wider text-slate-400">
+              <thead className="sticky top-0 bg-[#0D152B] border-b border-[#1D2B4E]">
+                <tr className="text-[11px] font-semibold text-[#9BAAD0]">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Inn</th>
                   <th className="py-2.5 px-3">Outs</th>
@@ -515,25 +515,25 @@ export function WpaView({
                   <th className="py-2.5 px-3 text-right">Score</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2B4D]/60 font-mono">
+              <tbody className="divide-y divide-[#1D2B4E]/60 tabular-data">
                 {plays.map((p) => (
-                  <tr key={p.atbatIndex} className="hover:bg-[#070B19]/50">
-                    <td className="py-2 px-3 text-slate-400">{p.atbatIndex + 1}</td>
+                  <tr key={p.atbatIndex} className="hover:bg-[#121D3A]/60 transition-colors">
+                    <td className="py-2 px-3 text-[#9BAAD0]">{p.atbatIndex + 1}</td>
                     <td className="py-2 px-3 text-[#FDB827]">
                       {p.isBottom ? "▼" : "▲"} {p.inning}
                     </td>
                     <td className="py-2 px-3">{p.outsBefore}</td>
                     <td className="py-2 px-3 text-[#FDB827]">{p.baseIcons}</td>
-                    <td className="py-2 px-3 font-sans font-medium text-slate-200">{p.batter}</td>
-                    <td className="py-2 px-3 font-sans">{p.eventType}</td>
-                    <td className="py-2 px-3 font-sans text-slate-400 max-w-xs truncate">{p.description}</td>
+                    <td className="py-2 px-3 font-medium text-[#F4F7FC]">{p.batter}</td>
+                    <td className="py-2 px-3">{p.eventType}</td>
+                    <td className="py-2 px-3 text-[#9BAAD0] max-w-xs truncate">{p.description}</td>
                     <td className="py-2 px-3">
                       <span className={p.wpa >= 0 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
                         {p.wpa >= 0 ? `+${(p.wpa * 100).toFixed(1)}%` : `${(p.wpa * 100).toFixed(1)}%`}
                       </span>
                     </td>
                     <td className="py-2 px-3">{p.li.toFixed(2)}</td>
-                    <td className="py-2 px-3 text-right font-bold text-slate-200">{p.scoreStr}</td>
+                    <td className="py-2 px-3 text-right font-bold text-[#F4F7FC]">{p.scoreStr}</td>
                   </tr>
                 ))}
               </tbody>
@@ -543,8 +543,8 @@ export function WpaView({
       )}
 
       {/* Guía Metodológica */}
-      <div className="p-4 rounded-xl bg-[#0D152B]/60 border border-[#1E2B4D] text-xs text-slate-400 space-y-2">
-        <div className="flex items-center gap-2 text-slate-200 font-semibold">
+      <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#9BAAD0] space-y-2">
+        <div className="flex items-center gap-2 text-[#F4F7FC] font-semibold">
           <Info className="w-4 h-4 text-[#FDB827]" />
           <span>Guía Metodológica de Win Expectancy & WPA</span>
         </div>

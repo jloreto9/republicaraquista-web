@@ -1,62 +1,247 @@
 @import "tailwindcss";
 
+@theme inline {
+  /* Tipografía única limpia (Geist) */
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
 @theme {
-  --color-navy-dark: #070B19;
-  --color-navy-card: #0D152B;
-  --color-navy-border: #1E2B4D;
-  --color-navy-subtle: #131E3D;
+  /* Paleta App Deportiva Oscuro Navy (estilo PlayballRD calibrado para Leones) */
+  --color-surface-canvas: #080D1A;
+  --color-surface-raised: #11192E;
+  --color-surface-elevated: #17223B;
+  --color-surface-row-caracas: #15213F;
+
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+
+  --color-ink-primary: #F4F7FC;
+  --color-ink-secondary: #9BAAD0;
+  --color-ink-muted: #7F91BD;
+
+  --color-accent-gold: #FDB827;
+  --color-accent-gold-hover: #E5A31A;
+
+  /* Compatibilidad con utilidades legadas en vistas en migración */
+  --color-navy-dark: #080D1A;
+  --color-navy-card: #11192E;
+  --color-navy-border: #1D2B4E;
+  --color-navy-subtle: #17223B;
   --color-gold-caraquista: #FDB827;
   --color-gold-hover: #E5A31A;
 }
 
 :root {
-  --background: #070B19;
-  --foreground: #F8FAFC;
+  color-scheme: dark;
+  accent-color: #FDB827;
+
+  /* Fuente única limpia en toda la app */
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+
+  /* Superficies */
+  --surface-canvas: #080D1A;
+  --surface-raised: #11192E;
+  --surface-elevated: #17223B;
+  --surface-row-caracas: #15213F;
+
+  /* Bordes */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Tinta azulada calibrada para WCAG AA */
+  --ink-primary: #F4F7FC;
+  --ink-secondary: #9BAAD0;
+  --ink-muted: #7F91BD;
+
+  /* Acento Caraquista */
+  --accent-gold: #FDB827;
+  --accent-gold-hover: #E5A31A;
+
+  /* Semántica deportiva */
+  --status-live: #22C55E;
+  --status-positive: #34D399;
+  --status-negative: #F87171;
+
+  /* Escala Universal de Percentiles Savant (0-100 en fondo oscuro) */
+  --pct-0: #2B6CB0;
+  --pct-25: #5A98D4;
+  --pct-50: #6E7D96;
+  --pct-75: #E06B6B;
+  --pct-100: #DC2626;
+
+  /* Alias base */
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
+}
+
+html {
+  color-scheme: dark;
+  overflow-x: clip;
+  /* Contraste >= 3:1 entre thumb (#4A639B) y track (#080D1A), ancho accesible auto */
+  scrollbar-color: #4A639B var(--surface-canvas);
+  scrollbar-width: auto;
 }
 
 body {
-  background-color: #070B19;
-  color: #F8FAFC;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   min-height: 100vh;
+  overflow-x: clip;
+  caret-color: var(--accent-gold);
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+input,
+textarea,
+select {
+  caret-color: var(--accent-gold);
 }
 
-::-webkit-scrollbar-track {
-  background: #070B19;
+::selection {
+  background-color: rgba(253, 184, 39, 0.28);
+  color: var(--ink-primary);
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1E2B4D;
-  border-radius: 9999px;
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #FDB827;
+/* Encabezados suaves y legibles en Geist */
+.font-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
-/* Glassmorphism helpers */
+/* Utilidad canónica para cifras tabulares alineadas */
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Ocultar barra de scroll solo en tiras horizontales táctiles (html conserva scrollbar-width: auto) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Superficie plana de compatibilidad para vistas que aún referencian .glass-panel */
 .glass-panel {
-  background-color: rgba(13, 21, 43, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 43, 77, 0.7);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
 }
 
-.glass-panel-glow {
-  background-color: rgba(13, 21, 43, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(253, 184, 39, 0.25);
-  box-shadow: 0 0 25px -5px rgba(253, 184, 39, 0.08);
+/* Selector contextual de temporada con appearance: base-select y degradación nativa */
+.season-select {
+  background-color: var(--surface-raised);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.375rem 0.625rem;
+  min-inline-size: 8.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Safe area insets for mobile Safari / PWA standalone mode */
+.season-select:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-elevated);
+}
+
+@supports (appearance: base-select) {
+  .season-select,
+  .season-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .season-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .season-select::picker(select) {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0.25rem;
+    margin-block-start: 0.25rem;
+    max-block-size: 20rem;
+    overflow-y: auto;
+  }
+
+  .season-select::picker-icon {
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+  }
+
+  .season-select option {
+    padding: 0.4375rem 0.625rem;
+    border-radius: 6px;
+    color: var(--ink-primary);
+    background-color: transparent;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .season-select option:hover,
+  .season-select option:focus-visible {
+    background-color: var(--surface-row-caracas);
+  }
+
+  .season-select option:checked {
+    background-color: var(--surface-row-caracas);
+    color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  .season-select option::checkmark {
+    color: var(--accent-gold);
+  }
+}
+
+/* Optimización de renderizado para secciones estrictamente below the fold */
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 480px;
+}
+
+/* Diálogo modal editorial nativo (<dialog>) */
+dialog.editorial-dialog {
+  background: transparent;
+  color: var(--ink-primary);
+  border: 0;
+  padding: 0;
+  margin-inline: auto;
+  margin-block-start: clamp(2rem, 8vh, 5.5rem);
+  max-inline-size: min(40rem, calc(100dvw - 1.5rem));
+  inline-size: 100%;
+  max-block-size: min(82dvh, 42rem);
+  overflow: visible;
+}
+
+dialog.editorial-dialog::backdrop {
+  background-color: rgba(4, 7, 17, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+/* Safe area insets para mobile Safari / PWA standalone */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -77,7 +262,7 @@ body {
 /* Mobile Landscape optimizaciones cuando la pantalla es ancha pero de poca altura (<= 520px) */
 @media (orientation: landscape) and (max-height: 520px) {
   .landscape-compact-header {
-    height: 42px !important;
+    height: 44px !important;
     padding-top: 2px !important;
     padding-bottom: 2px !important;
   }
@@ -85,12 +270,8 @@ body {
     width: 26px !important;
     height: 26px !important;
   }
-  .landscape-compact-header h1,
-  .landscape-compact-header span {
-    font-size: 11px !important;
-  }
   .landscape-compact-nav {
-    height: 42px !important;
+    height: 44px !important;
     padding-top: 2px !important;
     padding-bottom: 2px !important;
   }
@@ -101,16 +282,23 @@ body {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
   }
-  .landscape-compact-nav span {
-    font-size: 10px !important;
-  }
   .landscape-compact-nav svg {
-    width: 15px !important;
-    height: 15px !important;
-    margin-bottom: 0px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-bottom: 0 !important;
   }
   .landscape-content-padding {
-    padding-bottom: 50px !important;
+    padding-bottom: 56px !important;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

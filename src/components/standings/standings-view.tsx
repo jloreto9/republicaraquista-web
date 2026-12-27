@@ -29,61 +29,42 @@ export function StandingsView({
 }: StandingsViewProps) {
   const [activeTab, setActiveTab] = useState<StandingsTab>(initialTab);
 
+  const tabs: ReadonlyArray<{
+    id: StandingsTab;
+    label: string;
+    icon: typeof Trophy;
+  }> = [
+    { id: "standings", label: "Posiciones oficiales", icon: Trophy },
+    { id: "magic", label: "Números mágicos", icon: Target },
+    { id: "simulator", label: "Simulador de clasificación", icon: Dice5 },
+    { id: "elo", label: "Power Rankings", icon: Zap },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Pestañas de Navegación de Posiciones */}
-      <div className="flex items-center gap-2 border-b border-[#1E2B4D] pb-3 overflow-x-auto scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveTab("standings")}
-          className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
-            activeTab === "standings"
-              ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)]"
-              : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-          }`}
-        >
-          <Trophy className="w-4 h-4 shrink-0" />
-          <span>Posiciones Oficiales</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("magic")}
-          className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
-            activeTab === "magic"
-              ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)]"
-              : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-          }`}
-        >
-          <Target className="w-4 h-4 shrink-0" />
-          <span>Números Mágicos</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("simulator")}
-          className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
-            activeTab === "simulator"
-              ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)]"
-              : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-          }`}
-        >
-          <Dice5 className="w-4 h-4 shrink-0" />
-          <span>Simulador de Clasificación</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("elo")}
-          className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
-            activeTab === "elo"
-              ? "bg-[#FDB827] text-[#070B19] shadow-[0_0_15px_rgba(253,184,39,0.25)]"
-              : "bg-[#0D152B] text-slate-300 hover:text-slate-100 hover:bg-[#131E3D] border border-[#1E2B4D]"
-          }`}
-        >
-          <Zap className="w-4 h-4 shrink-0" />
-          <span>Power Rankings</span>
-        </button>
+      <div
+        role="tablist"
+        aria-label="Secciones de Posiciones"
+        className="flex flex-nowrap items-center gap-1 border-b border-[#1D2B4E] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className="relative flex-none flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-semibold text-[#9BAAD0] hover:text-[#F4F7FC] aria-selected:text-[#FDB827] transition-colors whitespace-nowrap cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-transparent aria-selected:after:border-[#FDB827]"
+            >
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Contenido de la Pestaña Activa */}
@@ -95,11 +76,12 @@ export function StandingsView({
               showPythagorean={true}
               magicByTeamId={magicNumbers.byTeamId}
             />
-            <div className="p-3.5 rounded-lg bg-[#0D152B]/60 border border-[#1E2B4D] text-[11px] text-slate-400 font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#9BAAD0] tabular-data flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span>
-                <strong className="text-slate-200">xPCT:</strong> Expectativa Pitagórica = CA^1.83 / (CA^1.83 + CP^1.83)
+                <strong className="text-[#F4F7FC]">xPCT:</strong> Expectativa
+                Pitagórica = CA^1.83 / (CA^1.83 + CP^1.83)
               </span>
-              <span className="text-[#FDB827]">
+              <span className="text-[#FDB827] font-medium">
                 Fórmula Pitagórica (Exponente 1.83)
               </span>
             </div>

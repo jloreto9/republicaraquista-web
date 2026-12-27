@@ -57,16 +57,16 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
   return (
     <div className="space-y-4">
       {/* ── Barra de Controles y Filtros ── */}
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between p-3 rounded-2xl bg-[#0D152B]/60 border border-[#1E2B4D]">
+      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
         {/* Buscador */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9BAAD0]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar jugador, número, ciudad, nivel..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FDB827]/50"
+            className="w-full pl-9 pr-3 py-2 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs text-[#F4F7FC] placeholder:text-[#7F91BD] focus:outline-none focus:border-[#FDB827]"
           />
         </div>
 
@@ -83,10 +83,10 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
               key={tab.id}
               onClick={() => setPositionFilter(tab.id)}
               className={cn(
-                "px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                "px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
                 positionFilter === tab.id
-                  ? "bg-[#FDB827] text-[#070B19] font-bold shadow-[0_0_10px_rgba(253,184,39,0.25)]"
-                  : "bg-[#070B19] text-slate-300 hover:text-slate-100 border border-[#1E2B4D]"
+                  ? "bg-[#FDB827] text-[#070B19] font-bold"
+                  : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
               )}
             >
               {tab.label}
@@ -99,7 +99,7 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
           <select
             value={originFilter}
             onChange={(e) => setOriginFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-xs text-slate-300 focus:outline-none focus:border-[#FDB827]/50"
+            className="px-2.5 py-1.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs text-[#F4F7FC] focus:outline-none focus:border-[#FDB827]"
           >
             <option value="all">Todo Origen</option>
             <option value="criollo">Criollos (26)</option>
@@ -108,7 +108,7 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
 
           <button
             onClick={onOpenPdf}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E2B4D] hover:bg-[#253660] text-slate-100 text-xs font-semibold border border-[#FDB827]/30 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#121D3A] hover:bg-[#101C38] text-[#F4F7FC] text-xs font-semibold border border-[#2A3D6B] hover:border-[#FDB827]/50 transition-colors cursor-pointer"
             title="Ver boletín oficial en PDF"
           >
             <FileText className="w-3.5 h-3.5 text-[#FDB827]" />
@@ -118,10 +118,15 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
       </div>
 
       {/* ── Tabla Desktop (md+) ── */}
-      <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#1E2B4D] bg-[#0D152B]/40">
+      <div
+        className="hidden md:block overflow-x-auto rounded-md border border-[#1D2B4E] bg-[#0D152B]"
+        tabIndex={0}
+        role="region"
+        aria-label="Tabla de roster semanal de Leones del Caracas"
+      >
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#1E2B4D] bg-[#070B19]/80 text-[10px] uppercase font-mono font-bold tracking-wider text-slate-400">
+            <tr className="border-b border-[#1D2B4E] bg-[#070B19] text-[11px] font-semibold text-[#9BAAD0]">
               <th className="py-3 px-3 w-12 text-center">#</th>
               <th className="py-3 px-3 w-12">Foto</th>
               <th className="py-3 px-4">Pelotero</th>
@@ -135,20 +140,20 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
               <th className="py-3 px-3 text-center">Origen</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#1E2B4D]/60">
+          <tbody className="divide-y divide-[#1D2B4E]/60">
             {filteredPlayers.map((player) => (
               <tr
                 key={`${player.number}-${player.name}`}
-                className="hover:bg-[#1E2B4D]/30 transition-colors group"
+                className="hover:bg-[#121D3A]/60 transition-colors group"
               >
                 {/* Número */}
-                <td className="py-2.5 px-3 text-center font-mono font-bold text-[#FDB827]">
+                <td className="py-2.5 px-3 text-center tabular-data font-bold text-[#FDB827]">
                   {player.number}
                 </td>
 
                 {/* Avatar / Foto */}
                 <td className="py-2.5 px-3">
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] flex items-center justify-center shrink-0">
                     <img
                       src={
                         player.mlbId
@@ -178,37 +183,37 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
                 </td>
 
                 {/* Nombre */}
-                <td className="py-2.5 px-4 font-semibold text-slate-100 group-hover:text-[#FDB827] transition-colors">
+                <td className="py-2.5 px-4 font-semibold text-[#F4F7FC] group-hover:text-[#FDB827] transition-colors">
                   {player.name}
                 </td>
 
                 {/* Posición */}
-                <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-300">
+                <td className="py-2.5 px-3 text-center font-bold text-[#F4F7FC]">
                   {player.position}
                 </td>
 
                 {/* Batea / Lanza */}
-                <td className="py-2.5 px-3 text-center font-mono text-slate-400">
+                <td className="py-2.5 px-3 text-center tabular-data text-[#9BAAD0]">
                   {player.batsThrows}
                 </td>
 
                 {/* Talla */}
-                <td className="py-2.5 px-3 text-center font-mono text-slate-300">
+                <td className="py-2.5 px-3 text-center tabular-data text-[#F4F7FC]">
                   {player.height}
                 </td>
 
                 {/* Peso */}
-                <td className="py-2.5 px-3 text-center font-mono text-slate-400">
+                <td className="py-2.5 px-3 text-center tabular-data text-[#9BAAD0]">
                   {player.weight}
                 </td>
 
                 {/* Edad */}
-                <td className="py-2.5 px-3 text-center font-mono text-slate-300">
+                <td className="py-2.5 px-3 text-center tabular-data text-[#F4F7FC]">
                   {player.age}
                 </td>
 
                 {/* Lugar Nacimiento */}
-                <td className="py-2.5 px-4 text-slate-400 truncate max-w-[200px]">
+                <td className="py-2.5 px-4 text-[#9BAAD0] truncate max-w-[200px]">
                   {player.birthPlace}
                 </td>
 
@@ -216,14 +221,14 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
                 <td className="py-2.5 px-3 text-center">
                   <span
                     className={cn(
-                      "px-1.5 py-0.5 rounded text-[10px] font-mono font-bold",
+                      "px-1.5 py-0.5 rounded text-[11px] font-bold",
                       player.level === "MLB"
                         ? "bg-purple-500/20 text-purple-300 border border-purple-500/40"
                         : player.level === "AAA"
                         ? "bg-sky-500/20 text-sky-300 border border-sky-500/30"
                         : player.level.includes("A")
                         ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-slate-800 text-slate-400"
+                        : "bg-[#121D3A] text-[#9BAAD0]"
                     )}
                   >
                     {player.level}
@@ -234,10 +239,10 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
                 <td className="py-2.5 px-3 text-center">
                   <span
                     className={cn(
-                      "px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase",
+                      "px-2 py-0.5 rounded text-[10px] font-bold capitalize",
                       player.origin === "importado"
                         ? "bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/40"
-                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                        : "bg-[#121D3A] text-[#9BAAD0] border border-[#1D2B4E]"
                     )}
                   >
                     {player.origin}
@@ -254,10 +259,10 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
         {filteredPlayers.map((player) => (
           <div
             key={`mob-${player.number}-${player.name}`}
-            className="p-3 rounded-xl bg-[#0D152B]/70 border border-[#1E2B4D] flex items-center justify-between"
+            className="p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between"
           >
             <div className="flex items-center space-x-3 min-w-0">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#070B19] border border-[#1E2B4D] shrink-0">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#070B19] border border-[#1D2B4E] shrink-0">
                 <img
                   src={
                     player.mlbId
@@ -287,14 +292,14 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-xs text-slate-100 truncate">
+                  <span className="font-bold text-xs text-[#F4F7FC] truncate">
                     {player.name}
                   </span>
-                  <span className="font-mono text-[10px] text-[#FDB827] font-bold shrink-0">
+                  <span className="tabular-data text-[11px] text-[#FDB827] font-bold shrink-0">
                     #{player.number}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                <div className="flex items-center gap-2 text-[11px] text-[#9BAAD0] tabular-data mt-0.5">
                   <span>{player.position}</span>
                   <span>•</span>
                   <span>{player.batsThrows}</span>
@@ -309,10 +314,10 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
             <div className="shrink-0 text-right ml-2">
               <span
                 className={cn(
-                  "px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase",
+                  "px-2 py-0.5 rounded text-[10px] font-bold capitalize",
                   player.origin === "importado"
                     ? "bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/40"
-                    : "bg-slate-800 text-slate-300 border border-slate-700"
+                    : "bg-[#121D3A] text-[#9BAAD0] border border-[#1D2B4E]"
                 )}
               >
                 {player.origin}
@@ -323,7 +328,7 @@ export function WeeklyRosterTab({ players, onOpenPdf }: WeeklyRosterTabProps) {
       </div>
 
       {filteredPlayers.length === 0 && (
-        <div className="p-8 text-center rounded-2xl bg-[#0D152B]/40 border border-[#1E2B4D] text-slate-400 text-xs">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0] text-xs">
           No se encontraron peloteros con los filtros seleccionados.
         </div>
       )}

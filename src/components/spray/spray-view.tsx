@@ -151,23 +151,23 @@ export function SprayView({
   return (
     <div className="space-y-6">
       {/* ── Switcher Superior de Temporada & Selector de Bateador ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D] shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
+            <div className="flex items-center gap-2 font-display text-base font-bold text-[#F4F7FC]">
               <Target className="w-4 h-4 text-[#FDB827]" />
               <span>Spray Charts & Disciplina en Home</span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 font-mono font-bold">
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 tabular-data font-bold">
               {currentSeason}-{String(currentSeason + 1).slice(-2)}
             </span>
             {loading && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono animate-pulse">
+              <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 animate-pulse">
                 Cargando...
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#9BAAD0]">
             {currentSeason === 2026
               ? `Temporada 2026-27 en curso (${playerList.length} bateadores de Leones con telemetría)`
               : `Línea base histórica auditada 2025-26 (${playerList.length} bateadores disponibles)`}
@@ -177,28 +177,28 @@ export function SprayView({
         {/* Controles: Temporada y Bateador */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Selector de Temporada */}
-          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-lg border border-[#1E2B4D]">
-            <span className="text-[11px] text-slate-400 font-medium">Temporada:</span>
+          <div className="flex items-center gap-1.5 bg-[#070B19] px-2.5 py-1.5 rounded-md border border-[#1D2B4E]">
+            <span className="text-[11px] text-[#9BAAD0] font-medium">Temporada:</span>
             <select
               value={currentSeason}
               onChange={(e) => handleSeasonChange(Number(e.target.value))}
-              className="bg-transparent text-[#FDB827] text-xs font-bold font-mono focus:outline-none cursor-pointer"
+              className="bg-transparent text-[#FDB827] text-xs font-bold tabular-data focus:outline-none cursor-pointer"
             >
-              <option value={2026} className="bg-[#070B19] text-slate-200">2026-27 (En Curso)</option>
-              <option value={2025} className="bg-[#070B19] text-slate-200">2025-26</option>
+              <option value={2026} className="bg-[#070B19] text-[#F4F7FC]">2026-27 (En Curso)</option>
+              <option value={2025} className="bg-[#070B19] text-[#F4F7FC]">2025-26</option>
             </select>
           </div>
 
           {/* Selector de Bateador */}
           <div className="flex items-center gap-2 max-w-full sm:max-w-md">
-            <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider shrink-0">
+            <span className="text-xs text-[#9BAAD0] font-semibold shrink-0">
               Bateador:
             </span>
             <div className="relative flex-1">
               <select
                 value={selectedPlayerId}
                 onChange={(e) => setSelectedPlayerId(Number(e.target.value))}
-                className="appearance-none w-full bg-[#070B19] border border-[#1E2B4D] text-slate-200 text-xs font-medium rounded-lg px-3 py-1.5 pr-8 focus:outline-none focus:border-[#FDB827]/50 cursor-pointer"
+                className="appearance-none w-full bg-[#070B19] border border-[#1D2B4E] text-[#F4F7FC] text-xs font-medium rounded-md px-3 py-1.5 pr-8 focus:outline-none focus:border-[#FDB827]/50 cursor-pointer"
               >
                 {playerList.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -206,7 +206,7 @@ export function SprayView({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#9BAAD0] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -214,68 +214,68 @@ export function SprayView({
 
       {/* 4 KPIs Clave */}
       <div className="grid grid-cols-2 landscape:grid-cols-4 md:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>TOTAL BATAZOS</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Total batazos</span>
             <Target className="w-4 h-4 text-[#FDB827]" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             {sprayStats.totalBatted}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Imparables: <span className="text-[#FDB827] font-bold">{sprayStats.totalHits}</span>
+          <div className="text-[11px] text-[#9BAAD0] mt-1">
+            Imparables: <span className="text-[#FDB827] font-bold tabular-data">{sprayStats.totalHits}</span>
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
             <span>BABIP</span>
             <Activity className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             {sprayStats.babip}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Hard Contact: <span className="text-emerald-400 font-bold">{sprayStats.hardPct}</span>
+          <div className="text-[11px] text-[#9BAAD0] mt-1">
+            Hard Contact: <span className="text-emerald-400 font-bold tabular-data">{sprayStats.hardPct}</span>
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>DIRECCIÓN PULL</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Dirección Pull</span>
             <Compass className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             {sprayStats.pullPct}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Center: <span className="text-slate-300 font-bold">{sprayStats.centerPct}</span> • Oppo:{" "}
-            <span className="text-slate-300 font-bold">{sprayStats.oppoPct}</span>
+          <div className="text-[11px] text-[#9BAAD0] mt-1 tabular-data">
+            Center: <span className="text-[#F4F7FC] font-bold">{sprayStats.centerPct}</span> • Oppo:{" "}
+            <span className="text-[#F4F7FC] font-bold">{sprayStats.oppoPct}</span>
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1.5 sm:mb-2">
-            <span>PODER AL AIRE (FB)</span>
+        <div className="p-3 sm:p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
+          <div className="flex items-center justify-between text-[#9BAAD0] text-xs font-semibold mb-1.5 sm:mb-2">
+            <span>Poder al aire (FB)</span>
             <Flame className="w-4 h-4 text-rose-400" />
           </div>
-          <div className="text-xl font-mono font-extrabold text-slate-100">
+          <div className="text-xl tabular-data font-extrabold text-[#F4F7FC]">
             {sprayStats.fbPct}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Líneas (LD): <span className="text-slate-300 font-bold">{sprayStats.ldPct}</span>
+          <div className="text-[11px] text-[#9BAAD0] mt-1 tabular-data">
+            Líneas (LD): <span className="text-[#F4F7FC] font-bold">{sprayStats.ldPct}</span>
           </div>
         </div>
       </div>
 
       {/* ── Tabs de Navegación Interna (3 Secciones Separadas) ── */}
-      <div className="flex border-b border-[#1E2B4D] overflow-x-auto">
+      <div className="flex border-b border-[#1D2B4E] overflow-x-auto" role="tablist" aria-label="Vistas de spray chart y disciplina">
         <button
           onClick={() => setActiveTab("diamond")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors whitespace-nowrap ${
             activeTab === "diamond"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           Diamante de Batazos (Spray Chart)
@@ -283,25 +283,25 @@ export function SprayView({
 
         <button
           onClick={() => setActiveTab("dong")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all whitespace-nowrap flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors whitespace-nowrap flex items-center gap-1.5 ${
             activeTab === "dong"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           <Building2 className="w-3.5 h-3.5 text-[#FDB827]" />
-          <span>Emulador de Estadios & "Would It Dong?"</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 font-mono">
+          <span>Emulador de Estadios & &quot;Would It Dong?&quot;</span>
+          <span className="text-[11px] px-1.5 py-0.2 rounded-md bg-[#FDB827]/10 text-[#FDB827] border border-[#FDB827]/20 tabular-data">
             {deepBallsCount}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab("zone")}
-          className={`px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-all whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-semibold rounded-t-md transition-colors whitespace-nowrap ${
             activeTab === "zone"
-              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1E2B4D]"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#0D152B] text-[#FDB827] border-t-2 border-[#FDB827] border-x border-[#1D2B4E]"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           Zona de Strike 3x3 & Disciplina
@@ -310,20 +310,20 @@ export function SprayView({
 
       {/* ── Sección 1: Diamante Tradicional (Puro y Limpio, Sin Sobrecarga) ── */}
       {activeTab === "diamond" && (
-        <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D] space-y-6">
+        <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-6">
           {/* Controles de color mode */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-semibold uppercase">
-                Colorear Batazos:
+              <span className="text-xs text-[#9BAAD0] font-semibold">
+                Colorear batazos:
               </span>
-              <div className="flex bg-[#070B19] rounded-lg p-1 border border-[#1E2B4D]">
+              <div className="flex bg-[#070B19] rounded-md p-1 border border-[#1D2B4E]">
                 <button
                   onClick={() => setColorMode("event")}
                   className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                     colorMode === "event"
                       ? "bg-[#FDB827] text-[#070B19]"
-                      : "text-slate-400 hover:text-slate-200"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   }`}
                 >
                   Por Evento
@@ -333,7 +333,7 @@ export function SprayView({
                   className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                     colorMode === "trajectory"
                       ? "bg-[#FDB827] text-[#070B19]"
-                      : "text-slate-400 hover:text-slate-200"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   }`}
                 >
                   Por Trayectoria
@@ -343,7 +343,7 @@ export function SprayView({
                   className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                     colorMode === "hardness"
                       ? "bg-[#FDB827] text-[#070B19]"
-                      : "text-slate-400 hover:text-slate-200"
+                      : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                   }`}
                 >
                   Por Dureza (BIS)
@@ -352,7 +352,7 @@ export function SprayView({
             </div>
 
             {/* Leyenda interactiva */}
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#9BAAD0]">
               {colorMode === "event" && (
                 <>
                   <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#2ecc71]" /> 1B</span>
@@ -381,7 +381,7 @@ export function SprayView({
 
           {/* Gráfico de Diamante Limpio */}
           {loading ? (
-            <div className="h-96 flex items-center justify-center text-slate-400 text-xs">
+            <div className="h-96 flex items-center justify-center text-[#9BAAD0] text-xs">
               Cargando coordenadas de batazos...
             </div>
           ) : (
@@ -389,22 +389,22 @@ export function SprayView({
           )}
 
           {/* Resumen de Trayectorias y Direcciones */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-[#1E2B4D] text-xs font-mono">
-            <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-              <span className="text-[10px] text-slate-400 font-sans uppercase">Rollings (GB%)</span>
-              <div className="text-base font-bold text-slate-100 mt-1">{sprayStats.gbPct}</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-[#1D2B4E] text-xs">
+            <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+              <span className="text-[11px] text-[#9BAAD0]">Rollings (GB%)</span>
+              <div className="text-base tabular-data font-bold text-[#F4F7FC] mt-1">{sprayStats.gbPct}</div>
             </div>
-            <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-              <span className="text-[10px] text-slate-400 font-sans uppercase">Líneas (LD%)</span>
-              <div className="text-base font-bold text-slate-100 mt-1">{sprayStats.ldPct}</div>
+            <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+              <span className="text-[11px] text-[#9BAAD0]">Líneas (LD%)</span>
+              <div className="text-base tabular-data font-bold text-[#F4F7FC] mt-1">{sprayStats.ldPct}</div>
             </div>
-            <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-              <span className="text-[10px] text-slate-400 font-sans uppercase">Elevados (FB%)</span>
-              <div className="text-base font-bold text-slate-100 mt-1">{sprayStats.fbPct}</div>
+            <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+              <span className="text-[11px] text-[#9BAAD0]">Elevados (FB%)</span>
+              <div className="text-base tabular-data font-bold text-[#F4F7FC] mt-1">{sprayStats.fbPct}</div>
             </div>
-            <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-              <span className="text-[10px] text-slate-400 font-sans uppercase">Popups (PU%)</span>
-              <div className="text-base font-bold text-slate-100 mt-1">{sprayStats.puPct}</div>
+            <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+              <span className="text-[11px] text-[#9BAAD0]">Popups (PU%)</span>
+              <div className="text-base tabular-data font-bold text-[#F4F7FC] mt-1">{sprayStats.puPct}</div>
             </div>
           </div>
         </div>
@@ -421,19 +421,19 @@ export function SprayView({
 
       {/* ── Sección 3: Zona de Strike 3x3 ── */}
       {activeTab === "zone" && (
-        <div className="p-5 rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
+        <div className="p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
           <StrikeZoneHeatmap pitches={pitches} metrics={strikeMetrics} />
         </div>
       )}
 
       {/* Nota Metodológica de Prohibición de Statcast */}
-      <div className="p-4 rounded-xl bg-[#0D152B]/60 border border-[#1E2B4D] text-xs text-slate-400 space-y-2">
-        <div className="flex items-center gap-2 text-slate-200 font-semibold">
+      <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#9BAAD0] space-y-2">
+        <div className="flex items-center gap-2 text-[#F4F7FC] font-semibold">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           <span>Metodología de Contacto BIS vs Statcast</span>
         </div>
         <p>
-          En la Liga Venezolana de Béisbol Profesional (LVBP) <strong>no existe infraestructura Hawkeye/Statcast</strong> (cámaras de tracking óptico y radar Doppler). Por tanto, esta aplicación utiliza de manera estricta el modelo de <strong>Baseball Info Solutions (BIS)</strong> basado en eventos reales, distancia en pies y trayectoria de contacto para clasificar la dureza (Hard, Medium, Soft), evitando cualquier extrapolación artificial. La emulación de estadios ("HR en X/8") se basa en las dimensiones geométricas y curvatura radial real de las bardas de los parques de la LVBP.
+          En la Liga Venezolana de Béisbol Profesional (LVBP) <strong>no existe infraestructura Hawkeye/Statcast</strong> (cámaras de tracking óptico y radar Doppler). Por tanto, esta aplicación utiliza de manera estricta el modelo de <strong>Baseball Info Solutions (BIS)</strong> basado en eventos reales, distancia en pies y trayectoria de contacto para clasificar la dureza (Hard, Medium, Soft), evitando cualquier extrapolación artificial. La emulación de estadios (&quot;HR en X/8&quot;) se basa en las dimensiones geométricas y curvatura radial real de las bardas de los parques de la LVBP.
         </p>
       </div>
     </div>

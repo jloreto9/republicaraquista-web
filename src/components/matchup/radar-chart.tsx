@@ -12,7 +12,7 @@ interface RadarChartProps {
 export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
   if (!axes || axes.length === 0) {
     return (
-      <div className="h-[400px] flex items-center justify-center text-slate-400 text-xs">
+      <div className="h-[400px] flex items-center justify-center text-[#9BAAD0] text-xs">
         No hay datos suficientes para graficar el radar.
       </div>
     );
@@ -58,26 +58,19 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
       {/* Leyenda Superior */}
       <div className="flex items-center space-x-6 mb-2 text-xs font-semibold">
         <div className="flex items-center space-x-2">
-          <span className="w-3.5 h-3.5 rounded-full bg-[#FDB827] shadow-[0_0_8px_rgba(253,184,39,0.5)] border border-[#FDB827]" />
-          <span className="text-[#FDB827] font-mono">{p1Name}</span>
+          <span className="w-3 h-3 rounded-full bg-[#FDB827] border border-[#FDB827]" />
+          <span className="text-[#FDB827]">{p1Name}</span>
         </div>
         <div className="flex items-center space-x-2">
-          <span className="w-3.5 h-3.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.5)] border border-[#38BDF8]" />
-          <span className="text-[#38BDF8] font-mono">{p2Name}</span>
+          <span className="w-3 h-3 rounded-full bg-[#38BDF8] border border-[#38BDF8]" />
+          <span className="text-[#38BDF8]">{p2Name}</span>
         </div>
       </div>
 
       <div className="relative w-full max-w-[460px] aspect-square">
         <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full overflow-visible">
-          <defs>
-            <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#1E2B4D" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#070B19" stopOpacity="0.8" />
-            </radialGradient>
-          </defs>
-
           {/* Fondo central */}
-          <circle cx={center} cy={center} r={radius} fill="url(#radarGlow)" />
+          <circle cx={center} cy={center} r={radius} fill="#070B19" stroke="#1D2B4E" strokeWidth="1" />
 
           {/* Rejilla Concéntrica (Telaraña) */}
           {levels.map((lvl, lIdx) => {
@@ -94,16 +87,15 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
                 <polygon
                   points={levelPoints}
                   fill="none"
-                  stroke="rgba(255, 255, 255, 0.08)"
+                  stroke="#1D2B4E"
                   strokeWidth="1"
                 />
                 {/* Etiqueta de percentil en el eje superior */}
                 <text
                   x={center + 5}
                   y={center - lvl * radius + 4}
-                  fill="rgba(148, 163, 184, 0.4)"
+                  fill="#7F91BD"
                   fontSize="9"
-                  fontFamily="monospace"
                 >
                   {Math.round(lvl * 100)}
                 </text>
@@ -134,7 +126,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
                   y1={center}
                   x2={x2}
                   y2={y2}
-                  stroke="rgba(255, 255, 255, 0.12)"
+                  stroke="#1D2B4E"
                   strokeWidth="1"
                   strokeDasharray="2,2"
                 />
@@ -143,7 +135,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
                   y={ly}
                   textAnchor={textAnchor}
                   dominantBaseline="central"
-                  fill="#E2E8F0"
+                  fill="#F4F7FC"
                   fontSize="11"
                   fontWeight="600"
                   className="select-none tracking-tight"
@@ -160,7 +152,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
             fill="rgba(253, 184, 39, 0.22)"
             stroke="#FDB827"
             strokeWidth="2.5"
-            className="transition-all duration-300"
+            className="transition-opacity duration-300"
           />
 
           {/* Polígono Jugador 2 (Azul Cielo) */}
@@ -169,7 +161,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
             fill="rgba(56, 189, 248, 0.22)"
             stroke="#38BDF8"
             strokeWidth="2.5"
-            className="transition-all duration-300"
+            className="transition-opacity duration-300"
           />
 
           {/* Vértices / Nodos Jugador 1 */}
@@ -184,7 +176,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
                 fill="#FDB827"
                 stroke="#070B19"
                 strokeWidth="1.5"
-                className="transition-all duration-300 hover:r-6 cursor-pointer"
+                className="transition-opacity duration-300 cursor-pointer"
               >
                 <title>{`${p1Name} - ${ax.name}: ${ax.val1} (P${ax.pct1})`}</title>
               </circle>
@@ -203,7 +195,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
                 fill="#38BDF8"
                 stroke="#070B19"
                 strokeWidth="1.5"
-                className="transition-all duration-300 hover:r-6 cursor-pointer"
+                className="transition-opacity duration-300 cursor-pointer"
               >
                 <title>{`${p2Name} - ${ax.name}: ${ax.val2} (P${ax.pct2})`}</title>
               </circle>
@@ -212,7 +204,7 @@ export function RadarChart({ axes, p1Name, p2Name }: RadarChartProps) {
         </svg>
       </div>
 
-      <div className="text-[11px] text-slate-400 font-mono mt-2">
+      <div className="text-xs text-[#9BAAD0] mt-2">
         Escala: Percentiles relativos 0 a 100 frente a toda la LVBP
       </div>
     </div>

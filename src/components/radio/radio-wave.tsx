@@ -22,7 +22,7 @@ export function RadioWave({
     >
       <span
         className={cn(
-          "w-[3px] rounded-full transition-all duration-300",
+          "w-[3px] rounded-full transition-opacity duration-300",
           barColor,
           isPlaying ? "animate-pulse h-3.5" : "h-1 opacity-50"
         )}
@@ -32,7 +32,7 @@ export function RadioWave({
       />
       <span
         className={cn(
-          "w-[3px] rounded-full transition-all duration-300",
+          "w-[3px] rounded-full transition-opacity duration-300",
           barColor,
           isPlaying ? "animate-pulse h-2" : "h-1 opacity-50"
         )}
@@ -43,7 +43,7 @@ export function RadioWave({
       />
       <span
         className={cn(
-          "w-[3px] rounded-full transition-all duration-300",
+          "w-[3px] rounded-full transition-opacity duration-300",
           barColor,
           isPlaying ? "animate-pulse h-3" : "h-1 opacity-50"
         )}
@@ -54,7 +54,7 @@ export function RadioWave({
       />
       <span
         className={cn(
-          "w-[3px] rounded-full transition-all duration-300",
+          "w-[3px] rounded-full transition-opacity duration-300",
           barColor,
           isPlaying ? "animate-pulse h-2.5" : "h-1 opacity-50"
         )}

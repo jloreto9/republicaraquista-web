@@ -105,32 +105,32 @@ export function LeverageSplitsCard({
     : lateCloseBatterRows.length > 0;
 
   return (
-    <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
+    <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
       {/* Encabezado */}
-      <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <Gauge className="w-4 h-4 text-[#FDB827] shrink-0" />
           <div>
-            <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+            <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
               Rendimiento por Presión (Leverage Index) &amp; Late &amp; Close
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#9BAAD0]">
               Desempeño jugada a jugada según la tensión real del partido (aLI y WPA)
             </p>
           </div>
         </div>
 
         {data && !loading && (
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-slate-300">
+          <div className="flex flex-wrap items-center gap-2 tabular-nums text-[11px]">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1D2B4E] text-slate-300">
               aLI Promedio:{" "}
               <span className="text-[#FDB827] font-bold">{data.avgLiStr}</span>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-slate-300">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1D2B4E] text-slate-300">
               WPA Total:{" "}
               <span className={getWpaColor(data.totalWpa)}>{data.totalWpaStr}</span>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1E2B4D] text-slate-400">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0D152B] border border-[#1D2B4E] text-[#9BAAD0]">
               {data.gamesAnalyzed} juegos PBP
             </span>
           </div>
@@ -142,13 +142,13 @@ export function LeverageSplitsCard({
         <div className="p-5 space-y-3 animate-pulse">
           <div className="h-4 w-48 bg-[#131E3D] rounded" />
           <div className="space-y-2">
-            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1E2B4D]/60" />
-            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1E2B4D]/60" />
-            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1E2B4D]/60" />
+            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1D2B4E]/60" />
+            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1D2B4E]/60" />
+            <div className="h-9 bg-[#070B19]/70 rounded-lg border border-[#1D2B4E]/60" />
           </div>
         </div>
       ) : errorMsg || !data ? (
-        <div className="p-6 text-center text-xs font-mono text-slate-400">
+        <div className="p-6 text-center text-xs tabular-nums text-[#9BAAD0]">
           {errorMsg ?? "Sin datos de presión disponibles para esta temporada."}
         </div>
       ) : (
@@ -157,7 +157,7 @@ export function LeverageSplitsCard({
             {!isPitcher ? (
               <table className="w-full text-left text-xs min-w-[980px]">
                 <thead>
-                  <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+                  <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                     <th className="py-2.5 px-3 font-semibold">NIVEL DE PRESIÓN</th>
                     <th className="py-2.5 px-2 text-center text-[#FDB827]">aLI</th>
                     <th className="py-2.5 px-2 text-center">WPA</th>
@@ -179,7 +179,7 @@ export function LeverageSplitsCard({
                     <th className="py-2.5 px-2 text-center">K%</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+                <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
                   {(data.batterRows ?? []).map((row) => (
                     <tr key={row.tier} className="hover:bg-[#131E3D]/50 transition-colors">
                       <td className="py-2.5 px-3 font-sans">
@@ -195,20 +195,20 @@ export function LeverageSplitsCard({
                       <td className={`py-2.5 px-2 text-center ${getWpaColor(row.wpa)}`}>{row.wpaStr}</td>
                       <td className="py-2.5 px-1.5 text-center text-slate-300">{row.pa}</td>
                       <td className="py-2.5 px-1.5 text-center text-slate-300">{row.ab}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.r}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.r}</td>
                       <td className="py-2.5 px-1.5 text-center font-bold text-slate-100">{row.h}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.doubles}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.triples}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.doubles}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.triples}</td>
                       <td className="py-2.5 px-1.5 text-center font-bold text-[#FDB827]">{row.hr}</td>
                       <td className="py-2.5 px-1.5 text-center text-slate-200">{row.rbi}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.bb}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.so}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.bb}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.so}</td>
                       <td className="py-2.5 px-2 text-center font-bold text-slate-100">{row.avg}</td>
                       <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{row.obp}</td>
                       <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{row.slg}</td>
                       <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">{row.ops}</td>
-                      <td className="py-2.5 px-2 text-center text-slate-400">{row.bbPct}</td>
-                      <td className="py-2.5 px-2 text-center text-slate-400">{row.kPct}</td>
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{row.bbPct}</td>
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{row.kPct}</td>
                     </tr>
                   ))}
 
@@ -225,24 +225,24 @@ export function LeverageSplitsCard({
                             <span className="font-semibold text-slate-100">{lc.splitName}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-500">--</td>
-                        <td className="py-2.5 px-2 text-center text-slate-500">--</td>
+                        <td className="py-2.5 px-2 text-center text-[#7F91BD]">--</td>
+                        <td className="py-2.5 px-2 text-center text-[#7F91BD]">--</td>
                         <td className="py-2.5 px-1.5 text-center text-slate-300">{lc.pa}</td>
                         <td className="py-2.5 px-1.5 text-center text-slate-300">{lc.ab}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.r}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.r}</td>
                         <td className="py-2.5 px-1.5 text-center font-bold text-slate-100">{lc.h}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.doubles}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.triples}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.doubles}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.triples}</td>
                         <td className="py-2.5 px-1.5 text-center font-bold text-[#FDB827]">{lc.hr}</td>
                         <td className="py-2.5 px-1.5 text-center text-slate-200">{lc.rbi}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.bb}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.so}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.bb}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.so}</td>
                         <td className="py-2.5 px-2 text-center font-bold text-slate-100">{lc.avg}</td>
                         <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{lc.obp}</td>
                         <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{lc.slg}</td>
                         <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">{lc.ops}</td>
-                        <td className="py-2.5 px-2 text-center text-slate-400">{lc.bbPct}</td>
-                        <td className="py-2.5 px-2 text-center text-slate-400">{lc.kPct}</td>
+                        <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{lc.bbPct}</td>
+                        <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{lc.kPct}</td>
                       </tr>
                     ))}
                 </tbody>
@@ -250,7 +250,7 @@ export function LeverageSplitsCard({
             ) : (
               <table className="w-full text-left text-xs min-w-[1020px]">
                 <thead>
-                  <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+                  <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                     <th className="py-2.5 px-3 font-semibold">NIVEL DE PRESIÓN</th>
                     <th className="py-2.5 px-2 text-center text-[#FDB827]">aLI</th>
                     <th className="py-2.5 px-2 text-center">WPA</th>
@@ -270,7 +270,7 @@ export function LeverageSplitsCard({
                     <th className="py-2.5 px-1.5 text-center">BB/9</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+                <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
                   {(data.pitcherRows ?? []).map((row) => (
                     <tr key={row.tier} className="hover:bg-[#131E3D]/50 transition-colors">
                       <td className="py-2.5 px-3 font-sans">
@@ -285,16 +285,16 @@ export function LeverageSplitsCard({
                       <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">{row.avgLiStr}</td>
                       <td className={`py-2.5 px-2 text-center ${getWpaColor(row.wpa)}`}>{row.wpaStr}</td>
                       <td className="py-2.5 px-2 text-center font-bold text-slate-100">{row.ipDisplay}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.bf ?? "-"}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.bf ?? "-"}</td>
                       <td className="py-2.5 px-1.5 text-center text-slate-300">{row.h}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.r}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.er}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.bb}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.r}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.er}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.bb}</td>
                       <td className="py-2.5 px-1.5 text-center font-bold text-[#FDB827]">{row.so}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.hr}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.hr}</td>
                       <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">
                         {row.eraAvailable === false || row.era === "--" ? (
-                          <span className="text-slate-500">--</span>
+                          <span className="text-[#7F91BD]">--</span>
                         ) : (
                           row.era
                         )}
@@ -302,8 +302,8 @@ export function LeverageSplitsCard({
                       <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{row.whip}</td>
                       <td className="py-2.5 px-2 text-center text-slate-300">{row.baa}</td>
                       <td className="py-2.5 px-2 text-center text-slate-200 font-bold">{row.oppOps || "-"}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.kPer9}</td>
-                      <td className="py-2.5 px-1.5 text-center text-slate-400">{row.bbPer9}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.kPer9}</td>
+                      <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{row.bbPer9}</td>
                     </tr>
                   ))}
 
@@ -319,19 +319,19 @@ export function LeverageSplitsCard({
                             <span className="font-semibold text-slate-100">{lc.splitName}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-500">--</td>
-                        <td className="py-2.5 px-2 text-center text-slate-500">--</td>
+                        <td className="py-2.5 px-2 text-center text-[#7F91BD]">--</td>
+                        <td className="py-2.5 px-2 text-center text-[#7F91BD]">--</td>
                         <td className="py-2.5 px-2 text-center font-bold text-slate-100">{lc.ipDisplay}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.bf ?? "-"}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.bf ?? "-"}</td>
                         <td className="py-2.5 px-1.5 text-center text-slate-300">{lc.h}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.r}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.er}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.bb}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.r}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.er}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.bb}</td>
                         <td className="py-2.5 px-1.5 text-center font-bold text-[#FDB827]">{lc.so}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.hr}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.hr}</td>
                         <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">
                           {lc.eraAvailable === false || lc.era === "--" ? (
-                            <span className="text-slate-500">--</span>
+                            <span className="text-[#7F91BD]">--</span>
                           ) : (
                             lc.era
                           )}
@@ -339,8 +339,8 @@ export function LeverageSplitsCard({
                         <td className="py-2.5 px-2 text-center text-sky-400 font-semibold">{lc.whip}</td>
                         <td className="py-2.5 px-2 text-center text-slate-300">{lc.baa}</td>
                         <td className="py-2.5 px-2 text-center text-slate-200 font-bold">{lc.oppOps || "-"}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.kPer9}</td>
-                        <td className="py-2.5 px-1.5 text-center text-slate-400">{lc.bbPer9}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.kPer9}</td>
+                        <td className="py-2.5 px-1.5 text-center text-[#9BAAD0]">{lc.bbPer9}</td>
                       </tr>
                     ))}
                 </tbody>
@@ -349,40 +349,40 @@ export function LeverageSplitsCard({
           </div>
 
           {/* Leyenda Explicativa de Leverage Index (LI) */}
-          <div className="px-4 py-3 bg-[#070B19]/70 border-t border-[#1E2B4D] space-y-2 text-[11px] text-slate-300">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FDB827]">
+          <div className="px-4 py-3 bg-[#070B19]/70 border-t border-[#1D2B4E] space-y-2 text-[11px] text-slate-300">
+            <div className="flex items-center gap-1.5 tabular-nums text-[10px] font-bold uppercase tracking-wider text-[#FDB827]">
               <Info className="w-3.5 h-3.5 shrink-0" />
               <span>Guía de Leverage Index (LI), aLI y WPA</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D]">
-                <div className="font-mono font-bold text-slate-200 text-[10px]">
+              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1D2B4E]">
+                <div className="tabular-nums font-bold text-slate-200 text-[10px]">
                   Baja Presión (LI &lt; 0.85)
                 </div>
-                <p className="text-slate-400 text-[11px] mt-0.5 leading-relaxed">
+                <p className="text-[#9BAAD0] text-[11px] mt-0.5 leading-relaxed">
                   Juegos abiertos (ventaja ≥4 carreras) o primeros episodios sin amenazas reales (ej. 2do inning arriba 6-0).
                 </p>
               </div>
-              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D]">
-                <div className="font-mono font-bold text-[#FDB827] text-[10px]">
+              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1D2B4E]">
+                <div className="tabular-nums font-bold text-[#FDB827] text-[10px]">
                   Presión Media (0.85 – 1.50)
                 </div>
-                <p className="text-slate-400 text-[11px] mt-0.5 leading-relaxed">
+                <p className="text-[#9BAAD0] text-[11px] mt-0.5 leading-relaxed">
                   Marcador cerrado en la zona media del juego (ej. empate o diferencia de 1–2 carreras en el 5to–6to inning).
                 </p>
               </div>
-              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1E2B4D]">
-                <div className="font-mono font-bold text-rose-300 text-[10px]">
+              <div className="px-3 py-2 rounded-lg bg-[#0D152B] border border-[#1D2B4E]">
+                <div className="tabular-nums font-bold text-rose-300 text-[10px]">
                   Alta Presión (LI &gt; 1.50)
                 </div>
-                <p className="text-slate-400 text-[11px] mt-0.5 leading-relaxed">
+                <p className="text-[#9BAAD0] text-[11px] mt-0.5 leading-relaxed">
                   Momentos decisivos: del 7mo inning en adelante con ventaja mínima o empate y tráfico en bases (ej. 9no inning empate en el Monumental con corredor en 2da).
                 </p>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-[11px] text-[#9BAAD0] leading-relaxed">
               <strong className="text-slate-200">aLI</strong> mide la presión promedio enfrentada en cada turno (1.00 = promedio de liga).{" "}
               <strong className="text-slate-200">WPA</strong> suma cuánta probabilidad de victoria aportó o restó el jugador con cada resultado.
             </p>

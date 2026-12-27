@@ -182,19 +182,21 @@ export function MatchupPlatoonStrip({
     : "Splits PBP/BIS LVBP";
 
   return (
-    <div className="mt-4 pt-3.5 border-t border-[#1E2B4D]">
+    <div className="mt-4 pt-3.5 border-t border-[#1D2B4E]">
       <div className="flex items-center justify-between gap-2 mb-2.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+        <span className="text-xs font-bold text-[#F4F7FC]">
           Duelo de platoon
         </span>
         <span
-          className="inline-flex items-center gap-1 text-[11px] text-slate-400"
+          className="inline-flex items-center gap-1 text-xs text-[#9BAAD0]"
           title={tooltipText}
         >
-          <Info className="w-3.5 h-3.5 shrink-0" />
+          <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">{tooltipText}</span>
           <span className="sm:hidden">
-            {tooltipSeason ? `Temp. ${tooltipSeason}–${String(tooltipSeason + 1).slice(-2)}` : "PBP/BIS"}
+            {tooltipSeason
+              ? `Temp. ${tooltipSeason}–${String(tooltipSeason + 1).slice(-2)}`
+              : "PBP/BIS"}
           </span>
         </span>
       </div>
@@ -202,13 +204,13 @@ export function MatchupPlatoonStrip({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {/* Bateador */}
         <div className="space-y-1.5">
-          <div className="text-[11px] text-slate-400 font-medium truncate">
+          <div className="text-xs text-[#9BAAD0] font-medium truncate">
             {batter?.name || "Bateador"}
           </div>
           {batterState.loading ? (
-            <div className="h-7 rounded bg-[#131E3D]/70 animate-pulse" />
+            <div className="h-7 rounded bg-[#121D3A] animate-pulse" />
           ) : batterState.error ? (
-            <p className="text-xs text-rose-300">No se pudo cargar el split</p>
+            <p className="text-xs text-[#F87171]">No se pudo cargar el split</p>
           ) : (
             batterBadges.map((badge) => {
               const row = findBatterPlatoonRow(
@@ -217,7 +219,7 @@ export function MatchupPlatoonStrip({
               );
               if (!row) {
                 return (
-                  <p key={badge} className="text-xs text-slate-400">
+                  <p key={badge} className="text-xs text-[#7F91BD]">
                     {badge}: Sin split de platoon disponible
                   </p>
                 );
@@ -226,18 +228,16 @@ export function MatchupPlatoonStrip({
               return (
                 <div
                   key={badge}
-                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 border-b border-[#1E2B4D]/60 last:border-b-0 text-xs font-mono ${
-                    shortSample ? "opacity-65" : ""
+                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 border-b border-[#1D2B4E]/60 last:border-b-0 text-xs tabular-data ${
+                    shortSample ? "opacity-70" : ""
                   }`}
                 >
                   <span className="text-[#FDB827] font-semibold">{badge}</span>
-                  <span className="text-slate-100">
+                  <span className="text-[#F4F7FC]">
                     {row.avg} AVG · {row.ops} OPS · {row.pa} PA
                   </span>
                   {shortSample && (
-                    <span className="text-[11px] font-sans text-amber-300">
-                      Muestra corta
-                    </span>
+                    <span className="text-xs text-[#FDB827]">Muestra corta</span>
                   )}
                 </div>
               );
@@ -246,14 +246,14 @@ export function MatchupPlatoonStrip({
         </div>
 
         {/* Lanzador */}
-        <div className="space-y-1.5 pt-2 border-t border-[#1E2B4D]/60 md:pt-0 md:border-t-0 md:border-l md:pl-4">
-          <div className="text-[11px] text-slate-400 font-medium truncate">
+        <div className="space-y-1.5 pt-2 border-t border-[#1D2B4E]/60 md:pt-0 md:border-t-0 md:border-l md:pl-4">
+          <div className="text-xs text-[#9BAAD0] font-medium truncate">
             {pitcher?.name || "Lanzador"}
           </div>
           {pitcherState.loading ? (
-            <div className="h-7 rounded bg-[#131E3D]/70 animate-pulse" />
+            <div className="h-7 rounded bg-[#121D3A] animate-pulse" />
           ) : pitcherState.error ? (
-            <p className="text-xs text-rose-300">No se pudo cargar el split</p>
+            <p className="text-xs text-[#F87171]">No se pudo cargar el split</p>
           ) : (
             pitcherBadges.map((badge) => {
               const row = findPitcherPlatoonRow(
@@ -262,7 +262,7 @@ export function MatchupPlatoonStrip({
               );
               if (!row) {
                 return (
-                  <p key={badge} className="text-xs text-slate-400">
+                  <p key={badge} className="text-xs text-[#7F91BD]">
                     {badge}: Sin split de platoon disponible
                   </p>
                 );
@@ -274,18 +274,16 @@ export function MatchupPlatoonStrip({
               return (
                 <div
                   key={badge}
-                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 border-b border-[#1E2B4D]/60 last:border-b-0 text-xs font-mono ${
-                    shortSample ? "opacity-65" : ""
+                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 border-b border-[#1D2B4E]/60 last:border-b-0 text-xs tabular-data ${
+                    shortSample ? "opacity-70" : ""
                   }`}
                 >
-                  <span className="text-sky-300 font-semibold">{badge}</span>
-                  <span className="text-slate-100">
+                  <span className="text-[#5A98D4] font-semibold">{badge}</span>
+                  <span className="text-[#F4F7FC]">
                     {eraText} ERA · {row.baa} BAA · {row.ipDisplay} IP
                   </span>
                   {shortSample && (
-                    <span className="text-[11px] font-sans text-amber-300">
-                      Muestra corta
-                    </span>
+                    <span className="text-xs text-[#FDB827]">Muestra corta</span>
                   )}
                 </div>
               );

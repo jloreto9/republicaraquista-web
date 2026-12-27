@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Jura, Righteous } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/layout/sidebar";
+import { TopNavbar } from "@/components/layout/top-navbar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { LiveTicker } from "@/components/layout/live-ticker";
@@ -15,26 +15,11 @@ import { RadioPlayer } from "@/components/radio/radio-player";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const righteous = Righteous({
-  weight: "400",
-  variable: "--font-righteous",
-  subsets: ["latin"],
-});
-
-const jura = Jura({
-  variable: "--font-jura",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#070B19",
+  themeColor: "#080D1A",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -45,7 +30,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "REPUBLICARAQUISTAPP • Leones del Caracas & LVBP",
   description:
-    "Analítica deportiva moderna, sabermetría avanzada y seguimiento oficial de Leones del Caracas en la LVBP.",
+    "Analítica avanzada, estadísticas en vivo y seguimiento oficial de Leones del Caracas en la LVBP.",
   authors: [
     {
       name: "Jorge Leonardo Loreto",
@@ -80,21 +65,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} ${righteous.variable} ${jura.variable} h-full dark`}>
-      <body className="h-full bg-[#070B19] text-[#F8FAFC] flex flex-col lg:flex-row overflow-hidden antialiased">
+    <html lang="es" className={`${geistSans.variable} dark`}>
+      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] flex flex-col antialiased">
         <SeasonProvider>
           <RadioProvider>
             <PWARegister />
-            <Sidebar />
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-              <MobileNav />
-              <LiveTicker />
-              <div className="flex-1 min-w-0 overflow-y-auto pb-36 landscape-content-padding lg:pb-28 px-safe flex flex-col">
-                <div className="flex-1">
-                  {children}
-                </div>
-                <Footer />
+            <LiveTicker />
+            <TopNavbar />
+            <MobileNav />
+            <div className="flex-1 flex flex-col w-full min-w-0 pb-20 landscape-content-padding lg:pb-10 px-safe">
+              <div className="flex-1 flex flex-col w-full max-w-[1440px] mx-auto min-w-0">
+                {children}
               </div>
+              <Footer />
             </div>
             <BottomNav />
             <RadioPlayer />

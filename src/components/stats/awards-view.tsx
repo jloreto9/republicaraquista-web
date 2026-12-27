@@ -23,6 +23,7 @@ interface AwardsViewProps {
   teamWinPctMap: Record<number, number>;
   maxGames: number;
   selectedTeam: string | number;
+  season?: number;
   onSelectBatterForSplits?: (playerId: number) => void;
   onSelectPitcherForSplits?: (playerId: number) => void;
 }
@@ -51,7 +52,7 @@ function CandidateAvatar({
     <div
       style={{ width: size, height: size }}
       className={`rounded-full overflow-hidden bg-[#070B19] relative shrink-0 border ${
-        highlight ? "border-[#FDB827]/70" : "border-[#1E2B4D]"
+        highlight ? "border-[#FDB827]/70" : "border-[#1D2B4E]"
       }`}
     >
       <Image
@@ -81,10 +82,10 @@ function PillarBars({
   pillars: [AwardPillarBreakdown, AwardPillarBreakdown, AwardPillarBreakdown];
 }) {
   return (
-    <div className="space-y-2 pt-3 border-t border-[#1E2B4D]/80">
-      <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
+    <div className="space-y-2 pt-3 border-t border-[#1D2B4E]/80">
+      <div className="flex items-center justify-between text-[11px] tabular-nums text-slate-300">
         <span>Desglose de puntuación</span>
-        <span className="text-slate-400">Escala 0–100 pts</span>
+        <span className="text-[#9BAAD0]">Escala 0–100 pts</span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {pillars.map((pillar) => {
@@ -96,13 +97,13 @@ function PillarBars({
             <div key={pillar.label} className="space-y-1">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-slate-300 truncate pr-2">{pillar.label}</span>
-                <span className="font-mono font-bold text-[#FDB827] shrink-0">
+                <span className="tabular-nums font-bold text-[#FDB827] shrink-0">
                   {pillar.score.toFixed(1)}/{pillar.maxScore}
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-[#070B19] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#FDB827] transition-all duration-300"
+                  className="h-full rounded-full bg-[#FDB827] transition-[width] duration-300 motion-reduce:transition-none"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -136,9 +137,9 @@ function StatMetricCell({
 }) {
   return (
     <div title={title} className="bg-[#070B19]/75 px-2.5 py-2 rounded-lg">
-      <div className="text-[10px] font-mono text-slate-400 uppercase">{label}</div>
+      <div className="text-[10px] tabular-nums text-[#9BAAD0] uppercase">{label}</div>
       <div
-        className={`text-sm font-mono font-bold mt-0.5 ${
+        className={`text-sm tabular-nums font-bold mt-0.5 ${
           accent ? "text-[#FDB827]" : "text-slate-100"
         }`}
       >
@@ -181,10 +182,10 @@ function AwardHeroCard({
 
   return (
     <div
-      className={`p-4 sm:p-5 rounded-xl border space-y-4 ${
+      className={`p-4 sm:p-5 rounded-md border space-y-4 ${
         isCaracas
           ? "bg-[#002D62]/30 border-[#FDB827]/50"
-          : "bg-[#0D152B] border-[#1E2B4D]"
+          : "bg-[#0D152B] border-[#1D2B4E]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -199,7 +200,7 @@ function AwardHeroCard({
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[#FDB827]">
+              <span className="inline-flex items-center gap-1 text-[11px] tabular-nums font-bold text-[#FDB827]">
                 <Crown className="w-3.5 h-3.5" />
                 <span>#{overallRank} LVBP</span>
               </span>
@@ -212,7 +213,7 @@ function AwardHeroCard({
                   className="object-contain"
                 />
                 <span className="font-semibold">{player.teamName}</span>
-                <span className="font-mono text-slate-400">
+                <span className="tabular-nums text-[#9BAAD0]">
                   ({(teamWinPct * 100).toFixed(0)}% V)
                 </span>
               </span>
@@ -231,7 +232,7 @@ function AwardHeroCard({
                 <button
                   type="button"
                   onClick={() => onSelectSplits(player.playerId)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1E2B4D] transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] tabular-nums bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1D2B4E] transition-colors"
                 >
                   <Zap className="w-2.5 h-2.5" />
                   <span>Splits</span>
@@ -242,10 +243,10 @@ function AwardHeroCard({
         </div>
 
         <div className="text-right shrink-0">
-          <div className="text-2xl font-mono font-extrabold text-[#FDB827] leading-none">
+          <div className="text-2xl tabular-nums font-extrabold text-[#FDB827] leading-none">
             {totalScore.toFixed(1)}
           </div>
-          <div className="text-[10px] font-mono text-slate-400 mt-1">PUNTOS</div>
+          <div className="text-[10px] tabular-nums text-[#9BAAD0] mt-1">PUNTOS</div>
         </div>
       </div>
 
@@ -254,7 +255,7 @@ function AwardHeroCard({
           {leaderBadges.map((badge) => (
             <span
               key={badge}
-              className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-[#1E2B4D] text-[#FDB827]"
+              className="px-2 py-0.5 rounded-md text-[10px] tabular-nums font-semibold bg-[#1E2B4D] text-[#FDB827]"
             >
               {badge}
             </span>
@@ -300,7 +301,7 @@ function CaracasCallout({
 }) {
   const diff = Math.max(0, leaderScore - score);
   return (
-    <div className="p-3.5 rounded-xl bg-[#002D62]/25 border border-[#FDB827]/40 flex items-center justify-between gap-3">
+    <div className="p-3.5 rounded-md bg-[#002D62]/25 border border-[#FDB827]/40 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <CandidateAvatar
           playerId={playerId}
@@ -311,18 +312,18 @@ function CaracasCallout({
           highlight
         />
         <div className="min-w-0">
-          <div className="text-[10px] font-mono font-bold text-[#FDB827] uppercase tracking-wider">
+          <div className="text-[10px] tabular-nums font-bold text-[#FDB827] uppercase tracking-wider">
             Referente Caraquista en la Carrera • #{overallRank} en LVBP
           </div>
           <div className="text-sm font-bold text-slate-100 truncate">{playerName}</div>
-          <div className="text-[11px] font-mono text-slate-300 truncate">{summaryLine}</div>
+          <div className="text-[11px] tabular-nums text-slate-300 truncate">{summaryLine}</div>
         </div>
       </div>
       <div className="text-right shrink-0">
-        <div className="text-base font-mono font-bold text-[#FDB827]">
+        <div className="text-base tabular-nums font-bold text-[#FDB827]">
           {score.toFixed(1)} pts
         </div>
-        <div className="text-[10px] font-mono text-slate-300">-{diff.toFixed(1)} del #1</div>
+        <div className="text-[10px] tabular-nums text-slate-300">-{diff.toFixed(1)} del #1</div>
       </div>
     </div>
   );
@@ -384,6 +385,7 @@ export function AwardsView({
   teamWinPctMap,
   maxGames,
   selectedTeam,
+  season,
   onSelectBatterForSplits,
   onSelectPitcherForSplits,
 }: AwardsViewProps) {
@@ -433,7 +435,7 @@ export function AwardsView({
   return (
     <div className="space-y-6">
       {/* Encabezado contextual y criterios de elegibilidad */}
-      <div className="p-4 rounded-xl bg-[#0D152B] border border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <Trophy className="w-5 h-5 text-[#FDB827] shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -448,14 +450,14 @@ export function AwardsView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070B19] text-slate-200 border border-[#1E2B4D]">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070B19] text-slate-200 border border-[#1D2B4E]">
             <ShieldCheck className="w-3.5 h-3.5 text-[#FDB827]" />
             <span>
               MVP: ≥ {mvpRace.minPaReference} AP ({mvpRace.activeMultiplier.toFixed(1)} AP/J)
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070B19] text-slate-200 border border-[#1E2B4D]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070B19] text-slate-200 border border-[#1D2B4E]">
             <Award className="w-3.5 h-3.5 text-[#FDB827]" />
             <span>
               Pitcher: ≥ {pitcherRace.minIpReference.toFixed(1)} IP (
@@ -469,7 +471,7 @@ export function AwardsView({
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         {/* Columna 1: Jugador Más Valioso */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-2">
+          <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-2">
             <div>
               <h3 className="text-base font-bold text-slate-100">
                 Jugador Más Valioso
@@ -478,13 +480,13 @@ export function AwardsView({
                 Premio &quot;Víctor Davalillo&quot; • {mvpRace.candidates.length} candidatos elegibles
               </p>
             </div>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] tabular-nums text-[#9BAAD0]">
               lgwOBA {formatRate3(mvpRace.environment.lgWoba)}
             </span>
           </div>
 
           {!mvpLeader ? (
-            <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-300 text-xs">
+            <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-slate-300 text-xs">
               No hay bateadores que cumplan los requisitos con los filtros seleccionados.
             </div>
           ) : (
@@ -496,6 +498,22 @@ export function AwardsView({
                 leaderBadges={mvpLeader.leaderBadges}
                 pillars={mvpLeader.pillars}
                 player={mvpLeader.player}
+                nameNode={
+                  <Link
+                    href={
+                      season
+                        ? `/jugadores?player=${mvpLeader.player.playerId}&type=batter&season=${season}`
+                        : `/jugadores?player=${mvpLeader.player.playerId}&type=batter`
+                    }
+                    className={`text-lg font-bold truncate hover:underline ${
+                      mvpLeader.player.teamId === CARACAS_TEAM_ID
+                        ? "text-[#FDB827]"
+                        : "text-[#F4F7FC]"
+                    }`}
+                  >
+                    {mvpLeader.player.playerName}
+                  </Link>
+                }
                 metrics={buildMvpMetrics(mvpLeader)}
                 onSelectSplits={onSelectBatterForSplits}
               />
@@ -527,19 +545,19 @@ export function AwardsView({
                 )}
 
               {mvpChasers.length > 0 && (
-                <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden">
-                  <div className="px-4 py-2.5 bg-[#070B19]/70 border-b border-[#1E2B4D] flex items-center justify-between">
-                    <span className="text-xs font-mono font-semibold text-slate-200">
+                <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+                  <div className="px-4 py-2.5 bg-[#070B19]/70 border-b border-[#1D2B4E] flex items-center justify-between">
+                    <span className="text-xs tabular-nums font-semibold text-slate-200">
                       PERSEGUIDORES AL MVP
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] tabular-nums text-[#9BAAD0]">
                       Ranking LVBP
                     </span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="text-slate-400 font-mono border-b border-[#1E2B4D]/70 text-[10px]">
+                        <tr className="text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E]/70 text-[10px]">
                           <th className="py-2.5 px-3 text-center">POS</th>
                           <th className="py-2.5 px-3">JUGADOR</th>
                           <th className="py-2.5 px-2 text-center">EQ</th>
@@ -556,7 +574,7 @@ export function AwardsView({
                           <th className="py-2.5 px-3 text-right">PTS</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1E2B4D]/50 font-mono">
+                      <tbody className="divide-y divide-[#1D2B4E]/50 tabular-nums">
                         {mvpChasers.map((c) => {
                           const isCaracas = c.player.teamId === CARACAS_TEAM_ID;
                           return (
@@ -583,13 +601,18 @@ export function AwardsView({
                                   />
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5">
-                                      <span
-                                        className={`font-semibold truncate ${
-                                          isCaracas ? "text-[#FDB827]" : "text-slate-100"
+                                      <Link
+                                        href={
+                                          season
+                                            ? `/jugadores?player=${c.player.playerId}&type=batter&season=${season}`
+                                            : `/jugadores?player=${c.player.playerId}&type=batter`
+                                        }
+                                        className={`font-semibold truncate hover:underline ${
+                                          isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                                         }`}
                                       >
                                         {c.player.playerName}
-                                      </span>
+                                      </Link>
                                       {onSelectBatterForSplits && (
                                         <button
                                           type="button"
@@ -597,14 +620,14 @@ export function AwardsView({
                                             onSelectBatterForSplits(c.player.playerId)
                                           }
                                           title={`Ver splits de ${c.player.playerName}`}
-                                          className="inline-flex items-center px-1 py-0.5 rounded text-[9px] font-mono bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1E2B4D] transition-colors shrink-0"
+                                          className="inline-flex items-center px-1 py-0.5 rounded text-[9px] tabular-nums bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1D2B4E] transition-colors shrink-0"
                                         >
                                           <Zap className="w-2.5 h-2.5" />
                                         </button>
                                       )}
                                     </div>
                                     {c.leaderBadges.length > 0 && (
-                                      <div className="text-[10px] font-mono text-[#FDB827] truncate">
+                                      <div className="text-[10px] tabular-nums text-[#FDB827] truncate">
                                         {c.leaderBadges.slice(0, 2).join(" • ")}
                                       </div>
                                     )}
@@ -652,7 +675,7 @@ export function AwardsView({
 
         {/* Columna 2: Pitcher del Año */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-2">
+          <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-2">
             <div>
               <h3 className="text-base font-bold text-slate-100">Pitcher del Año</h3>
               <p className="text-xs text-slate-300">
@@ -660,13 +683,13 @@ export function AwardsView({
                 elegibles
               </p>
             </div>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] tabular-nums text-[#9BAAD0]">
               ERA Liga {pitcherRace.environment.lgEra.toFixed(2)}
             </span>
           </div>
 
           {!pitcherLeader ? (
-            <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-300 text-xs">
+            <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] text-slate-300 text-xs">
               No hay lanzadores que cumplan los requisitos con los filtros seleccionados.
             </div>
           ) : (
@@ -680,11 +703,15 @@ export function AwardsView({
                 player={pitcherLeader.player}
                 nameNode={
                   <Link
-                    href="/pitching"
+                    href={
+                      season
+                        ? `/jugadores?player=${pitcherLeader.player.playerId}&type=pitcher&season=${season}`
+                        : `/jugadores?player=${pitcherLeader.player.playerId}&type=pitcher`
+                    }
                     className={`text-lg font-bold truncate hover:underline ${
                       pitcherLeader.player.teamId === CARACAS_TEAM_ID
                         ? "text-[#FDB827]"
-                        : "text-slate-100"
+                        : "text-[#F4F7FC]"
                     }`}
                   >
                     {pitcherLeader.player.playerName}
@@ -710,19 +737,19 @@ export function AwardsView({
                 )}
 
               {pitcherChasers.length > 0 && (
-                <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden">
-                  <div className="px-4 py-2.5 bg-[#070B19]/70 border-b border-[#1E2B4D] flex items-center justify-between">
-                    <span className="text-xs font-mono font-semibold text-slate-200">
+                <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden">
+                  <div className="px-4 py-2.5 bg-[#070B19]/70 border-b border-[#1D2B4E] flex items-center justify-between">
+                    <span className="text-xs tabular-nums font-semibold text-slate-200">
                       PERSEGUIDORES AL PITCHER DEL AÑO
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] tabular-nums text-[#9BAAD0]">
                       Ranking LVBP
                     </span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="text-slate-400 font-mono border-b border-[#1E2B4D]/70 text-[10px]">
+                        <tr className="text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E]/70 text-[10px]">
                           <th className="py-2.5 px-3 text-center">POS</th>
                           <th className="py-2.5 px-3">LANZADOR</th>
                           <th className="py-2.5 px-2 text-center">EQ</th>
@@ -734,7 +761,7 @@ export function AwardsView({
                           <th className="py-2.5 px-3 text-right">PTS</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1E2B4D]/50 font-mono">
+                      <tbody className="divide-y divide-[#1D2B4E]/50 tabular-nums">
                         {pitcherChasers.map((c) => {
                           const isCaracas = c.player.teamId === CARACAS_TEAM_ID;
                           return (
@@ -762,9 +789,13 @@ export function AwardsView({
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5">
                                       <Link
-                                        href="/pitching"
+                                        href={
+                                          season
+                                            ? `/jugadores?player=${c.player.playerId}&type=pitcher&season=${season}`
+                                            : `/jugadores?player=${c.player.playerId}&type=pitcher`
+                                        }
                                         className={`font-semibold truncate hover:underline ${
-                                          isCaracas ? "text-[#FDB827]" : "text-slate-100"
+                                          isCaracas ? "text-[#FDB827]" : "text-[#F4F7FC]"
                                         }`}
                                       >
                                         {c.player.playerName}
@@ -776,14 +807,14 @@ export function AwardsView({
                                             onSelectPitcherForSplits(c.player.playerId)
                                           }
                                           title={`Ver splits de ${c.player.playerName}`}
-                                          className="inline-flex items-center px-1 py-0.5 rounded text-[9px] font-mono bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1E2B4D] transition-colors shrink-0"
+                                          className="inline-flex items-center px-1 py-0.5 rounded text-[9px] tabular-nums bg-[#070B19] hover:bg-[#FDB827] text-slate-300 hover:text-[#070B19] border border-[#1D2B4E] transition-colors shrink-0"
                                         >
                                           <Zap className="w-2.5 h-2.5" />
                                         </button>
                                       )}
                                     </div>
                                     {c.leaderBadges.length > 0 && (
-                                      <div className="text-[10px] font-mono text-[#FDB827] truncate">
+                                      <div className="text-[10px] tabular-nums text-[#FDB827] truncate">
                                         {c.leaderBadges.slice(0, 2).join(" • ")}
                                       </div>
                                     )}

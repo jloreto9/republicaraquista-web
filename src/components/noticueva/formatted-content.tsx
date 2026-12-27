@@ -23,7 +23,7 @@ function renderInline(text: string): React.ReactNode {
     // Negrita: **texto**
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
-        <strong key={i} className="font-bold text-slate-100">
+        <strong key={i} className="font-bold text-[#F4F7FC]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -32,7 +32,7 @@ function renderInline(text: string): React.ReactNode {
     // Cursiva: *texto*
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
       return (
-        <em key={i} className="italic text-slate-200">
+        <em key={i} className="italic text-[#F4F7FC]">
           {part.slice(1, -1)}
         </em>
       );
@@ -43,7 +43,7 @@ function renderInline(text: string): React.ReactNode {
       return (
         <span
           key={i}
-          className="underline decoration-[#FDB827]/80 underline-offset-2 font-medium text-slate-100"
+          className="underline decoration-[#FDB827]/80 underline-offset-2 font-medium text-[#F4F7FC]"
         >
           {part.slice(3, -4)}
         </span>
@@ -81,7 +81,7 @@ function renderInline(text: string): React.ReactNode {
 }
 
 /**
- * Renderizador sabermétrico de contenido enriquecido para la NotiCueva:
+ * Renderizador editorial de contenido enriquecido para la NotiCueva:
  * Soporta párrafos, subtítulos (###), viñetas (•, -), citas (>), líneas divisorias (---),
  * negritas, cursivas, subrayados y enlaces.
  */
@@ -101,7 +101,7 @@ export function FormattedContent({ content, className = "" }: FormattedContentPr
           {items.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start space-x-2 text-xs sm:text-sm text-slate-300 leading-relaxed"
+              className="flex items-start space-x-2 text-xs sm:text-sm text-[#9BAAD0] leading-relaxed"
             >
               <span className="text-[#FDB827] font-bold text-sm shrink-0 leading-tight">
                 •
@@ -144,7 +144,7 @@ export function FormattedContent({ content, className = "" }: FormattedContentPr
       elements.push(
         <h3
           key={`h-${i}`}
-          className="text-sm sm:text-base font-bold text-[#FDB827] mt-3.5 mb-1.5 tracking-wide flex items-center space-x-1.5"
+          className="font-display text-base sm:text-lg font-bold text-[#FDB827] mt-3.5 mb-1.5 tracking-wide flex items-center space-x-1.5"
         >
           <span>{renderInline(headingText)}</span>
         </h3>
@@ -158,7 +158,7 @@ export function FormattedContent({ content, className = "" }: FormattedContentPr
       elements.push(
         <blockquote
           key={`q-${i}`}
-          className="border-l-2 border-[#FDB827] bg-[#002D62]/20 pl-3 py-1.5 my-2.5 rounded-r-lg italic text-slate-200 text-xs sm:text-sm shadow-sm"
+          className="border-l-2 border-[#FDB827] bg-[#121D3A]/60 pl-3 py-1.5 my-2.5 rounded-r-md italic text-[#F4F7FC] text-xs sm:text-sm"
         >
           {renderInline(quoteText)}
         </blockquote>
@@ -168,7 +168,7 @@ export function FormattedContent({ content, className = "" }: FormattedContentPr
 
     // Línea divisoria
     if (trimmed === "---" || trimmed === "***") {
-      elements.push(<hr key={`hr-${i}`} className="border-[#1E2B4D] my-3" />);
+      elements.push(<hr key={`hr-${i}`} className="border-[#1D2B4E] my-3" />);
       continue;
     }
 
@@ -176,7 +176,7 @@ export function FormattedContent({ content, className = "" }: FormattedContentPr
     elements.push(
       <p
         key={`p-${i}`}
-        className="text-xs sm:text-sm text-slate-300 leading-relaxed"
+        className="text-xs sm:text-sm text-[#9BAAD0] leading-relaxed"
       >
         {renderInline(rawLine)}
       </p>

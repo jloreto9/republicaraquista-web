@@ -99,18 +99,18 @@ export function XTimeline() {
   };
 
   return (
-    <div className="rounded-2xl bg-[#0D152B]/85 border border-[#1E2B4D] p-4 sm:p-5 shadow-lg space-y-4 flex flex-col h-full">
+    <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] p-4 sm:p-5 space-y-4 flex flex-col h-full">
       {/* Header del Feed de X */}
-      <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-3">
+      <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center text-slate-100 font-black text-sm">
+          <div className="w-8 h-8 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center justify-center text-[#F4F7FC] font-black text-sm">
             𝕏
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-100 flex items-center gap-1.5">
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-1.5">
               <span>Feed de X</span>
             </h3>
-            <p className="text-[11px] font-mono text-[#FDB827]">
+            <p className="text-xs text-[#FDB827]">
               @RepubCaraquista
             </p>
           </div>
@@ -120,7 +120,7 @@ export function XTimeline() {
           href="https://x.com/RepubCaraquista"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#131E3D] hover:bg-[#1a2852] border border-[#1E2B4D] hover:border-[#FDB827]/40 text-xs text-slate-300 hover:text-white transition-all font-mono"
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-xs text-[#F4F7FC] transition-colors font-medium"
         >
           <span>Seguir</span>
           <ExternalLink className="w-3 h-3 text-[#FDB827]" />
@@ -128,25 +128,25 @@ export function XTimeline() {
       </div>
 
       {/* Selector de Pestañas: Tuits Embebidos vs Timeline */}
-      <div className="flex items-center p-0.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-xs font-mono">
+      <div className="flex items-center p-0.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-xs">
         <button
           onClick={() => setActiveTab("embedded")}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded-lg transition-all ${
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded transition-colors cursor-pointer ${
             activeTab === "embedded"
-              ? "bg-[#131E3D] text-[#FDB827] font-bold shadow-sm border border-[#FDB827]/30"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#121D3A] text-[#FDB827] font-bold border border-[#FDB827]/35"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           <Sparkles className="w-3 h-3" />
-          <span>Tuits Embebidos ({tweets.length})</span>
+          <span className="tabular-data">Tuits Embebidos ({tweets.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab("timeline")}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded-lg transition-all ${
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded transition-colors cursor-pointer ${
             activeTab === "timeline"
-              ? "bg-[#131E3D] text-[#FDB827] font-bold shadow-sm border border-[#FDB827]/30"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-[#121D3A] text-[#FDB827] font-bold border border-[#FDB827]/35"
+              : "text-[#9BAAD0] hover:text-[#F4F7FC]"
           }`}
         >
           <RefreshCw className="w-3 h-3" />
@@ -157,16 +157,16 @@ export function XTimeline() {
       {/* Contenido según pestaña */}
       {activeTab === "embedded" ? (
         /* Lista de Tuits Embebidos Garantizados */
-        <div className="flex-1 min-h-[480px] max-h-[720px] overflow-y-auto scrollbar-thin space-y-3.5 pr-1">
+        <div className="flex-1 min-h-[480px] max-h-[720px] overflow-y-auto space-y-3.5 pr-1">
           {tweets.map((t) => (
             <article
               key={t.id}
-              className="p-4 rounded-xl bg-[#070B19]/70 border border-[#1E2B4D] hover:border-[#FDB827]/40 transition-all space-y-3"
+              className="p-4 rounded-md bg-[#070B19] border border-[#1D2B4E] hover:border-[#2A3D6B] transition-colors space-y-3"
             >
               {/* Cabecera del Tuit */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2.5">
-                  <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-[#FDB827]/40 bg-[#0D152B] p-0.5 shrink-0">
+                  <div className="relative w-8 h-8 rounded-md overflow-hidden border border-[#FDB827]/40 bg-[#0D152B] p-0.5 shrink-0">
                     <Image
                       src="/assets/logo.png"
                       alt={t.authorName}
@@ -176,12 +176,12 @@ export function XTimeline() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1">
-                      <span className="text-xs font-bold text-slate-100">
+                      <span className="text-xs font-bold text-[#F4F7FC]">
                         {t.authorName}
                       </span>
                       <span className="text-[10px] text-[#FDB827]">✓</span>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-xs text-[#9BAAD0]">
                       {t.handle}
                     </span>
                   </div>
@@ -191,7 +191,7 @@ export function XTimeline() {
                   href={t.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-400 hover:text-white p-1 rounded transition-colors"
+                  className="text-[#9BAAD0] hover:text-[#F4F7FC] p-1 rounded transition-colors"
                   title="Abrir en 𝕏"
                 >
                   <span className="text-xs font-black">𝕏</span>
@@ -199,18 +199,18 @@ export function XTimeline() {
               </div>
 
               {/* Contenido del Tuit */}
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-[#F4F7FC] leading-relaxed font-sans whitespace-pre-line">
                 {t.text}
               </p>
 
               {/* Footer del Tuit: Fecha y Acciones */}
-              <div className="pt-2 border-t border-[#1E2B4D]/60 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span>{t.date}</span>
+              <div className="pt-2 border-t border-[#1D2B4E] flex items-center justify-between text-xs text-[#9BAAD0]">
+                <span className="tabular-data">{t.date}</span>
 
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => handleShareTweet(t)}
-                    className="p-1 rounded hover:bg-[#131E3D] hover:text-[#FDB827] transition-colors"
+                    className="p-1 rounded hover:bg-[#121D3A] hover:text-[#FDB827] transition-colors cursor-pointer"
                     title="Compartir tuit"
                   >
                     {copiedId === t.id ? (
@@ -224,7 +224,7 @@ export function XTimeline() {
                     href={t.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#131E3D] hover:bg-[#1E2B4D] text-[#FDB827] text-[10px] font-semibold transition-colors"
+                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#121D3A] hover:bg-[#101C38] text-[#FDB827] text-[11px] font-semibold transition-colors"
                   >
                     <span>Ver en 𝕏</span>
                     <ExternalLink className="w-2.5 h-2.5" />
@@ -238,25 +238,25 @@ export function XTimeline() {
         /* Pestaña de Timeline de Twitter con Widget Oficial y Fallback */
         <div
           ref={timelineContainerRef}
-          className="flex-1 min-h-[480px] max-h-[720px] overflow-y-auto scrollbar-thin rounded-xl bg-[#070B19]/50 border border-[#1E2B4D]/60 p-2 space-y-3"
+          className="flex-1 min-h-[480px] max-h-[720px] overflow-y-auto rounded-md bg-[#070B19] border border-[#1D2B4E] p-2 space-y-3"
         >
           {timelineLoading && (
-            <div className="p-6 text-center text-xs font-mono text-slate-400 space-y-2">
+            <div className="p-6 text-center text-xs text-[#9BAAD0] space-y-2">
               <RefreshCw className="w-5 h-5 text-[#FDB827] animate-spin mx-auto" />
               <p>Conectando con la API de 𝕏...</p>
             </div>
           )}
 
           {timelineError && (
-            <div className="p-4 rounded-xl bg-[#131E3D]/80 border border-[#FDB827]/30 text-xs text-slate-300 space-y-3 text-center">
+            <div className="p-4 rounded-md bg-[#121D3A] border border-[#FDB827]/35 text-xs text-[#9BAAD0] space-y-3 text-center">
               <AlertCircle className="w-6 h-6 text-[#FDB827] mx-auto" />
               <p className="leading-relaxed">
                 Debido a restricciones recientes de la plataforma 𝕏 (bloqueo de timelines anónimos o límite de tasa), algunos navegadores no permiten cargar el timeline completo.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1 font-mono">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
                 <button
                   onClick={() => setActiveTab("embedded")}
-                  className="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-[#070B19] hover:bg-[#1a2852] border border-[#1E2B4D] text-xs text-[#FDB827]"
+                  className="w-full sm:w-auto px-3 py-1.5 rounded-md bg-[#070B19] hover:bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#FDB827] font-semibold cursor-pointer"
                 >
                   Ver Tuits Embebidos
                 </button>
@@ -264,7 +264,7 @@ export function XTimeline() {
                   href="https://x.com/RepubCaraquista"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center space-x-1 px-3 py-1.5 rounded-lg bg-[#FDB827] text-[#070B19] font-bold text-xs"
+                  className="w-full sm:w-auto inline-flex items-center justify-center space-x-1 px-3 py-1.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs transition-colors"
                 >
                   <span>Abrir en 𝕏</span>
                   <ExternalLink className="w-3 h-3" />

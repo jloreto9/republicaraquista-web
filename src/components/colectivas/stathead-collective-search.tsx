@@ -333,7 +333,7 @@ export function StatheadCollectiveSearch({
   const renderDelta = (delta?: StatheadDeltaValue, suffix = "") => {
     if (!delta || isNaN(delta.value) || delta.value === 0) {
       return (
-        <span className="inline-flex items-center text-[10px] text-slate-500 font-mono">
+        <span className="inline-flex items-center text-[11px] text-[#7F91BD] tabular-data">
           <Minus className="w-2.5 h-2.5 mr-0.5 opacity-60" /> 0.0
         </span>
       );
@@ -347,7 +347,7 @@ export function StatheadCollectiveSearch({
     return (
       <span
         className={cn(
-          "inline-flex items-center text-[10px] font-mono px-1.5 py-0.2 rounded border font-semibold",
+          "inline-flex items-center text-[11px] tabular-data px-1.5 py-0.2 rounded border font-semibold",
           colorClass
         )}
       >
@@ -430,34 +430,32 @@ export function StatheadCollectiveSearch({
   return (
     <div className="space-y-6">
       {/* ── Panel Superior de Control Stathead ── */}
-      <div className="bg-[#0B132B] border border-[#1E2B4D] rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-[#FDB827]/10 via-transparent to-transparent pointer-events-none rounded-full blur-2xl" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1E2B4D]">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#1D2B4E]">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30 uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
                 Buscador LVBP
               </span>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-[#9BAAD0] font-medium">
                 Comparativa por Rango de Fechas
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-slate-100 tracking-tight mt-1 flex items-center gap-2">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F4F7FC] tracking-tight mt-1 flex items-center gap-2">
               <Search className="w-5 h-5 text-[#FDB827]" />
               Filtro por Rango de Fechas y Comparativa
             </h2>
           </div>
 
           {/* Selector de Grupo: Bateo vs Pitcheo */}
-          <div className="flex items-center space-x-1.5 bg-[#070B19] p-1 rounded-xl border border-[#1E2B4D] self-start lg:self-auto">
+          <div className="flex items-center space-x-1.5 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E] self-start lg:self-auto">
             <button
               onClick={() => setGroup("batting")}
               className={cn(
-                "flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all",
+                "flex items-center space-x-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-colors",
                 group === "batting"
-                  ? "bg-[#FDB827] text-slate-950 shadow-md font-black"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-[#FDB827] text-[#070B19]"
+                  : "text-[#9BAAD0] hover:text-[#F4F7FC]"
               )}
             >
               <Zap className="w-3.5 h-3.5" />
@@ -466,10 +464,10 @@ export function StatheadCollectiveSearch({
             <button
               onClick={() => setGroup("pitching")}
               className={cn(
-                "flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all",
+                "flex items-center space-x-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-colors",
                 group === "pitching"
-                  ? "bg-[#FDB827] text-slate-950 shadow-md font-black"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-[#FDB827] text-[#070B19]"
+                  : "text-[#9BAAD0] hover:text-[#F4F7FC]"
               )}
             >
               <Shield className="w-3.5 h-3.5" />
@@ -480,12 +478,12 @@ export function StatheadCollectiveSearch({
 
         {/* Selector de Rol de Pitcheo (visible cuando group === "pitching") */}
         {group === "pitching" && (
-          <div className="pt-3 mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2B4D]/60 pb-3">
+          <div className="pt-3 mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-[#1D2B4E] pb-3">
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-[#9BAAD0]">
                 Rol de Pitcheo:
               </span>
-              <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-lg border border-[#1E2B4D]">
+              <div className="flex items-center space-x-1 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
                 {(
                   [
                     { value: "all", label: "Todos" },
@@ -499,10 +497,10 @@ export function StatheadCollectiveSearch({
                     disabled={loading}
                     onClick={() => setPitchingRole(opt.value)}
                     className={cn(
-                      "px-2.5 py-1 rounded text-[11px] font-bold transition-all disabled:opacity-50",
+                      "px-2.5 py-1 rounded text-[11px] font-bold transition-colors disabled:opacity-50",
                       pitchingRole === opt.value
-                        ? "bg-[#FDB827] text-slate-950 shadow-sm"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-[#FDB827] text-[#070B19]"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     {opt.label}
@@ -511,7 +509,7 @@ export function StatheadCollectiveSearch({
               </div>
             </div>
             {pitchingRole !== "all" && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#9BAAD0]">
                 <Info className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
                 <span>
                   Boxscores oficiales juego a juego (±1 CL por carreras sucias de equipo).
@@ -523,48 +521,48 @@ export function StatheadCollectiveSearch({
 
         {/* ── Presets de Acceso Rápido ── */}
         <div className="pt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
+          <span className="text-[11px] font-bold text-[#9BAAD0] mr-1">
             Accesos Rápidos:
           </span>
           <button
             type="button"
             onClick={() => applyPreset("7d")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-slate-300 border border-[#1E2B4D] transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] border border-[#2A3D6B] transition-colors"
           >
             Últimos 7 días
           </button>
           <button
             type="button"
             onClick={() => applyPreset("14d")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-slate-300 border border-[#1E2B4D] transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] border border-[#2A3D6B] transition-colors"
           >
             Últimos 14 días
           </button>
           <button
             type="button"
             onClick={() => applyPreset("oct")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-[#FDB827] border border-[#FDB827]/30 transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#FDB827] border border-[#FDB827]/30 transition-colors"
           >
             Octubre (12-31)
           </button>
           <button
             type="button"
             onClick={() => applyPreset("nov")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-slate-300 border border-[#1E2B4D] transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] border border-[#2A3D6B] transition-colors"
           >
             Noviembre
           </button>
           <button
             type="button"
             onClick={() => applyPreset("dic")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-slate-300 border border-[#1E2B4D] transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] border border-[#2A3D6B] transition-colors"
           >
             Diciembre
           </button>
           <button
             type="button"
             onClick={() => applyPreset("all")}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#111C3D] hover:bg-[#1A2A57] text-slate-300 border border-[#1E2B4D] transition-all"
+            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#121D3A] hover:bg-[#1D2B4E] text-[#F4F7FC] border border-[#2A3D6B] transition-colors"
           >
             Temporada Completa
           </button>
@@ -573,84 +571,84 @@ export function StatheadCollectiveSearch({
         {/* ── Formularios de Rango de Fecha ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 pt-4">
           {/* Rango Temporada Actual */}
-          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-xl border border-[#1E2B4D] space-y-2">
+          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-md border border-[#1D2B4E] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <span className="text-xs font-bold text-[#F4F7FC] flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#FDB827]" />
                 Temporada {season} (Actual)
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Rango Principal</span>
+              <span className="text-[11px] text-[#9BAAD0]">Rango Principal</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                <label className="text-[11px] text-[#9BAAD0] font-medium block mb-1">
                   Desde:
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => handleCurrentDateChange(e.target.value, endDate)}
-                  className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono outline-none focus:border-[#FDB827]"
+                  className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-md px-2.5 py-1.5 text-xs text-[#F4F7FC] tabular-data outline-none focus:border-[#FDB827]"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                <label className="text-[11px] text-[#9BAAD0] font-medium block mb-1">
                   Hasta:
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => handleCurrentDateChange(startDate, e.target.value)}
-                  className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono outline-none focus:border-[#FDB827]"
+                  className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-md px-2.5 py-1.5 text-xs text-[#F4F7FC] tabular-data outline-none focus:border-[#FDB827]"
                 />
               </div>
             </div>
           </div>
 
           {/* Conmutador y Rango Temporada Anterior */}
-          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-xl border border-[#1E2B4D] space-y-2">
+          <div className="lg:col-span-5 bg-[#070B19] p-3.5 rounded-md border border-[#1D2B4E] space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
+              <label className="text-xs font-bold text-[#F4F7FC] flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={compareEnabled}
                   onChange={(e) => setCompareEnabled(e.target.checked)}
-                  className="rounded border-[#1E2B4D] text-[#FDB827] focus:ring-0 focus:ring-offset-0 bg-[#0D152B] cursor-pointer"
+                  className="rounded border-[#1D2B4E] text-[#FDB827] focus:ring-0 focus:ring-offset-0 bg-[#0D152B] cursor-pointer"
                 />
-                <span className={compareEnabled ? "text-[#FDB827]" : "text-slate-400"}>
+                <span className={compareEnabled ? "text-[#FDB827]" : "text-[#9BAAD0]"}>
                   Comparar con {compareSeason} (Año Previo)
                 </span>
               </label>
-              <span className="text-[10px] font-mono text-slate-400">Deltas (Δ)</span>
+              <span className="text-[11px] text-[#9BAAD0]">Deltas (Δ)</span>
             </div>
 
             {compareEnabled ? (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                  <label className="text-[11px] text-[#9BAAD0] font-medium block mb-1">
                     Desde ({compareSeason}):
                   </label>
                   <input
                     type="date"
                     value={prevStartDate}
                     onChange={(e) => setPrevStartDate(e.target.value)}
-                    className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono outline-none focus:border-[#FDB827]"
+                    className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-md px-2.5 py-1.5 text-xs text-[#F4F7FC] tabular-data outline-none focus:border-[#FDB827]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                  <label className="text-[11px] text-[#9BAAD0] font-medium block mb-1">
                     Hasta ({compareSeason}):
                   </label>
                   <input
                     type="date"
                     value={prevEndDate}
                     onChange={(e) => setPrevEndDate(e.target.value)}
-                    className="w-full bg-[#0D152B] border border-[#1E2B4D] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono outline-none focus:border-[#FDB827]"
+                    className="w-full bg-[#0D152B] border border-[#1D2B4E] rounded-md px-2.5 py-1.5 text-xs text-[#F4F7FC] tabular-data outline-none focus:border-[#FDB827]"
                   />
                 </div>
               </div>
             ) : (
-              <div className="py-2.5 text-center text-xs text-slate-500 italic">
+              <div className="py-2.5 text-center text-xs text-[#7F91BD] italic">
                 Comparativa interanual desactivada.
               </div>
             )}
@@ -661,16 +659,16 @@ export function StatheadCollectiveSearch({
             <button
               onClick={executeQuery}
               disabled={loading}
-              className="w-full h-[62px] bg-gradient-to-r from-[#FDB827] to-[#FFA800] hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex flex-col items-center justify-center space-y-1 transition-all disabled:opacity-50"
+              className="w-full h-[62px] bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs rounded-md flex flex-col items-center justify-center space-y-1 transition-colors disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#070B19]" />
                   <span>Consultando...</span>
                 </>
               ) : (
                 <>
-                  <Search className="w-4 h-4 text-slate-950" />
+                  <Search className="w-4 h-4 text-[#070B19]" />
                   <span>Filtrar Stats</span>
                 </>
               )}
@@ -679,8 +677,8 @@ export function StatheadCollectiveSearch({
         </div>
 
         {errorMsg && (
-          <div className="mt-3 text-xs font-semibold text-rose-400 bg-rose-950/40 border border-rose-900/50 rounded-lg p-2.5">
-            ⚠️ {errorMsg}
+          <div className="mt-3 text-xs font-semibold text-rose-400 bg-rose-950/40 border border-rose-900/50 rounded-md p-2.5">
+            {errorMsg}
           </div>
         )}
       </div>
@@ -690,128 +688,128 @@ export function StatheadCollectiveSearch({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {group === "batting" ? (
             <>
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • Carreras/Juego
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.battingSummary?.perGame["r"] || "0.0"}
                   </span>
                   {renderDelta(leagueBattingDelta?.r_pg, " R/J")}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.battingSummary?.perGame["r"] || "0.0"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • Promedio (AVG)
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-[#FDB827]">
+                  <span className="text-xl font-extrabold tabular-data text-[#FDB827]">
                     {currentData?.battingSummary?.total.avgStr || ".000"}
                   </span>
                   {renderDelta(leagueBattingDelta?.avg)}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.battingSummary?.total.avgStr || ".000"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • OPS Global
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.battingSummary?.total.opsStr || ".000"}
                   </span>
                   {renderDelta(leagueBattingDelta?.ops)}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.battingSummary?.total.opsStr || ".000"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Juegos Disputados
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.battingSummary?.uniqueGames || 0}
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
+                  <span className="text-[11px] text-[#9BAAD0]">
                     Partidos
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   {prevData?.battingSummary?.uniqueGames || 0} partidos en {compareSeason}
                 </span>
               </div>
             </>
           ) : (
             <>
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • Efectividad (ERA)
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.pitchingSummary?.total.eraStr || "0.00"}
                   </span>
                   {renderDelta(leaguePitchingDelta?.era)}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.pitchingSummary?.total.eraStr || "0.00"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • WHIP Global
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-[#FDB827]">
+                  <span className="text-xl font-extrabold tabular-data text-[#FDB827]">
                     {currentData?.pitchingSummary?.total.whipStr || "0.00"}
                   </span>
                   {renderDelta(leaguePitchingDelta?.whip)}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.pitchingSummary?.total.whipStr || "0.00"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Liga • Ponches/Juego
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.pitchingSummary?.perGame["so"] || "0.0"}
                   </span>
                   {renderDelta(leaguePitchingDelta?.so_pg, " K/J")}
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   vs {prevData?.pitchingSummary?.perGame["so"] || "0.0"} en {compareSeason}
                 </span>
               </div>
 
-              <div className="bg-[#0D152B] border border-[#1E2B4D] rounded-xl p-3.5 shadow">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-3.5">
+                <span className="text-[11px] text-[#9BAAD0] font-semibold block">
                   Innings Pitcheados
                 </span>
                 <div className="flex items-baseline space-x-2 mt-1">
-                  <span className="text-xl font-black font-mono text-slate-100">
+                  <span className="text-xl font-extrabold tabular-data text-[#F4F7FC]">
                     {currentData?.pitchingSummary?.total.ipStr || "0.0"}
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
+                  <span className="text-[11px] text-[#9BAAD0]">
                     IP Total
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                <span className="text-[11px] text-[#7F91BD] tabular-data block mt-0.5">
                   {prevData?.pitchingSummary?.total.ipStr || "0.0"} IP en {compareSeason}
                 </span>
               </div>
@@ -821,10 +819,10 @@ export function StatheadCollectiveSearch({
       )}
 
       {/* ── Tabla de Resultados Tipo Stathead ── */}
-      <div className="bg-[#0B132B] border border-[#1E2B4D] rounded-2xl shadow-xl overflow-hidden">
-        <div className="px-4 py-3 bg-[#070B19] border-b border-[#1E2B4D] flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md overflow-hidden">
+        <div className="px-4 py-3 bg-[#070B19] border-b border-[#1D2B4E] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-200">
+            <span className="font-display text-base font-bold text-[#F4F7FC]">
               {group === "batting"
                 ? "Ofensiva Colectiva"
                 : pitchingRole === "sp"
@@ -834,25 +832,25 @@ export function StatheadCollectiveSearch({
                 : "Cuerpo de Lanzadores"}
             </span>
             {group === "pitching" && pitchingRole !== "all" && (
-              <span className="text-[10px] font-bold text-[#FDB827] bg-[#FDB827]/15 px-2 py-0.5 rounded border border-[#FDB827]/30 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-[#FDB827] bg-[#FDB827]/15 px-2 py-0.5 rounded border border-[#FDB827]/30">
                 {pitchingRole === "sp" ? "Abridores (SP)" : "Relevistas (RP)"}
               </span>
             )}
-            <span className="text-[11px] text-slate-400 font-mono">
+            <span className="text-[11px] text-[#9BAAD0] tabular-data">
               ({startDate} ➔ {endDate})
             </span>
             {compareEnabled && (
-              <span className="text-[10px] text-[#FDB827] bg-[#FDB827]/10 px-2 py-0.5 rounded font-mono border border-[#FDB827]/30">
+              <span className="text-[11px] text-[#FDB827] bg-[#FDB827]/10 px-2 py-0.5 rounded tabular-data border border-[#FDB827]/30">
                 vs {compareSeason} ({prevStartDate} ➔ {prevEndDate})
               </span>
             )}
           </div>
-          <span className="text-[10px] text-slate-500 italic">
+          <span className="text-[11px] text-[#7F91BD] italic">
             * Haz clic en cualquier columna para ordenar
           </span>
         </div>
         {group === "pitching" && pitchingRole !== "all" && (
-          <div className="px-4 py-2 bg-[#090F24] border-b border-[#1E2B4D]/60 flex items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="px-4 py-2 bg-[#0D152B] border-b border-[#1D2B4E] flex items-center gap-1.5 text-[11px] text-[#9BAAD0]">
             <Info className="w-3.5 h-3.5 text-[#FDB827] shrink-0" />
             <span>
               Agregado desde boxscores oficiales de juegos finalizados (±1 CL posible por carreras sucias de equipo).
@@ -860,13 +858,18 @@ export function StatheadCollectiveSearch({
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Tabla comparativa por rango de fechas"
+        >
           {group === "batting" ? (
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#0E1738] text-[11px] text-slate-400 border-b border-[#1E2B4D] font-mono">
-                  <th className="py-2.5 px-3 font-bold text-slate-300">#</th>
-                  <th className="py-2.5 px-3 font-bold text-slate-300">Equipo</th>
+                <tr className="bg-[#121D3A] text-[11px] text-[#9BAAD0] border-b border-[#1D2B4E]">
+                  <th className="py-2.5 px-3 font-bold text-[#F4F7FC]">#</th>
+                  <th className="py-2.5 px-3 font-bold text-[#F4F7FC]">Equipo</th>
                   <th
                     onClick={() => handleSort("games")}
                     className="py-2.5 px-2.5 text-center cursor-pointer hover:text-[#FDB827]"
@@ -935,13 +938,13 @@ export function StatheadCollectiveSearch({
                   </th>
                   <th
                     onClick={() => handleSort("ops")}
-                    className="py-2.5 px-3 text-center cursor-pointer hover:text-[#FDB827] font-black text-[#FDB827] bg-[#FDB827]/10"
+                    className="py-2.5 px-3 text-center cursor-pointer hover:text-[#FDB827] font-bold text-[#FDB827] bg-[#FDB827]/10"
                   >
                     OPS
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152042]">
+              <tbody className="divide-y divide-[#1D2B4E]/60 tabular-data">
                 {sortedBatting.map((item, index) => {
                   const b = item.current;
                   const isLeones = item.isLeones;
@@ -949,15 +952,15 @@ export function StatheadCollectiveSearch({
                     <tr
                       key={item.teamId}
                       className={cn(
-                        "hover:bg-[#121E42] transition-colors",
+                        "hover:bg-[#121D3A] transition-colors",
                         isLeones
-                          ? "bg-[#FDB827]/10 border-l-4 border-l-[#FDB827] font-medium"
+                          ? "bg-[#101C38] border-l-4 border-l-[#FDB827] font-medium"
                           : index % 2 === 0
-                          ? "bg-[#090F24]"
+                          ? "bg-[#0D152B]"
                           : "bg-[#070B19]"
                       )}
                     >
-                      <td className="py-2.5 px-3 font-mono text-slate-500 font-bold">
+                      <td className="py-2.5 px-3 text-[#7F91BD] font-bold">
                         {index + 1}
                       </td>
                       <td className="py-2.5 px-3">
@@ -974,96 +977,96 @@ export function StatheadCollectiveSearch({
                           <span
                             className={cn(
                               "font-bold truncate max-w-[130px] sm:max-w-none",
-                              isLeones ? "text-[#FDB827]" : "text-slate-200"
+                              isLeones ? "text-[#FDB827]" : "text-[#F4F7FC]"
                             )}
                           >
                             {item.teamName}
                           </span>
                           {isLeones && (
-                            <span className="text-[9px] bg-[#FDB827] text-slate-950 px-1 py-0.2 rounded font-black uppercase">
-                              Cueva
+                            <span className="text-[11px] bg-[#FDB827] text-[#070B19] px-1 py-0.2 rounded font-bold">
+                              CAR
                             </span>
                           )}
                         </div>
                       </td>
 
                       {/* JJ */}
-                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2.5 text-center text-[#9BAAD0]">
                         {b.games}
                       </td>
 
                       {/* R con Delta */}
-                      <td className="py-2.5 px-2.5 text-center font-mono">
+                      <td className="py-2.5 px-2.5 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-100 font-bold">{b.r}</span>
+                          <span className="text-[#F4F7FC] font-bold">{b.r}</span>
                           {compareEnabled && renderDelta(item.deltas["r"])}
                         </div>
                       </td>
 
                       {/* H con Delta */}
-                      <td className="py-2.5 px-2.5 text-center font-mono">
+                      <td className="py-2.5 px-2.5 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-100">{b.h}</span>
+                          <span className="text-[#F4F7FC]">{b.h}</span>
                           {compareEnabled && renderDelta(item.deltas["h"])}
                         </div>
                       </td>
 
                       {/* 2B */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {b.doubles}
                       </td>
 
                       {/* HR con Delta */}
-                      <td className="py-2.5 px-2 text-center font-mono">
+                      <td className="py-2.5 px-2 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-100 font-bold">{b.hr}</span>
+                          <span className="text-[#F4F7FC] font-bold">{b.hr}</span>
                           {compareEnabled && renderDelta(item.deltas["hr"])}
                         </div>
                       </td>
 
                       {/* RBI */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {b.rbi}
                       </td>
 
                       {/* BB */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {b.bb}
                       </td>
 
                       {/* SO */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {b.so}
                       </td>
 
                       {/* AVG con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono">
+                      <td className="py-2.5 px-3 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-200 font-bold">{b.avgStr}</span>
+                          <span className="text-[#F4F7FC] font-bold">{b.avgStr}</span>
                           {compareEnabled && renderDelta(item.deltas["avg"])}
                         </div>
                       </td>
 
                       {/* OBP con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono">
+                      <td className="py-2.5 px-3 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-200 font-bold">{b.obpStr}</span>
+                          <span className="text-[#F4F7FC] font-bold">{b.obpStr}</span>
                           {compareEnabled && renderDelta(item.deltas["obp"])}
                         </div>
                       </td>
 
                       {/* SLG con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono">
+                      <td className="py-2.5 px-3 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-200 font-bold">{b.slgStr}</span>
+                          <span className="text-[#F4F7FC] font-bold">{b.slgStr}</span>
                           {compareEnabled && renderDelta(item.deltas["slg"])}
                         </div>
                       </td>
 
                       {/* OPS con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono bg-[#FDB827]/5">
+                      <td className="py-2.5 px-3 text-center bg-[#FDB827]/5">
                         <div className="flex flex-col items-center">
-                          <span className="text-[#FDB827] font-black">{b.opsStr}</span>
+                          <span className="text-[#FDB827] font-extrabold">{b.opsStr}</span>
                           {compareEnabled && renderDelta(item.deltas["ops"])}
                         </div>
                       </td>
@@ -1074,12 +1077,12 @@ export function StatheadCollectiveSearch({
 
               {/* tfoot: Totales de Liga en el Rango */}
               {currentData?.battingSummary && (
-                <tfoot className="border-t-2 border-[#1E2B4D] font-mono text-xs">
+                <tfoot className="border-t-2 border-[#1D2B4E] tabular-data text-xs">
                   {/* Fila Total Liga */}
-                  <tr className="bg-[#101A3D] text-slate-200 font-bold">
-                    <td className="py-2.5 px-3 text-slate-400">--</td>
+                  <tr className="bg-[#121D3A] text-[#F4F7FC] font-bold">
+                    <td className="py-2.5 px-3 text-[#9BAAD0]">--</td>
                     <td className="py-2.5 px-3 flex items-center space-x-1.5 font-bold text-[#FDB827]">
-                      <span>👑 Total Liga</span>
+                      <span>Total Liga</span>
                     </td>
                     <td className="py-2.5 px-2.5 text-center">
                       {currentData.battingSummary.uniqueGames}
@@ -1124,7 +1127,7 @@ export function StatheadCollectiveSearch({
                         <span>{currentData.battingSummary.total.slgStr}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-center text-[#FDB827] font-black bg-[#FDB827]/10">
+                    <td className="py-2.5 px-3 text-center text-[#FDB827] font-extrabold bg-[#FDB827]/10">
                       <div className="flex flex-col items-center">
                         <span>{currentData.battingSummary.total.opsStr}</span>
                         {compareEnabled && renderDelta(leagueBattingDelta?.ops)}
@@ -1133,11 +1136,11 @@ export function StatheadCollectiveSearch({
                   </tr>
 
                   {/* Fila Promedio por Juego */}
-                  <tr className="bg-[#0A1026] text-slate-400 text-[11px]">
-                    <td className="py-2 px-3 text-slate-500">--</td>
-                    <td className="py-2 px-3 italic">⚡ Promedio por Partido (9 Inn)</td>
-                    <td className="py-2 px-2.5 text-center text-slate-500">1.0</td>
-                    <td className="py-2 px-2.5 text-center font-bold text-slate-300">
+                  <tr className="bg-[#070B19] text-[#9BAAD0] text-[11px]">
+                    <td className="py-2 px-3 text-[#7F91BD]">--</td>
+                    <td className="py-2 px-3 italic">Promedio por Partido (9 Inn)</td>
+                    <td className="py-2 px-2.5 text-center text-[#7F91BD]">1.0</td>
+                    <td className="py-2 px-2.5 text-center font-bold text-[#F4F7FC]">
                       {currentData.battingSummary.perGame["r"]} R
                     </td>
                     <td className="py-2 px-2.5 text-center">
@@ -1177,9 +1180,9 @@ export function StatheadCollectiveSearch({
           ) : (
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#0E1738] text-[11px] text-slate-400 border-b border-[#1E2B4D] font-mono">
-                  <th className="py-2.5 px-3 font-bold text-slate-300">#</th>
-                  <th className="py-2.5 px-3 font-bold text-slate-300">Equipo</th>
+                <tr className="bg-[#121D3A] text-[11px] text-[#9BAAD0] border-b border-[#1D2B4E]">
+                  <th className="py-2.5 px-3 font-bold text-[#F4F7FC]">#</th>
+                  <th className="py-2.5 px-3 font-bold text-[#F4F7FC]">Equipo</th>
                   <th
                     onClick={() => handleSort("games")}
                     className="py-2.5 px-2 text-center cursor-pointer hover:text-[#FDB827]"
@@ -1242,7 +1245,7 @@ export function StatheadCollectiveSearch({
                   </th>
                   <th
                     onClick={() => handleSort("era")}
-                    className="py-2.5 px-3 text-center cursor-pointer hover:text-[#FDB827] font-black text-[#FDB827] bg-[#FDB827]/10"
+                    className="py-2.5 px-3 text-center cursor-pointer hover:text-[#FDB827] font-bold text-[#FDB827] bg-[#FDB827]/10"
                   >
                     ERA
                   </th>
@@ -1266,7 +1269,7 @@ export function StatheadCollectiveSearch({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152042]">
+              <tbody className="divide-y divide-[#1D2B4E]/60 tabular-data">
                 {sortedPitching.map((item, index) => {
                   const p = item.current;
                   const isLeones = item.isLeones;
@@ -1274,15 +1277,15 @@ export function StatheadCollectiveSearch({
                     <tr
                       key={item.teamId}
                       className={cn(
-                        "hover:bg-[#121E42] transition-colors",
+                        "hover:bg-[#121D3A] transition-colors",
                         isLeones
-                          ? "bg-[#FDB827]/10 border-l-4 border-l-[#FDB827] font-medium"
+                          ? "bg-[#101C38] border-l-4 border-l-[#FDB827] font-medium"
                           : index % 2 === 0
-                          ? "bg-[#090F24]"
+                          ? "bg-[#0D152B]"
                           : "bg-[#070B19]"
                       )}
                     >
-                      <td className="py-2.5 px-3 font-mono text-slate-500 font-bold">
+                      <td className="py-2.5 px-3 text-[#7F91BD] font-bold">
                         {index + 1}
                       </td>
                       <td className="py-2.5 px-3">
@@ -1299,101 +1302,101 @@ export function StatheadCollectiveSearch({
                           <span
                             className={cn(
                               "font-bold truncate max-w-[130px] sm:max-w-none",
-                              isLeones ? "text-[#FDB827]" : "text-slate-200"
+                              isLeones ? "text-[#FDB827]" : "text-[#F4F7FC]"
                             )}
                           >
                             {item.teamName}
                           </span>
                           {isLeones && (
-                            <span className="text-[9px] bg-[#FDB827] text-slate-950 px-1 py-0.2 rounded font-black uppercase">
-                              Cueva
+                            <span className="text-[11px] bg-[#FDB827] text-[#070B19] px-1 py-0.2 rounded font-bold">
+                              CAR
                             </span>
                           )}
                         </div>
                       </td>
 
                       {/* JJ */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.games}
                       </td>
 
                       {/* G-P */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.wins}-{p.losses}
                       </td>
 
                       {/* SV */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.sv}
                       </td>
 
                       {/* IP */}
-                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-100 font-bold">
+                      <td className="py-2.5 px-2.5 text-center text-[#F4F7FC] font-bold">
                         {p.ipStr}
                       </td>
 
                       {/* H */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.h}
                       </td>
 
                       {/* R */}
-                      <td className="py-2.5 px-2 text-center font-mono">
+                      <td className="py-2.5 px-2 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-200">{p.r}</span>
+                          <span className="text-[#F4F7FC]">{p.r}</span>
                           {compareEnabled && renderDelta(item.deltas["r"])}
                         </div>
                       </td>
 
                       {/* ER */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.er}
                       </td>
 
                       {/* BB */}
-                      <td className="py-2.5 px-2 text-center font-mono">
+                      <td className="py-2.5 px-2 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-300">{p.bb}</span>
+                          <span className="text-[#9BAAD0]">{p.bb}</span>
                           {compareEnabled && renderDelta(item.deltas["bb"])}
                         </div>
                       </td>
 
                       {/* SO */}
-                      <td className="py-2.5 px-2 text-center font-mono">
+                      <td className="py-2.5 px-2 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-100 font-bold">{p.so}</span>
+                          <span className="text-[#F4F7FC] font-bold">{p.so}</span>
                           {compareEnabled && renderDelta(item.deltas["so"])}
                         </div>
                       </td>
 
                       {/* HR */}
-                      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+                      <td className="py-2.5 px-2 text-center text-[#9BAAD0]">
                         {p.hr}
                       </td>
 
                       {/* ERA con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono bg-[#FDB827]/5">
+                      <td className="py-2.5 px-3 text-center bg-[#FDB827]/5">
                         <div className="flex flex-col items-center">
-                          <span className="text-[#FDB827] font-black">{p.eraStr}</span>
+                          <span className="text-[#FDB827] font-extrabold">{p.eraStr}</span>
                           {compareEnabled && renderDelta(item.deltas["era"])}
                         </div>
                       </td>
 
                       {/* WHIP con Delta */}
-                      <td className="py-2.5 px-3 text-center font-mono">
+                      <td className="py-2.5 px-3 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-slate-200 font-bold">{p.whipStr}</span>
+                          <span className="text-[#F4F7FC] font-bold">{p.whipStr}</span>
                           {compareEnabled && renderDelta(item.deltas["whip"])}
                         </div>
                       </td>
 
                       {/* K/9 */}
-                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-300">
+                      <td className="py-2.5 px-2.5 text-center text-[#9BAAD0]">
                         {p.k9Str}
                       </td>
 
                       {/* BB/9 */}
-                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-400">
+                      <td className="py-2.5 px-2.5 text-center text-[#9BAAD0]">
                         {p.bb9Str}
                       </td>
                     </tr>
@@ -1403,11 +1406,11 @@ export function StatheadCollectiveSearch({
 
               {/* tfoot: Totales de Liga en Pitcheo */}
               {currentData?.pitchingSummary && (
-                <tfoot className="border-t-2 border-[#1E2B4D] font-mono text-xs">
-                  <tr className="bg-[#101A3D] text-slate-200 font-bold">
-                    <td className="py-2.5 px-3 text-slate-400">--</td>
+                <tfoot className="border-t-2 border-[#1D2B4E] tabular-data text-xs">
+                  <tr className="bg-[#121D3A] text-[#F4F7FC] font-bold">
+                    <td className="py-2.5 px-3 text-[#9BAAD0]">--</td>
                     <td className="py-2.5 px-3 flex items-center space-x-1.5 font-bold text-[#FDB827]">
-                      <span>👑 Total Liga</span>
+                      <span>Total Liga</span>
                     </td>
                     <td className="py-2.5 px-2 text-center">
                       {currentData.pitchingSummary.uniqueGames}
@@ -1443,7 +1446,7 @@ export function StatheadCollectiveSearch({
                     <td className="py-2.5 px-2 text-center">
                       {currentData.pitchingSummary.total.hr}
                     </td>
-                    <td className="py-2.5 px-3 text-center text-[#FDB827] font-black bg-[#FDB827]/10">
+                    <td className="py-2.5 px-3 text-center text-[#FDB827] font-extrabold bg-[#FDB827]/10">
                       <div className="flex flex-col items-center">
                         <span>{currentData.pitchingSummary.total.eraStr}</span>
                         {compareEnabled && renderDelta(leaguePitchingDelta?.era)}
@@ -1463,10 +1466,10 @@ export function StatheadCollectiveSearch({
                     </td>
                   </tr>
 
-                  <tr className="bg-[#0A1026] text-slate-400 text-[11px]">
-                    <td className="py-2 px-3 text-slate-500">--</td>
-                    <td className="py-2 px-3 italic">⚡ Promedio por Partido (9 Inn)</td>
-                    <td className="py-2 px-2 text-center text-slate-500">1.0</td>
+                  <tr className="bg-[#070B19] text-[#9BAAD0] text-[11px]">
+                    <td className="py-2 px-3 text-[#7F91BD]">--</td>
+                    <td className="py-2 px-3 italic">Promedio por Partido (9 Inn)</td>
+                    <td className="py-2 px-2 text-center text-[#7F91BD]">1.0</td>
                     <td className="py-2 px-2 text-center">--</td>
                     <td className="py-2 px-2 text-center">--</td>
                     <td className="py-2 px-2.5 text-center">

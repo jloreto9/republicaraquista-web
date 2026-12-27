@@ -112,11 +112,11 @@ export function RosterView() {
   return (
     <div className="space-y-5">
       {/* ── Barra Superior de Control de Semana y PDF ── */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0D152B]/60 border border-[#1E2B4D]">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E]">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Selector de Semanas Disponibles */}
           {weeksHistory.length > 0 && (
-            <div className="flex items-center gap-1 p-1 bg-[#070B19] rounded-xl border border-[#1E2B4D]">
+            <div className="flex items-center gap-1 p-1 bg-[#070B19] rounded-md border border-[#1D2B4E]">
               {weeksHistory.map((w) => {
                 const isSelected = selectedWeekNum === w.weekNumber;
                 const isLatest = w.weekNumber === weeksHistory[0].weekNumber;
@@ -125,16 +125,16 @@ export function RosterView() {
                     key={w.weekNumber}
                     onClick={() => handleSelectWeek(w.weekNumber)}
                     className={cn(
-                      "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all flex items-center gap-1",
+                      "px-2.5 py-1 rounded text-xs font-semibold transition-colors flex items-center gap-1 tabular-data cursor-pointer",
                       isSelected
-                        ? "bg-[#FDB827] text-[#070B19] font-bold shadow-sm"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-[#FDB827] text-[#070B19] font-bold"
+                        : "text-[#9BAAD0] hover:text-[#F4F7FC]"
                     )}
                   >
                     <span>Sem {w.weekNumber}</span>
                     {isLatest && (
                       <span className={cn(
-                        "text-[9px] px-1 py-0.2 rounded font-mono font-bold uppercase",
+                        "text-[10px] px-1 py-0.2 rounded font-bold",
                         isSelected ? "bg-[#070B19]/20 text-[#070B19]" : "bg-[#FDB827]/15 text-[#FDB827]"
                       )}>
                         Actual
@@ -146,13 +146,13 @@ export function RosterView() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070B19] text-slate-300 border border-[#1E2B4D]">
+          <div className="flex flex-wrap items-center gap-2 text-xs tabular-data">
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#070B19] text-[#F4F7FC] border border-[#1D2B4E]">
               <Calendar className="w-3.5 h-3.5 text-[#FDB827]" />
               <span>Semana {meta.weekNumber} · {meta.dateRange}</span>
             </span>
 
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
               <CheckCircle2 className="w-3 h-3" />
               <span>LVBP {meta.officialDate}</span>
             </span>
@@ -162,7 +162,7 @@ export function RosterView() {
         {/* Botón Descargar PDF Oficial de la Semana Activa */}
         <button
           onClick={() => setIsPdfModalOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FDB827] hover:bg-[#FDB827]/90 text-[#070B19] font-bold text-xs shadow-[0_0_15px_rgba(253,184,39,0.2)] transition-all shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs transition-colors shrink-0 cursor-pointer"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Ver Boletín Oficial (PDF)</span>
@@ -174,32 +174,32 @@ export function RosterView() {
 
       {/* ── Movimientos Semanales (Altas y Bajas) ── */}
       {movements.entran.length > 0 || movements.salen.length > 0 ? (
-        <div className="p-3.5 rounded-2xl bg-[#0D152B]/80 border border-[#1E2B4D] space-y-2">
+        <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-slate-400">
-              Movimientos Confirmados · Semana {meta.weekNumber} ({meta.dateRange}):
+            <span className="text-xs font-semibold text-[#9BAAD0]">
+              Movimientos Confirmados · Semana {meta.weekNumber} ({meta.dateRange})
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#FDB827]">
+            <span className="text-xs tabular-data font-bold text-[#FDB827]">
               +{movements.entran.length} altas / -{movements.salen.length} bajas
             </span>
           </div>
           <div className="flex flex-wrap gap-4 items-center text-xs">
             {movements.entran.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-emerald-400 font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30">
-                  ENTRAN ({movements.entran.length}):
+                <span className="font-bold text-emerald-400 text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 tabular-data">
+                  Entran ({movements.entran.length}):
                 </span>
-                <span className="text-slate-200 font-medium">
+                <span className="text-[#F4F7FC] font-medium">
                   {movements.entran.join(", ")}
                 </span>
               </div>
             )}
             {movements.salen.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-rose-400 font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30">
-                  SALEN ({movements.salen.length}):
+                <span className="font-bold text-rose-400 text-[11px] px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 tabular-data">
+                  Salen ({movements.salen.length}):
                 </span>
-                <span className="text-slate-400 font-medium">
+                <span className="text-[#9BAAD0] font-medium">
                   {movements.salen.join(", ")}
                 </span>
               </div>
@@ -208,22 +208,22 @@ export function RosterView() {
         </div>
       ) : (
         meta.weekNumber === 1 && (
-          <div className="p-3.5 rounded-2xl bg-[#0D152B]/60 border border-[#1E2B4D] flex items-center justify-between text-xs font-mono text-slate-400">
+          <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between text-xs text-[#9BAAD0]">
             <span>Róster Oficial de Apertura (Semana Inaugural LVBP 2026-2027)</span>
-            <span className="text-emerald-400 font-bold">34 Activos Confirmados</span>
+            <span className="text-emerald-400 font-bold tabular-data">34 Activos Confirmados</span>
           </div>
         )
       )}
 
       {/* ── Selector de Pestañas: Roster Semanal vs Staff ── */}
-      <div className="border-b border-[#1E2B4D] flex items-center space-x-2">
+      <div className="border-b border-[#1D2B4E] flex items-center space-x-2">
         <button
           onClick={() => setActiveTab("weekly")}
           className={cn(
-            "flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-all",
+            "flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer",
             activeTab === "weekly"
               ? "border-[#FDB827] text-[#FDB827]"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-[#9BAAD0] hover:text-[#F4F7FC]"
           )}
         >
           <Users className="w-4 h-4" />
@@ -233,10 +233,10 @@ export function RosterView() {
         <button
           onClick={() => setActiveTab("staff")}
           className={cn(
-            "flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-all",
+            "flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer",
             activeTab === "staff"
               ? "border-[#FDB827] text-[#FDB827]"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-[#9BAAD0] hover:text-[#F4F7FC]"
           )}
         >
           <Shield className="w-4 h-4" />

@@ -19,7 +19,10 @@ export function LiveTicker() {
 
   const fetchTicker = useCallback(async () => {
     if (isFetchingRef.current) return;
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    if (
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
       return;
     }
 
@@ -72,7 +75,6 @@ export function LiveTicker() {
 
     const scheduleNext = () => {
       if (!isMounted) return;
-      // Intervalo seguro: mínimo 60s si hay juegos en vivo, 120s si no hay
       const intervalMs = hasLiveRef.current ? 60000 : 120000;
       timerId = setTimeout(async () => {
         await fetchTicker();
@@ -80,18 +82,19 @@ export function LiveTicker() {
       }, intervalMs);
     };
 
-    // Carga inicial
-    fetchTicker().then(() => {
+    const runCycle = async () => {
+      await fetchTicker();
       scheduleNext();
-    });
+    };
 
-    // Pausa / reanudación según visibilidad de pestaña
+    timerId = setTimeout(() => {
+      void runCycle();
+    }, 0);
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         if (timerId) clearTimeout(timerId);
-        fetchTicker().then(() => {
-          scheduleNext();
-        });
+        void runCycle();
       }
     };
 
@@ -106,12 +109,12 @@ export function LiveTicker() {
 
   if (isLoading && games.length === 0) {
     return (
-      <div className="h-9 w-full bg-[#070B19] border-b border-[#1E2B4D]/60 flex items-center px-4 overflow-hidden shrink-0">
-        <div className="animate-pulse flex space-x-6 w-full">
-          <div className="h-4 w-12 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
-          <div className="h-4 w-28 bg-[#131E3D] rounded" />
+      <div className="h-9 w-full bg-[#0B1120] border-b border-white/[0.06] shrink-0">
+        <div className="max-w-[1440px] mx-auto h-full px-4 xl:px-6 flex items-center gap-4 overflow-hidden">
+          <div className="h-4 w-16 bg-[#11192E] rounded" />
+          <div className="h-4 w-32 bg-[#11192E] rounded" />
+          <div className="h-4 w-32 bg-[#11192E] rounded" />
+          <div className="h-4 w-32 bg-[#11192E] rounded" />
         </div>
       </div>
     );
@@ -126,107 +129,110 @@ export function LiveTicker() {
   return (
     <div
       role="region"
-      aria-label="Marcador en vivo de la LVBP"
-      className="h-9 w-full bg-[#070B19] border-b border-[#1E2B4D]/80 flex items-center px-3 sm:px-4 overflow-x-auto no-scrollbar shrink-0 select-none z-30 antialiased transform-gpu"
+      aria-label="Marcador de la jornada LVBP"
+      className="h-9 w-full bg-[#0B1120] border-b border-white/[0.06] shrink-0 z-30"
     >
-      <div className="flex items-center space-x-3 shrink-0 mr-3 pr-3 border-r border-[#1E2B4D]/80">
-        {hasLive ? (
-          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold tracking-wider uppercase animate-pulse">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            EN VIVO
-          </span>
-        ) : (
-          <span className="px-2 py-0.5 rounded-md bg-[#131E3D]/80 border border-[#1E2B4D] text-[#FDB827] font-mono text-[10px] font-bold tracking-wider uppercase">
-            {dateLabel.includes("Ayer") ? "AYER" : "LVBP"}
-          </span>
-        )}
-      </div>
+      <div className="max-w-[1440px] mx-auto h-full px-4 xl:px-6 flex items-center overflow-x-auto no-scrollbar">
+        <div className="flex items-center shrink-0 mr-3 pr-3 border-r border-white/[0.08]">
+          {hasLive ? (
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#11192E] border border-[var(--status-live)]/50 text-[var(--status-live)] text-xs font-semibold whitespace-nowrap">
+              <span className="relative flex h-2 w-2">
+                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--status-live)] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-live)]" />
+              </span>
+              En vivo
+            </span>
+          ) : (
+            <span className="text-xs font-semibold text-[var(--accent-gold)] whitespace-nowrap">
+              {dateLabel.includes("Ayer") ? "Ayer · LVBP" : "Jornada LVBP"}
+            </span>
+          )}
+        </div>
 
-      <div className="flex items-center space-x-2 sm:space-x-3 text-xs font-mono antialiased">
-        {games.map((g) => {
-          const isCaracas = g.homeTeam.isLeones || g.awayTeam.isLeones;
-          const awayWon = g.awayTeam.isWinner;
-          const homeWon = g.homeTeam.isWinner;
+        <div className="flex items-center gap-2 text-xs tabular-data">
+          {games.map((g) => {
+            const isCaracas = g.homeTeam.isLeones || g.awayTeam.isLeones;
+            const awayWon = g.awayTeam.isWinner;
+            const homeWon = g.homeTeam.isWinner;
 
-          return (
-            <Link
-              key={g.id}
-              href={`/game-center?gamePk=${g.gamePk}`}
-              className={`flex items-center space-x-2 px-2.5 py-1 rounded-lg transition-colors shrink-0 hover:bg-[#131E3D] border ${
-                g.isLive
-                  ? "bg-[#0D152B] border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
-                  : isCaracas
-                  ? "bg-[#0D152B]/80 border-[#FDB827]/30"
-                  : "bg-[#0A1020]/50 border-transparent hover:border-[#1E2B4D]"
-              }`}
-            >
-              {/* Indicador de estado */}
-              {g.isLive ? (
-                <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  {g.statusLabel}
-                </span>
-              ) : (
-                <span className="text-[10px] text-slate-400 font-medium">
-                  {g.statusLabel}
-                </span>
-              )}
+            return (
+              <Link
+                key={g.id}
+                href={`/game-center?gamePk=${g.gamePk}`}
+                className={`flex items-center gap-2 px-2.5 py-0.5 rounded-md transition-colors shrink-0 border ${
+                  g.isLive
+                    ? "bg-[#11192E] border-[var(--status-live)]/50 hover:border-[var(--status-live)]"
+                    : isCaracas
+                    ? "bg-[#15213F] border-[#FDB827]/35 hover:border-[#FDB827]/70"
+                    : "bg-[#11192E] border-white/[0.07] hover:border-white/[0.16]"
+                }`}
+              >
+                {g.isLive ? (
+                  <span className="text-xs font-semibold text-[var(--status-live)] flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
+                    {g.statusLabel}
+                  </span>
+                ) : (
+                  <span className="text-xs text-[var(--ink-muted)] font-medium">
+                    {g.statusLabel}
+                  </span>
+                )}
 
-              {/* Matchup y Marcador */}
-              <div className="flex items-center space-x-1.5">
-                {/* Visitante */}
-                <span
-                  className={`${
-                    g.awayTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : awayWon
-                      ? "text-slate-100 font-bold"
-                      : "text-slate-400"
-                  }`}
-                >
-                  {g.awayTeam.abbreviation}
-                </span>
-                <span
-                  className={`${
-                    awayWon
-                      ? "text-slate-100 font-bold"
-                      : g.awayTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : "text-slate-300"
-                  }`}
-                >
-                  {g.awayTeam.score}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={
+                      g.awayTeam.isLeones
+                        ? "text-[var(--accent-gold)] font-semibold"
+                        : awayWon
+                        ? "text-[var(--ink-primary)] font-semibold"
+                        : "text-[var(--ink-secondary)]"
+                    }
+                  >
+                    {g.awayTeam.abbreviation}
+                  </span>
+                  <span
+                    className={
+                      awayWon
+                        ? "text-[var(--ink-primary)] font-bold"
+                        : g.awayTeam.isLeones
+                        ? "text-[var(--accent-gold)] font-semibold"
+                        : "text-[var(--ink-secondary)]"
+                    }
+                  >
+                    {g.awayTeam.score}
+                  </span>
 
-                <span className="text-slate-600">–</span>
+                  <span className="text-[var(--ink-muted)]" aria-hidden="true">
+                    –
+                  </span>
 
-                {/* Local */}
-                <span
-                  className={`${
-                    homeWon
-                      ? "text-slate-100 font-bold"
-                      : g.homeTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : "text-slate-300"
-                  }`}
-                >
-                  {g.homeTeam.score}
-                </span>
-                <span
-                  className={`${
-                    g.homeTeam.isLeones
-                      ? "text-[#FDB827] font-bold"
-                      : homeWon
-                      ? "text-slate-100 font-bold"
-                      : "text-slate-400"
-                  }`}
-                >
-                  {g.homeTeam.abbreviation}
-                </span>
-              </div>
-            </Link>
-          );
-        })}
+                  <span
+                    className={
+                      homeWon
+                        ? "text-[var(--ink-primary)] font-bold"
+                        : g.homeTeam.isLeones
+                        ? "text-[var(--accent-gold)] font-semibold"
+                        : "text-[var(--ink-secondary)]"
+                    }
+                  >
+                    {g.homeTeam.score}
+                  </span>
+                  <span
+                    className={
+                      g.homeTeam.isLeones
+                        ? "text-[var(--accent-gold)] font-semibold"
+                        : homeWon
+                        ? "text-[var(--ink-primary)] font-semibold"
+                        : "text-[var(--ink-secondary)]"
+                    }
+                  >
+                    {g.homeTeam.abbreviation}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

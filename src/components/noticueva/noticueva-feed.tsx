@@ -53,13 +53,13 @@ export function NotiCuevaFeed({ initialPosts }: NotiCuevaFeedProps) {
       {/* Buscador Rápido de Notas */}
       {posts.length > 3 && (
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9BAAD0] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar en la NotiCueva..."
-            className="w-full bg-[#070B19]/80 border border-[#1E2B4D] rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FDB827]/60 font-mono"
+            className="w-full bg-[#070B19] border border-[#1D2B4E] rounded-md pl-9 pr-4 py-2 text-xs text-[#F4F7FC] placeholder-[#7F91BD] focus:outline-none focus:border-[#FDB827]"
           />
         </div>
       )}
@@ -72,9 +72,9 @@ export function NotiCuevaFeed({ initialPosts }: NotiCuevaFeedProps) {
           ))}
         </div>
       ) : (
-        <div className="p-8 text-center rounded-2xl bg-[#0D152B]/60 border border-[#1E2B4D] space-y-3">
-          <Newspaper className="w-8 h-8 text-[#FDB827] mx-auto opacity-70" />
-          <p className="text-xs text-slate-400">
+        <div className="p-8 text-center rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-3">
+          <Newspaper className="w-8 h-8 text-[#FDB827] mx-auto opacity-80" />
+          <p className="text-xs text-[#9BAAD0]">
             {search
               ? "No se encontraron notas que coincidan con la búsqueda."
               : "Pronto Gilberto Méndez publicará las primeras notas de la temporada."}

@@ -22,10 +22,14 @@ export function middleware(req: NextRequest) {
   const userAgent = req.headers.get("user-agent") || "";
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
 
-  // 0. Redirección forzada de *.vercel.app hacia el dominio oficial republicaraquistapp.com (Cloudflare)
+  const isVercelProduction = process.env.VERCEL_ENV === "production";
+  const isVercelPreview = process.env.VERCEL_ENV === "preview";
+
+  // 0. Redirección forzada de *.vercel.app hacia el dominio oficial republicaraquistapp.com solo en producción real
   if (
-    host.includes("republicaraquistapp.vercel.app") ||
-    (process.env.NODE_ENV === "production" && host.endsWith(".vercel.app") && !host.includes("localhost"))
+    isVercelProduction &&
+    (host.includes("republicaraquistapp.vercel.app") ||
+      (host.endsWith(".vercel.app") && !host.includes("localhost")))
   ) {
     const targetUrl = req.nextUrl.clone();
     targetUrl.host = "republicaraquistapp.com";
@@ -61,11 +65,21 @@ export function middleware(req: NextRequest) {
     const secFetchSite = req.headers.get("sec-fetch-site");
     const referer = req.headers.get("referer") || "";
 
+    let isPreviewVercelReferer = false;
+    if (isVercelPreview && referer) {
+      try {
+        isPreviewVercelReferer = new URL(referer).hostname.endsWith(".vercel.app");
+      } catch {
+        isPreviewVercelReferer = false;
+      }
+    }
+
     // Si la petición viene de un sitio cruzado (cross-site) y no tiene referer propio, bloquear
     const isAllowedReferer =
       !referer ||
       referer.includes("republicaraquistapp.com") ||
       referer.includes("republicaraquistapp.vercel.app") ||
+      isPreviewVercelReferer ||
       referer.includes("localhost");
 
     if (secFetchSite === "cross-site" && !isAllowedReferer) {

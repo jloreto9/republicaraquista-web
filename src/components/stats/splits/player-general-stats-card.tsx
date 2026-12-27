@@ -79,12 +79,12 @@ function PlusStatBadge({
   const rounded =
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
   if (rounded <= 0) {
-    return <span className="text-slate-500 font-mono">--</span>;
+    return <span className="text-[#7F91BD] tabular-nums">--</span>;
   }
   return (
     <span
       title={tooltip}
-      className={`inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] font-mono tabular-nums ${getPlusBadgeClass(
+      className={`inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded border text-[11px] tabular-nums ${getPlusBadgeClass(
         rounded
       )}`}
     >
@@ -106,7 +106,7 @@ export function ColumnViewToggle({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-1 bg-[#0D152B] p-1 rounded-lg border border-[#1E2B4D]"
+      className="inline-flex items-center gap-1 bg-[#0D152B] p-1 rounded-lg border border-[#1D2B4E]"
     >
       {COLUMN_VIEW_OPTIONS.map((option) => {
         const active = columnView === option.id;
@@ -132,7 +132,7 @@ export function ColumnViewToggle({
 
 export function PlusStatsLegend({ isPitcher = false }: { isPitcher?: boolean }) {
   return (
-    <div className="px-4 py-2 bg-[#070B19]/40 border-b border-[#1E2B4D]/70 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+    <div className="px-4 py-2 bg-[#070B19]/40 border-b border-[#1D2B4E]/70 flex flex-wrap items-center gap-1.5 text-[10px] tabular-nums">
       <span className="text-slate-300 font-semibold mr-1">
         {isPitcher
           ? "100 = Promedio LVBP • ERA+ y FIP+ ajustados por parque"
@@ -447,12 +447,12 @@ function SeasonLabelCell({
   return (
     <td className="py-2.5 px-3 font-sans font-bold text-slate-100 whitespace-nowrap">
       {isTeamSplit ? (
-        <span className="pl-3 text-slate-400 font-normal">↳ {label}</span>
+        <span className="pl-3 text-[#9BAAD0] font-normal">↳ {label}</span>
       ) : (
         <span>{label}</span>
       )}
       {badge && !isTeamSplit && (
-        <span className="ml-2 text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
+        <span className="ml-2 text-[9px] tabular-nums px-1.5 py-0.5 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30">
           {badge}
         </span>
       )}
@@ -475,11 +475,11 @@ function SeasonTeamCell({
   return (
     <td
       className={`py-2.5 px-2 text-center ${
-        isTeamSplit ? "text-slate-400" : "text-slate-300 font-semibold"
+        isTeamSplit ? "text-[#9BAAD0]" : "text-slate-300 font-semibold"
       }`}
     >
       {isCombined ? (
-        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30 text-[10px] font-mono font-bold">
+        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/30 text-[10px] tabular-nums font-bold">
           {resolvedAbbr}
         </span>
       ) : (
@@ -513,7 +513,7 @@ export function BattingSeasonTable({
         }`}
       >
         <thead>
-          <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+          <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
             <th className="py-2.5 px-3 font-semibold">{firstColumnHeader}</th>
             <th className="py-2.5 px-2 text-center">EQ</th>
             <th className="py-2.5 px-2 text-center">JJ</th>
@@ -552,7 +552,7 @@ export function BattingSeasonTable({
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+        <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
           {rows.map(({ key, label, badge, isHighlight, isCombined, isTeamSplit, stats }) => {
             const pa =
               stats.plateAppearances ??
@@ -566,7 +566,7 @@ export function BattingSeasonTable({
                 key={key}
                 className={`hover:bg-[#131E3D]/50 transition-colors ${
                   isTeamSplit
-                    ? "bg-[#070B19]/30 text-slate-400"
+                    ? "bg-[#070B19]/30 text-[#9BAAD0]"
                     : isHighlight
                     ? "bg-[#002D62]/20"
                     : ""
@@ -584,14 +584,14 @@ export function BattingSeasonTable({
                 {showTraditional && (
                   <>
                     <td className="py-2.5 px-2 text-center text-slate-300">{stats.atBats}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.runs}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.runs}</td>
                     <td className="py-2.5 px-2 text-center font-bold text-slate-100">{stats.hits}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.doubles}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.triples}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.doubles}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.triples}</td>
                     <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">{stats.homeRuns}</td>
                     <td className="py-2.5 px-2 text-center text-slate-200">{stats.rbi}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.walks}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.strikeouts}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.walks}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.strikeouts}</td>
                     <td className="py-2.5 px-2 text-center text-emerald-400">{stats.stolenBases}</td>
                     <td className="py-2.5 px-2 text-center text-rose-300/90">{stats.caughtStealing ?? 0}</td>
                   </>
@@ -620,11 +620,11 @@ export function BattingSeasonTable({
           })}
 
           {totalRow && (
-            <tr className="bg-[#070B19]/80 font-bold border-t-2 border-[#1E2B4D]">
+            <tr className="bg-[#070B19]/80 font-bold border-t-2 border-[#1D2B4E]">
               <td className="py-2.5 px-3 font-sans text-[#FDB827] whitespace-nowrap">
                 {totalLabel}
               </td>
-              <td className="py-2.5 px-2 text-center text-slate-400">LVBP</td>
+              <td className="py-2.5 px-2 text-center text-[#9BAAD0]">LVBP</td>
               <td className="py-2.5 px-2 text-center text-slate-200">{totalRow.games}</td>
               <td className="py-2.5 px-2 text-center text-slate-100">{totalRow.plateAppearances}</td>
               {showTraditional && (
@@ -693,7 +693,7 @@ export function PitchingSeasonTable({
         }`}
       >
         <thead>
-          <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+          <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
             <th className="py-2.5 px-3 font-semibold">{firstColumnHeader}</th>
             <th className="py-2.5 px-2 text-center">EQ</th>
             <th className="py-2.5 px-2 text-center">JJ</th>
@@ -724,7 +724,7 @@ export function PitchingSeasonTable({
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+        <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
           {rows.map(({ key, label, badge, isHighlight, isCombined, isTeamSplit, stats }) => {
             const parkTooltip = formatParkFactorTooltip(
               stats as { parkFactor?: number }
@@ -734,7 +734,7 @@ export function PitchingSeasonTable({
                 key={key}
                 className={`hover:bg-[#131E3D]/50 transition-colors ${
                   isTeamSplit
-                    ? "bg-[#070B19]/30 text-slate-400"
+                    ? "bg-[#070B19]/30 text-[#9BAAD0]"
                     : isHighlight
                     ? "bg-[#002D62]/20"
                     : ""
@@ -753,11 +753,11 @@ export function PitchingSeasonTable({
                 {showTraditional && (
                   <>
                     <td className="py-2.5 px-2 text-center text-slate-300">{stats.hits}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.runs}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.earnedRuns}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.walks}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.runs}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.earnedRuns}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.walks}</td>
                     <td className="py-2.5 px-2 text-center font-bold text-[#FDB827]">{stats.strikeouts}</td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{stats.homeRuns}</td>
+                    <td className="py-2.5 px-2 text-center text-[#9BAAD0]">{stats.homeRuns}</td>
                   </>
                 )}
                 <td className="py-2.5 px-2.5 text-center font-bold text-[#FDB827]">{stats.era.toFixed(2)}</td>
@@ -782,11 +782,11 @@ export function PitchingSeasonTable({
           })}
 
           {totalRow && (
-            <tr className="bg-[#070B19]/80 font-bold border-t-2 border-[#1E2B4D]">
+            <tr className="bg-[#070B19]/80 font-bold border-t-2 border-[#1D2B4E]">
               <td className="py-2.5 px-3 font-sans text-[#FDB827] whitespace-nowrap">
                 {totalLabel}
               </td>
-              <td className="py-2.5 px-2 text-center text-slate-400">LVBP</td>
+              <td className="py-2.5 px-2 text-center text-[#9BAAD0]">LVBP</td>
               <td className="py-2.5 px-2 text-center text-slate-200">{totalRow.games}</td>
               <td className="py-2.5 px-2 text-center text-slate-200">{totalRow.gamesStarted}</td>
               <td className="py-2.5 px-2 text-center text-slate-100">{totalRow.inningsDisplay}</td>
@@ -1044,7 +1044,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
   if (!hasSeasonRows && !hasPostseasonRows && fieldingRows.length === 0 && !hasGameLogs) {
     if (!loadingCareer) return null;
     return (
-      <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] px-4 py-3 flex items-center gap-2 text-xs font-mono text-slate-300">
+      <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] px-4 py-3 flex items-center gap-2 text-xs tabular-nums text-slate-300">
         <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FDB827]" />
         <span>Cargando historial LVBP...</span>
       </div>
@@ -1062,15 +1062,15 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
     <div className="space-y-4">
       {/* a) Estadísticas Generales por Temporada (Temporada Regular) */}
       {hasSeasonRows && (
-        <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
-          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
+          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-[#FDB827] shrink-0" />
               <div>
-                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                   Estadísticas Generales por Temporada
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#9BAAD0]">
                   Temporada Regular LVBP (Historial completo) • Métricas tradicionales, avanzadas e índices ajustados
                 </p>
               </div>
@@ -1078,7 +1078,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
 
             <div className="flex flex-wrap items-center gap-2.5">
               {loadingCareer && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#131E3D] border border-[#1E2B4D] text-[11px] font-mono text-slate-300">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#131E3D] border border-[#1D2B4E] text-[11px] tabular-nums text-slate-300">
                   <Loader2 className="w-3 h-3 animate-spin text-[#FDB827]" />
                   Cargando historial LVBP...
                 </span>
@@ -1092,7 +1092,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
           </div>
 
           {!isPitcher && careerSummaryBatting && (
-            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1D2B4E]/80 text-[11px] tabular-nums text-slate-300">
               <span className="text-[#FDB827] font-semibold">
                 De por vida LVBP ({distinctRegularSeasons} temp.)
               </span>
@@ -1105,7 +1105,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
           )}
 
           {isPitcher && careerSummaryPitching && (
-            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1E2B4D]/80 text-[11px] font-mono text-slate-300">
+            <div className="px-4 py-2 bg-[#0A1124] border-b border-[#1D2B4E]/80 text-[11px] tabular-nums text-slate-300">
               <span className="text-[#FDB827] font-semibold">
                 De por vida LVBP ({distinctRegularSeasons} temp.)
               </span>
@@ -1163,15 +1163,15 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
 
       {/* a2) Postemporada LVBP */}
       {hasPostseasonRows && (
-        <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
-          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
+          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-[#FDB827] shrink-0" />
               <div>
-                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                   Postemporada LVBP
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#9BAAD0]">
                   Desempeño por fase (Comodín, Round Robin y Serie Final)
                 </p>
               </div>
@@ -1226,20 +1226,20 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
 
       {/* b) Resumen Defensivo */}
       {fieldingRows.length > 0 && (
-        <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
-          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex items-center justify-between gap-2">
+        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
+          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#FDB827] shrink-0" />
               <div>
-                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                   Resumen Defensivo ({formatSeason(profile.season)})
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#9BAAD0]">
                   Desglose por posición cubierta en el campo
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-mono bg-[#131E3D] text-[#FDB827] px-2 py-0.5 rounded-full border border-[#1E2B4D]">
+            <span className="text-[10px] tabular-nums bg-[#131E3D] text-[#FDB827] px-2 py-0.5 rounded-full border border-[#1D2B4E]">
               {fieldingRows.length} {fieldingRows.length === 1 ? "posición" : "posiciones"}
             </span>
           </div>
@@ -1247,7 +1247,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[680px]">
               <thead>
-                <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+                <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                   <th className="py-2 px-3 font-semibold">POS</th>
                   <th className="py-2 px-2 text-center">EQ</th>
                   <th className="py-2 px-2 text-center">JJ</th>
@@ -1262,7 +1262,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                   <th className="py-2 px-2 text-center">RF/9</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+              <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
                 {fieldingRows.map((f, idx) => (
                   <tr
                     key={`${f.position}-${f.teamId}-${idx}`}
@@ -1273,7 +1273,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                       {f.teamAbbr || getTeam(f.teamId).abbreviation}
                     </td>
                     <td className="py-2 px-2 text-center text-slate-300">{f.games}</td>
-                    <td className="py-2 px-2 text-center text-slate-400">{f.gamesStarted ?? "-"}</td>
+                    <td className="py-2 px-2 text-center text-[#9BAAD0]">{f.gamesStarted ?? "-"}</td>
                     <td className="py-2 px-2 text-center text-slate-200">{f.innings ?? "-"}</td>
                     <td className="py-2 px-2 text-center text-slate-300">{f.putouts}</td>
                     <td className="py-2 px-2 text-center text-slate-300">{f.assists}</td>
@@ -1298,15 +1298,15 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
 
       {/* c) Game Log (Bitácora de Juegos) */}
       {hasGameLogs && (
-        <div className="rounded-xl bg-[#0D152B] border border-[#1E2B4D] overflow-hidden shadow-sm">
-          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1E2B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="rounded-md bg-[#0D152B] border border-[#1D2B4E] overflow-hidden shadow-sm">
+          <div className="px-4 py-3 bg-[#070B19]/80 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <CalendarDays className="w-4 h-4 text-[#FDB827] shrink-0" />
               <div>
-                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider font-mono">
+                <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider tabular-nums">
                   Bitácora de Juegos ({formatSeason(profile.season)})
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#9BAAD0]">
                   Registro juego a juego ordenado del más reciente al más antiguo
                 </p>
               </div>
@@ -1315,7 +1315,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
             <div
               role="group"
               aria-label="Cantidad de juegos en bitácora"
-              className="inline-flex items-center gap-1 bg-[#0D152B] p-1 rounded-lg border border-[#1E2B4D] self-start sm:self-auto"
+              className="inline-flex items-center gap-1 bg-[#0D152B] p-1 rounded-lg border border-[#1D2B4E] self-start sm:self-auto"
             >
               {GAME_LOG_OPTIONS.map((opt) => {
                 const active = gameLogLimit === opt.id;
@@ -1342,7 +1342,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
             {!isPitcher ? (
               <table className="w-full text-left text-xs min-w-[780px]">
                 <thead>
-                  <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+                  <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                     <th className="py-2 px-3 font-semibold">FECHA</th>
                     <th className="py-2 px-2">RIVAL</th>
                     <th className="py-2 px-2 text-center">RESULTADO</th>
@@ -1360,14 +1360,14 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                     <th className="py-2 px-2.5 text-center font-semibold text-slate-100">AVG</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+                <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
                   {visibleBatterLogs.map((g) => (
                     <tr key={g.gameId} className="hover:bg-[#131E3D]/50 transition-colors">
                       <td className="py-2 px-3 text-slate-300 whitespace-nowrap">
                         {formatGameDate(g.date)}
                       </td>
                       <td className="py-2 px-2 font-sans text-slate-200 whitespace-nowrap">
-                        <span className="text-slate-400 font-mono mr-1">
+                        <span className="text-[#9BAAD0] tabular-nums mr-1">
                           {g.isHome ? "vs" : "@"}
                         </span>
                         <span className="font-semibold">{g.opponentAbbr}</span>
@@ -1385,14 +1385,14 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                         </span>
                       </td>
                       <td className="py-2 px-2 text-center text-slate-300">{g.ab}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.r}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.r}</td>
                       <td className="py-2 px-2 text-center font-bold text-slate-100">{g.h}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.doubles}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.triples}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.doubles}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.triples}</td>
                       <td className="py-2 px-2 text-center font-bold text-[#FDB827]">{g.hr}</td>
                       <td className="py-2 px-2 text-center text-slate-200">{g.rbi}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.bb}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.so}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.bb}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.so}</td>
                       <td className="py-2 px-2 text-center text-emerald-400">{g.sb}</td>
                       <td className="py-2 px-2 text-center text-rose-300/90">{g.cs ?? 0}</td>
                       <td className="py-2 px-2.5 text-center font-semibold text-slate-100">{g.avg}</td>
@@ -1403,7 +1403,7 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
             ) : (
               <table className="w-full text-left text-xs min-w-[740px]">
                 <thead>
-                  <tr className="bg-[#070B19]/50 text-slate-400 font-mono border-b border-[#1E2B4D] text-[10px]">
+                  <tr className="bg-[#070B19]/50 text-[#9BAAD0] tabular-nums border-b border-[#1D2B4E] text-[10px]">
                     <th className="py-2 px-3 font-semibold">FECHA</th>
                     <th className="py-2 px-2">RIVAL</th>
                     <th className="py-2 px-2 text-center">RESULTADO</th>
@@ -1418,14 +1418,14 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                     <th className="py-2 px-2.5 text-center font-bold text-[#FDB827]">ERA</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2B4D]/60 font-mono text-[11px]">
+                <tbody className="divide-y divide-[#1D2B4E]/60 tabular-nums text-[11px]">
                   {visiblePitcherLogs.map((g) => (
                     <tr key={g.gameId} className="hover:bg-[#131E3D]/50 transition-colors">
                       <td className="py-2 px-3 text-slate-300 whitespace-nowrap">
                         {formatGameDate(g.date)}
                       </td>
                       <td className="py-2 px-2 font-sans text-slate-200 whitespace-nowrap">
-                        <span className="text-slate-400 font-mono mr-1">
+                        <span className="text-[#9BAAD0] tabular-nums mr-1">
                           {g.isHome ? "vs" : "@"}
                         </span>
                         <span className="font-semibold">{g.opponentAbbr}</span>
@@ -1443,17 +1443,17 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                         </span>
                       </td>
                       <td className="py-2 px-2 text-center">
-                        <span className="px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1E2B4D] text-[10px] text-slate-300">
+                        <span className="px-1.5 py-0.5 rounded bg-[#070B19] border border-[#1D2B4E] text-[10px] text-slate-300">
                           {g.isStart ? "SP" : "RP"}
                         </span>
                       </td>
                       <td className="py-2 px-2 text-center font-bold text-slate-100">{g.ipDisplay}</td>
                       <td className="py-2 px-2 text-center text-slate-300">{g.h}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.r}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.er}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.bb}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.r}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.er}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.bb}</td>
                       <td className="py-2 px-2 text-center font-bold text-[#FDB827]">{g.so}</td>
-                      <td className="py-2 px-2 text-center text-slate-400">{g.hr}</td>
+                      <td className="py-2 px-2 text-center text-[#9BAAD0]">{g.hr}</td>
                       <td className="py-2 px-2.5 text-center font-semibold text-[#FDB827]">
                         {g.eraGame}
                       </td>

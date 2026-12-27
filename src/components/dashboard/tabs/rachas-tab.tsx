@@ -2,8 +2,23 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { RachasTabData, BatterStreakItem, PitcherStreakItem, TeamStreakItem } from "@/types/streaks";
-import { Flame, ShieldCheck, Target, TrendingUp, TrendingDown, Swords, Zap, Users } from "lucide-react";
+import Link from "next/link";
+import {
+  RachasTabData,
+  BatterStreakItem,
+  PitcherStreakItem,
+  TeamStreakItem,
+} from "@/types/streaks";
+import {
+  Flame,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  TrendingDown,
+  Swords,
+  Zap,
+  Users,
+} from "lucide-react";
 import { getMlbFallbackHeadshotUrl } from "@/lib/constants";
 
 interface RachasTabProps {
@@ -15,39 +30,34 @@ export function RachasTab({ data }: RachasTabProps) {
 
   if (!data) {
     return (
-      <div className="p-6 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] text-center text-slate-400 font-mono text-xs">
+      <div className="p-6 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-center text-[#9BAAD0] text-[13px]">
         Información de rachas activas no disponible en este momento.
       </div>
     );
   }
 
   const { teamStreaks, hittingStreaks, onBaseStreaks, pitchingStreaks } = data;
-  const totalBatterStreaks = (hittingStreaks?.length || 0) + (onBaseStreaks?.length || 0);
+  const totalBatterStreaks =
+    (hittingStreaks?.length || 0) + (onBaseStreaks?.length || 0);
   const totalPitcherStreaks = pitchingStreaks?.length || 0;
 
   return (
     <div className="space-y-5">
-      {/* ── ENCABEZADO Y SELECTOR DE FILTRO ── */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#FDB827]/15 border border-[#FDB827]/30 flex items-center justify-center shrink-0">
-            <Flame className="w-4 h-4 text-[#FDB827]" />
-          </div>
+      {/* Encabezado y selector de filtro */}
+      <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <Flame className="w-4 h-4 text-[#FDB827] shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
-              <span>Rachas Activas</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FDB827]/20 text-[#FDB827] font-mono border border-[#FDB827]/30">
-                En Vivo • LVBP
-              </span>
+            <h3 className="font-display text-base font-bold text-[#F4F7FC] tracking-tight">
+              Rachas activas · LVBP
             </h3>
-            <p className="text-[11px] text-slate-400 font-mono">
+            <p className="text-xs text-[#9BAAD0]">
               Seguidillas individuales y colectivas de Leones del Caracas
             </p>
           </div>
         </div>
 
-        {/* Botones de Filtro Interno */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0 bg-[#070B19] p-1 rounded-xl border border-[#1E2B4D]">
+        <div className="flex items-center gap-1 overflow-x-auto shrink-0 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">
           {[
             { id: "all" as const, label: "Todo" },
             { id: "batters" as const, label: "Bateo", badge: totalBatterStreaks },
@@ -58,18 +68,21 @@ export function RachasTab({ data }: RachasTabProps) {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   isActive
-                    ? "bg-[#FDB827] text-[#070B19] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-[#131E3D]"
+                    ? "bg-[#FDB827] text-[#070B19] font-bold"
+                    : "text-[#9BAAD0] hover:text-[#F4F7FC] hover:bg-[#121D3A]"
                 }`}
               >
                 <span>{tab.label}</span>
                 {typeof tab.badge === "number" && tab.badge > 0 && (
                   <span
-                    className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isActive ? "bg-[#070B19]/25 text-[#070B19] font-bold" : "bg-[#1E2B4D] text-slate-300"
+                    className={`text-[11px] px-1.5 py-0.2 rounded tabular-data ${
+                      isActive
+                        ? "bg-[#070B19]/20 text-[#070B19] font-bold"
+                        : "bg-[#121D3A] text-[#9BAAD0]"
                     }`}
                   >
                     {tab.badge}
@@ -81,47 +94,43 @@ export function RachasTab({ data }: RachasTabProps) {
         </div>
       </div>
 
-      {/* ── SECCIÓN 1: RACHAS COLECTIVAS DE LEONES ── */}
+      {/* Sección 1: Rachas colectivas */}
       {(filter === "all" || filter === "team") && teamStreaks && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Users className="w-4 h-4 text-[#FDB827]" />
-              <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
-                Rachas Colectivas • Leones del Caracas
-              </h4>
-            </div>
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+            <h4 className="text-[13px] font-bold text-[#F4F7FC]">
+              Rachas colectivas · Leones del Caracas
+            </h4>
           </div>
 
-          {/* 3 Tarjetas de Racha Principal */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <TeamStreakCard item={teamStreaks.general} title="Racha General" />
+            <TeamStreakCard item={teamStreaks.general} title="Racha general" />
             <TeamStreakCard item={teamStreaks.home} title="Fortaleza Monumental" />
-            <TeamStreakCard item={teamStreaks.away} title="En la Carretera" />
+            <TeamStreakCard item={teamStreaks.away} title="En la carretera" />
           </div>
 
-          {/* Rachas Activas Frente a Rivales Directos (H2H) */}
           {teamStreaks.rivals && teamStreaks.rivals.length > 0 && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl space-y-3">
-              <div className="flex items-center justify-between border-b border-[#1E2B4D] pb-2.5">
-                <div className="flex items-center space-x-2">
-                  <Swords className="w-3.5 h-3.5 text-[#FDB827]" />
-                  <span className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono">
-                    Rachas Activas Cara a Cara vs Rivales
+            <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-3">
+              <div className="flex items-center justify-between border-b border-[#1D2B4E] pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Swords className="w-3.5 h-3.5 text-[#FDB827]" aria-hidden="true" />
+                  <span className="text-[13px] font-bold text-[#F4F7FC]">
+                    Rachas activas frente a rivales
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">Series Particulares</span>
+                <span className="text-xs text-[#7F91BD]">Series particulares</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {teamStreaks.rivals.map((rival, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-[#070B19] border border-[#1E2B4D] flex items-center justify-between hover:border-[#FDB827]/40 transition-colors"
+                    className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center justify-between hover:border-[#2A3D6B] transition-colors"
                   >
-                    <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {rival.lastResult?.rivalLogo ? (
-                        <div className="w-7 h-7 rounded-lg bg-[#0D152B] border border-[#1E2B4D] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
+                        <div className="w-7 h-7 rounded bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-center p-1 shrink-0 overflow-hidden relative">
                           <Image
                             src={rival.lastResult.rivalLogo}
                             alt={rival.category}
@@ -131,29 +140,31 @@ export function RachasTab({ data }: RachasTabProps) {
                           />
                         </div>
                       ) : (
-                        <div className="w-7 h-7 rounded-lg bg-[#0D152B] border border-[#1E2B4D] flex items-center justify-center font-mono text-[10px] text-slate-400 shrink-0">
+                        <div className="w-7 h-7 rounded bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-center text-xs text-[#7F91BD] shrink-0">
                           VS
                         </div>
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-200 truncate">{rival.category}</div>
-                        <div className="text-[10px] font-mono text-slate-400 truncate">{rival.details}</div>
+                        <div className="text-[13px] font-semibold text-[#F4F7FC] truncate">
+                          {rival.category}
+                        </div>
+                        <div className="text-xs text-[#7F91BD] truncate tabular-data">
+                          {rival.details}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="shrink-0 text-right">
-                      <span
-                        className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold ${
-                          rival.trend === "winning"
-                            ? "bg-[#196F3D]/25 text-emerald-400 border border-[#196F3D]/50"
-                            : rival.trend === "losing"
-                            ? "bg-[#922B21]/25 text-rose-400 border border-[#922B21]/50"
-                            : "bg-[#1E2B4D] text-slate-400"
-                        }`}
-                      >
-                        {rival.streak}
-                      </span>
-                    </div>
+                    <span
+                      className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold tabular-data shrink-0 ${
+                        rival.trend === "winning"
+                          ? "bg-emerald-500/15 text-[#34D399] border border-emerald-500/35"
+                          : rival.trend === "losing"
+                          ? "bg-rose-500/15 text-[#F87171] border border-rose-500/35"
+                          : "bg-[#121D3A] text-[#9BAAD0]"
+                      }`}
+                    >
+                      {rival.streak}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -162,26 +173,25 @@ export function RachasTab({ data }: RachasTabProps) {
         </section>
       )}
 
-      {/* ── SECCIÓN 2: BATEADORES ENCENDIDOS (HITS Y EMBASADO) ── */}
+      {/* Sección 2: Bateadores encendidos */}
       {(filter === "all" || filter === "batters") && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Zap className="w-4 h-4 text-[#FDB827]" />
-              <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
-                Bateadores Encendidos • Seguidillas Ofensivas
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+              <h4 className="text-[13px] font-bold text-[#F4F7FC]">
+                Bateadores encendidos · Seguidillas ofensivas
               </h4>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-xs text-[#7F91BD]">
               Mínimo 2 juegos consecutivos
             </span>
           </div>
 
-          {/* Rachas de Hit */}
           <div className="space-y-2">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-300 font-mono">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              <span>Juegos Consecutivos Conectando de Hit</span>
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#9BAAD0]">
+              <span className="w-2 h-2 rounded-full bg-[#FDB827]" aria-hidden="true" />
+              <span>Juegos consecutivos conectando de hit</span>
             </div>
 
             {hittingStreaks && hittingStreaks.length > 0 ? (
@@ -195,11 +205,10 @@ export function RachasTab({ data }: RachasTabProps) {
             )}
           </div>
 
-          {/* Rachas de Embasado */}
           <div className="space-y-2 pt-2">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-300 font-mono">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>Juegos Consecutivos Embasándose (Hit, BB o HBP)</span>
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#9BAAD0]">
+              <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
+              <span>Juegos consecutivos embasándose (Hit, BB o HBP)</span>
             </div>
 
             {onBaseStreaks && onBaseStreaks.length > 0 ? (
@@ -215,17 +224,17 @@ export function RachasTab({ data }: RachasTabProps) {
         </section>
       )}
 
-      {/* ── SECCIÓN 3: BRAZOS INTOCABLES (PITCHEO) ── */}
+      {/* Sección 3: Brazos intocables */}
       {(filter === "all" || filter === "pitchers") && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-[#FDB827]" />
-              <h4 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
-                Brazos Intocables • Bullpen y Abridores
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+              <h4 className="text-[13px] font-bold text-[#F4F7FC]">
+                Brazos intocables · Bullpen y abridores
               </h4>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-xs text-[#7F91BD]">
               Apariciones sin permitir carreras limpias (0.00 ERA)
             </span>
           </div>
@@ -245,41 +254,38 @@ export function RachasTab({ data }: RachasTabProps) {
   );
 }
 
-// ── SUBCOMPONENTES MODULARES ────────────────────────────────────────────────
-
 function TeamStreakCard({ item, title }: { item: TeamStreakItem; title: string }) {
   const isWinning = item.trend === "winning";
   const isLosing = item.trend === "losing";
 
   return (
-    <div className="p-4 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-xl space-y-2 flex flex-col justify-between hover:border-[#FDB827]/30 transition-colors">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono">
-          {title}
-        </span>
+    <div className="p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] space-y-2 flex flex-col justify-between hover:border-[#2A3D6B] transition-colors">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-semibold text-[#F4F7FC]">{title}</span>
         <span
-          className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${
+          className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold tabular-data ${
             isWinning
-              ? "bg-[#196F3D]/25 text-emerald-400 border border-[#196F3D]/50"
+              ? "bg-emerald-500/15 text-[#34D399] border border-emerald-500/35"
               : isLosing
-              ? "bg-[#922B21]/25 text-rose-400 border border-[#922B21]/50"
-              : "bg-[#070B19] text-slate-400 border border-[#1E2B4D]"
+              ? "bg-rose-500/15 text-[#F87171] border border-rose-500/35"
+              : "bg-[#121D3A] text-[#9BAAD0] border border-[#1D2B4E]"
           }`}
         >
           {isWinning ? (
-            <TrendingUp className="w-3.5 h-3.5" />
+            <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
           ) : isLosing ? (
-            <TrendingDown className="w-3.5 h-3.5" />
+            <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
           ) : null}
           <span>{item.streak}</span>
         </span>
       </div>
 
-      <div className="pt-1">
-        <div className="text-[11px] text-slate-400 font-mono">{item.details}</div>
+      <div className="pt-1 tabular-data">
+        <div className="text-xs text-[#9BAAD0]">{item.details}</div>
         {item.lastResult && (
-          <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-            Último: {item.lastResult.score} vs {item.lastResult.rival} ({item.lastResult.won ? "G" : "P"})
+          <div className="text-xs text-[#7F91BD] mt-0.5">
+            Último: {item.lastResult.score} vs {item.lastResult.rival} (
+            {item.lastResult.won ? "G" : "P"})
           </div>
         )}
       </div>
@@ -295,12 +301,14 @@ function BatterStreakCard({
   badgeType: "hit" | "on_base";
 }) {
   const [photoError, setPhotoError] = useState(false);
-  const photoUrl = photoError ? getMlbFallbackHeadshotUrl(streak.playerId) : streak.playerPhoto;
+  const photoUrl = photoError
+    ? getMlbFallbackHeadshotUrl(streak.playerId)
+    : streak.playerPhoto;
 
   return (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-lg flex items-center justify-between gap-3 hover:border-[#FDB827]/40 transition-colors">
-      <div className="flex items-center space-x-3 min-w-0">
-        <div className="w-12 h-12 rounded-xl bg-[#070B19] border border-[#1E2B4D] overflow-hidden relative shrink-0">
+    <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between gap-3 hover:border-[#2A3D6B] transition-colors">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-12 h-12 rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
           <Image
             src={photoUrl}
             alt={streak.playerName}
@@ -312,25 +320,28 @@ function BatterStreakCard({
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs sm:text-sm font-bold text-slate-100 truncate">
+            <Link
+              href={`/jugadores?player=${streak.playerId}`}
+              className="text-[13px] font-bold text-[#F4F7FC] hover:text-[#FDB827] transition-colors truncate"
+            >
               {streak.playerName}
-            </span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#070B19] text-slate-400 border border-[#1E2B4D]">
+            </Link>
+            <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#121D3A] text-[#9BAAD0] border border-[#1D2B4E]">
               {streak.position}
             </span>
           </div>
-          <div className="text-[11px] font-mono text-slate-300 mt-0.5 truncate">
+          <div className="text-xs text-[#9BAAD0] mt-0.5 truncate tabular-data">
             {streak.statsSummary}
           </div>
-          <div className="flex items-center gap-1 text-[10px] font-mono text-amber-400/90 mt-0.5">
+          <div className="flex items-center gap-1 text-xs text-[#FDB827] mt-0.5">
             {badgeType === "hit" ? (
               <span className="flex items-center gap-1">
-                <Flame className="w-3 h-3 text-[#FDB827]" />
+                <Flame className="w-3 h-3 text-[#FDB827]" aria-hidden="true" />
                 <span>Racha activa de hits</span>
               </span>
             ) : (
-              <span className="flex items-center gap-1">
-                <Target className="w-3 h-3 text-emerald-400" />
+              <span className="flex items-center gap-1 text-[#34D399]">
+                <Target className="w-3 h-3 text-[#34D399]" aria-hidden="true" />
                 <span>Racha activa embasándose</span>
               </span>
             )}
@@ -339,12 +350,10 @@ function BatterStreakCard({
       </div>
 
       <div className="text-right shrink-0">
-        <div className="text-lg sm:text-xl font-extrabold font-mono text-[#FDB827]">
+        <div className="font-display text-2xl font-bold tabular-data text-[#FDB827] leading-none">
           {streak.streakLength}
         </div>
-        <div className="text-[9px] uppercase tracking-wider font-mono text-slate-400 font-bold">
-          Juegos
-        </div>
+        <div className="text-xs text-[#7F91BD] mt-0.5">Juegos</div>
       </div>
     </div>
   );
@@ -352,12 +361,14 @@ function BatterStreakCard({
 
 function PitcherStreakCard({ streak }: { streak: PitcherStreakItem }) {
   const [photoError, setPhotoError] = useState(false);
-  const photoUrl = photoError ? getMlbFallbackHeadshotUrl(streak.playerId) : streak.playerPhoto;
+  const photoUrl = photoError
+    ? getMlbFallbackHeadshotUrl(streak.playerId)
+    : streak.playerPhoto;
 
   return (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0D152B] border border-[#1E2B4D] shadow-lg flex items-center justify-between gap-3 hover:border-emerald-500/40 transition-colors">
-      <div className="flex items-center space-x-3 min-w-0">
-        <div className="w-12 h-12 rounded-xl bg-[#070B19] border border-[#1E2B4D] overflow-hidden relative shrink-0">
+    <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] flex items-center justify-between gap-3 hover:border-[#2A3D6B] transition-colors">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-12 h-12 rounded-md bg-[#070B19] border border-[#1D2B4E] overflow-hidden relative shrink-0">
           <Image
             src={photoUrl}
             alt={streak.playerName}
@@ -369,30 +380,31 @@ function PitcherStreakCard({ streak }: { streak: PitcherStreakItem }) {
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs sm:text-sm font-bold text-slate-100 truncate">
+            <Link
+              href={`/jugadores?player=${streak.playerId}`}
+              className="text-[13px] font-bold text-[#F4F7FC] hover:text-[#FDB827] transition-colors truncate"
+            >
               {streak.playerName}
-            </span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            </Link>
+            <span className="text-[11px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-[#34D399] border border-emerald-500/30">
               {streak.role}
             </span>
           </div>
-          <div className="text-[11px] font-mono text-slate-300 mt-0.5 truncate">
+          <div className="text-xs text-[#9BAAD0] mt-0.5 truncate tabular-data">
             {streak.statsSummary}
           </div>
-          <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-400/90 mt-0.5">
-            <ShieldCheck className="w-3 h-3 text-emerald-400" />
+          <div className="flex items-center gap-1 text-xs text-[#34D399] mt-0.5">
+            <ShieldCheck className="w-3 h-3 text-[#34D399]" aria-hidden="true" />
             <span>0.00 ERA en el tramo</span>
           </div>
         </div>
       </div>
 
       <div className="text-right shrink-0">
-        <div className="text-lg sm:text-xl font-extrabold font-mono text-emerald-400">
+        <div className="font-display text-2xl font-bold tabular-data text-[#34D399] leading-none">
           {streak.streakLength}
         </div>
-        <div className="text-[9px] uppercase tracking-wider font-mono text-slate-400 font-bold">
-          Apariciones
-        </div>
+        <div className="text-xs text-[#7F91BD] mt-0.5">Apariciones</div>
       </div>
     </div>
   );
@@ -400,7 +412,7 @@ function PitcherStreakCard({ streak }: { streak: PitcherStreakItem }) {
 
 function EmptyStreakNotice({ message }: { message: string }) {
   return (
-    <div className="p-4 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-center text-slate-400 font-mono text-xs">
+    <div className="p-4 rounded-md bg-[#070B19] border border-[#1D2B4E] text-center text-[#9BAAD0] text-[13px]">
       {message}
     </div>
   );

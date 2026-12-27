@@ -48,7 +48,7 @@ export function StrikeZoneHeatmap({ pitches, metrics }: StrikeZoneHeatmapProps) 
             className={`px-3 py-1 rounded-md font-semibold transition-colors ${
               viewMode === "dots"
                 ? "bg-[#FDB827] text-[#070B19]"
-                : "bg-[#070B19] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
             }`}
           >
             Lanzamientos
@@ -58,14 +58,14 @@ export function StrikeZoneHeatmap({ pitches, metrics }: StrikeZoneHeatmapProps) 
             className={`px-3 py-1 rounded-md font-semibold transition-colors ${
               viewMode === "heatmap"
                 ? "bg-[#FDB827] text-[#070B19]"
-                : "bg-[#070B19] text-slate-400 hover:text-slate-200 border border-[#1E2B4D]"
+                : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
             }`}
           >
             Matriz 3x3
           </button>
         </div>
 
-        <div className="relative w-[320px] aspect-[360/420] bg-[#070B19] rounded-xl border border-[#1E2B4D] p-3 shadow-inner">
+        <div className="relative w-[320px] aspect-[360/420] bg-[#070B19] rounded-md border border-[#1D2B4E] p-3">
           <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full select-none">
             {/* Home Plate en la base */}
             <polygon
@@ -189,7 +189,7 @@ export function StrikeZoneHeatmap({ pitches, metrics }: StrikeZoneHeatmapProps) 
 
         {/* Leyenda de lanzamientos */}
         {viewMode === "dots" && (
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-3 text-[11px] text-slate-300">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-3 text-[11px] text-[#9BAAD0]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Whiff
             </span>
@@ -211,45 +211,45 @@ export function StrikeZoneHeatmap({ pitches, metrics }: StrikeZoneHeatmapProps) 
 
       {/* Tabla de Métricas de Disciplina en el Plato */}
       <div className="flex-1 w-full space-y-4">
-        <h4 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+        <h4 className="font-display text-base font-bold text-[#F4F7FC] flex items-center gap-2">
           Disciplina en el Plato (Plate Discipline)
         </h4>
 
-        <div className="grid grid-cols-2 gap-3 font-mono text-xs">
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">En Zona (Zone%)</div>
-            <div className="text-lg font-bold text-slate-100 mt-0.5">{metrics.zonePct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Pitcheos recibidos dentro de zona</div>
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">En Zona (Zone%)</div>
+            <div className="text-lg tabular-data font-bold text-[#F4F7FC] mt-0.5">{metrics.zonePct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Pitcheos recibidos dentro de zona</div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">Chase (O-Swing%)</div>
-            <div className="text-lg font-bold text-rose-400 mt-0.5">{metrics.oSwingPct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Swings a pitcheos fuera de zona</div>
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">Chase (O-Swing%)</div>
+            <div className="text-lg tabular-data font-bold text-rose-400 mt-0.5">{metrics.oSwingPct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Swings a pitcheos fuera de zona</div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">Swing en Zona (Z-Swing%)</div>
-            <div className="text-lg font-bold text-slate-100 mt-0.5">{metrics.zSwingPct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Agresividad a strikes</div>
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">Swing en Zona (Z-Swing%)</div>
+            <div className="text-lg tabular-data font-bold text-[#F4F7FC] mt-0.5">{metrics.zSwingPct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Agresividad a strikes</div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">Contacto Zona (Z-Contact%)</div>
-            <div className="text-lg font-bold text-emerald-400 mt-0.5">{metrics.zContactPct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Contacto a strikes con swing</div>
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">Contacto Zona (Z-Contact%)</div>
+            <div className="text-lg tabular-data font-bold text-emerald-400 mt-0.5">{metrics.zContactPct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Contacto a strikes con swing</div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">Whiff% (Abanicado)</div>
-            <div className="text-lg font-bold text-amber-400 mt-0.5">{metrics.whiffPct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Abanicadas sobre swings totales</div>
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">Whiff% (Abanicado)</div>
+            <div className="text-lg tabular-data font-bold text-amber-400 mt-0.5">{metrics.whiffPct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Abanicadas sobre swings totales</div>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#070B19] border border-[#1E2B4D]">
-            <div className="text-[10px] text-slate-400 uppercase font-sans">CSW% (Called + Whiff)</div>
-            <div className="text-lg font-bold text-[#FDB827] mt-0.5">{metrics.cswPct}</div>
-            <div className="text-[10px] text-slate-400 mt-1">Strikes cantados y abanicados</div>
+          <div className="p-3 rounded-md bg-[#070B19] border border-[#1D2B4E]">
+            <div className="text-[11px] text-[#9BAAD0] font-medium">CSW% (Called + Whiff)</div>
+            <div className="text-lg tabular-data font-bold text-[#FDB827] mt-0.5">{metrics.cswPct}</div>
+            <div className="text-[11px] text-[#7F91BD] mt-1">Strikes cantados y abanicados</div>
           </div>
         </div>
       </div>

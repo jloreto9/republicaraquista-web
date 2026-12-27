@@ -58,7 +58,7 @@ export default async function StandingsPage({
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
         title="Posiciones"
-        subtitle="Tabla Oficial • Números Mágicos • Simulador • Power Rankings"
+        subtitle="Tabla oficial · Números mágicos · Simulador · Power Rankings"
         season={activeSeason}
       />
 

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
-import { Header } from "@/components/layout/header";
 import { JugadoresHub } from "@/components/stats/jugadores-hub";
 import { getActiveSeason, HISTORICAL_SEASONS } from "@/lib/constants";
 
@@ -50,21 +49,17 @@ export default async function JugadoresPage({ searchParams }: JugadoresPageProps
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
-      <Header
-        title="Buscador de Jugadores"
-        subtitle="Perfil Multi-Temporada, Splits Situacionales, Presión (LI) y Bitácora • LVBP"
-        season={season}
-      />
-
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
+      <main className="flex-1 p-4 sm:p-5 xl:px-6 space-y-4 max-w-[1440px] w-full mx-auto">
+        <h1 className="sr-only">Perfil de Jugadores LVBP</h1>
         <Suspense
           fallback={
-            <div className="p-12 text-center text-slate-400 font-mono text-xs rounded-xl bg-[#0D152B] border border-[#1E2B4D]">
-              Cargando buscador de jugadores...
+            <div className="p-12 text-center text-[#9BAAD0] text-sm rounded-xl bg-[#11192E] border border-white/[0.07]">
+              Cargando perfil de jugadores...
             </div>
           }
         >
           <JugadoresHub
+            key={`${initialMode}-${initialHistoricalId ?? ""}-${initialPlayerId ?? ""}-${initialType}`}
             initialPlayerId={initialPlayerId}
             initialType={initialType}
             season={season}

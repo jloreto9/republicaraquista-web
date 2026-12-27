@@ -195,38 +195,38 @@ export function BaseballDiamond({ battedBalls, colorMode }: BaseballDiamondProps
 
       {/* Tooltip con datos del batazo */}
       {hoveredBall && (
-        <div className="mt-3 p-3 rounded-lg bg-[#0D152B] border border-[#1E2B4D] shadow-xl text-xs flex flex-wrap items-center gap-4">
+        <div className="mt-3 p-3 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <span
               className="w-3 h-3 rounded-full"
               style={{ backgroundColor: getColor(hoveredBall) }}
             />
-            <span className="font-bold text-slate-100">{hoveredBall.eventEs}</span>
+            <span className="font-bold text-[#F4F7FC]">{hoveredBall.eventEs}</span>
           </div>
 
-          <div className="text-slate-300">
-            <span className="text-slate-400">Bateador:</span>{" "}
-            <span className="font-semibold text-slate-100">{hoveredBall.batterName}</span>
+          <div className="text-[#9BAAD0]">
+            <span className="text-[#9BAAD0]">Bateador:</span>{" "}
+            <span className="font-semibold text-[#F4F7FC]">{hoveredBall.batterName}</span>
           </div>
 
-          <div className="text-slate-300">
-            <span className="text-slate-400">Distancia:</span>{" "}
-            <span className="font-mono font-bold text-[#FDB827]">{hoveredBall.distanceFt} ft</span>
+          <div className="text-[#9BAAD0]">
+            <span className="text-[#9BAAD0]">Distancia:</span>{" "}
+            <span className="tabular-data font-bold text-[#FDB827]">{hoveredBall.distanceFt} ft</span>
           </div>
 
-          <div className="text-slate-300">
-            <span className="text-slate-400">Trayectoria:</span>{" "}
-            <span className="font-semibold text-slate-200">{hoveredBall.trajectoryEs}</span>
+          <div className="text-[#9BAAD0]">
+            <span className="text-[#9BAAD0]">Trayectoria:</span>{" "}
+            <span className="font-semibold text-[#F4F7FC]">{hoveredBall.trajectoryEs}</span>
           </div>
 
-          <div className="text-slate-300">
-            <span className="text-slate-400">Dureza BIS:</span>{" "}
-            <span className="font-semibold text-slate-200">{hoveredBall.hardnessEs}</span>
+          <div className="text-[#9BAAD0]">
+            <span className="text-[#9BAAD0]">Dureza BIS:</span>{" "}
+            <span className="font-semibold text-[#F4F7FC]">{hoveredBall.hardnessEs}</span>
           </div>
 
-          <div className="text-slate-300">
-            <span className="text-slate-400">Dirección:</span>{" "}
-            <span className="font-semibold text-slate-200">{hoveredBall.direction}</span>
+          <div className="text-[#9BAAD0]">
+            <span className="text-[#9BAAD0]">Dirección:</span>{" "}
+            <span className="font-semibold text-[#F4F7FC]">{hoveredBall.direction}</span>
           </div>
         </div>
       )}

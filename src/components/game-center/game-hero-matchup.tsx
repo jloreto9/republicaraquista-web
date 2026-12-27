@@ -43,12 +43,14 @@ export function GameHeroMatchup({
   const isFinal = status === "Final";
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-[#0D152B] to-[#070B19] border border-[#1E2B4D] shadow-2xl relative overflow-hidden">
-      {/* ── BARRA SUPERIOR: SELECTOR DE JUEGOS Y STATUS ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-[#1E2B4D]/80 gap-3">
-        {/* Selector de Juegos */}
-        <div className="flex items-center space-x-2">
-          <label htmlFor="game-select" className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+    <div className="p-4 sm:p-5 rounded-md bg-[#0D152B] border border-[#1D2B4E] relative overflow-hidden">
+      {/* Barra superior: Selector de juegos y status */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 mb-4 border-b border-[#1D2B4E] gap-3">
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="game-select"
+            className="text-[13px] text-[#9BAAD0] font-semibold"
+          >
             Partido:
           </label>
           <div className="relative">
@@ -56,33 +58,36 @@ export function GameHeroMatchup({
               id="game-select"
               value={selectedGamePk}
               onChange={(e) => onSelectGame(Number(e.target.value))}
-              className="bg-[#070B19] text-slate-100 text-xs sm:text-sm font-semibold py-1.5 pl-3 pr-8 rounded-xl border border-[#1E2B4D] focus:outline-none focus:border-[#FDB827] cursor-pointer appearance-none"
+              className="bg-[#070B19] text-[#F4F7FC] text-[13px] font-semibold py-1.5 pl-3 pr-8 rounded-md border border-[#1D2B4E] hover:border-[#2A3D6B] focus:outline-none focus:border-[#FDB827] cursor-pointer appearance-none tabular-data"
             >
               {availableGames.map((g) => (
                 <option key={g.gamePk} value={g.gamePk}>
-                  {g.date} • {g.opponent} ({g.score}) {g.isLive ? "• [EN VIVO]" : ""}
+                  {g.date} · {g.opponent} ({g.score}){" "}
+                  {g.isLive ? "· [En vivo]" : ""}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown
+              className="w-4 h-4 text-[#9BAAD0] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
-        {/* Estatus y Botón de Refresco */}
-        <div className="flex items-center space-x-2.5 self-end sm:self-auto">
+        <div className="flex items-center gap-2 self-end sm:self-auto">
           <span
-            className={`text-xs font-mono font-bold px-3 py-1 rounded-full border flex items-center space-x-1.5 shadow-sm ${
+            className={`text-xs font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 ${
               isLive
-                ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/40"
+                ? "bg-emerald-500/15 text-[#22C55E] border-emerald-500/35"
                 : isFinal
-                ? "bg-slate-800 text-slate-300 border-slate-700"
-                : "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                ? "bg-[#121D3A] text-[#9BAAD0] border-[#1D2B4E]"
+                : "bg-[#121D3A] text-[#FDB827] border-[#2A3D6B]"
             }`}
           >
             {isLive && (
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="flex h-2 w-2 relative" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]" />
               </span>
             )}
             <span>{statusLabel}</span>
@@ -90,88 +95,101 @@ export function GameHeroMatchup({
 
           <ShareButton
             title={`Game Center: ${awayTeam.name} vs ${homeTeam.name}`}
-            text={`¡Sigue el juego ${awayTeam.name} (${awayTeam.score}) vs ${homeTeam.name} (${homeTeam.score}) en vivo por REPUBLICARAQUISTAPP! 🦁⚾`}
+            text={`Sigue el juego ${awayTeam.name} (${awayTeam.score}) vs ${homeTeam.name} (${homeTeam.score}) en vivo por REPUBLICARAQUISTAPP.`}
             compact
           />
 
           <button
+            type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
             title="Actualizar datos del juego"
-            className="p-1.5 rounded-xl bg-[#070B19] border border-[#1E2B4D] text-slate-400 hover:text-[#FDB827] hover:border-[#FDB827]/40 transition-all disabled:opacity-50"
+            aria-label="Actualizar datos del juego"
+            className="p-1.5 rounded-md bg-[#070B19] border border-[#1D2B4E] text-[#9BAAD0] hover:text-[#FDB827] hover:border-[#2A3D6B] transition-colors disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw
               className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#FDB827]" : ""}`}
+              aria-hidden="true"
             />
           </button>
         </div>
       </div>
 
-      {/* ── ENFRENTAMIENTO CENTRAL Y MARCADOR ── */}
-      <div className="grid grid-cols-3 items-center py-2 sm:py-4">
-        {/* EQUIPO VISITANTE (AWAY) */}
+      {/* Enfrentamiento central y marcador */}
+      <div className="grid grid-cols-3 items-center py-2 sm:py-3 gap-2">
+        {/* Visitante */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center p-2.5 relative shadow-lg">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center justify-center p-2.5 relative">
             <Image
               src={awayTeam.logoUrl}
               alt={awayTeam.name}
-              width={64}
-              height={64}
+              width={60}
+              height={60}
               className="object-contain"
             />
           </div>
           <div>
-            <h4 className="text-xs sm:text-base font-bold text-slate-100">
+            <h4
+              className={`font-display text-base sm:text-xl font-bold tracking-tight ${
+                awayTeam.isLeones ? "text-[#FDB827]" : "text-[#F4F7FC]"
+              }`}
+            >
               {awayTeam.name}
             </h4>
-            <p className="text-[10px] text-slate-400 font-mono">
+            <p className="text-xs text-[#7F91BD]">
               {awayTeam.isLeones ? "Leones (Visita)" : "Visitante"}
             </p>
           </div>
         </div>
 
-        {/* MARCADOR Y DETALLE CENTRAL */}
+        {/* Marcador central */}
         <div className="flex flex-col items-center text-center">
-          <div className="text-3xl sm:text-5xl font-extrabold font-mono tracking-wider text-slate-100 flex items-center space-x-2">
+          <div className="font-display text-4xl sm:text-5xl font-bold tabular-data text-[#F4F7FC] flex items-center gap-2">
             <span>{awayTeam.score}</span>
-            <span className="text-slate-600 font-light">-</span>
+            <span className="text-[#7F91BD] font-normal">-</span>
             <span>{homeTeam.score}</span>
           </div>
-          <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#FDB827] mt-1.5 bg-[#FDB827]/10 px-2.5 py-0.5 rounded-full border border-[#FDB827]/30">
+          <span className="text-xs font-semibold text-[#FDB827] mt-1.5 bg-[#121D3A] px-2.5 py-0.5 rounded-md border border-[#1D2B4E]">
             {detailedState}
           </span>
         </div>
 
-        {/* EQUIPO LOCAL (HOME) */}
+        {/* Local */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl bg-[#070B19] border border-[#1E2B4D] flex items-center justify-center p-2.5 relative shadow-lg">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-md bg-[#070B19] border border-[#1D2B4E] flex items-center justify-center p-2.5 relative">
             <Image
               src={homeTeam.logoUrl}
               alt={homeTeam.name}
-              width={64}
-              height={64}
+              width={60}
+              height={60}
               className="object-contain"
             />
           </div>
           <div>
-            <h4 className="text-xs sm:text-base font-bold text-slate-100">
+            <h4
+              className={`font-display text-base sm:text-xl font-bold tracking-tight ${
+                homeTeam.isLeones ? "text-[#FDB827]" : "text-[#F4F7FC]"
+              }`}
+            >
               {homeTeam.name}
             </h4>
-            <p className="text-[10px] text-slate-400 font-mono">
+            <p className="text-xs text-[#7F91BD]">
               {homeTeam.isLeones ? "Leones (Local)" : "Local"}
             </p>
           </div>
         </div>
       </div>
 
-      {/* ── METADATOS INFERIORES: FECHA Y SEDE ── */}
-      <div className="mt-4 pt-3 border-t border-[#1E2B4D]/60 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
-        <div className="flex items-center space-x-1.5">
-          <Calendar className="w-3.5 h-3.5 text-[#FDB827]" />
-          <span>{date} • {time}</span>
+      {/* Metadatos inferiores */}
+      <div className="mt-4 pt-3 border-t border-[#1D2B4E] flex flex-wrap items-center justify-between text-[13px] text-[#9BAAD0] gap-2 tabular-data">
+        <div className="flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 text-[#FDB827]" aria-hidden="true" />
+          <span>
+            {date} · {time}
+          </span>
         </div>
-        <div className="flex items-center space-x-1.5">
-          <MapPin className="w-3.5 h-3.5 text-[#FDB827]" />
+        <div className="flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-[#FDB827]" aria-hidden="true" />
           <span>{venue}</span>
         </div>
       </div>

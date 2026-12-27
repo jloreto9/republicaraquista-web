@@ -9,7 +9,7 @@ interface ScoreboardProps {
 export function Scoreboard({ games }: ScoreboardProps) {
   if (!games || games.length === 0) {
     return (
-      <div className="p-8 text-center rounded-xl bg-[#0D152B] border border-[#1E2B4D] text-slate-400 text-xs">
+      <div className="p-8 text-center rounded-xl bg-[#11192E] border border-white/[0.07] text-[#9BAAD0] text-[13px]">
         No hay partidos recientes registrados para esta temporada.
       </div>
     );
@@ -17,17 +17,17 @@ export function Scoreboard({ games }: ScoreboardProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-[#FDB827]" />
-          Últimos Encuentros
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-semibold tracking-tight text-[#F4F7FC] flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-[#FDB827]" aria-hidden="true" />
+          <span>Últimos encuentros</span>
         </h2>
-        <span className="text-[11px] text-slate-400 font-mono">
+        <span className="text-xs text-[#7F91BD]">
           LVBP Temporada Oficial
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {games.map((game) => {
           const homeWon = game.homeScore > game.awayScore;
           const awayWon = game.awayScore > game.homeScore;
@@ -35,21 +35,20 @@ export function Scoreboard({ games }: ScoreboardProps) {
           return (
             <div
               key={game.id}
-              className="p-3.5 rounded-xl bg-[#0D152B] border border-[#1E2B4D] hover:border-[#FDB827]/30 transition-all flex flex-col justify-between"
+              className="p-3.5 rounded-xl bg-[#11192E] border border-white/[0.07] hover:border-white/[0.14] transition-colors flex flex-col justify-between"
             >
               {/* Header: Fecha y Estado */}
-              <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2 pb-2 border-b border-[#1E2B4D]/60 font-mono">
+              <div className="flex items-center justify-between text-xs text-[#7F91BD] mb-2.5 pb-2 border-b border-white/[0.06] tabular-data">
                 <span>{game.gameDate}</span>
-                <span className="px-2 py-0.5 rounded bg-[#131E3D] text-slate-300 font-semibold text-[10px]">
+                <span className="px-2 py-0.5 rounded-md bg-[#0B1224] border border-white/[0.05] text-[#9BAAD0] font-medium">
                   {game.status}
                 </span>
               </div>
 
               {/* Equipos y Marcador */}
               <div className="space-y-2">
-                {/* Visitante */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-6 h-6 relative shrink-0">
                       <Image
                         src={game.awayTeamLogo}
@@ -60,25 +59,26 @@ export function Scoreboard({ games }: ScoreboardProps) {
                       />
                     </div>
                     <span
-                      className={`text-xs font-semibold ${
-                        awayWon ? "text-slate-100 font-bold" : "text-slate-400"
+                      className={`text-[13px] truncate ${
+                        awayWon
+                          ? "text-[#F4F7FC] font-semibold"
+                          : "text-[#9BAAD0] font-medium"
                       }`}
                     >
                       {game.awayTeamName}
                     </span>
                   </div>
                   <span
-                    className={`text-sm font-mono font-bold ${
-                      awayWon ? "text-[#FDB827]" : "text-slate-400"
+                    className={`text-base font-semibold tabular-data shrink-0 ${
+                      awayWon ? "text-[#FDB827]" : "text-[#7F91BD]"
                     }`}
                   >
                     {game.awayScore}
                   </span>
                 </div>
 
-                {/* Local */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-6 h-6 relative shrink-0">
                       <Image
                         src={game.homeTeamLogo}
@@ -89,16 +89,18 @@ export function Scoreboard({ games }: ScoreboardProps) {
                       />
                     </div>
                     <span
-                      className={`text-xs font-semibold ${
-                        homeWon ? "text-slate-100 font-bold" : "text-slate-400"
+                      className={`text-[13px] truncate ${
+                        homeWon
+                          ? "text-[#F4F7FC] font-semibold"
+                          : "text-[#9BAAD0] font-medium"
                       }`}
                     >
                       {game.homeTeamName}
                     </span>
                   </div>
                   <span
-                    className={`text-sm font-mono font-bold ${
-                      homeWon ? "text-[#FDB827]" : "text-slate-400"
+                    className={`text-base font-semibold tabular-data shrink-0 ${
+                      homeWon ? "text-[#FDB827]" : "text-[#7F91BD]"
                     }`}
                   >
                     {game.homeScore}

@@ -8,7 +8,7 @@ import { NextGameBanner } from "@/components/probabilidades/next-game-banner";
 import { GameProbabilityCard } from "@/components/probabilidades/game-probability-card";
 import { FreeSimulatorModal } from "@/components/probabilidades/free-simulator-modal";
 import { ExportCardModal } from "@/components/probabilidades/export-card-modal";
-import { Info, ArrowRight } from "lucide-react";
+import { Info, ArrowRight, Calendar } from "lucide-react";
 
 export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
   const router = useRouter();
@@ -49,24 +49,24 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
 
       {/* ── Aviso contextual si la fecha seleccionada es Pretemporada ── */}
       {card.isPreSeason && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0D152B] border border-amber-500/40 text-xs shadow-lg">
-          <div className="flex items-start space-x-3 text-slate-300">
-            <span className="p-2 rounded-xl bg-amber-500/20 text-[#FDB827] shrink-0 mt-0.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-md bg-[#0D152B] border border-amber-500/40 text-xs">
+          <div className="flex items-start space-x-3 text-[#9BAAD0]">
+            <span className="p-2 rounded-md bg-amber-500/15 text-[#FDB827] shrink-0 mt-0.5">
               <Info className="w-5 h-5" />
             </span>
             <div>
-              <span className="font-extrabold text-sm text-slate-100 block">
+              <span className="font-display font-bold text-base text-[#F4F7FC] block">
                 Pretemporada / Fuera de Calendario Regular
               </span>
-              <p className="text-slate-300 text-xs mt-1 leading-relaxed">
-                La temporada oficial 2026-2027 de la LVBP comienza el <strong>lunes 12 de octubre de 2026</strong> con el juego inaugural <strong>La Guaira en Magallanes (7:00 PM)</strong>. No existen encuentros oficiales antes de esta fecha.
+              <p className="text-[#9BAAD0] text-xs mt-1 leading-relaxed">
+                La temporada oficial 2026-2027 de la LVBP comienza el <strong className="text-[#F4F7FC]">lunes 12 de octubre de 2026</strong> con el juego inaugural <strong className="text-[#F4F7FC]">La Guaira en Magallanes (7:00 PM)</strong>. No existen encuentros oficiales antes de esta fecha.
               </p>
             </div>
           </div>
 
           <button
             onClick={() => setCurrentDate("2026-10-12")}
-            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FDB827] hover:bg-[#E5A520] text-[#070B19] font-extrabold text-xs shrink-0 transition-all shadow-md self-start sm:self-auto"
+            className="flex items-center space-x-2 px-4 py-2.5 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] font-bold text-xs shrink-0 transition-colors self-start sm:self-auto cursor-pointer"
           >
             <span>Ir al Juego Inaugural (12 Oct)</span>
             <ArrowRight className="w-4 h-4" />
@@ -76,18 +76,18 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
 
       {/* ── Aviso contextual si la fecha seleccionada es Día de Descanso en Temporada ── */}
       {card.isRestDay && !card.isPreSeason && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#0D152B]/80 border border-slate-700/60 text-xs">
-          <div className="flex items-center space-x-2.5 text-slate-300">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs">
+          <div className="flex items-center space-x-2.5 text-[#9BAAD0]">
             <Info className="w-4 h-4 text-[#FDB827] shrink-0" />
             <span>
-              <strong>Día de Descanso Oficial en la LVBP:</strong> No hay encuentros programados en toda la liga para el {currentDate}.
+              <strong className="text-[#F4F7FC]">Día de Descanso Oficial en la LVBP:</strong> No hay encuentros programados en toda la liga para el {currentDate}.
             </span>
           </div>
 
           {card.nextScheduledGame && (
             <button
               onClick={() => setCurrentDate(card.nextScheduledGame!.date)}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#FDB827]/15 hover:bg-[#FDB827]/25 border border-[#FDB827]/40 text-[#FDB827] font-bold text-xs self-start sm:self-auto transition-all"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#FDB827]/15 hover:bg-[#FDB827]/25 border border-[#FDB827]/40 text-[#FDB827] font-bold text-xs self-start sm:self-auto transition-colors cursor-pointer"
             >
               <span>Ir al Próximo Juego ({card.nextScheduledGame.date})</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -100,19 +100,19 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center space-x-2">
-              <h2 className="text-sm font-extrabold text-slate-200 uppercase tracking-wider">
+              <h2 className="font-display text-lg font-bold text-[#F4F7FC] tracking-wide">
                 Partidos de la Jornada ({card.projections.length} Encuentro{card.projections.length > 1 ? "s" : ""})
               </h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 Calendario Oficial LVBP
               </span>
             </div>
-            <span className="text-xs text-slate-400 hidden sm:inline">
+            <span className="text-xs text-[#9BAAD0] hidden sm:inline">
               Modelo por equipo, bullpen, estadio y localía
             </span>
           </div>
 
-          <p className="px-1 text-xs text-slate-400">
+          <p className="px-1 text-xs text-[#9BAAD0]">
             Las proyecciones se calculan sin estadísticas de abridores. Los nombres que figuran como
             probables provienen de la cartelera oficial.
           </p>
@@ -124,12 +124,12 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
           </div>
         </div>
       ) : (
-        <div className="p-8 rounded-2xl bg-[#0D152B]/60 border border-[#1E2B4D] text-center space-y-3">
-          <span className="text-3xl">⚾</span>
-          <h3 className="text-base font-bold text-slate-200">
+        <div className="p-8 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-center space-y-3">
+          <Calendar className="w-8 h-8 text-[#FDB827] mx-auto" />
+          <h3 className="font-display text-lg font-bold text-[#F4F7FC]">
             Sin Encuentros Oficiales para el {currentDate}
           </h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-[#9BAAD0] max-w-md mx-auto leading-relaxed">
             {card.isPreSeason
               ? "La temporada regular aún no ha comenzado. Consulta las jornadas oficiales a partir del 12 de octubre de 2026."
               : "Esta fecha corresponde a un día de descanso oficial en el calendario de la LVBP. Selecciona otra fecha para ver los partidos."}
@@ -137,13 +137,13 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
           <div className="pt-2 flex flex-wrap justify-center gap-2">
             <button
               onClick={() => setCurrentDate("2026-10-12")}
-              className="px-3.5 py-1.5 rounded-lg bg-[#FDB827] text-[#070B19] font-bold text-xs hover:bg-[#E5A520] transition-colors shadow-sm"
+              className="px-3.5 py-1.5 rounded-md bg-[#FDB827] text-[#070B19] font-bold text-xs hover:bg-[#E5A31A] transition-colors cursor-pointer"
             >
               Juego Inaugural: La Guaira @ Magallanes (12 Oct)
             </button>
             <button
               onClick={() => setCurrentDate("2026-10-13")}
-              className="px-3.5 py-1.5 rounded-lg bg-[#1E2B4D] text-[#FDB827] font-bold text-xs hover:bg-[#1E2B4D]/80 border border-[#FDB827]/30 transition-colors"
+              className="px-3.5 py-1.5 rounded-md bg-[#121D3A] text-[#FDB827] font-bold text-xs hover:bg-[#101C38] border border-[#FDB827]/40 transition-colors cursor-pointer"
             >
               Debut de Caracas: Caracas @ Zulia (13 Oct)
             </button>
