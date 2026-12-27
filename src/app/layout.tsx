@@ -11,6 +11,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SeasonProvider } from "@/context/season-context";
 import { RadioProvider } from "@/context/radio-context";
 import { RadioPlayer } from "@/components/radio/radio-player";
+import { NavAssistantWidget } from "@/components/layout/nav-assistant-widget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -81,6 +82,7 @@ export default function RootLayout({
             </div>
             <BottomNav />
             <RadioPlayer />
+            <NavAssistantWidget />
             <Analytics />
           </RadioProvider>
         </SeasonProvider>
