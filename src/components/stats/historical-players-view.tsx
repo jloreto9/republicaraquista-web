@@ -3,6 +3,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Search, Loader2, User, Calendar, MapPin, BarChart3, Trophy } from "lucide-react";
 import { HISTORICAL_SEASONS, formatSeason, getTeam } from "@/lib/constants";
+import {
+  formatHistoricalPlayerName,
+  normalizeNameComparison,
+} from "@/lib/historical-player-name";
 import { BattingStats, PitchingStats } from "@/types/sports";
 import {
   BattingSeasonTable,
@@ -27,6 +31,7 @@ interface HistoricalPlayerSummary {
   position: string | null;
   first_season: string | null;
   last_season: string | null;
+  extra?: Record<string, unknown> | null;
 }
 
 interface HistoricalPlayerDetail {
@@ -52,22 +57,6 @@ const PHASE_SECTION_TITLE: Record<string, string> = {
   "01": "Semifinal",
   "00": "Serie Final",
 };
-
-const NAME_CONNECTORS = new Set(["de", "del", "la", "las", "los", "san"]);
-const NAME_SUFFIXES = new Set(["jr", "jr.", "sr", "sr.", "ii", "iii", "iv"]);
-
-function formatShortPlayerName(fullName: string | null | undefined): string {
-  const raw = (fullName || "").trim();
-  if (!raw) return "";
-  const tokens = raw
-    .split(/\s+/)
-    .filter((t) => {
-      const low = t.toLowerCase();
-      return !NAME_CONNECTORS.has(low) && !NAME_SUFFIXES.has(low);
-    });
-  if (tokens.length <= 2) return tokens.join(" ") || raw;
-  return `${tokens[0]} ${tokens[2]}`;
-}
 
 function groupRowsByPhase(rows: Array<Record<string, unknown>>) {
   const buckets = new Map<string, Array<Record<string, unknown>>>();
@@ -465,7 +454,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-slate-100 truncate">
-                            {formatShortPlayerName(item.full_name) || item.player_id}
+                            {formatHistoricalPlayerName(item) || item.player_id}
                           </span>
                           <span className="text-[11px] tabular-nums text-[#FDB827] shrink-0">
                             {item.position || "—"}
@@ -532,7 +521,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={`/api/history/players/${encodeURIComponent(p.player_id)}/photo`}
-                        alt={formatShortPlayerName(p.full_name) || "Jugador"}
+                        alt={formatHistoricalPlayerName(p) || "Jugador"}
                         className="w-full h-full object-cover object-top"
                         onError={() => setFailedPhotoId(selectedId)}
                       />
@@ -543,7 +532,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <h2 className="text-lg sm:text-xl font-bold text-slate-100">
-                        {formatShortPlayerName(p.full_name) || "Jugador"}
+                        {formatHistoricalPlayerName(p) || "Jugador"}
                       </h2>
                       {p.position && (
                         <span className="px-2 py-0.5 rounded bg-[#070B19] border border-[#1D2B4E] text-xs tabular-nums text-[#FDB827]">
@@ -551,6 +540,11 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                         </span>
                       )}
                     </div>
+                    {p.full_name &&
+                      normalizeNameComparison(p.full_name) !==
+                        normalizeNameComparison(formatHistoricalPlayerName(p)) && (
+                        <p className="text-xs text-[#7F91BD]">{p.full_name}</p>
+                      )}
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9BAAD0]">
                       {(p.birth_city || p.birth_country) && (
                         <span className="flex items-center gap-1">
@@ -608,7 +602,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                     groupRowsByPhase(detail.batting).map((section) => {
                       const adapted = section.rows.map((r) => ({
                         raw: r,
-                        stats: toHistoricalBattingStats(r, formatShortPlayerName(p.full_name)),
+                        stats: toHistoricalBattingStats(r, formatHistoricalPlayerName(p)),
                       }));
                       const totalRow = sumBattingTotals(adapted.map((a) => a.stats));
                       const distinctSeasons = new Set(section.rows.map((r) => String(r.season ?? ""))).size;
@@ -683,7 +677,7 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                     groupRowsByPhase(detail.pitching).map((section) => {
                       const adapted = section.rows.map((r) => ({
                         raw: r,
-                        stats: toHistoricalPitchingStats(r, formatShortPlayerName(p.full_name)),
+                        stats: toHistoricalPitchingStats(r, formatHistoricalPlayerName(p)),
                       }));
                       const totalRow = sumPitchingTotals(adapted.map((a) => a.stats));
                       const distinctSeasons = new Set(section.rows.map((r) => String(r.season ?? ""))).size;

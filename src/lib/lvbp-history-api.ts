@@ -1,4 +1,5 @@
 import { getPlayerHeadshotUrl, LVBP_TEAMS } from "@/lib/constants";
+import { formatHistoricalPlayerName } from "@/lib/historical-player-name";
 import {
   BattingStats,
   FieldingStats,
@@ -222,6 +223,7 @@ export async function searchHistoricalPlayers(params: {
       position: string | null;
       first_season: string | null;
       last_season: string | null;
+      extra?: Record<string, unknown>;
     }>
   >(`/v1/players?${qs.toString()}`);
 }
@@ -412,7 +414,12 @@ export async function getHistoricalBattingStats(
 
     stats.push({
       playerId: numericPid,
-      playerName: String(r.full_name || pidRaw),
+      playerName:
+        formatHistoricalPlayerName({
+          full_name: r.full_name as string | null | undefined,
+          player_id: pidRaw,
+          extra: r.extra as Record<string, unknown> | undefined,
+        }) || pidRaw,
       playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
@@ -489,7 +496,12 @@ export async function getHistoricalPitchingStats(
 
     stats.push({
       playerId: stableNumericId(pidRaw),
-      playerName: String(r.full_name || pidRaw),
+      playerName:
+        formatHistoricalPlayerName({
+          full_name: r.full_name as string | null | undefined,
+          player_id: pidRaw,
+          extra: r.extra as Record<string, unknown> | undefined,
+        }) || pidRaw,
       playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
@@ -560,7 +572,12 @@ export async function getHistoricalFieldingStats(
 
     stats.push({
       playerId: stableNumericId(pidRaw),
-      playerName: String(r.full_name || pidRaw),
+      playerName:
+        formatHistoricalPlayerName({
+          full_name: r.full_name as string | null | undefined,
+          player_id: pidRaw,
+          extra: r.extra as Record<string, unknown> | undefined,
+        }) || pidRaw,
       playerAvatar: getHistoricalPlayerAvatarUrl(pidRaw),
       teamId: info.teamId,
       teamName: info.teamName,
