@@ -3,6 +3,7 @@ import { KPISummary } from "@/components/dashboard/kpi-summary";
 import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
+import { LeonesStatsTab } from "@/components/dashboard/tabs/leones-stats-tab";
 import { HomePlayerSearchBar } from "@/components/dashboard/home-player-search-bar";
 import {
   HomeContextRail,
@@ -73,14 +74,7 @@ export default async function DashboardPage() {
             {/* 1. Buscador rápido de jugadores */}
             <HomePlayerSearchBar />
 
-            {/* 2. Último juego (incluye Leones Stats de toda la temporada), Líderes, Tendencias y Rachas */}
-            <DashboardTabs
-              data={tabsData}
-              seasonLabel={seasonLabel}
-              defaultTab="last-game"
-            />
-
-            {/* 3. Resumen de temporada (KPIs en tira horizontal unificada) */}
+            {/* 2. Resumen de temporada (KPIs arriba de todo) */}
             <section aria-label="Resumen de temporada" className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-semibold tracking-tight text-[#F4F7FC]">
@@ -96,6 +90,13 @@ export default async function DashboardPage() {
               </div>
               <KPISummary kpis={kpis} />
             </section>
+
+            {/* 3. Último juego, Líderes del equipo, Tendencias y Rachas */}
+            <DashboardTabs
+              data={tabsData}
+              seasonLabel={seasonLabel}
+              defaultTab="last-game"
+            />
 
             {/* 4. Destacados de Leones (tira horizontal solo en móvil < lg) */}
             <div className="lg:hidden">
@@ -205,7 +206,21 @@ export default async function DashboardPage() {
               />
             </section>
 
-            {/* 6. Scoreboard Cara a Cara (below the fold) */}
+            {/* 6. Leones Stats (overview completo de la temporada debajo de Posiciones) */}
+            <section aria-label="Leones Stats" className="below-fold-section space-y-3">
+              <h2 className="text-base font-semibold tracking-tight text-[#F4F7FC]">
+                Leones Stats
+              </h2>
+              <LeonesStatsTab
+                stats={tabsData.advancedStats}
+                weeklyRecords={tabsData.weeklyRecords}
+                channelRecords={tabsData.channelRecords}
+                h2hRecords={tabsData.h2hRecords}
+                seasonLabel={seasonLabel}
+              />
+            </section>
+
+            {/* 7. Scoreboard Cara a Cara (below the fold) */}
             <section className="below-fold-section">
               <Scoreboard games={recentGames} />
             </section>

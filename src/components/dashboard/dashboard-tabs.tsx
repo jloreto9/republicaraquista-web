@@ -6,7 +6,6 @@ import { LastGameTab } from "./tabs/last-game-tab";
 import { TrendsTab } from "./tabs/trends-tab";
 import { RachasTab } from "./tabs/rachas-tab";
 import { TeamLeadersTab } from "./tabs/team-leaders-tab";
-import { LeonesStatsTab } from "./tabs/leones-stats-tab";
 
 type TabId = "last-game" | "leaders" | "trends" | "rachas";
 
@@ -118,18 +117,7 @@ export function DashboardTabs({
   const renderPanelContent = (id: TabId) => {
     switch (id) {
       case "last-game":
-        return (
-          <div className="space-y-6">
-            <LastGameTab lastGame={data.lastGame} />
-            <LeonesStatsTab
-              stats={data.advancedStats}
-              weeklyRecords={data.weeklyRecords}
-              channelRecords={data.channelRecords}
-              h2hRecords={data.h2hRecords}
-              seasonLabel={seasonLabel}
-            />
-          </div>
-        );
+        return <LastGameTab lastGame={data.lastGame} />;
       case "leaders":
         return (
           <TeamLeadersTab
