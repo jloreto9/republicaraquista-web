@@ -3,7 +3,6 @@ import { KPISummary } from "@/components/dashboard/kpi-summary";
 import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
-import { LeonesStatsTab } from "@/components/dashboard/tabs/leones-stats-tab";
 import { HomePlayerSearchBar } from "@/components/dashboard/home-player-search-bar";
 import {
   HomeContextRail,
@@ -206,21 +205,7 @@ export default async function DashboardPage() {
               />
             </section>
 
-            {/* 6. Leones Stats (overview completo de la temporada debajo de Posiciones) */}
-            <section aria-label="Leones Stats" className="below-fold-section space-y-3">
-              <h2 className="text-base font-semibold tracking-tight text-[#F4F7FC]">
-                Leones Stats
-              </h2>
-              <LeonesStatsTab
-                stats={tabsData.advancedStats}
-                weeklyRecords={tabsData.weeklyRecords}
-                channelRecords={tabsData.channelRecords}
-                h2hRecords={tabsData.h2hRecords}
-                seasonLabel={seasonLabel}
-              />
-            </section>
-
-            {/* 7. Scoreboard Cara a Cara (below the fold) */}
+            {/* 6. Scoreboard Cara a Cara (below the fold) */}
             <section className="below-fold-section">
               <Scoreboard games={recentGames} />
             </section>

@@ -6,8 +6,9 @@ import { LastGameTab } from "./tabs/last-game-tab";
 import { TrendsTab } from "./tabs/trends-tab";
 import { RachasTab } from "./tabs/rachas-tab";
 import { TeamLeadersTab } from "./tabs/team-leaders-tab";
+import { LeonesStatsTab } from "./tabs/leones-stats-tab";
 
-type TabId = "last-game" | "leaders" | "trends" | "rachas";
+type TabId = "last-game" | "leones-stats" | "leaders" | "trends" | "rachas";
 
 interface DashboardTabsProps {
   data: DashboardTabsData;
@@ -17,6 +18,7 @@ interface DashboardTabsProps {
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "last-game", label: "Último juego" },
+  { id: "leones-stats", label: "Leones Stats" },
   { id: "leaders", label: "Líderes del equipo" },
   { id: "trends", label: "Tendencias" },
   { id: "rachas", label: "Rachas" },
@@ -31,6 +33,7 @@ export function DashboardTabs({
   const baseId = useId();
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
     "last-game": null,
+    "leones-stats": null,
     leaders: null,
     trends: null,
     rachas: null,
@@ -118,6 +121,16 @@ export function DashboardTabs({
     switch (id) {
       case "last-game":
         return <LastGameTab lastGame={data.lastGame} />;
+      case "leones-stats":
+        return (
+          <LeonesStatsTab
+            stats={data.advancedStats}
+            weeklyRecords={data.weeklyRecords}
+            channelRecords={data.channelRecords}
+            h2hRecords={data.h2hRecords}
+            seasonLabel={seasonLabel}
+          />
+        );
       case "leaders":
         return (
           <TeamLeadersTab
