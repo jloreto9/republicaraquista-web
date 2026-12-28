@@ -28,7 +28,7 @@ export function ProbabilidadesHeader({
               type="date"
               value={currentDate}
               min="2026-10-12"
-              max="2026-12-27"
+              max="2026-12-29"
               onChange={(e) => {
                 if (e.target.value) onDateChange(e.target.value);
               }}
@@ -58,6 +58,17 @@ export function ProbabilidadesHeader({
               )}
             >
               13 Oct (Debut CAR)
+            </button>
+            <button
+              onClick={() => onDateChange("2026-12-28")}
+              className={cn(
+                "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
+                currentDate === "2026-12-28"
+                  ? "bg-[#FDB827] text-[#070B19] font-bold"
+                  : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
+              )}
+            >
+              28 Dic (Comodín)
             </button>
           </div>
         </div>

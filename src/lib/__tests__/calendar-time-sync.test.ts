@@ -51,7 +51,39 @@ async function runTests() {
     assert.equal(gd.time, expected.time, `dates: ${gameId}`);
   }
 
-  // 4. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
+  // 4. Play-In (Comodín) Magallanes @ Tiburones en el Universitario (28 y 29 Dic, 7:00 PM)
+  assert.equal(fullCalendarData.totalGames, fullGames.length, "totalGames debe coincidir con games.length");
+  const playInExpected = [
+    {
+      gameId: "lvbp-2026-12-28-mag-lag-pi1",
+      date: "2026-12-28",
+      isIfNecessary: false,
+    },
+    {
+      gameId: "lvbp-2026-12-29-mag-lag-pi2",
+      date: "2026-12-29",
+      isIfNecessary: true,
+    },
+  ];
+  for (const exp of playInExpected) {
+    const g = fullGames.find((item) => item.gameId === exp.gameId);
+    assert.ok(g, `Debe existir ${exp.gameId} en games`);
+    assert.equal(g.date, exp.date);
+    assert.equal(g.time, "7:00 PM");
+    assert.equal(g.awayTeamId, 696);
+    assert.equal(g.homeTeamId, 698);
+    assert.equal(g.stadium, "Estadio Universitario de Caracas");
+    assert.equal(g.phase, "wildcard_playin");
+    assert.equal(g.isIfNecessary, exp.isIfNecessary);
+
+    const gd = (fullDates[exp.date] || []).find((item) => item.gameId === exp.gameId);
+    assert.ok(gd, `Debe existir ${exp.gameId} en dates[${exp.date}]`);
+    assert.equal(gd.time, "7:00 PM");
+    assert.equal(gd.phase, "wildcard_playin");
+    assert.equal(gd.isIfNecessary, exp.isIfNecessary);
+  }
+
+  // 5. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
   const originalFetch = globalThis.fetch;
   try {
     globalThis.fetch = async () =>

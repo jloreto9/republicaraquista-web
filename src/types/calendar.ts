@@ -85,4 +85,8 @@ export interface FullCalendarGame {
   city: string;
   isCaracasGame: boolean;
   isExhibition?: boolean;
+  phase?: "regular" | "wildcard_playin" | "round_robin" | "final";
+  isIfNecessary?: boolean;
+  seriesLabel?: string;
+  seriesNote?: string;
 }

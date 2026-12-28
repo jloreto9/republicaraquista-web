@@ -2,30 +2,31 @@
 
 import { useState, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CalendarApiResponse,
   CalendarGameEvent,
+  FullCalendarGame,
 } from "@/types/calendar";
-import { LVBP_TEAMS } from "@/lib/constants";
+import { LVBP_TEAMS, getTeam } from "@/lib/constants";
 import { getVenezuelanToday } from "@/lib/utils";
 import { CalendarSubscribeBar } from "./calendar-subscribe-bar";
 import { CalendarGrid } from "./calendar-grid";
 import { CalendarEventModal } from "./calendar-event-modal";
 import {
-  Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Filter,
-  Flame,
-  Home,
-  Plane,
+  MapPin,
 } from "lucide-react";
 
 interface CalendarViewProps {
   initialData: CalendarApiResponse;
+  playInGames?: FullCalendarGame[];
 }
 
-export function CalendarView({ initialData }: CalendarViewProps) {
+export function CalendarView({ initialData, playInGames = [] }: CalendarViewProps) {
   const months = initialData.months || [];
   const todayVet = useMemo(() => getVenezuelanToday(), []);
 
@@ -106,6 +107,112 @@ export function CalendarView({ initialData }: CalendarViewProps) {
     <div className="space-y-6">
       {/* ── 1. Barra de Suscripción Oficial (Android, iOS, .ics) ── */}
       <CalendarSubscribeBar />
+
+      {/* ── 1b. Serie del Comodín (Play-In) LVBP ── */}
+      {playInGames.length > 0 && (
+        <section
+          aria-labelledby="playin-heading"
+          className="bg-[#0D152B] border border-[#1D2B4E] rounded-md overflow-hidden"
+        >
+          <div className="px-4 sm:px-5 py-3.5 border-b border-[#1D2B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2
+                id="playin-heading"
+                className="font-display text-base sm:text-lg font-bold tracking-wide text-[#F4F7FC]"
+              >
+                Serie del Comodín (Play-In) • LVBP 2026-2027
+              </h2>
+              <p className="text-xs text-[#9BAAD0] mt-0.5 max-w-[70ch]">
+                Tiburones necesita 1 victoria y Magallanes 2 para clasificar al Round Robin. Leones del Caracas ya clasificó directo (2° lugar).
+              </p>
+            </div>
+            <span className="text-xs font-medium text-[#9BAAD0] shrink-0">
+              Round Robin pendiente en MLB API
+            </span>
+          </div>
+
+          <div className="divide-y divide-[#1D2B4E]">
+            {playInGames.map((g) => {
+              const away = getTeam(g.awayTeamId);
+              const home = getTeam(g.homeTeamId);
+              const [, , dStr] = g.date.split("-");
+              const dateLabel = `${parseInt(dStr, 10)} Dic`;
+              const isTodayGame = g.date === todayVet.dateString;
+
+              return (
+                <div
+                  key={g.gameId}
+                  className="px-4 sm:px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#121D3A]/40 transition-colors"
+                >
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
+                    <div className="min-w-[130px]">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-bold text-[#F4F7FC] tabular-data">
+                          {dateLabel}
+                        </span>
+                        {isTodayGame && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-400 text-[#070B19]">
+                            HOY
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-[#FDB827] font-semibold">
+                        {g.seriesLabel || (g.isIfNecessary ? "Si es necesario" : "Comodín")}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <Image
+                          src={away.logoUrl}
+                          alt={away.name}
+                          width={24}
+                          height={24}
+                          className="object-contain"
+                        />
+                        <span className="text-sm font-bold text-[#F4F7FC]">
+                          {away.abbreviation}
+                        </span>
+                      </div>
+                      <span className="text-xs font-semibold text-[#7F91BD]">@</span>
+                      <div className="flex items-center gap-1.5">
+                        <Image
+                          src={home.logoUrl}
+                          alt={home.name}
+                          width={24}
+                          height={24}
+                          className="object-contain"
+                        />
+                        <span className="text-sm font-bold text-[#F4F7FC]">
+                          {home.abbreviation}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9BAAD0]">
+                      <span className="inline-flex items-center gap-1 tabular-data font-semibold text-[#F4F7FC]">
+                        <Clock className="w-3.5 h-3.5 text-[#FDB827]" />
+                        {g.time}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-[#FDB827]" />
+                        {g.stadium}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/probabilidades?date=${g.date}`}
+                    className="self-start md:self-auto px-3 py-1.5 rounded-md text-xs font-semibold bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-[#F4F7FC] transition-colors shrink-0"
+                  >
+                    Ver probabilidades
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ── 2. Barra de Navegación de Meses y Filtros ── */}
       <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 sm:p-5 space-y-4">

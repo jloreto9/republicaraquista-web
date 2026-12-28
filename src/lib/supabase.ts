@@ -1663,7 +1663,7 @@ export async function getMagicNumbersContext(
     ].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
     for (const calGame of calendarGames) {
-      if (calGame.isExhibition) continue;
+      if (calGame.isExhibition || (calGame.phase && calGame.phase !== "regular")) continue;
       const gameDate = (calGame.date || "").slice(0, 10);
       if (!gameDate || gameDate < todayDate) continue;
 

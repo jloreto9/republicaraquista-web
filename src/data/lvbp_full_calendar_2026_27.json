@@ -3,7 +3,7 @@
   "source": "El Emergente (Ignacio Serrano) - Calendario Oficial LVBP",
   "seasonStartDate": "2026-10-12",
   "seasonEndDate": "2026-12-27",
-  "totalGames": 226,
+  "totalGames": 228,
   "dates": {
     "2026-10-12": [
       {
@@ -3544,8 +3544,48 @@
         "isExhibition": false
       }
     ],
-    "2026-12-28": [],
-    "2026-12-29": [],
+    "2026-12-28": [
+      {
+        "gameId": "lvbp-2026-12-28-mag-lag-pi1",
+        "date": "2026-12-28",
+        "time": "7:00 PM",
+        "awayTeamId": 696,
+        "awayTeamName": "Navegantes del Magallanes",
+        "awayTeamAbbr": "MAG",
+        "homeTeamId": 698,
+        "homeTeamName": "Tiburones de La Guaira",
+        "homeTeamAbbr": "LAG",
+        "stadium": "Estadio Universitario de Caracas",
+        "city": "Caracas",
+        "isCaracasGame": false,
+        "isExhibition": false,
+        "phase": "wildcard_playin",
+        "isIfNecessary": false,
+        "seriesLabel": "Comodín • Juego 1",
+        "seriesNote": "Tiburones necesita 1 victoria y Magallanes 2 para clasificar al Round Robin."
+      }
+    ],
+    "2026-12-29": [
+      {
+        "gameId": "lvbp-2026-12-29-mag-lag-pi2",
+        "date": "2026-12-29",
+        "time": "7:00 PM",
+        "awayTeamId": 696,
+        "awayTeamName": "Navegantes del Magallanes",
+        "awayTeamAbbr": "MAG",
+        "homeTeamId": 698,
+        "homeTeamName": "Tiburones de La Guaira",
+        "homeTeamAbbr": "LAG",
+        "stadium": "Estadio Universitario de Caracas",
+        "city": "Caracas",
+        "isCaracasGame": false,
+        "isExhibition": false,
+        "phase": "wildcard_playin",
+        "isIfNecessary": true,
+        "seriesLabel": "Comodín • Juego 2 (si es necesario)",
+        "seriesNote": "Solo se juega si Magallanes gana el Juego 1. Tiburones necesita 1 victoria y Magallanes 2 para clasificar al Round Robin."
+      }
+    ],
     "2026-12-30": [],
     "2026-12-31": []
   },
@@ -6995,6 +7035,44 @@
       "city": "Valencia",
       "isCaracasGame": false,
       "isExhibition": false
+    },
+    {
+      "gameId": "lvbp-2026-12-28-mag-lag-pi1",
+      "date": "2026-12-28",
+      "time": "7:00 PM",
+      "awayTeamId": 696,
+      "awayTeamName": "Navegantes del Magallanes",
+      "awayTeamAbbr": "MAG",
+      "homeTeamId": 698,
+      "homeTeamName": "Tiburones de La Guaira",
+      "homeTeamAbbr": "LAG",
+      "stadium": "Estadio Universitario de Caracas",
+      "city": "Caracas",
+      "isCaracasGame": false,
+      "isExhibition": false,
+      "phase": "wildcard_playin",
+      "isIfNecessary": false,
+      "seriesLabel": "Comodín • Juego 1",
+      "seriesNote": "Tiburones necesita 1 victoria y Magallanes 2 para clasificar al Round Robin."
+    },
+    {
+      "gameId": "lvbp-2026-12-29-mag-lag-pi2",
+      "date": "2026-12-29",
+      "time": "7:00 PM",
+      "awayTeamId": 696,
+      "awayTeamName": "Navegantes del Magallanes",
+      "awayTeamAbbr": "MAG",
+      "homeTeamId": 698,
+      "homeTeamName": "Tiburones de La Guaira",
+      "homeTeamAbbr": "LAG",
+      "stadium": "Estadio Universitario de Caracas",
+      "city": "Caracas",
+      "isCaracasGame": false,
+      "isExhibition": false,
+      "phase": "wildcard_playin",
+      "isIfNecessary": true,
+      "seriesLabel": "Comodín • Juego 2 (si es necesario)",
+      "seriesNote": "Solo se juega si Magallanes gana el Juego 1. Tiburones necesita 1 victoria y Magallanes 2 para clasificar al Round Robin."
     }
   ]
 }

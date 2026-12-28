@@ -122,6 +122,9 @@ export interface GameProjection {
   awayProbableStarter?: string;
   model: ModelProbabilities;
   isOfficialCalendarGame?: boolean;
+  phaseLabel?: string;
+  isIfNecessary?: boolean;
+  seriesNote?: string;
 }
 
 export interface NextScheduledGameSummary {

@@ -6,8 +6,9 @@ import {
   buildCalendarResponse,
   enrichWithVerifiedSchedule,
 } from "@/lib/calendar-parser";
+import { getAllFullCalendarGames } from "@/lib/calendar-service";
 import fallbackData from "@/data/calendar_2026_27.json";
-import { CalendarApiResponse, CalendarGameEvent } from "@/types/calendar";
+import { CalendarApiResponse, CalendarGameEvent, FullCalendarGame } from "@/types/calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -32,17 +33,20 @@ async function getCalendarData(): Promise<CalendarApiResponse> {
 
 export default async function CalendarioPage() {
   const calendarData = await getCalendarData();
+  const playInGames: FullCalendarGame[] = getAllFullCalendarGames().filter(
+    (g) => g.phase === "wildcard_playin"
+  );
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
         title="Calendario Oficial"
-        subtitle="Temporada Regular LVBP 2026-2027 • Leones del Caracas"
+        subtitle="Temporada Regular y Serie del Comodín LVBP 2026-2027"
         season={2026}
       />
 
       <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
-        <CalendarView initialData={calendarData} />
+        <CalendarView initialData={calendarData} playInGames={playInGames} />
       </main>
     </div>
   );

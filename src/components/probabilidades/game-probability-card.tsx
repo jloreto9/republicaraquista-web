@@ -33,7 +33,7 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
           {game.isOfficialCalendarGame && (
             <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#FDB827]/15 text-[#FDB827] border border-[#FDB827]/40">
               <Calendar className="w-3 h-3" />
-              <span>Juego Oficial LVBP</span>
+              <span>{game.phaseLabel || "Juego Oficial LVBP"}</span>
             </span>
           )}
           {game.gameTime && (
@@ -43,6 +43,12 @@ export function GameProbabilityCard({ game }: GameProbabilityCardProps) {
           )}
         </div>
       </div>
+
+      {game.seriesNote && (
+        <div className="px-4 py-2 bg-[#121D3A]/60 border-b border-[#1D2B4E] text-xs text-[#C7D2EE]">
+          {game.seriesNote}
+        </div>
+      )}
 
       {/* ── 2. Duelo Principal: Equipos, Logos y Abridores ── */}
       <div className="p-4 sm:p-5">
