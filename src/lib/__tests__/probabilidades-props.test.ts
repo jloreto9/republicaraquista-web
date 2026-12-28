@@ -268,3 +268,45 @@ test("guardrail de limpieza: cero cuotas, odds, tipster ni ELO en UI y catálogo
     assert.ok(!/(Exit Velocity|Launch Angle|Sprint Speed|Barrels)/i.test(content), `Prohibido Statcast en ${rel}`);
   }
 });
+
+test("no muestra juegos pasados de Leones en el banner y prioriza postemporada", () => {
+  const dec29NoCaracas = getDailyProjectionCard("2026-12-29", [], {
+    postseasonGames: [],
+  });
+  assert.equal(dec29NoCaracas.nextScheduledGame, undefined);
+
+  const dec29WithPostseason = getDailyProjectionCard("2026-12-29", [], {
+    postseasonGames: [
+      {
+        gameId: "ps-car-test",
+        date: "2027-01-02",
+        time: "7:00 PM",
+        homeTeamId: 695,
+        homeTeamName: "Leones del Caracas",
+        homeTeamAbbr: "CAR",
+        awayTeamId: 696,
+        awayTeamName: "Navegantes del Magallanes",
+        awayTeamAbbr: "MAG",
+        stadium: "Estadio Monumental Simón Bolívar",
+        city: "Caracas",
+        isCaracasGame: true,
+        phase: "round_robin",
+      },
+    ],
+  });
+  assert.ok(dec29WithPostseason.nextScheduledGame);
+  assert.equal(dec29WithPostseason.nextScheduledGame.date, "2027-01-02");
+  assert.equal(dec29WithPostseason.nextScheduledGame.opponentName, "Navegantes del Magallanes");
+  assert.equal(dec29WithPostseason.nextScheduledGame.daysUntil, 4);
+
+  const oct12 = getDailyProjectionCard("2026-10-12");
+  assert.ok(oct12.nextScheduledGame);
+  assert.equal(oct12.nextScheduledGame.date, "2026-10-13");
+  assert.equal(oct12.nextScheduledGame.opponentName, "Águilas del Zulia");
+
+  const cardWithGames = getDailyProjectionCard("2026-10-13");
+  const top = extractTopProps(cardWithGames.projections, 6);
+  for (const item of top) {
+    assert.notEqual(item.entityName, item.matchupLabel, "No debe repetir el matchup como entityName");
+  }
+});

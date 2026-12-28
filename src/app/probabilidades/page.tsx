@@ -59,7 +59,8 @@ async function Jornada({
   const { card, simulatorBaselines } = await loadDailyProjectionCard(
     date,
     leagueGames,
-    season
+    season,
+    postseasonGames
   );
   return (
     <ProbabilidadesView

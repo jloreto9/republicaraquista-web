@@ -38,11 +38,13 @@ export function NextGameBanner({
     parseInt(monthStr, 10) - 1,
     parseInt(dayStr, 10)
   );
-  const formattedDate = dateObj.toLocaleDateString("es-VE", {
+  const rawFormattedDate = dateObj.toLocaleDateString("es-VE", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
+  const formattedDate =
+    rawFormattedDate.charAt(0).toUpperCase() + rawFormattedDate.slice(1);
 
   // Extraer métricas del modelo si la proyección actual corresponde a Caracas
   const isCaracasHome = nextGame.isHome;
@@ -75,7 +77,7 @@ export function NextGameBanner({
               </span>
             )}
 
-            <span className="text-xs text-[#9BAAD0] font-medium capitalize">
+            <span className="text-xs text-[#9BAAD0] font-medium">
               • {formattedDate}
             </span>
           </div>
@@ -95,7 +97,7 @@ export function NextGameBanner({
               </div>
               <div>
                 <span className="font-display text-base font-bold text-[#F4F7FC] block leading-tight">
-                  Leones
+                  {caracas.name}
                 </span>
                 <span className="text-[11px] font-semibold text-[#FDB827]">
                   {isCaracasHome ? "Local" : "Visitante"}
@@ -119,8 +121,8 @@ export function NextGameBanner({
                 />
               </div>
               <div>
-                <span className="font-display text-base font-bold text-[#F4F7FC] block leading-tight truncate max-w-[140px]">
-                  {nextGame.opponentName.replace(/del |de /i, "")}
+                <span className="font-display text-base font-bold text-[#F4F7FC] block leading-tight">
+                  {nextGame.opponentName}
                 </span>
                 <span className="text-[11px] font-semibold text-[#9BAAD0]">
                   {isCaracasHome ? "Visitante" : "Local"}

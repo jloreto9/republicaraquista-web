@@ -909,7 +909,7 @@ export function extractTopProps(
         gameId: game.gameId,
         matchupLabel,
         category: "equipo",
-        entityName: matchupLabel,
+        entityName: "Total del partido",
         teamAbbr: game.homeTeamAbbr,
         label: `${bestTotal.isOver ? "Más de" : "Menos de"} ${bestTotal.line} carreras`,
         probability: bestTotal.prob,
@@ -925,7 +925,7 @@ export function extractTopProps(
         gameId: game.gameId,
         matchupLabel,
         category: "juego",
-        entityName: matchupLabel,
+        entityName: "Primer inning",
         teamAbbr: game.awayTeamAbbr,
         label: "Sin carreras en 1er inning",
         probability: game.model.props.firstInning.nrfiProb,
@@ -1018,6 +1018,13 @@ export function extractTopProps(
   return picked.sort((a, b) => b.probability - a.probability);
 }
 
+function diffDaysUtc(targetDateStr: string, refDateStr: string): number {
+  const [ty, tm, td] = targetDateStr.split("-").map(Number);
+  const [ry, rm, rd] = refDateStr.split("-").map(Number);
+  if (!ty || !tm || !td || !ry || !rm || !rd) return 0;
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ry, rm - 1, rd)) / 86_400_000);
+}
+
 /**
  * Constructor puro de cartelera diaria (con fallback defensivo sin dependencias de red).
  */
@@ -1029,13 +1036,17 @@ export function getDailyProjectionCard(
     teamBaselines?: Record<number, TeamPropBaseline>;
     leagueAverages?: LeaguePropAverages;
     dataMeta?: DataSourceMeta;
+    postseasonGames?: FullCalendarGame[];
   } = {}
 ): DailyProjectionCard {
   const season = options.season ?? 2026;
   const isPre = isDateBeforeSeason(dateStr);
   const calEvent = getGameForDate(dateStr);
-  const nextGame = getNextScheduledGame(dateStr);
-  const daysUntil = nextGame ? getDaysUntilGame(nextGame.date, dateStr) : 0;
+
+  // Priorizar próximo juego de postemporada de Leones (>= dateStr).
+  const upcomingPostseasonCaracas = (options.postseasonGames || [])
+    .filter((g) => g.date >= dateStr && (g.homeTeamId === 695 || g.awayTeamId === 695))
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
 
   const baseMeta: DataSourceMeta = options.dataMeta ?? {
     season,
@@ -1045,20 +1056,43 @@ export function getDailyProjectionCard(
     lineupSource: "none",
   };
 
-  const nextScheduledGameSummary: NextScheduledGameSummary | undefined = nextGame
-    ? {
-        date: nextGame.date,
-        opponentId: nextGame.opponentId,
-        opponentName: nextGame.opponentName,
-        opponentAbbr: nextGame.opponentAbbr,
-        opponentLogo: nextGame.opponentLogo,
-        isHome: nextGame.isHome,
-        stadiumName: nextGame.stadiumName,
-        timeDisplay: nextGame.timeDisplay,
-        transmission: nextGame.transmission,
-        daysUntil,
-      }
-    : undefined;
+  let nextScheduledGameSummary: NextScheduledGameSummary | undefined = undefined;
+  if (upcomingPostseasonCaracas) {
+    const isHome = upcomingPostseasonCaracas.homeTeamId === 695;
+    const oppId = isHome
+      ? upcomingPostseasonCaracas.awayTeamId
+      : upcomingPostseasonCaracas.homeTeamId;
+    const oppTeam = getTeam(oppId);
+    nextScheduledGameSummary = {
+      date: upcomingPostseasonCaracas.date,
+      opponentId: oppId,
+      opponentName: oppTeam.name,
+      opponentAbbr: oppTeam.abbreviation,
+      opponentLogo: oppTeam.logoUrl,
+      isHome,
+      stadiumName: upcomingPostseasonCaracas.stadium,
+      timeDisplay: upcomingPostseasonCaracas.time || "Por definir",
+      transmission: upcomingPostseasonCaracas.seriesLabel || "",
+      daysUntil: Math.max(0, diffDaysUtc(upcomingPostseasonCaracas.date, dateStr)),
+    };
+  } else {
+    const nextRegular = getNextScheduledGame(dateStr);
+    // Nunca mostrar un juego del pasado (getNextScheduledGame cae a events[0] cuando termina la ronda regular).
+    if (nextRegular && nextRegular.date >= dateStr) {
+      nextScheduledGameSummary = {
+        date: nextRegular.date,
+        opponentId: nextRegular.opponentId,
+        opponentName: nextRegular.opponentName,
+        opponentAbbr: nextRegular.opponentAbbr,
+        opponentLogo: nextRegular.opponentLogo,
+        isHome: nextRegular.isHome,
+        stadiumName: nextRegular.stadiumName,
+        timeDisplay: nextRegular.timeDisplay,
+        transmission: nextRegular.transmission,
+        daysUntil: Math.max(0, getDaysUntilGame(nextRegular.date, dateStr)),
+      };
+    }
+  }
 
   if (isPre) {
     return {

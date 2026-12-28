@@ -768,7 +768,8 @@ function buildBatterPropsForTeam(params: {
 export async function loadDailyProjectionCard(
   dateStr: string,
   overrideLeagueGames: FullCalendarGame[] | undefined,
-  season: number
+  season: number,
+  postseasonGames?: FullCalendarGame[]
 ): Promise<{ card: DailyProjectionCard; simulatorBaselines: SimulatorBaselines }> {
   const [snapshot, scheduleGames] = await Promise.all([
     loadSeasonPropsSnapshot(season),
@@ -788,6 +789,7 @@ export async function loadDailyProjectionCard(
     teamBaselines: snapshot.teams,
     leagueAverages: snapshot.league,
     dataMeta,
+    postseasonGames,
   });
 
   const simulatorBaselines: SimulatorBaselines = {
