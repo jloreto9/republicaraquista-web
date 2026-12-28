@@ -14,6 +14,7 @@ import {
   NextScheduledGameSummary,
 } from "@/types/probabilidades";
 import { LVBP_TEAMS, getTeam } from "@/lib/constants";
+import type { FullCalendarGame } from "@/types/calendar";
 import {
   getGameForDate,
   getNextScheduledGame,
@@ -762,7 +763,10 @@ export function evaluateAssessments(
  * - Si es fecha sin juegos dentro de temporada: Día de descanso oficial (sin juegos inventados).
  * - Si hay juegos: Carga exactamente todos los encuentros oficiales de la liga para esa fecha.
  */
-export function getDailyProjectionCard(dateStr: string): DailyProjectionCard {
+export function getDailyProjectionCard(
+  dateStr: string,
+  overrideLeagueGames?: FullCalendarGame[]
+): DailyProjectionCard {
   const isPre = isDateBeforeSeason(dateStr);
   const calEvent = getGameForDate(dateStr);
   const nextGame = getNextScheduledGame(dateStr);
@@ -800,7 +804,7 @@ export function getDailyProjectionCard(dateStr: string): DailyProjectionCard {
   }
 
   // 2. Extraer juegos oficiales de toda la liga para la fecha consultada
-  const leagueGames = getFullCalendarGamesForDate(dateStr);
+  const leagueGames = overrideLeagueGames ?? getFullCalendarGamesForDate(dateStr);
 
   // 3. Manejo de Día de Descanso Oficial en la LVBP
   if (leagueGames.length === 0) {

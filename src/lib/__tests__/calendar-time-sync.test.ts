@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import calendarData from "@/data/calendar_2026_27.json";
 import fullCalendarData from "@/data/lvbp_full_calendar_2026_27.json";
 import { attachSupabaseResults, formatVenezuelanTimeDisplay } from "@/lib/calendar-parser";
+import {
+  getNextResolvedLeagueDate,
+  getResolvedLeagueGamesForDate,
+  mapMlbPostseasonSchedule,
+} from "@/lib/lvbp-postseason-service";
 import { CalendarGameEvent, FullCalendarGame } from "@/types/calendar";
 
 async function runTests() {
@@ -51,17 +56,20 @@ async function runTests() {
     assert.equal(gd.time, expected.time, `dates: ${gameId}`);
   }
 
-  // 4. Play-In (Comodín) Magallanes @ Tiburones en el Universitario (28 y 29 Dic, 7:00 PM)
+  // 4. Play-In (Comodín) respaldo JSON alineado con MLB Stats API (29 y 30 Dic)
   assert.equal(fullCalendarData.totalGames, fullGames.length, "totalGames debe coincidir con games.length");
+  assert.equal((fullDates["2026-12-28"] || []).length, 0, "2026-12-28 no debe tener juegos");
   const playInExpected = [
     {
-      gameId: "lvbp-2026-12-28-mag-lag-pi1",
-      date: "2026-12-28",
+      gameId: "mlb-876322",
+      date: "2026-12-29",
+      time: "7:00 PM",
       isIfNecessary: false,
     },
     {
-      gameId: "lvbp-2026-12-29-mag-lag-pi2",
-      date: "2026-12-29",
+      gameId: "mlb-876323",
+      date: "2026-12-30",
+      time: "Hora por confirmar",
       isIfNecessary: true,
     },
   ];
@@ -69,21 +77,100 @@ async function runTests() {
     const g = fullGames.find((item) => item.gameId === exp.gameId);
     assert.ok(g, `Debe existir ${exp.gameId} en games`);
     assert.equal(g.date, exp.date);
-    assert.equal(g.time, "7:00 PM");
+    assert.equal(g.time, exp.time);
     assert.equal(g.awayTeamId, 696);
     assert.equal(g.homeTeamId, 698);
-    assert.equal(g.stadium, "Estadio Universitario de Caracas");
+    assert.equal(g.stadium, "Estadio Universitario");
     assert.equal(g.phase, "wildcard_playin");
     assert.equal(g.isIfNecessary, exp.isIfNecessary);
 
     const gd = (fullDates[exp.date] || []).find((item) => item.gameId === exp.gameId);
     assert.ok(gd, `Debe existir ${exp.gameId} en dates[${exp.date}]`);
-    assert.equal(gd.time, "7:00 PM");
+    assert.equal(gd.time, exp.time);
     assert.equal(gd.phase, "wildcard_playin");
     assert.equal(gd.isIfNecessary, exp.isIfNecessary);
   }
 
-  // 5. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
+  // 5. Mapper vivo de postemporada (D, L, F/W) y resolución por fecha sin duplicar respaldo
+  const mappedPostseason = mapMlbPostseasonSchedule({
+    dates: [
+      {
+        date: "2026-12-29",
+        games: [
+          {
+            gamePk: 876322,
+            gameType: "D",
+            gameDate: "2026-12-29T23:00:00Z",
+            officialDate: "2026-12-29",
+            seriesGameNumber: 1,
+            ifNecessary: "N",
+            status: { startTimeTBD: false },
+            teams: {
+              away: { team: { id: 696, name: "Navegantes del Magallanes" } },
+              home: { team: { id: 698, name: "Tiburones de La Guaira" } },
+            },
+            venue: { name: "Estadio Universitario" },
+          },
+        ],
+      },
+      {
+        date: "2026-12-30",
+        games: [
+          {
+            gamePk: 876323,
+            gameType: "D",
+            gameDate: "2026-12-30T23:00:00Z",
+            officialDate: "2026-12-30",
+            seriesGameNumber: 2,
+            ifNecessary: "Y",
+            status: { startTimeTBD: true },
+            teams: {
+              away: { team: { id: 696, name: "Navegantes del Magallanes" } },
+              home: { team: { id: 698, name: "Tiburones de La Guaira" } },
+            },
+            venue: { name: "Estadio Universitario" },
+          },
+        ],
+      },
+      {
+        date: "2027-01-02",
+        games: [
+          {
+            gamePk: 880001,
+            gameType: "L",
+            gameDate: "2027-01-02T22:00:00Z",
+            officialDate: "2027-01-02",
+            ifNecessary: "N",
+            status: { startTimeTBD: false },
+            teams: {
+              away: { team: { id: 699, name: "Tigres de Aragua" } },
+              home: { team: { id: 695, name: "Leones del Caracas" } },
+            },
+            venue: { name: "Estadio Monumental Simón Bolívar" },
+          },
+        ],
+      },
+    ],
+  });
+  assert.equal(mappedPostseason.length, 3);
+  assert.equal(mappedPostseason[0].gameId, "mlb-876322");
+  assert.equal(mappedPostseason[0].time, "7:00 PM");
+  assert.equal(mappedPostseason[0].phase, "wildcard_playin");
+  assert.equal(mappedPostseason[0].isIfNecessary, false);
+  assert.equal(mappedPostseason[0].city, "Caracas");
+  assert.equal(mappedPostseason[1].gameId, "mlb-876323");
+  assert.equal(mappedPostseason[1].time, "Hora por confirmar");
+  assert.equal(mappedPostseason[1].isIfNecessary, true);
+  assert.equal(mappedPostseason[2].phase, "round_robin");
+  assert.equal(mappedPostseason[2].time, "6:00 PM");
+  assert.equal(mappedPostseason[2].isCaracasGame, true);
+
+  assert.equal(getNextResolvedLeagueDate("2026-12-28", mappedPostseason), "2026-12-29");
+  assert.equal(getResolvedLeagueGamesForDate("2026-12-28", mappedPostseason).length, 0);
+  assert.equal(getResolvedLeagueGamesForDate("2026-12-29", mappedPostseason).length, 1);
+  assert.equal(getResolvedLeagueGamesForDate("2027-01-02", mappedPostseason)[0].phase, "round_robin");
+
+  // 6. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
   const originalFetch = globalThis.fetch;
   try {
     globalThis.fetch = async () =>

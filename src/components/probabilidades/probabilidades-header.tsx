@@ -8,6 +8,8 @@ interface ProbabilidadesHeaderProps {
   onDateChange: (date: string) => void;
   onOpenSimulator: () => void;
   onOpenExport: () => void;
+  maxDate?: string;
+  featuredShortcut?: { date: string; label: string };
 }
 
 export function ProbabilidadesHeader({
@@ -15,6 +17,8 @@ export function ProbabilidadesHeader({
   onDateChange,
   onOpenSimulator,
   onOpenExport,
+  maxDate = "2027-02-15",
+  featuredShortcut,
 }: ProbabilidadesHeaderProps) {
   return (
     <div className="bg-[#0D152B] border border-[#1D2B4E] rounded-md p-4 sm:p-5 space-y-4">
@@ -28,7 +32,7 @@ export function ProbabilidadesHeader({
               type="date"
               value={currentDate}
               min="2026-10-12"
-              max="2026-12-29"
+              max={maxDate}
               onChange={(e) => {
                 if (e.target.value) onDateChange(e.target.value);
               }}
@@ -59,17 +63,19 @@ export function ProbabilidadesHeader({
             >
               13 Oct (Debut CAR)
             </button>
-            <button
-              onClick={() => onDateChange("2026-12-28")}
-              className={cn(
-                "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
-                currentDate === "2026-12-28"
-                  ? "bg-[#FDB827] text-[#070B19] font-bold"
-                  : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
-              )}
-            >
-              28 Dic (Comodín)
-            </button>
+            {featuredShortcut && (
+              <button
+                onClick={() => onDateChange(featuredShortcut.date)}
+                className={cn(
+                  "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
+                  currentDate === featuredShortcut.date
+                    ? "bg-[#FDB827] text-[#070B19] font-bold"
+                    : "bg-[#070B19] text-[#9BAAD0] hover:text-[#F4F7FC] border border-[#1D2B4E]"
+                )}
+              >
+                {featuredShortcut.label}
+              </button>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

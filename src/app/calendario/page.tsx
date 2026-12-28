@@ -6,9 +6,9 @@ import {
   buildCalendarResponse,
   enrichWithVerifiedSchedule,
 } from "@/lib/calendar-parser";
-import { getAllFullCalendarGames } from "@/lib/calendar-service";
+import { getLivePostseasonGames } from "@/lib/lvbp-postseason-service";
 import fallbackData from "@/data/calendar_2026_27.json";
-import { CalendarApiResponse, CalendarGameEvent, FullCalendarGame } from "@/types/calendar";
+import { CalendarApiResponse, CalendarGameEvent } from "@/types/calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -32,21 +32,25 @@ async function getCalendarData(): Promise<CalendarApiResponse> {
 }
 
 export default async function CalendarioPage() {
-  const calendarData = await getCalendarData();
-  const playInGames: FullCalendarGame[] = getAllFullCalendarGames().filter(
-    (g) => g.phase === "wildcard_playin"
-  );
+  const [calendarData, postseason] = await Promise.all([
+    getCalendarData(),
+    getLivePostseasonGames(2026),
+  ]);
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
         title="Calendario Oficial"
-        subtitle="Temporada Regular y Serie del Comodín LVBP 2026-2027"
+        subtitle="Temporada Regular y Postemporada LVBP 2026-2027"
         season={2026}
       />
 
       <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
-        <CalendarView initialData={calendarData} playInGames={playInGames} />
+        <CalendarView
+          initialData={calendarData}
+          postseasonGames={postseason.games}
+          postseasonSource={postseason.source}
+        />
       </main>
     </div>
   );

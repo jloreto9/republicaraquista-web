@@ -3,9 +3,14 @@ import { Suspense } from "react";
 import { Header } from "@/components/layout/header";
 import { ProbabilidadesView } from "@/components/probabilidades/probabilidades-view";
 import { getActiveSeason } from "@/lib/constants";
-import { getNextScheduledLeagueDate } from "@/lib/calendar-service";
+import {
+  getLivePostseasonGames,
+  getNextResolvedLeagueDate,
+  getResolvedLeagueGamesForDate,
+} from "@/lib/lvbp-postseason-service";
 import { attachProbableStarters } from "@/lib/lvbp-probable-starters";
 import { getDailyProjectionCard } from "@/lib/probabilidades-engine";
+import type { FullCalendarGame } from "@/types/calendar";
 
 export const metadata: Metadata = {
   title: "Probabilidades | REPUBLICARAQUISTAPP",
@@ -15,15 +20,50 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-function getDefaultDate() {
-  const todayInVenezuela = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  return getNextScheduledLeagueDate(todayInVenezuela);
+function getTodayInVenezuela(): string {
+  return new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-async function Jornada({ date }: { date: string }) {
-  const card = getDailyProjectionCard(date);
+function getFeaturedPostseasonShortcut(
+  postseasonGames: FullCalendarGame[],
+  todayInVenezuela: string
+): { date: string; label: string } | undefined {
+  if (postseasonGames.length === 0) return undefined;
+  const pick =
+    postseasonGames.find((g) => g.date >= todayInVenezuela) || postseasonGames[0];
+  const shortMonths = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  const [, mStr, dStr] = pick.date.split("-");
+  const monthLabel = shortMonths[parseInt(mStr, 10) - 1] || mStr;
+  const phaseWord =
+    pick.phase === "wildcard_playin"
+      ? "Comodín"
+      : pick.phase === "round_robin"
+      ? "Round Robin"
+      : "Final";
+  return { date: pick.date, label: `${parseInt(dStr, 10)} ${monthLabel} (${phaseWord})` };
+}
+
+async function Jornada({
+  date,
+  postseasonGames,
+  maxDate,
+  featuredShortcut,
+}: {
+  date: string;
+  postseasonGames: FullCalendarGame[];
+  maxDate: string;
+  featuredShortcut?: { date: string; label: string };
+}) {
+  const leagueGames = getResolvedLeagueGamesForDate(date, postseasonGames);
+  const card = getDailyProjectionCard(date, leagueGames);
   const projections = await attachProbableStarters(date, card.projections);
-  return <ProbabilidadesView card={{ ...card, projections }} />;
+  return (
+    <ProbabilidadesView
+      card={{ ...card, projections }}
+      maxDate={maxDate}
+      featuredShortcut={featuredShortcut}
+    />
+  );
 }
 
 export default async function ProbabilidadesPage({
@@ -32,9 +72,16 @@ export default async function ProbabilidadesPage({
   searchParams: Promise<{ date?: string | string[] }>;
 }) {
   const [{ date }, activeSeason] = await Promise.all([searchParams, getActiveSeason()]);
+  const todayInVenezuela = getTodayInVenezuela();
+  const postseason = await getLivePostseasonGames(activeSeason);
   const selectedDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
     ? date
-    : getDefaultDate();
+    : getNextResolvedLeagueDate(todayInVenezuela, postseason.games);
+  const maxPostseasonDate = postseason.games.reduce(
+    (max, g) => (g.date > max ? g.date : max),
+    "2027-02-15"
+  );
+  const featuredShortcut = getFeaturedPostseasonShortcut(postseason.games, todayInVenezuela);
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
@@ -56,7 +103,12 @@ export default async function ProbabilidadesPage({
             </div>
           }
         >
-          <Jornada date={selectedDate} />
+          <Jornada
+            date={selectedDate}
+            postseasonGames={postseason.games}
+            maxDate={maxPostseasonDate}
+            featuredShortcut={featuredShortcut}
+          />
         </Suspense>
       </main>
     </div>

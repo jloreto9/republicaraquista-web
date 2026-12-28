@@ -10,7 +10,15 @@ import { FreeSimulatorModal } from "@/components/probabilidades/free-simulator-m
 import { ExportCardModal } from "@/components/probabilidades/export-card-modal";
 import { Info, ArrowRight, Calendar } from "lucide-react";
 
-export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
+export function ProbabilidadesView({
+  card,
+  maxDate,
+  featuredShortcut,
+}: {
+  card: DailyProjectionCard;
+  maxDate?: string;
+  featuredShortcut?: { date: string; label: string };
+}) {
   const router = useRouter();
   const currentDate = card.date;
   const setCurrentDate = (date: string) => {
@@ -37,6 +45,8 @@ export function ProbabilidadesView({ card }: { card: DailyProjectionCard }) {
         onDateChange={setCurrentDate}
         onOpenSimulator={() => setSimulatorOpen(true)}
         onOpenExport={() => setExportOpen(true)}
+        maxDate={maxDate}
+        featuredShortcut={featuredShortcut}
       />
 
       {/* ── 2. Banner del Próximo Juego Oficial en Calendario ── */}
