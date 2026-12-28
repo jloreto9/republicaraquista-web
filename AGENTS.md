@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Contexto y Reglas del Proyecto (Local & Remote Agents)
+
+- Lee [`CLAUDE.md`](CLAUDE.md) para arquitectura, convenciones de dominio LVBP (`season=2025`, prohibición de Statcast, idioma 100% español, visibilidad estricta de ELO) y reglas de verificación.
+- Lee [`DESIGN.md`](DESIGN.md) antes de hacer cambios de UI/estilos.
+- Las reglas activas viven en `.agents/rules/` y las skills del proyecto viven en `.agents/skills/` (`baseball-web-architect`, `saber-analytics`, `security-audit-master`, `ponytail-master`, `speckit-master`, `modern-web-master`).
+
