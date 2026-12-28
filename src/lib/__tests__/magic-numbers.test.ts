@@ -335,7 +335,7 @@ function runTests() {
     assert.deepEqual(reportRepeat, report);
 
     // Verificar fechas probables en hitos vivos con alta probabilidad
-    assert.ok(magTop4.clinchProbability >= 0.05);
+    assert.ok((magTop4.clinchProbability ?? 0) >= 0.05);
     assert.ok(magTop4.probableDate !== null);
     assert.ok(magTop4.probableWindowStart !== null);
     assert.ok(magTop4.probableWindowEnd !== null);

@@ -75,6 +75,7 @@ export function StandingsView({
               standings={standings}
               showPythagorean={true}
               magicByTeamId={magicNumbers.byTeamId}
+              isSeasonCompleted={magicNumbers.isSeasonCompleted && magicNumbers.season >= 2026}
             />
             <div className="p-3.5 rounded-md bg-[#0D152B] border border-[#1D2B4E] text-xs text-[#9BAAD0] tabular-data flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span>

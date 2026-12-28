@@ -24,6 +24,7 @@ import { ArrowRight, Trophy, Target } from "lucide-react";
 function formatShortMilestoneValue(info: MilestoneMagicInfo): string {
   if (info.status === "clinched") return "Asegurado";
   if (info.status === "eliminated") return "Eliminado";
+  if (info.status === "pending_tiebreak") return "Desempate pendiente";
   return `M# ${info.magicNumber}`;
 }
 
@@ -168,6 +169,11 @@ export default async function DashboardPage({
                         <span className="font-semibold text-[#FDB827]">
                           {leonesMagic.compactTop4.kind === "clinched"
                             ? "Asegurado"
+                            : leonesMagic.milestones.top4.status === "pending_tiebreak"
+                            ? "Desempate pendiente"
+                            : leonesMagic.milestones.top4.status === "eliminated" &&
+                              leonesMagic.milestones.top6.status === "pending_tiebreak"
+                            ? "Eliminado"
                             : leonesMagic.compactTop4.kind === "magic"
                             ? leonesMagic.milestones.top4.scheduleSavings > 0
                               ? `M# ${leonesMagic.compactTop4.display} (-${leonesMagic.milestones.top4.scheduleSavings} por calendario)`
@@ -224,6 +230,7 @@ export default async function DashboardPage({
                 standings={standings}
                 showPythagorean={false}
                 magicByTeamId={magicNumbers.byTeamId}
+                isSeasonCompleted={magicNumbers.isSeasonCompleted && magicNumbers.season >= 2026}
               />
             </section>
 

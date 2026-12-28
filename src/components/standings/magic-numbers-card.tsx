@@ -53,6 +53,9 @@ function getCompactCellClass(
   if (info.status === "eliminated") {
     return "text-rose-400/70";
   }
+  if (info.status === "pending_tiebreak") {
+    return "text-[#FDB827] font-bold";
+  }
   if (isCaracas || info.selfControlled) {
     return "text-[#FDB827] font-bold";
   }
@@ -62,12 +65,14 @@ function getCompactCellClass(
 function formatMilestoneCell(info: MilestoneMagicInfo): string {
   if (info.status === "clinched") return "✓";
   if (info.status === "eliminated") return "✗";
+  if (info.status === "pending_tiebreak") return "DES";
   return info.magicNumber !== null ? String(info.magicNumber) : "—";
 }
 
 function formatEliminationCell(top6: MilestoneMagicInfo): string {
   if (top6.status === "clinched") return "✓";
   if (top6.status === "eliminated") return "✗";
+  if (top6.status === "pending_tiebreak") return "DES";
   return top6.eliminationNumber !== null ? `E${top6.eliminationNumber}` : "—";
 }
 
@@ -78,6 +83,9 @@ function formatProbableDateDisplay(
   if (info.status === "clinched") {
     return { text: "Asegurado", muted: false, isImprobable: false };
   }
+  if (info.status === "pending_tiebreak") {
+    return { text: "Desempate pendiente", muted: false, isImprobable: false };
+  }
   if (info.status === "eliminated" || isSeasonCompleted) {
     return { text: "—", muted: true, isImprobable: false };
   }
@@ -85,6 +93,11 @@ function formatProbableDateDisplay(
     return { text: info.probableDateLabel, muted: false, isImprobable: false };
   }
   return { text: "Improbable", muted: true, isImprobable: true };
+}
+
+function displayRank(team: TeamMagicNumbers, completed: boolean): string {
+  return completed && team.bestPossibleRank !== team.worstPossibleRank
+    ? `${team.bestPossibleRank}–${team.worstPossibleRank}` : String(team.currentRank);
 }
 
 function formatScenarioProb(prob: number, guaranteed: boolean): {
@@ -192,7 +205,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#F4F7FC] leading-tight">
                 <span>{selectedTeam.teamAbbr}</span>
                 <span className="tabular-data text-[#FDB827]">
-                  {selectedTeam.currentRank}°
+                  {displayRank(selectedTeam, report.isSeasonCompleted)}°
                 </span>
                 <span className="tabular-data text-[#9BAAD0] font-semibold">
                   {selectedTeam.wins}-{selectedTeam.losses}
@@ -325,6 +338,8 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
           <span className="text-[11px] tabular-data text-[#9BAAD0]">
             {report.isSeasonCompleted
               ? `Temporada Completada · ${report.totalSeasonGames} JJ`
+              : report.scheduleIncomplete
+              ? `Calendario incompleto · ${report.remainingLeagueGames} juegos previstos pendientes`
               : `Corte ${todayLabel} · ${report.remainingLeagueGames} juegos por disputar`}
           </span>
         </div>
@@ -395,7 +410,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
               </h3>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-data text-[#9BAAD0]">
                 <span className="text-[#F4F7FC] font-semibold">
-                  {selectedTeam.currentRank}° Lugar
+                  {displayRank(selectedTeam, report.isSeasonCompleted)}° Lugar
                 </span>
                 <span>·</span>
                 <span className="text-[#F4F7FC] font-bold">
@@ -470,6 +485,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
           const isClinched = info.status === "clinched";
           const isEliminated = info.status === "eliminated";
           const isAlive = info.status === "alive";
+          const isPending = info.status === "pending_tiebreak";
           const probDate = formatProbableDateDisplay(
             info,
             report.isSeasonCompleted
@@ -519,7 +535,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                     ) : (
                       <>
                         <Target className="w-3.5 h-3.5" />
-                        <span>En Carrera</span>
+                        <span>{isPending ? "Desempate pendiente" : "En Carrera"}</span>
                       </>
                     )}
                   </span>
@@ -543,6 +559,10 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                       ) : isEliminated ? (
                         <span className="text-2xl font-bold tabular-data text-rose-400">
                           ✗ Eliminado
+                        </span>
+                      ) : isPending ? (
+                        <span className="text-sm font-semibold text-[#FDB827]">
+                          Desempate pendiente
                         </span>
                       ) : (
                         <>
@@ -1131,7 +1151,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                         : isCaracas
                         ? "bg-[#101C38] hover:bg-[#121D3A] text-[#F4F7FC]"
                         : "hover:bg-[#121D3A]/50 text-[#9BAAD0]",
-                      team.currentRank === 4 ? "border-b-2 border-[#FDB827]/35" : ""
+                      team.currentRank === 4 && team.milestones.top4.status !== "pending_tiebreak" ? "border-b-2 border-[#FDB827]/35" : ""
                     )}
                   >
                     <td className="py-3 px-3 text-center">
@@ -1140,12 +1160,12 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                           "inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold",
                           isSelected
                             ? "bg-[#FDB827] text-[#070B19]"
-                            : team.currentRank <= 4
+                            : (report.isSeasonCompleted ? team.milestones.top4.status === "clinched" : team.currentRank <= 4)
                             ? "bg-[#1D2B4E] text-[#FDB827]"
                             : "text-[#9BAAD0]"
                         )}
                       >
-                        {team.currentRank}
+                        {displayRank(team, report.isSeasonCompleted)}
                       </span>
                     </td>
                     <td className="py-3 px-3 font-sans font-semibold">
@@ -1277,7 +1297,7 @@ export function MagicNumbersCard({ report }: MagicNumbersCardProps) {
                           : "bg-[#1D2B4E] text-[#F4F7FC]"
                       )}
                     >
-                      {team.currentRank}
+                      {displayRank(team, report.isSeasonCompleted)}
                     </span>
                     <div className="w-5 h-5 relative shrink-0">
                       <Image

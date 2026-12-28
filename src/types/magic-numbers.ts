@@ -1,5 +1,5 @@
 export type MilestoneKey = "firstPlace" | "top4" | "top5" | "top6";
-export type MilestoneStatus = "clinched" | "alive" | "eliminated";
+export type MilestoneStatus = "clinched" | "alive" | "eliminated" | "pending_tiebreak";
 export type H2HStatus = "clinched_advantage" | "leading" | "tied" | "trailing" | "clinched_disadvantage";
 
 export interface DatedScheduledGame {
@@ -106,7 +106,7 @@ export interface MilestoneMagicInfo {
   probableWindowStart: string | null;
   probableWindowEnd: string | null;
   probableWindowLabel: string | null;
-  clinchProbability: number; // 0.0 - 1.0
+  clinchProbability: number | null; // 0.0 - 1.0; null si el desempate está pendiente
   selfControlled: boolean;
   requiredWinsAlone: number | null;
   directGamesVsKeyRival: number;
@@ -156,6 +156,7 @@ export interface MagicNumbersReport {
   asOfDate: string;
   totalSeasonGames: number;
   isSeasonCompleted: boolean;
+  scheduleIncomplete?: boolean;
   remainingLeagueGames: number;
   teams: TeamMagicNumbers[];
   byTeamId: Record<number, TeamMagicNumbers>;

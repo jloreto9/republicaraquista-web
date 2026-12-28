@@ -17,6 +17,7 @@ import {
   TodayScenarioAlert,
 } from "@/types/magic-numbers";
 import { getVenezuelanToday } from "@/lib/utils";
+import { resolveFinalLvbpStandings } from "@/lib/final-lvbp-standings";
 
 export const TOTAL_LVBP_REGULAR_GAMES = 56;
 
@@ -1448,6 +1449,13 @@ function buildCompactTop4Badge(
         : "Clasificado directo al Round Robin (Top 4 asegurado)",
     };
   }
+  if (top4.status === "pending_tiebreak" || top6.status === "pending_tiebreak") {
+    return {
+      display: "DES",
+      kind: "magic",
+      tooltip: top4.status === "pending_tiebreak" ? top4.minPathText : top6.minPathText,
+    };
+  }
   if (top4.status === "alive" && top4.magicNumber !== null) {
     const schedSuffix =
       top4.scheduleSavings > 0 && top4.classicMagicNumber !== null
@@ -2155,7 +2163,7 @@ function buildDirectMatchupsAndRivalClashes(
     const isKeyRival = keyRivalIds.has(rival.teamId);
     const inRace =
       team.currentRank <= 5
-        ? rival.currentRank <= 6 || milestonesByTeam[j].top4.clinchProbability >= 0.05 || isKeyRival
+        ? rival.currentRank <= 6 || (milestonesByTeam[j].top4.clinchProbability ?? 0) >= 0.05 || isKeyRival
         : rival.currentRank >= 4 || isKeyRival;
     if (inRace) {
       contenderIndices.push(j);
@@ -2572,7 +2580,21 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
     nSimulations = DEFAULT_SIMULATIONS,
   } = input;
 
-  const sortedStandings = [...standings].sort(
+  // Una respuesta vacía del calendario no demuestra el fin de temporada.
+  // Los juegos dispensados oficialmente requieren una señal explícita de cierre.
+  const fullRegularSeason = standings.length === 8 &&
+    new Set(standings.map(t => t.teamId)).size === 8 &&
+    standings.every(t => t.wins + t.losses === TOTAL_LVBP_REGULAR_GAMES &&
+      (t.gamesPlayed ?? t.wins + t.losses) === TOTAL_LVBP_REGULAR_GAMES) &&
+    standings.reduce((sum, t) => sum + t.wins - t.losses, 0) === 0;
+  // Temporadas históricas pueden haber tenido otro formato; conservar el
+  // cierre histórico preexistente sin extrapolar el reglamento 2026-27.
+  const legacyCompleted = season < 2026 && (standings.some(t => t.gamesPlayed >= 50) ||
+    standings.reduce((sum, t) => sum + t.wins + t.losses, 0) >= 440);
+  const isSeasonCompleted = scheduledGames.length === 0 && (fullRegularSeason || legacyCompleted);
+  const finalOrder = isSeasonCompleted && season >= 2026
+    ? resolveFinalLvbpStandings(standings, playedGames, season) : null;
+  const sortedStandings = finalOrder?.standings ?? [...standings].sort(
     (a, b) => b.pct - a.pct || b.runDifferential - a.runDifferential || b.wins - a.wins
   );
 
@@ -2609,11 +2631,6 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
   for (let i = 0; i < n; i++) {
     teamIndexById.set(teams[i].teamId, i);
   }
-
-  const totalPlayedTeamGames = teams.reduce((acc, t) => acc + t.wins + t.losses, 0);
-  const isSeasonCompleted =
-    scheduledGames.length === 0 &&
-    (teams.some((t) => t.gamesPlayed >= 50) || totalPlayedTeamGames >= 440);
 
   const daySchedules = groupScheduledByDate(scheduledGames);
   const todayGames = scheduledGames.filter((g) => (g.date || "").slice(0, 10) === todayDate);
@@ -2717,7 +2734,14 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
       baseKeyRivalIdx[i][m] = keyIdx;
 
       if (isSeasonCompleted) {
-        if (team.currentRank <= k) {
+        const range = finalOrder?.rankRanges.get(team.teamId) ?? { best: team.currentRank, worst: team.currentRank };
+        if (range.best <= k && range.worst > k) {
+          baseMilestoneStatus[i][m] = "pending_tiebreak";
+          baseMagicNumbers[i][m] = null;
+          baseClassicMagicNumbers[i][m] = null;
+          baseElimNumbers[i][m] = null;
+          baseClassicElimNumbers[i][m] = null;
+        } else if (range.worst <= k) {
           baseMilestoneStatus[i][m] = "clinched";
           baseMagicNumbers[i][m] = 0;
           baseClassicMagicNumbers[i][m] = 0;
@@ -2916,8 +2940,9 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
     let bestPossibleRank: number;
     let worstPossibleRank: number;
     if (isSeasonCompleted) {
-      bestPossibleRank = team.currentRank;
-      worstPossibleRank = team.currentRank;
+      const range = finalOrder?.rankRanges.get(team.teamId) ?? { best: team.currentRank, worst: team.currentRank };
+      bestPossibleRank = range.best;
+      worstPossibleRank = range.worst;
     } else if (hasCompleteSchedule) {
       bestPossibleRank = n;
       const startBestK =
@@ -3047,7 +3072,7 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         ? formatShortSpanishDate(earliestPossibleDate)
         : null;
 
-      let clinchProbability = 0;
+      let clinchProbability: number | null = 0;
       let probableDate: string | null = null;
       let probableDateLabel: string | null = null;
       let probableWindowStart: string | null = null;
@@ -3056,6 +3081,8 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
 
       if (status === "clinched") {
         clinchProbability = 1.0;
+      } else if (status === "pending_tiebreak") {
+        clinchProbability = null;
       } else if (status === "eliminated" || isSeasonCompleted) {
         clinchProbability = 0.0;
       } else if (effectiveSims > 0) {
@@ -3090,7 +3117,11 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
         }
       }
 
-      const minPathText = buildMinPathText(
+      const minPathText = status === "pending_tiebreak"
+        ? meta.key === "top6" && finalOrder?.rankRanges.get(team.teamId)?.extraGame
+          ? "Desempate pendiente en el terreno (reglas de la LVBP); cupo aún no definido."
+          : "Desempate pendiente de confirmación oficial de la LVBP."
+        : buildMinPathText(
         meta,
         status,
         magicNumber,
@@ -3270,7 +3301,8 @@ export function computeMagicNumbersReport(input: ComputeMagicNumbersInput): Magi
     asOfDate: todayDate,
     totalSeasonGames: TOTAL_LVBP_REGULAR_GAMES,
     isSeasonCompleted,
-    remainingLeagueGames: isSeasonCompleted ? 0 : scheduledGames.length,
+    scheduleIncomplete: !isSeasonCompleted && scheduledGames.length === 0 && expectedTotalRem > 0,
+    remainingLeagueGames: isSeasonCompleted ? 0 : scheduledGames.length || Math.ceil(expectedTotalRem),
     teams: teamResults,
     byTeamId,
     todayScenarios,

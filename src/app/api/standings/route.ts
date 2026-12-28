@@ -50,6 +50,10 @@ export async function GET(request: NextRequest) {
         scheduledGames: ctx.scheduledGames,
         todayDate: ctx.todayDate,
       });
+      if (magicNumbers.isSeasonCompleted && ctx.season >= 2026) {
+        const byTeamId = magicNumbers.byTeamId;
+        standings = [...standings].sort((a, b) => byTeamId[a.teamId].currentRank - byTeamId[b.teamId].currentRank);
+      }
     } else {
       standings = await getStandings(season, phase);
     }

@@ -11,12 +11,14 @@ interface StandingsTableProps {
   standings: TeamStanding[];
   showPythagorean?: boolean;
   magicByTeamId?: Record<number, TeamMagicNumbers>;
+  isSeasonCompleted?: boolean;
 }
 
 function getMagicBadgeClass(
   badge: CompactMagicBadge,
   isCaracas: boolean
 ): string {
+  if (badge.display === "DES") return "text-[#FDB827] font-semibold";
   if (badge.kind === "clinched") {
     return "bg-emerald-950/75 text-[#34D399] border border-emerald-700/40";
   }
@@ -48,6 +50,7 @@ export function StandingsTable({
   standings,
   showPythagorean = true,
   magicByTeamId,
+  isSeasonCompleted = false,
 }: StandingsTableProps) {
   const [expandedTeamId, setExpandedTeamId] = useState<number | null>(null);
   const showMagic = Boolean(magicByTeamId);
@@ -59,6 +62,15 @@ export function StandingsTable({
       </div>
     );
   }
+
+  const orderedStandings = isSeasonCompleted && magicByTeamId
+    ? [...standings].sort((a, b) => (magicByTeamId[a.teamId]?.currentRank ?? 99) - (magicByTeamId[b.teamId]?.currentRank ?? 99))
+    : standings;
+  const rankLabel = (teamId: number, idx: number) => {
+    const info = magicByTeamId?.[teamId];
+    return isSeasonCompleted && info && info.bestPossibleRank !== info.worstPossibleRank
+      ? `${info.bestPossibleRank}–${info.worstPossibleRank}` : String(idx + 1);
+  };
 
   const toggleExpand = (teamId: number) => {
     setExpandedTeamId((prev) => (prev === teamId ? null : teamId));
@@ -106,14 +118,15 @@ export function StandingsTable({
         </div>
 
         <div className="tabular-data text-xs">
-          {standings.map((team, idx) => {
+          {orderedStandings.map((team, idx) => {
             const isCaracas = team.teamId === 695;
-            const isDirectRoundRobin = idx < 4;
             const isExpanded = expandedTeamId === team.teamId;
             const magicInfo = magicByTeamId?.[team.teamId];
+            const isDirectRoundRobin = isSeasonCompleted && magicInfo
+              ? magicInfo.milestones.top4.status === "clinched" : idx < 4;
             const badge = magicInfo?.compactTop4;
-            const isTop4Cut = idx === 3 && standings.length > 4;
-            const isWildcardCut = idx === 5 && standings.length > 6;
+            const isTop4Cut = idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
+            const isWildcardCut = idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
 
             return (
               <div
@@ -149,7 +162,7 @@ export function StandingsTable({
                           : "text-[#7F91BD]"
                       )}
                     >
-                      {idx + 1}
+                      {rankLabel(team.teamId, idx)}
                     </span>
                   </span>
 
@@ -304,10 +317,15 @@ export function StandingsTable({
                         <span className="font-semibold text-[#FDB827]">
                           {magicInfo.milestones.top4.status === "clinched"
                             ? "Asegurado"
+                            : magicInfo.milestones.top4.status === "pending_tiebreak"
+                            ? "Desempate pendiente"
                             : magicInfo.milestones.top4.status === "eliminated"
                             ? `Top 6: ${
                                 magicInfo.milestones.top6.status === "clinched"
                                   ? "Comodín"
+                                  : magicInfo.milestones.top6.status ===
+                                    "pending_tiebreak"
+                                  ? "Desempate pendiente"
                                   : magicInfo.milestones.top6.status ===
                                     "eliminated"
                                   ? "Eliminado"
@@ -408,12 +426,14 @@ export function StandingsTable({
             </tr>
           </thead>
           <tbody>
-            {standings.map((team, idx) => {
+            {orderedStandings.map((team, idx) => {
               const isCaracas = team.teamId === 695;
-              const isDirectRoundRobin = idx < 4;
+              const magicInfo = magicByTeamId?.[team.teamId];
+              const isDirectRoundRobin = isSeasonCompleted && magicInfo
+                ? magicInfo.milestones.top4.status === "clinched" : idx < 4;
               const badge = magicByTeamId?.[team.teamId]?.compactTop4;
-              const isTop4Cut = idx === 3 && standings.length > 4;
-              const isWildcardCut = idx === 5 && standings.length > 6;
+              const isTop4Cut = idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
+              const isWildcardCut = idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
               const rowBg = isCaracas ? "bg-[#15213F]" : "bg-[#11192E]";
               const cellBorder = isTop4Cut
                 ? "border-b-2 border-b-[#FDB827]/70"
@@ -446,7 +466,7 @@ export function StandingsTable({
                           : "text-[#7F91BD]"
                       )}
                     >
-                      {idx + 1}
+                      {rankLabel(team.teamId, idx)}
                     </span>
                   </td>
                   <td
