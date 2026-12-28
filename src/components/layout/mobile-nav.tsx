@@ -9,7 +9,7 @@ import { RadioHeaderButton } from "@/components/radio/radio-header-button";
 
 export function MobileNav() {
   return (
-    <header className="lg:hidden h-[calc(3.25rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] landscape-compact-header bg-[#080D1A]/95 backdrop-blur-md border-b border-white/[0.06] px-4 px-safe flex items-center justify-between sticky top-0 z-40 shrink-0">
+    <header className="lg:hidden h-[calc(3.25rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] landscape-compact-header bg-[#080D1A] border-b border-white/[0.08] px-4 px-safe flex items-center justify-between sticky top-0 z-40 shrink-0">
       <Link href="/" className="flex items-center gap-2 min-w-0">
         <div className="relative w-8 h-8 logo-container rounded-lg overflow-hidden border border-white/[0.14] bg-[#11192E] p-0.5 flex items-center justify-center shrink-0">
           <Image

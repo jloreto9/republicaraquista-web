@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -25,13 +25,69 @@ const bottomNavItems: BottomNavItem[] = [
   { name: "Más", href: "/mas", icon: Grid2x2 },
 ];
 
+function BottomNavItemContent({
+  item,
+  isActive,
+}: {
+  item: BottomNavItem;
+  isActive: boolean;
+}) {
+  const { pending } = useLinkStatus();
+  const isHighlighted = isActive || pending;
+  const Icon = item.icon;
+
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute -top-1.5 w-8 h-0.5 rounded-full bg-[var(--accent-gold)] transition-opacity duration-150",
+          isActive
+            ? "opacity-100"
+            : pending
+            ? "opacity-75"
+            : "opacity-0"
+        )}
+      />
+      <div
+        className={cn(
+          "flex items-center justify-center p-1 rounded-md transition-colors duration-150",
+          isHighlighted
+            ? "bg-[#15213F]"
+            : "group-hover:bg-[#11192E]"
+        )}
+      >
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            "w-5 h-5 transition-colors duration-150",
+            isHighlighted
+              ? "text-[var(--accent-gold)]"
+              : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
+          )}
+        />
+      </div>
+      <span
+        className={cn(
+          "text-xs mt-0.5 transition-colors duration-150",
+          isHighlighted
+            ? "font-semibold text-[var(--accent-gold)]"
+            : "font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
+        )}
+      >
+        {item.name}
+      </span>
+    </>
+  );
+}
+
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Navegación inferior móvil"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 landscape-compact-nav bg-[#080D1A]/95 backdrop-blur-md border-t border-white/[0.07] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 landscape-compact-nav bg-[#080D1A] border-t border-white/[0.08] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none"
     >
       <div className="flex items-center justify-around max-w-lg mx-auto">
         {bottomNavItems.map((item) => {
@@ -40,7 +96,6 @@ export function BottomNav() {
               ? pathname === "/"
               : pathname === item.href ||
                 pathname.startsWith(`${item.href}/`);
-          const Icon = item.icon;
 
           return (
             <Link
@@ -48,46 +103,13 @@ export function BottomNav() {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg transition-colors relative group",
+                "flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg relative group touch-manipulation active:scale-[0.96] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
                 isActive
                   ? "text-[var(--accent-gold)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               )}
             >
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1.5 w-8 h-0.5 rounded-full bg-[var(--accent-gold)]"
-                />
-              )}
-              <div
-                className={cn(
-                  "flex items-center justify-center p-1 rounded-md transition-colors",
-                  isActive
-                    ? "bg-[#15213F]"
-                    : "group-hover:bg-[#11192E]"
-                )}
-              >
-                <Icon
-                  aria-hidden="true"
-                  className={cn(
-                    "w-5 h-5 transition-colors",
-                    isActive
-                      ? "text-[var(--accent-gold)]"
-                      : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
-                  )}
-                />
-              </div>
-              <span
-                className={cn(
-                  "text-xs mt-0.5",
-                  isActive
-                    ? "font-semibold text-[var(--accent-gold)]"
-                    : "font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
-                )}
-              >
-                {item.name}
-              </span>
+              <BottomNavItemContent item={item} isActive={isActive} />
             </Link>
           );
         })}

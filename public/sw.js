@@ -1,5 +1,5 @@
 // Service Worker para República Caraquista PWA
-const CACHE_NAME = "caraquista-cache-v1";
+const CACHE_NAME = "caraquista-cache-v2";
 const STATIC_ASSETS = [
   "/",
   "/favicon.ico",
@@ -45,15 +45,31 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(event.request.url);
 
-  // No interceptar peticiones a la API o dominios externos en SW para datos frescos
-  if (url.pathname.startsWith("/api/") || !url.origin.includes(self.location.origin)) {
+  // No interceptar API, orígenes externos ni payloads RSC/prefetch de Next.js App Router
+  const isRscOrRouterRequest =
+    url.searchParams.has("_rsc") ||
+    url.pathname.startsWith("/_next/data/") ||
+    event.request.headers.get("RSC") === "1" ||
+    event.request.headers.get("Next-Router-Prefetch") === "1" ||
+    Boolean(event.request.headers.get("Next-Router-State-Tree"));
+
+  if (
+    isRscOrRouterRequest ||
+    url.pathname.startsWith("/api/") ||
+    url.origin !== self.location.origin
+  ) {
     return;
   }
 
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        const contentType = networkResponse?.headers?.get("content-type") || "";
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          !contentType.includes("text/x-component")
+        ) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);

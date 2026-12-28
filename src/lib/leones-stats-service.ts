@@ -1047,9 +1047,11 @@ export async function getCaracasTeamLeaders(season = ACTIVE_SEASON): Promise<{
   pitchers: PitcherLeaderItem[];
 }> {
   try {
-    const rawBatters = await getBattingStats(season, "R", 695, 10, 0);
     // Filtrar con mínimo 0.1 IP para excluir bateadores o lanzadores sin outs registrados
-    const rawPitchers = await getPitchingStats(season, "R", 695, 10, 0.1);
+    const [rawBatters, rawPitchers] = await Promise.all([
+      getBattingStats(season, "R", 695, 10, 0),
+      getPitchingStats(season, "R", 695, 10, 0.1),
+    ]);
 
     const batters: BatterLeaderItem[] =
       rawBatters && rawBatters.length > 0

@@ -211,8 +211,26 @@ const FEED_FETCH_CONCURRENCY = 5;
 const UPSERT_BATCH_SIZE = 150;
 const MAX_NO_DB_RECONCILE_GAMES = 25;
 
+interface CachedBattingSeasonDataset {
+  expiresAt: number;
+  mergedRows: RawBattingRow[];
+  gidpMap: Map<number, number>;
+  runPfMap: Record<string, number>;
+}
+
+interface CachedPitchingSeasonDataset {
+  expiresAt: number;
+  mergedRows: RawPitchingRow[];
+  pitchingMetaMap: Map<number, MlbSeasonPitchingMeta>;
+  runPfMap: Record<string, number>;
+}
+
 const seasonGamesCache = new Map<number, { expiresAt: number; games: SupabaseGameRow[] }>();
 const seasonGamesInFlight = new Map<number, Promise<SupabaseGameRow[]>>();
+const seasonBattingDatasetCache = new Map<string, CachedBattingSeasonDataset>();
+const seasonBattingDatasetInFlight = new Map<string, Promise<CachedBattingSeasonDataset>>();
+const seasonPitchingDatasetCache = new Map<string, CachedPitchingSeasonDataset>();
+const seasonPitchingDatasetInFlight = new Map<string, Promise<CachedPitchingSeasonDataset>>();
 export const reconciledBoxscoreCache = new Map<number, ExtractedBoxscoreRows>();
 const checkedBoxscoreGameIds = new Set<number>();
 
@@ -222,6 +240,10 @@ const checkedBoxscoreGameIds = new Set<number>();
 export function clearCanonicalSyncCache(): void {
   seasonGamesCache.clear();
   seasonGamesInFlight.clear();
+  seasonBattingDatasetCache.clear();
+  seasonBattingDatasetInFlight.clear();
+  seasonPitchingDatasetCache.clear();
+  seasonPitchingDatasetInFlight.clear();
   reconciledBoxscoreCache.clear();
   checkedBoxscoreGameIds.clear();
 }
@@ -2743,75 +2765,114 @@ export async function getBattingStats(
     });
   }
 
-  let dbPromise: Promise<{ data: RawBattingRow[] | null; error: unknown }> = Promise.resolve({
-    data: null,
-    error: null,
-  });
+  const cacheKey = `${season}:${normalizePhase(phase)}`;
+  const now = Date.now();
+  const cachedDataset = seasonBattingDatasetCache.get(cacheKey);
+  if (cachedDataset && cachedDataset.expiresAt > now) {
+    return aggregateBattingRows(
+      cachedDataset.mergedRows,
+      cachedDataset.gidpMap,
+      minAb,
+      limit,
+      {
+        targetTeamId,
+        runPfMap: cachedDataset.runPfMap,
+        season,
+      }
+    );
+  }
 
-  if (supabase) {
-    dbPromise = fetchAllSupabasePages<RawBattingRow>(() => {
-      let query = supabase!
-        .from("batting_stats")
-        .select(
-          "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
-          { count: "exact" }
-        )
-        .eq("games.season", season);
+  let datasetPromise = seasonBattingDatasetInFlight.get(cacheKey);
+  if (!datasetPromise) {
+    datasetPromise = (async (): Promise<CachedBattingSeasonDataset> => {
+      let dbPromise: Promise<{ data: RawBattingRow[] | null; error: unknown }> = Promise.resolve({
+        data: null,
+        error: null,
+      });
 
-      if (phase && phase !== "all") {
-        const normalized = normalizePhase(phase);
-        const targetTypes =
-          normalized === "regular"
-            ? ["R", "regular"]
-            : normalized === "round_robin"
-            ? ["L", "round_robin"]
-            : normalized === "final"
-            ? ["F", "W", "final"]
-            : normalized === "wildcard_playin"
-            ? ["D", "wildcard_playin"]
-            : [phase];
-        query = query.in("games.game_type", targetTypes);
+      if (supabase) {
+        dbPromise = fetchAllSupabasePages<RawBattingRow>(() => {
+          let query = supabase!
+            .from("batting_stats")
+            .select(
+              "game_id, player_id, team_id, ab, r, h, doubles, triples, hr, rbi, bb, so, sb, cs, hbp, sf, sh, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
+              { count: "exact" }
+            )
+            .eq("games.season", season);
+
+          if (phase && phase !== "all") {
+            const normalized = normalizePhase(phase);
+            const targetTypes =
+              normalized === "regular"
+                ? ["R", "regular"]
+                : normalized === "round_robin"
+                ? ["L", "round_robin"]
+                : normalized === "final"
+                ? ["F", "W", "final"]
+                : normalized === "wildcard_playin"
+                ? ["D", "wildcard_playin"]
+                : [phase];
+            query = query.in("games.game_type", targetTypes);
+          }
+
+          return query;
+        }).catch((err) => ({ data: null, error: err }));
       }
 
-      return query;
-    }).catch((err) => ({ data: null, error: err }));
+      const [canonicalPlayedGames, dbResult, gidpMap, runPfMap] = await Promise.all([
+        getCanonicalPlayedGames(season, { phase }),
+        dbPromise,
+        fetchMlbSeasonGidpMap(season, phase, "hitting"),
+        loadCanonicalRunPfMap(),
+      ]);
+
+      if (dbResult.error) {
+        console.error("Error al consultar batting_stats:", dbResult.error);
+      }
+
+      const dbRows = (dbResult.data || []) as RawBattingRow[];
+      const mergedRows: RawBattingRow[] = [...dbRows];
+
+      for (const game of canonicalPlayedGames) {
+        const cached =
+          reconciledBoxscoreCache.get(Number(game.id)) ||
+          (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
+        if (!cached) continue;
+
+        for (const bRow of cached.batting_stats) {
+          mergedRows.push({
+            ...bRow,
+            games: {
+              ...(bRow.games || { season, game_type: phase, status: game.status || "Final" }),
+              venue: bRow.games?.venue ?? game.venue,
+              home_team_id: bRow.games?.home_team_id ?? game.home_team_id,
+            },
+          });
+        }
+      }
+
+      const dataset: CachedBattingSeasonDataset = {
+        expiresAt: Date.now() + CANONICAL_SYNC_TTL_MS,
+        mergedRows,
+        gidpMap,
+        runPfMap,
+      };
+      if (!dbResult.error) {
+        seasonBattingDatasetCache.set(cacheKey, dataset);
+      }
+      return dataset;
+    })().finally(() => {
+      seasonBattingDatasetInFlight.delete(cacheKey);
+    });
+
+    seasonBattingDatasetInFlight.set(cacheKey, datasetPromise);
   }
 
-  const [canonicalPlayedGames, dbResult, gidpMap, runPfMap] = await Promise.all([
-    getCanonicalPlayedGames(season, { phase }),
-    dbPromise,
-    fetchMlbSeasonGidpMap(season, phase, "hitting"),
-    loadCanonicalRunPfMap(),
-  ]);
+  const dataset = await datasetPromise;
 
-  if (dbResult.error) {
-    console.error("Error al consultar batting_stats:", dbResult.error);
-  }
-
-  const dbRows = (dbResult.data || []) as RawBattingRow[];
-  const mergedRows: RawBattingRow[] = [...dbRows];
-
-  for (const game of canonicalPlayedGames) {
-    const cached =
-      reconciledBoxscoreCache.get(Number(game.id)) ||
-      (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
-    if (!cached) continue;
-
-    for (const bRow of cached.batting_stats) {
-      mergedRows.push({
-        ...bRow,
-        games: {
-          ...(bRow.games || { season, game_type: phase, status: game.status || "Final" }),
-          venue: bRow.games?.venue ?? game.venue,
-          home_team_id: bRow.games?.home_team_id ?? game.home_team_id,
-        },
-      });
-    }
-  }
-
-  return aggregateBattingRows(mergedRows, gidpMap, minAb, limit, {
+  return aggregateBattingRows(dataset.mergedRows, dataset.gidpMap, minAb, limit, {
     targetTeamId,
-    runPfMap,
+    runPfMap: dataset.runPfMap,
     season,
   });
 }
@@ -3337,75 +3398,114 @@ export async function getPitchingStats(
     });
   }
 
-  let dbPromise: Promise<{ data: RawPitchingRow[] | null; error: unknown }> = Promise.resolve({
-    data: null,
-    error: null,
-  });
+  const cacheKey = `${season}:${normalizePhase(phase)}`;
+  const now = Date.now();
+  const cachedDataset = seasonPitchingDatasetCache.get(cacheKey);
+  if (cachedDataset && cachedDataset.expiresAt > now) {
+    return aggregatePitchingRows(
+      cachedDataset.mergedRows,
+      cachedDataset.pitchingMetaMap,
+      minIp,
+      limit,
+      {
+        targetTeamId,
+        runPfMap: cachedDataset.runPfMap,
+        season,
+      }
+    );
+  }
 
-  if (supabase) {
-    dbPromise = fetchAllSupabasePages<RawPitchingRow>(() => {
-      let query = supabase!
-        .from("pitching_stats")
-        .select(
-          "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
-          { count: "exact" }
-        )
-        .eq("games.season", season);
+  let datasetPromise = seasonPitchingDatasetInFlight.get(cacheKey);
+  if (!datasetPromise) {
+    datasetPromise = (async (): Promise<CachedPitchingSeasonDataset> => {
+      let dbPromise: Promise<{ data: RawPitchingRow[] | null; error: unknown }> = Promise.resolve({
+        data: null,
+        error: null,
+      });
 
-      if (phase && phase !== "all") {
-        const normalized = normalizePhase(phase);
-        const targetTypes =
-          normalized === "regular"
-            ? ["R", "regular"]
-            : normalized === "round_robin"
-            ? ["L", "round_robin"]
-            : normalized === "final"
-            ? ["F", "W", "final"]
-            : normalized === "wildcard_playin"
-            ? ["D", "wildcard_playin"]
-            : [phase];
-        query = query.in("games.game_type", targetTypes);
+      if (supabase) {
+        dbPromise = fetchAllSupabasePages<RawPitchingRow>(() => {
+          let query = supabase!
+            .from("pitching_stats")
+            .select(
+              "game_id, player_id, team_id, ip_decimal, h, r, er, bb, hbp, so, hr, players!inner(full_name), games!inner(season, game_type, status, venue, home_team_id)",
+              { count: "exact" }
+            )
+            .eq("games.season", season);
+
+          if (phase && phase !== "all") {
+            const normalized = normalizePhase(phase);
+            const targetTypes =
+              normalized === "regular"
+                ? ["R", "regular"]
+                : normalized === "round_robin"
+                ? ["L", "round_robin"]
+                : normalized === "final"
+                ? ["F", "W", "final"]
+                : normalized === "wildcard_playin"
+                ? ["D", "wildcard_playin"]
+                : [phase];
+            query = query.in("games.game_type", targetTypes);
+          }
+
+          return query;
+        }).catch((err) => ({ data: null, error: err }));
       }
 
-      return query;
-    }).catch((err) => ({ data: null, error: err }));
+      const [canonicalPlayedGames, dbResult, pitchingMetaMap, runPfMap] = await Promise.all([
+        getCanonicalPlayedGames(season, { phase }),
+        dbPromise,
+        fetchMlbSeasonPitchingMetaMap(season, phase),
+        loadCanonicalRunPfMap(),
+      ]);
+
+      if (dbResult.error) {
+        console.error("Error al consultar pitching_stats:", dbResult.error);
+      }
+
+      const dbRows = (dbResult.data || []) as RawPitchingRow[];
+      const mergedRows: RawPitchingRow[] = [...dbRows];
+
+      for (const game of canonicalPlayedGames) {
+        const cached =
+          reconciledBoxscoreCache.get(Number(game.id)) ||
+          (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
+        if (!cached) continue;
+
+        for (const pRow of cached.pitching_stats) {
+          mergedRows.push({
+            ...pRow,
+            games: {
+              ...(pRow.games || { season, game_type: phase, status: game.status || "Final" }),
+              venue: pRow.games?.venue ?? game.venue,
+              home_team_id: pRow.games?.home_team_id ?? game.home_team_id,
+            },
+          });
+        }
+      }
+
+      const dataset: CachedPitchingSeasonDataset = {
+        expiresAt: Date.now() + CANONICAL_SYNC_TTL_MS,
+        mergedRows,
+        pitchingMetaMap,
+        runPfMap,
+      };
+      if (!dbResult.error) {
+        seasonPitchingDatasetCache.set(cacheKey, dataset);
+      }
+      return dataset;
+    })().finally(() => {
+      seasonPitchingDatasetInFlight.delete(cacheKey);
+    });
+
+    seasonPitchingDatasetInFlight.set(cacheKey, datasetPromise);
   }
 
-  const [canonicalPlayedGames, dbResult, pitchingMetaMap, runPfMap] = await Promise.all([
-    getCanonicalPlayedGames(season, { phase }),
-    dbPromise,
-    fetchMlbSeasonPitchingMetaMap(season, phase),
-    loadCanonicalRunPfMap(),
-  ]);
+  const dataset = await datasetPromise;
 
-  if (dbResult.error) {
-    console.error("Error al consultar pitching_stats:", dbResult.error);
-  }
-
-  const dbRows = (dbResult.data || []) as RawPitchingRow[];
-  const mergedRows: RawPitchingRow[] = [...dbRows];
-
-  for (const game of canonicalPlayedGames) {
-    const cached =
-      reconciledBoxscoreCache.get(Number(game.id)) ||
-      (game.game_pk ? reconciledBoxscoreCache.get(Number(game.game_pk)) : undefined);
-    if (!cached) continue;
-
-    for (const pRow of cached.pitching_stats) {
-      mergedRows.push({
-        ...pRow,
-        games: {
-          ...(pRow.games || { season, game_type: phase, status: game.status || "Final" }),
-          venue: pRow.games?.venue ?? game.venue,
-          home_team_id: pRow.games?.home_team_id ?? game.home_team_id,
-        },
-      });
-    }
-  }
-
-  return aggregatePitchingRows(mergedRows, pitchingMetaMap, minIp, limit, {
+  return aggregatePitchingRows(dataset.mergedRows, dataset.pitchingMetaMap, minIp, limit, {
     targetTeamId,
-    runPfMap,
+    runPfMap: dataset.runPfMap,
     season,
   });
 }
