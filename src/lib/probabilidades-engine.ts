@@ -1,76 +1,64 @@
-import {
-  SportsbookId,
-  SportsbookMeta,
-  SportsbookOdds,
-  ProbablePitcher,
-  ParkFactor,
-  ModelProbabilities,
-  ValueAssessment,
-  BestOddsSummary,
-  GameProjection,
+import type {
+  BatterPropLine,
+  BatterPropProjection,
+  BatterSeasonStats,
   DailyProjectionCard,
-  EvRating,
-  OddsFormat,
+  DataSourceMeta,
+  FirstFiveProps,
+  FirstInningProps,
+  GameProjection,
+  GameTeamProps,
+  HitRate,
+  LeaguePropAverages,
+  LineProbability,
+  ModelProbabilities,
   NextScheduledGameSummary,
+  ParkFactor,
+  StarterPropLine,
+  StarterPropProjection,
+  StarterSeasonStats,
+  TeamPropBaseline,
+  TopPropHighlight,
 } from "@/types/probabilidades";
-import { LVBP_TEAMS, getTeam } from "@/lib/constants";
 import type { FullCalendarGame } from "@/types/calendar";
+import { getTeam } from "@/lib/constants";
 import {
-  getGameForDate,
-  getNextScheduledGame,
   getDaysUntilGame,
   getFullCalendarGamesForDate,
+  getGameForDate,
+  getNextScheduledGame,
   isDateBeforeSeason,
-  isDateAfterSeason,
-  SEASON_START_DATE,
-  SEASON_END_DATE,
 } from "@/lib/calendar-service";
+import { computeFIP, DEFAULT_LEAGUE_PITCHING_CONSTANTS } from "@/lib/pitching-constants";
 
-// ── Metadatos de las 4 Casas de Apuestas Soportadas ──
-export const SPORTSBOOKS_META: Record<SportsbookId, SportsbookMeta> = {
-  juegaenlinea: {
-    id: "juegaenlinea",
-    name: "JuegaEnLínea",
-    shortName: "JEL",
-    badgeBg: "#00B074",
-    textColor: "#FFFFFF",
-    borderColor: "#00E096",
-  },
-  betcris: {
-    id: "betcris",
-    name: "Betcris",
-    shortName: "BCR",
-    badgeBg: "#0052CC",
-    textColor: "#FFFFFF",
-    borderColor: "#2684FF",
-  },
-  sellatuparley: {
-    id: "sellatuparley",
-    name: "SellaTuParley",
-    shortName: "STP",
-    badgeBg: "#E53935",
-    textColor: "#FFFFFF",
-    borderColor: "#FF6B6B",
-  },
-  apuestasroyal: {
-    id: "apuestasroyal",
-    name: "Apuestas Royal",
-    shortName: "ROY",
-    badgeBg: "#8E24AA",
-    textColor: "#FFFFFF",
-    borderColor: "#BA68C8",
-  },
-  custom: {
-    id: "custom",
-    name: "Personalizada",
-    shortName: "MÍA",
-    badgeBg: "#475569",
-    textColor: "#FFFFFF",
-    borderColor: "#94A3B8",
-  },
+// ── Constantes del Modelo ──
+export const TOTAL_LINES: readonly number[] = [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5];
+export const TEAM_TOTAL_LINES: readonly number[] = [2.5, 3.5, 4.5, 5.5, 6.5];
+export const F5_TOTAL_LINES: readonly number[] = [3.5, 4.5, 5.5, 6.5];
+export const STARTER_K_LINES: readonly number[] = [2.5, 3.5, 4.5, 5.5];
+export const STARTER_ER_LINES: readonly number[] = [1.5, 2.5, 3.5];
+export const STARTER_OUTS_LINES: readonly number[] = [12.5, 15.5, 17.5];
+
+export const STRENGTH_BLEND_WEIGHT = 0.12; // 88% carreras Poisson / 12% rating interno
+export const POISSON_BLEND_WEIGHT = 1 - STRENGTH_BLEND_WEIGHT;
+export const HOME_FIELD_RUN_FACTOR = 1.032;
+export const AWAY_FIELD_RUN_FACTOR = 0.968;
+export const FIRST_INNING_RUN_SHARE = 0.125; // Prima parte alta del lineup (~12.5% vs 11.1%)
+export const MIN_GAMES_FOR_TOP_PROP = 3;
+
+const LINEUP_EXPECTED_PA: Record<number, number> = {
+  1: 4.6,
+  2: 4.5,
+  3: 4.35,
+  4: 4.25,
+  5: 4.1,
+  6: 3.95,
+  7: 3.8,
+  8: 3.65,
+  9: 3.5,
 };
 
-// ── Factores de Parque de la LVBP ──
+// ── Factores de Parque Base de la LVBP (fallback estático si no hay mapa canónico) ──
 export const LVBP_PARK_FACTORS: Record<string, ParkFactor> = {
   "Estadio Monumental Simón Bolívar": {
     stadiumName: "Estadio Monumental Simón Bolívar",
@@ -84,7 +72,7 @@ export const LVBP_PARK_FACTORS: Record<string, ParkFactor> = {
     stadiumName: "Estadio Universitario de Caracas",
     city: "Caracas",
     runFactor: 1.05,
-    hrFactor: 1.10,
+    hrFactor: 1.1,
     elevationMeters: 900,
     description: "Parque bateador por altitud (900m) y dimensiones accesibles en los callejones.",
   },
@@ -166,611 +154,896 @@ export const DEFAULT_TEAM_HOME_STADIUM: Record<number, string> = {
   697: "Estadio Nueva Esparta",
 };
 
-/**
- * Normaliza y resuelve el factor de parque adecuado para cualquier nombre de estadio
- */
-export function resolveParkFactor(stadiumName?: string): ParkFactor {
-  if (!stadiumName) return DEFAULT_PARK_FACTOR;
-  const norm = stadiumName
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/['"“”]/g, "");
-
-  if (norm.includes("monumental") || norm.includes("rinconada")) {
-    return LVBP_PARK_FACTORS["Estadio Monumental Simón Bolívar"];
-  }
-  if (norm.includes("universitario")) {
-    return LVBP_PARK_FACTORS["Estadio Universitario de Caracas"];
-  }
-  if (norm.includes("bernardo perez") || norm.includes("valencia")) {
-    return LVBP_PARK_FACTORS["Estadio José Bernardo Pérez"];
-  }
-  if (norm.includes("herrera") || norm.includes("barquisimeto")) {
-    return LVBP_PARK_FACTORS["Estadio Antonio Herrera Gutiérrez"];
-  }
-  if (norm.includes("perez colmenares") || norm.includes("maracay")) {
-    return LVBP_PARK_FACTORS["Estadio José Pérez Colmenares"];
-  }
-  if (norm.includes("aparicio") || norm.includes("maracaibo") || norm.includes("zulia")) {
-    return LVBP_PARK_FACTORS["Estadio Luis Aparicio 'El Grande'"];
-  }
-  if (norm.includes("carrasquel") || norm.includes("chico") || norm.includes("anzoategui") || norm.includes("puerto")) {
-    return LVBP_PARK_FACTORS["Estadio Alfonso 'Chico' Carrasquel"];
-  }
-  if (norm.includes("garcia carneiro") || norm.includes("la guaira") || norm.includes("forum")) {
-    return LVBP_PARK_FACTORS["Estadio Jorge Luis García Carneiro"];
-  }
-  if (norm.includes("esparta") || norm.includes("guatamare") || norm.includes("margarita")) {
-    return LVBP_PARK_FACTORS["Estadio Nueva Esparta"];
-  }
-
-  return LVBP_PARK_FACTORS[stadiumName] || DEFAULT_PARK_FACTOR;
-}
-
-// ── Rendimiento Base de Equipos en LVBP (Anotadas/Permitidas/ELO) ──
-interface TeamSeasonBasics {
-  rPerGame: number;
-  raPerGame: number;
-  bullpenFip: number;
-  elo: number;
-}
-
-const TEAM_BASICS: Record<number, TeamSeasonBasics> = {
-  693: { rPerGame: 6.10, raPerGame: 5.30, bullpenFip: 4.05, elo: 1540 }, // Lara (1er lugar regular 2024-2025: 30-26)
-  696: { rPerGame: 5.50, raPerGame: 4.95, bullpenFip: 4.00, elo: 1545 }, // Magallanes (Campeón/Finalista)
-  697: { rPerGame: 5.45, raPerGame: 5.25, bullpenFip: 4.10, elo: 1505 }, // Bravos (29-27)
-  694: { rPerGame: 6.15, raPerGame: 5.75, bullpenFip: 4.55, elo: 1500 }, // Caribes (28-28)
-  699: { rPerGame: 5.05, raPerGame: 5.00, bullpenFip: 4.20, elo: 1495 }, // Aragua (28-28)
-  698: { rPerGame: 5.60, raPerGame: 5.65, bullpenFip: 4.30, elo: 1490 }, // La Guaira (27-29)
-  692: { rPerGame: 4.70, raPerGame: 5.85, bullpenFip: 4.40, elo: 1480 }, // Zulia (29-27)
-  695: { rPerGame: 5.65, raPerGame: 6.30, bullpenFip: 4.75, elo: 1460 }, // Caracas (8vo lugar / Sótano 2024-2025: 24-32, peor pitcheo de la liga con 6.36 RA/G)
+export const DEFAULT_LEAGUE_AVERAGES: LeaguePropAverages = {
+  runsPerTeamGame: 5.15,
+  fip: 4.35,
+  strikeoutRatePerPa: 0.195,
+  hitsPerPa: 0.245,
+  singlesPerPa: 0.175,
+  doublesPerPa: 0.045,
+  triplesPerPa: 0.005,
+  hrPerPa: 0.02,
+  runsPerPa: 0.132,
+  rbiPerPa: 0.122,
+  starterK9: 6.4,
+  starterEr9: 4.55,
+  starterAvgOuts: 13.5,
 };
 
-const LEAGUE_AVG_FIP = 4.15;
-const LEAGUE_AVG_RUNS = 5.05;
+// Base defensiva usada únicamente si Supabase no tiene juegos de la temporada activa
+export const DEFAULT_TEAM_BASELINES: Record<number, TeamPropBaseline> = {
+  693: { teamId: 693, gamesPlayed: 0, runsPerGame: 5.6, runsAllowedPerGame: 5.0, bullpenFip: 4.15, strikeoutRatePerPa: 0.185, internalStrengthRating: null },
+  696: { teamId: 696, gamesPlayed: 0, runsPerGame: 5.3, runsAllowedPerGame: 4.95, bullpenFip: 4.15, strikeoutRatePerPa: 0.19, internalStrengthRating: null },
+  697: { teamId: 697, gamesPlayed: 0, runsPerGame: 5.2, runsAllowedPerGame: 5.1, bullpenFip: 4.25, strikeoutRatePerPa: 0.192, internalStrengthRating: null },
+  694: { teamId: 694, gamesPlayed: 0, runsPerGame: 5.45, runsAllowedPerGame: 5.4, bullpenFip: 4.5, strikeoutRatePerPa: 0.2, internalStrengthRating: null },
+  699: { teamId: 699, gamesPlayed: 0, runsPerGame: 4.95, runsAllowedPerGame: 4.95, bullpenFip: 4.25, strikeoutRatePerPa: 0.195, internalStrengthRating: null },
+  698: { teamId: 698, gamesPlayed: 0, runsPerGame: 5.25, runsAllowedPerGame: 5.3, bullpenFip: 4.35, strikeoutRatePerPa: 0.198, internalStrengthRating: null },
+  692: { teamId: 692, gamesPlayed: 0, runsPerGame: 4.8, runsAllowedPerGame: 5.25, bullpenFip: 4.35, strikeoutRatePerPa: 0.205, internalStrengthRating: null },
+  695: { teamId: 695, gamesPlayed: 0, runsPerGame: 5.35, runsAllowedPerGame: 5.6, bullpenFip: 4.6, strikeoutRatePerPa: 0.195, internalStrengthRating: null },
+};
 
-// ── Funciones Matemáticas de Distribución y Líneas ──
+// ── Utilidades Matemáticas Puras ──
 
-function factorial(n: number): number {
-  if (n <= 1) return 1;
-  let res = 1;
-  for (let i = 2; i <= n; i++) res *= i;
-  return res;
+function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, value));
 }
 
-function poisson(k: number, lambda: number): number {
-  return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+function roundTo(value: number, digits: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
 }
 
-/**
- * Convierte probabilidad pura en Cuota Decimal Justa
- */
-export function probToDecimal(prob: number): number {
-  if (prob <= 0) return 99.0;
-  if (prob >= 1) return 1.01;
-  return Number((1 / prob).toFixed(2));
+function poissonPmf(k: number, lambda: number): number {
+  if (lambda <= 0) return k === 0 ? 1 : 0;
+  if (k < 0) return 0;
+  // Cálculo en log-espacio para evitar overflow en k grandes
+  let logFact = 0;
+  for (let i = 2; i <= k; i++) logFact += Math.log(i);
+  return Math.exp(k * Math.log(lambda) - lambda - logFact);
 }
 
-/**
- * Convierte probabilidad pura en Cuota Americana Justa
- */
-export function probToAmerican(prob: number): number {
-  if (prob >= 0.5) {
-    const us = -(prob / (1 - prob)) * 100;
-    return Math.round(us);
-  } else {
-    const us = ((1 - prob) / prob) * 100;
-    return Math.round(us);
+function poissonOverProb(lambda: number, line: number): number {
+  const safeLambda = Math.max(0, lambda);
+  // Para línea .5 (ej. 8.5), Over significa X >= 9 (floor(line) + 1)
+  const threshold = Number.isInteger(line) ? line + 1 : Math.floor(line) + 1;
+  let underSum = 0;
+  for (let k = 0; k < threshold; k++) {
+    underSum += poissonPmf(k, safeLambda);
   }
+  return clamp(1 - underSum, 0.005, 0.995);
+}
+
+function buildLineProbabilities(
+  lambda: number,
+  lines: readonly number[],
+  overHitRates?: Record<number, HitRate>
+): LineProbability[] {
+  return lines.map((line) => {
+    const overProb = roundTo(poissonOverProb(lambda, line), 4);
+    const underProb = roundTo(1 - overProb, 4);
+    const overHitRate = overHitRates?.[line];
+    const underHitRate =
+      overHitRate && overHitRate.games > 0
+        ? {
+            hits: overHitRate.games - overHitRate.hits,
+            games: overHitRate.games,
+            pct: roundTo((overHitRate.games - overHitRate.hits) / overHitRate.games, 3),
+          }
+        : undefined;
+    return { line, overProb, underProb, overHitRate, underHitRate };
+  });
+}
+
+function makeHitRate(hits: number, games: number): HitRate {
+  const safeGames = Math.max(0, games);
+  const safeHits = clamp(hits, 0, safeGames);
+  return {
+    hits: safeHits,
+    games: safeGames,
+    pct: safeGames > 0 ? roundTo(safeHits / safeGames, 3) : 0,
+  };
 }
 
 /**
- * Convierte Cuota Decimal a Americana
+ * Normaliza y resuelve el factor de parque adecuado para cualquier nombre de estadio.
  */
-export function decimalToAmerican(decimal: number): number {
-  if (decimal >= 2.0) {
-    return Math.round((decimal - 1) * 100);
-  } else if (decimal > 1.0) {
-    return Math.round(-100 / (decimal - 1));
-  }
-  return 100;
-}
+export function resolveParkFactor(
+  stadiumName?: string,
+  canonicalRunFactorOverride?: number
+): ParkFactor {
+  let base = DEFAULT_PARK_FACTOR;
+  if (stadiumName) {
+    const norm = stadiumName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/['"“”]/g, "");
 
-/**
- * Convierte Cuota Americana a Decimal
- * Ej: +120 -> 2.20, -120 -> 1.83
- */
-export function americanToDecimal(american: number): number {
-  if (american >= 100) {
-    return Number((1 + american / 100).toFixed(2));
-  } else if (american <= -100) {
-    return Number((1 + 100 / Math.abs(american)).toFixed(2));
-  }
-  return 1.91;
-}
-
-/**
- * Formatea una cuota decimal en el formato seleccionado (Americano por defecto)
- * Ej: formatOdds(2.20, "american") -> "+120"
- * Ej: formatOdds(1.83, "american") -> "-120"
- */
-export function formatOdds(decimal?: number | null, format: OddsFormat = "american"): string {
-  if (decimal == null || isNaN(decimal) || decimal <= 1.0) {
-    return "—";
-  }
-  if (format === "decimal") {
-    return decimal.toFixed(2);
-  }
-  const am = decimalToAmerican(decimal);
-  return am > 0 ? `+${am}` : `${am}`;
-}
-
-/**
- * Calcula el Expected Value (+EV%)
- */
-export function calculateEv(winProb: number, marketOdds: number): number {
-  if (marketOdds <= 1.0 || winProb <= 0) return 0;
-  const ev = (winProb * (marketOdds - 1) - (1 - winProb)) * 100;
-  return Number(ev.toFixed(1));
-}
-
-/**
- * Criterio de Kelly Fraccional (Quarter-Kelly)
- * f* = [(p*b - q) / b] * 0.25
- */
-export function calculateKellyStake(winProb: number, marketOdds: number): number {
-  if (marketOdds <= 1.0 || winProb <= 0) return 0;
-  const b = marketOdds - 1;
-  const q = 1 - winProb;
-  const fullKelly = (winProb * b - q) / b;
-  if (fullKelly <= 0) return 0;
-  const quarterKelly = fullKelly * 0.25 * 100; // Porcentaje de bankroll
-  return Number(Math.min(quarterKelly, 5.0).toFixed(1)); // Tope de seguridad: 5.0%
-}
-
-/**
- * Evalúa el Sistema Semáforo Sabermétrico
- */
-export function evaluateRating(evPercent: number): EvRating {
-  if (evPercent >= 12.0) return "mispriced";
-  if (evPercent >= 5.0) return "value";
-  return "neutral";
-}
-
-/**
- * Genera la Explicación Cuantitativa de la Ineficiencia de Mercado
- */
-export function generateMispricingExplanation(
-  selectionName: string,
-  teamAbbr: string,
-  sportsbookName: string,
-  marketOdds: number,
-  fairOdds: number,
-  starter: ProbablePitcher,
-  oppStarter: ProbablePitcher,
-  park: ParkFactor,
-  evPercent: number
-): string {
-  const probImplied = ((1 / marketOdds) * 100).toFixed(1);
-  const probModel = ((1 / fairOdds) * 100).toFixed(1);
-
-  if (starter.fip < oppStarter.fip - 0.7) {
-    return `${sportsbookName} paga a ${teamAbbr} a cuota ${marketOdds.toFixed(2)} (probabilidad implícita de solo ${probImplied}%), ignorando la clara ventaja monticular: su abridor ${starter.name} (FIP ${starter.fip.toFixed(2)}) domina ampliamente al abridor rival (FIP ${oppStarter.fip.toFixed(2)}). El modelo proyecta ${probModel}% de victoria (Cuota Justa ${fairOdds.toFixed(2)}), generando un desbalance de +${evPercent}% EV.`;
+    if (norm.includes("monumental") || norm.includes("rinconada")) {
+      base = LVBP_PARK_FACTORS["Estadio Monumental Simón Bolívar"];
+    } else if (norm.includes("universitario")) {
+      base = LVBP_PARK_FACTORS["Estadio Universitario de Caracas"];
+    } else if (norm.includes("bernardo perez") || norm.includes("valencia")) {
+      base = LVBP_PARK_FACTORS["Estadio José Bernardo Pérez"];
+    } else if (norm.includes("herrera") || norm.includes("barquisimeto")) {
+      base = LVBP_PARK_FACTORS["Estadio Antonio Herrera Gutiérrez"];
+    } else if (norm.includes("perez colmenares") || norm.includes("maracay")) {
+      base = LVBP_PARK_FACTORS["Estadio José Pérez Colmenares"];
+    } else if (norm.includes("aparicio") || norm.includes("maracaibo") || norm.includes("zulia")) {
+      base = LVBP_PARK_FACTORS["Estadio Luis Aparicio 'El Grande'"];
+    } else if (
+      norm.includes("carrasquel") ||
+      norm.includes("chico") ||
+      norm.includes("anzoategui") ||
+      norm.includes("puerto")
+    ) {
+      base = LVBP_PARK_FACTORS["Estadio Alfonso 'Chico' Carrasquel"];
+    } else if (norm.includes("garcia carneiro") || norm.includes("la guaira") || norm.includes("forum")) {
+      base = LVBP_PARK_FACTORS["Estadio Jorge Luis García Carneiro"];
+    } else if (norm.includes("esparta") || norm.includes("guatamare") || norm.includes("margarita")) {
+      base = LVBP_PARK_FACTORS["Estadio Nueva Esparta"];
+    } else {
+      base = LVBP_PARK_FACTORS[stadiumName] || DEFAULT_PARK_FACTOR;
+    }
   }
 
-  if (park.runFactor < 0.95) {
-    return `${sportsbookName} desestima el parque de lanzadores de ${park.city} (Factor de Carreras ${park.runFactor.toFixed(2)}). La línea está sobrevalorando la racha de bateo reciente frente a condiciones que deprimen el contacto, ofreciendo un retorno inflado para ${teamAbbr} con +${evPercent}% EV.`;
+  if (
+    typeof canonicalRunFactorOverride === "number" &&
+    Number.isFinite(canonicalRunFactorOverride) &&
+    canonicalRunFactorOverride > 0.7 &&
+    canonicalRunFactorOverride < 1.35
+  ) {
+    return {
+      ...base,
+      runFactor: roundTo(canonicalRunFactorOverride, 3),
+    };
   }
-
-  return `Línea colgada en ${sportsbookName}. El mercado pondera en exceso la localía o historial directo, castigando a ${teamAbbr} con cuota ${marketOdds.toFixed(2)} (${probImplied}% implícito) cuando las proyecciones cuantitativas le otorgan ${probModel}% (Cuota Justa ${fairOdds.toFixed(2)}). Valor positivo inmediato de +${evPercent}% EV.`;
+  return base;
 }
 
 /**
- * Motor Multi-Factor de Proyección Sabermétrica
+ * Probabilidad implícita de victoria local según diferencia de rating interno.
+ * Se mantiene estrictamente interna (nunca se expone en UI ni tarjetas).
+ */
+function internalStrengthWinProb(
+  homeRating: number | null | undefined,
+  awayRating: number | null | undefined
+): number | null {
+  if (
+    typeof homeRating !== "number" ||
+    typeof awayRating !== "number" ||
+    !Number.isFinite(homeRating) ||
+    !Number.isFinite(awayRating) ||
+    homeRating <= 0 ||
+    awayRating <= 0
+  ) {
+    return null;
+  }
+  const diff = awayRating - (homeRating + 35);
+  return clamp(1 / (1 + Math.pow(10, diff / 400)), 0.05, 0.95);
+}
+
+function getTeamBaseline(
+  teamId: number,
+  baselines?: Record<number, TeamPropBaseline>
+): TeamPropBaseline {
+  return (
+    baselines?.[teamId] ||
+    DEFAULT_TEAM_BASELINES[teamId] || {
+      teamId,
+      gamesPlayed: 0,
+      runsPerGame: DEFAULT_LEAGUE_AVERAGES.runsPerTeamGame,
+      runsAllowedPerGame: DEFAULT_LEAGUE_AVERAGES.runsPerTeamGame,
+      bullpenFip: DEFAULT_LEAGUE_AVERAGES.fip,
+      strikeoutRatePerPa: DEFAULT_LEAGUE_AVERAGES.strikeoutRatePerPa,
+      internalStrengthRating: null,
+    }
+  );
+}
+
+function computeStarterImpact(
+  starter: StarterSeasonStats | undefined,
+  bullpenFip: number,
+  league: LeaguePropAverages
+): { factor: number; f5Factor: number; expectedIp: number } {
+  const safeBullpenFactor = clamp(bullpenFip / Math.max(2.5, league.fip), 0.75, 1.35);
+  if (!starter || starter.outs < 9) {
+    return { factor: safeBullpenFactor, f5Factor: safeBullpenFactor, expectedIp: 4.0 };
+  }
+
+  const ip = starter.outs / 3;
+  const fipRaw = computeFIP(
+    {
+      hr: starter.hr,
+      bb: starter.bb,
+      hbp: starter.hbp,
+      so: starter.so,
+      outs: starter.outs,
+    },
+    DEFAULT_LEAGUE_PITCHING_CONSTANTS.lvbp.cFip
+  );
+  const eraRaw = ip > 0 ? (starter.er * 9) / ip : league.starterEr9;
+  const starterMetric = fipRaw !== null ? fipRaw * 0.65 + eraRaw * 0.35 : eraRaw;
+
+  // Contracción Bayes Empírica hacia la media de la liga (prior = 12 IP)
+  const priorIp = 12;
+  const shrunkMetric = (starterMetric * ip + league.fip * priorIp) / (ip + priorIp);
+  const starterFactor = clamp(shrunkMetric / Math.max(2.5, league.fip), 0.65, 1.45);
+
+  // Entradas esperadas del abridor (prior = 3 salidas * 4.5 IP)
+  const avgStartOuts =
+    starter.gamesStarted > 0 ? starter.outs / starter.gamesStarted : league.starterAvgOuts;
+  const shrunkOuts = (avgStartOuts * starter.gamesStarted + league.starterAvgOuts * 3) / (starter.gamesStarted + 3);
+  const expectedIp = clamp(shrunkOuts / 3, 3.5, 5.5);
+
+  const gameFactor = (expectedIp / 9) * starterFactor + ((9 - expectedIp) / 9) * safeBullpenFactor;
+  const f5Share = Math.min(1, expectedIp / 5);
+  const f5Factor = f5Share * starterFactor + (1 - f5Share) * safeBullpenFactor;
+
+  return {
+    factor: clamp(gameFactor, 0.72, 1.38),
+    f5Factor: clamp(f5Factor, 0.68, 1.42),
+    expectedIp,
+  };
+}
+
+function solveBivariatePoisson(
+  homeExp: number,
+  awayExp: number,
+  includeExtraInnings: boolean,
+  maxScore = 20
+): {
+  homeWin: number;
+  awayWin: number;
+  tie: number;
+  homeMinus15: number;
+  awayMinus15: number;
+} {
+  let homeWin = 0;
+  let awayWin = 0;
+  let tie = 0;
+  let homeMinus15 = 0;
+  let awayMinus15 = 0;
+
+  for (let h = 0; h <= maxScore; h++) {
+    const pH = poissonPmf(h, homeExp);
+    for (let a = 0; a <= maxScore; a++) {
+      const pJoint = pH * poissonPmf(a, awayExp);
+      if (h > a) {
+        homeWin += pJoint;
+        if (h - a >= 2) homeMinus15 += pJoint;
+      } else if (a > h) {
+        awayWin += pJoint;
+        if (a - h >= 2) awayMinus15 += pJoint;
+      } else {
+        tie += pJoint;
+      }
+    }
+  }
+
+  if (includeExtraInnings) {
+    const finalHome = homeWin + tie * 0.53;
+    const finalAway = awayWin + tie * 0.47;
+    const sum = finalHome + finalAway || 1;
+    return {
+      homeWin: finalHome / sum,
+      awayWin: finalAway / sum,
+      tie: 0,
+      homeMinus15: clamp(homeMinus15, 0.05, 0.9),
+      awayMinus15: clamp(awayMinus15, 0.05, 0.9),
+    };
+  }
+
+  const sum = homeWin + awayWin + tie || 1;
+  return {
+    homeWin: homeWin / sum,
+    awayWin: awayWin / sum,
+    tie: tie / sum,
+    homeMinus15: clamp(homeMinus15, 0.05, 0.9),
+    awayMinus15: clamp(awayMinus15, 0.05, 0.9),
+  };
+}
+
+export interface ProjectMatchupOptions {
+  teamBaselines?: Record<number, TeamPropBaseline>;
+  leagueAverages?: LeaguePropAverages;
+  homeStarter?: StarterSeasonStats;
+  awayStarter?: StarterSeasonStats;
+}
+
+/**
+ * Motor multi-factor puro de probabilidades y props de juego/equipo.
  */
 export function projectMatchup(
   homeTeamId: number,
   awayTeamId: number,
-  park: ParkFactor
+  park: ParkFactor,
+  options: ProjectMatchupOptions = {}
 ): ModelProbabilities {
-  const homeBasics = TEAM_BASICS[homeTeamId] || { rPerGame: 5.0, raPerGame: 5.0, bullpenFip: 4.15, elo: 1500 };
-  const awayBasics = TEAM_BASICS[awayTeamId] || { rPerGame: 5.0, raPerGame: 5.0, bullpenFip: 4.15, elo: 1500 };
+  const league = options.leagueAverages || DEFAULT_LEAGUE_AVERAGES;
+  const homeBase = getTeamBaseline(homeTeamId, options.teamBaselines);
+  const awayBase = getTeamBaseline(awayTeamId, options.teamBaselines);
 
-  // 1. Delta del Bullpen (ponderado a 4.5 entradas)
-  const homeBpDelta = ((homeBasics.bullpenFip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
-  const awayBpDelta = ((awayBasics.bullpenFip - LEAGUE_AVG_FIP) / LEAGUE_AVG_FIP) * 0.5;
+  // Contracción leve a la media de liga para ofensivas con pocos juegos (prior = 10 juegos)
+  const priorGames = 10;
+  const homeOff =
+    (homeBase.runsPerGame * homeBase.gamesPlayed + league.runsPerTeamGame * priorGames) /
+    (homeBase.gamesPlayed + priorGames);
+  const awayOff =
+    (awayBase.runsPerGame * awayBase.gamesPlayed + league.runsPerTeamGame * priorGames) /
+    (awayBase.gamesPlayed + priorGames);
 
-  // 2. Ventaja de Localía (+35 ELO -> ~3.2% ventaja de carreras)
-  const homeFieldAdvantage = 1.032;
-  const awayFieldDisadvantage = 0.968;
+  const homeOffFactor = clamp(homeOff / Math.max(2.5, league.runsPerTeamGame), 0.72, 1.32);
+  const awayOffFactor = clamp(awayOff / Math.max(2.5, league.runsPerTeamGame), 0.72, 1.32);
 
-  // 3. Carreras Esperadas Proyectadas (xR)
-  const homeExpected =
-    homeBasics.rPerGame *
-    (1 + awayBpDelta) *
-    park.runFactor *
-    homeFieldAdvantage;
+  // Pitcheo ajustado por abridor probable cuando existe muestra suficiente
+  const homePitch = computeStarterImpact(options.homeStarter, homeBase.bullpenFip, league);
+  const awayPitch = computeStarterImpact(options.awayStarter, awayBase.bullpenFip, league);
 
-  const awayExpected =
-    awayBasics.rPerGame *
-    (1 + homeBpDelta) *
-    park.runFactor *
-    awayFieldDisadvantage;
+  const hExp = roundTo(
+    clamp(
+      league.runsPerTeamGame * homeOffFactor * awayPitch.factor * park.runFactor * HOME_FIELD_RUN_FACTOR,
+      2.0,
+      10.5
+    ),
+    2
+  );
+  const aExp = roundTo(
+    clamp(
+      league.runsPerTeamGame * awayOffFactor * homePitch.factor * park.runFactor * AWAY_FIELD_RUN_FACTOR,
+      1.8,
+      10.0
+    ),
+    2
+  );
+  const totalExp = roundTo(hExp + aExp, 1);
 
-  const hExp = Number(Math.max(2.2, homeExpected).toFixed(2));
-  const aExp = Number(Math.max(2.0, awayExpected).toFixed(2));
-  const totalExp = Number((hExp + aExp).toFixed(1));
+  // Matriz Poisson 9 entradas
+  const fullGame = solveBivariatePoisson(hExp, aExp, true, 20);
 
-  // 4. Simulación Bivariada Poisson/Skellam para Moneyline, Runline y Totals
-  const maxScore = 18;
-  let homeWinCount = 0;
-  let awayWinCount = 0;
-  let tieCount = 0;
-  let homeCoverRl = 0; // Gana por 2 o más
-  let awayCoverRl = 0; // Gana o pierde por máximo 1
-  let overCount = 0;
-  let underCount = 0;
+  // Mezcla híbrida interna 88% carreras Poisson / 12% rating de fuerza del calendario (sin exponer "ELO")
+  const strengthHomeProb = internalStrengthWinProb(
+    homeBase.internalStrengthRating,
+    awayBase.internalStrengthRating
+  );
+  const usedStrengthBlend = strengthHomeProb !== null;
+  const rawHomeWin = usedStrengthBlend
+    ? POISSON_BLEND_WEIGHT * fullGame.homeWin + STRENGTH_BLEND_WEIGHT * strengthHomeProb
+    : fullGame.homeWin;
 
-  // Línea de total sugerida (entera o media carrera, ej: 9.0 o 9.5)
-  const recommendedTotal = totalExp >= Math.floor(totalExp) + 0.5 ? Math.floor(totalExp) + 0.5 : Math.floor(totalExp);
+  const homeWinProb = roundTo(clamp(rawHomeWin, 0.05, 0.95), 4);
+  const awayWinProb = roundTo(1 - homeWinProb, 4);
 
-  for (let h = 0; h <= maxScore; h++) {
-    const pH = poisson(h, hExp);
-    for (let a = 0; a <= maxScore; a++) {
-      const pJoint = pH * poisson(a, aExp);
+  const runlineHomeProb = roundTo(fullGame.homeMinus15, 4);
+  const runlineAwayProb = roundTo(1 - runlineHomeProb, 4);
+  const awayMinus15Prob = roundTo(fullGame.awayMinus15, 4);
+  const homePlus15Prob = roundTo(1 - awayMinus15Prob, 4);
 
-      if (h > a) {
-        homeWinCount += pJoint;
-        if (h - a >= 2) homeCoverRl += pJoint;
-        else awayCoverRl += pJoint;
-      } else if (a > h) {
-        awayWinCount += pJoint;
-        awayCoverRl += pJoint;
-      } else {
-        tieCount += pJoint;
-      }
+  // Totales alternos y línea recomendada más cercana (formato .5)
+  const recommendedTotal = clamp(Math.floor(totalExp) + 0.5, 6.5, 12.5);
+  const totalLines = buildLineProbabilities(totalExp, TOTAL_LINES, homeBase.overByLine);
+  const recLine =
+    totalLines.find((l) => l.line === recommendedTotal) ||
+    buildLineProbabilities(totalExp, [recommendedTotal])[0];
 
-      if (h + a > recommendedTotal) overCount += pJoint;
-      else if (h + a < recommendedTotal) underCount += pJoint;
-      else {
-        // En empates exactos con líneas enteras
-        overCount += pJoint * 0.5;
-        underCount += pJoint * 0.5;
-      }
-    }
-  }
+  // Totales por equipo
+  const homeTeamTotalLines = buildLineProbabilities(
+    hExp,
+    TEAM_TOTAL_LINES,
+    homeBase.teamTotalOverByLine
+  );
+  const awayTeamTotalLines = buildLineProbabilities(
+    aExp,
+    TEAM_TOTAL_LINES,
+    awayBase.teamTotalOverByLine
+  );
 
-  // Desempate de 9na entrada en béisbol (53% local / 47% visita por localía en extrainning)
-  const finalHomeProb = homeWinCount + tieCount * 0.53;
-  const finalAwayProb = awayWinCount + tieCount * 0.47;
-  const sumProb = finalHomeProb + finalAwayProb;
-  const normHome = Number((finalHomeProb / sumProb).toFixed(3));
-  const normAway = Number((finalAwayProb / sumProb).toFixed(3));
+  // Primeras 5 entradas (F5) ponderadas hacia el abridor probable
+  const f5HomeRatio = awayPitch.factor > 0 ? awayPitch.f5Factor / awayPitch.factor : 1;
+  const f5AwayRatio = homePitch.factor > 0 ? homePitch.f5Factor / homePitch.factor : 1;
+  const f5HomeExp = roundTo(clamp(hExp * (5 / 9) * f5HomeRatio, 1.0, 6.5), 2);
+  const f5AwayExp = roundTo(clamp(aExp * (5 / 9) * f5AwayRatio, 0.9, 6.2), 2);
+  const f5TotalExp = roundTo(f5HomeExp + f5AwayExp, 1);
+  const f5Matrix = solveBivariatePoisson(f5HomeExp, f5AwayExp, false, 15);
+  const f5: FirstFiveProps = {
+    homeWinProb: roundTo(f5Matrix.homeWin, 4),
+    awayWinProb: roundTo(f5Matrix.awayWin, 4),
+    tieProb: roundTo(Math.max(0, 1 - roundTo(f5Matrix.homeWin, 4) - roundTo(f5Matrix.awayWin, 4)), 4),
+    expectedHomeRuns: f5HomeExp,
+    expectedAwayRuns: f5AwayExp,
+    expectedTotalRuns: f5TotalExp,
+    totalLines: buildLineProbabilities(f5TotalExp, F5_TOTAL_LINES),
+  };
 
-  const runlineHomeProb = Number(Math.min(0.85, Math.max(0.15, homeCoverRl)).toFixed(3));
-  const runlineAwayProb = Number((1.0 - runlineHomeProb).toFixed(3));
+  // NRFI / YRFI (1er inning con prima de parte alta del lineup)
+  const firstInningExp = roundTo(totalExp * FIRST_INNING_RUN_SHARE, 3);
+  const nrfiProb = roundTo(clamp(Math.exp(-firstInningExp), 0.1, 0.9), 4);
+  const firstInning: FirstInningProps = {
+    nrfiProb,
+    yrfiProb: roundTo(1 - nrfiProb, 4),
+    expectedFirstInningRuns: firstInningExp,
+    source: "modelo",
+  };
 
-  const sumTotals = overCount + underCount;
-  const normOver = Number((overCount / sumTotals).toFixed(3));
-  const normUnder = Number((underCount / sumTotals).toFixed(3));
+  const props: GameTeamProps = {
+    moneyline: {
+      homeWinProb,
+      awayWinProb,
+      poissonHomeWinProb: roundTo(fullGame.homeWin, 4),
+      poissonAwayWinProb: roundTo(1 - roundTo(fullGame.homeWin, 4), 4),
+      usedStrengthBlend,
+      homeHitRate: homeBase.winHitRate,
+      awayHitRate: awayBase.winHitRate,
+    },
+    runline: {
+      homeMinus15Prob: runlineHomeProb,
+      awayPlus15Prob: runlineAwayProb,
+      awayMinus15Prob,
+      homePlus15Prob,
+      homeMinus15HitRate: homeBase.coverMinus15HitRate,
+      awayMinus15HitRate: awayBase.coverMinus15HitRate,
+    },
+    recommendedTotal,
+    totalLines,
+    homeTeamTotalLines,
+    awayTeamTotalLines,
+    f5,
+    firstInning,
+  };
 
   return {
-    homeWinProb: normHome,
-    awayWinProb: normAway,
+    homeWinProb,
+    awayWinProb,
     homeExpectedRuns: hExp,
     awayExpectedRuns: aExp,
     totalExpectedRuns: totalExp,
-    fairHomeDecimal: probToDecimal(normHome),
-    fairAwayDecimal: probToDecimal(normAway),
-    fairHomeAmerican: probToAmerican(normHome),
-    fairAwayAmerican: probToAmerican(normAway),
     runlineHomeProb,
     runlineAwayProb,
-    fairRunlineHomeDecimal: probToDecimal(runlineHomeProb),
-    fairRunlineAwayDecimal: probToDecimal(runlineAwayProb),
-    overProb: normOver,
-    underProb: normUnder,
+    overProb: recLine.overProb,
+    underProb: recLine.underProb,
     recommendedTotal,
+    props,
   };
 }
 
 /**
- * Genera cuotas calibradas de mercado para las casas de apuestas venezolanas.
- * Aplica los márgenes habituales de la industria (4-8% de vig) y sesgos empíricos
- * para proporcionar líneas de referencia iniciales consistentes y operativas.
+ * Proyecta props de un bateador con contracción Bayes Empírica y compuesto exacto para 2+ Bases.
  */
-export function generateRealisticOdds(
-  model: ModelProbabilities,
-  homeAbbr?: string,
-  awayAbbr?: string
-): Record<SportsbookId, SportsbookOdds> {
-  const homeFair = model.fairHomeDecimal;
-  const awayFair = model.fairAwayDecimal;
+export function projectBatterProps(
+  batter: BatterSeasonStats,
+  teamAbbr: string,
+  options: {
+    battingOrder?: number;
+    isConfirmedLineup?: boolean;
+    park: ParkFactor;
+    oppPitchingFactor?: number;
+    leagueAverages?: LeaguePropAverages;
+  }
+): BatterPropProjection {
+  const league = options.leagueAverages || DEFAULT_LEAGUE_AVERAGES;
+  const pa = Math.max(0, batter.plateAppearances);
+  const expectedPa =
+    options.battingOrder && LINEUP_EXPECTED_PA[options.battingOrder]
+      ? LINEUP_EXPECTED_PA[options.battingOrder]
+      : 4.0;
 
-  // JuegaEnLínea (Benchmark oficial ~5% vig)
-  const jelHome = Number((homeFair * 0.96).toFixed(2));
-  const jelAway = Number((awayFair * 0.96).toFixed(2));
+  const oppFactor = clamp(options.oppPitchingFactor ?? 1.0, 0.85, 1.15);
+  const hitParkFactor = clamp(Math.sqrt(options.park.runFactor), 0.9, 1.12);
+  const hrParkFactor = clamp(options.park.hrFactor, 0.8, 1.25);
 
-  // Betcris (Líneas más agresivas / Sharp ~4% vig)
-  const bcrHome = Number((homeFair * 0.97).toFixed(2));
-  const bcrAway = Number((awayFair * 0.97).toFixed(2));
+  const singles = Math.max(0, batter.h - batter.doubles - batter.triples - batter.hr);
 
-  // SellaTuParley (~7% vig con sesgo empírico al favorito local)
-  const stpBias = model.homeWinProb > 0.55 ? 0.92 : 1.03;
-  const stpHome = Number((homeFair * stpBias).toFixed(2));
-  const stpAway = Number((awayFair * (2 - stpBias) * 0.94).toFixed(2));
+  // Contracción hacia media de liga (prior = 40 PA; 80 PA para HR)
+  const kPa = 40;
+  const kHr = 80;
+  const rateH = ((batter.h + league.hitsPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
+  const rate1B = ((singles + league.singlesPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
+  const rate2B = ((batter.doubles + league.doublesPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
+  const rate3B = ((batter.triples + league.triplesPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
+  const rateHr = ((batter.hr + league.hrPerPa * kHr) / (pa + kHr)) * oppFactor * hrParkFactor;
+  const rateR = ((batter.r + league.runsPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
+  const rateRbi = ((batter.rbi + league.rbiPerPa * kPa) / (pa + kPa)) * oppFactor * hitParkFactor;
 
-  // Apuestas Royal (~8% vig con sesgo empírico)
-  const royBias = model.awayWinProb > 0.50 ? 1.04 : 0.93;
-  const royHome = Number((homeFair * (2 - royBias) * 0.93).toFixed(2));
-  const royAway = Number((awayFair * royBias).toFixed(2));
+  const muH = Math.max(0, rateH * expectedPa);
+  const mu1B = Math.max(0, rate1B * expectedPa);
+  const mu2B = Math.max(0, rate2B * expectedPa);
+  const mu3B = Math.max(0, rate3B * expectedPa);
+  const muHr = Math.max(0, rateHr * expectedPa);
+  const muR = Math.max(0, rateR * expectedPa);
+  const muRbi = Math.max(0, rateRbi * expectedPa);
+
+  const muAllHits = mu1B + mu2B + mu3B + muHr;
+  const pTb0 = Math.exp(-muAllHits);
+  const pTb1 = mu1B * pTb0;
+  const p2PlusTb = clamp(1 - pTb0 - pTb1, 0.01, 0.95);
+
+  const p1PlusHit = clamp(1 - Math.exp(-muH), 0.02, 0.95);
+  const p2PlusHits = clamp(Math.min(p1PlusHit, 1 - (1 + muH) * Math.exp(-muH)), 0.005, 0.85);
+  const p1PlusRun = clamp(1 - Math.exp(-muR), 0.01, 0.88);
+  const p1PlusRbi = clamp(1 - Math.exp(-muRbi), 0.01, 0.85);
+  const p1PlusHr = clamp(1 - Math.exp(-muHr), 0.005, 0.55);
+
+  const logs = batter.gameLogs;
+  const gamesLogged = logs.length || batter.gamesPlayed;
+
+  const props: BatterPropLine[] = [
+    {
+      market: "hits",
+      label: "1+ Hit",
+      threshold: 1,
+      probability: roundTo(p1PlusHit, 4),
+      expectedValue: roundTo(muH, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.h >= 1).length, gamesLogged),
+    },
+    {
+      market: "hits",
+      label: "2+ Hits",
+      threshold: 2,
+      probability: roundTo(p2PlusHits, 4),
+      expectedValue: roundTo(muH, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.h >= 2).length, gamesLogged),
+    },
+    {
+      market: "total_bases",
+      label: "2+ Bases",
+      threshold: 2,
+      probability: roundTo(p2PlusTb, 4),
+      expectedValue: roundTo(mu1B + 2 * mu2B + 3 * mu3B + 4 * muHr, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.tb >= 2).length, gamesLogged),
+    },
+    {
+      market: "runs",
+      label: "1+ Carrera",
+      threshold: 1,
+      probability: roundTo(p1PlusRun, 4),
+      expectedValue: roundTo(muR, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.r >= 1).length, gamesLogged),
+    },
+    {
+      market: "rbi",
+      label: "1+ Impulsada",
+      threshold: 1,
+      probability: roundTo(p1PlusRbi, 4),
+      expectedValue: roundTo(muRbi, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.rbi >= 1).length, gamesLogged),
+    },
+    {
+      market: "hr",
+      label: "1+ Jonrón",
+      threshold: 1,
+      probability: roundTo(p1PlusHr, 4),
+      expectedValue: roundTo(muHr, 2),
+      hitRate: makeHitRate(logs.filter((g) => g.hr >= 1).length, gamesLogged),
+    },
+  ];
+
+  const totalBases = singles + 2 * batter.doubles + 3 * batter.triples + 4 * batter.hr;
+  const avg = batter.ab > 0 ? roundTo(batter.h / batter.ab, 3) : 0;
+  const obpDenom = batter.ab + batter.bb + batter.hbp + batter.sf;
+  const obp = obpDenom > 0 ? roundTo((batter.h + batter.bb + batter.hbp) / obpDenom, 3) : 0;
+  const slg = batter.ab > 0 ? roundTo(totalBases / batter.ab, 3) : 0;
 
   return {
-    juegaenlinea: {
-      sportsbookId: "juegaenlinea",
-      sportsbookName: "JuegaEnLínea",
-      homeMl: Math.max(1.15, jelHome),
-      awayMl: Math.max(1.15, jelAway),
-      overTotal: model.recommendedTotal,
-      overOdds: 1.90,
-      underOdds: 1.90,
-      runlineSpread: -1.5,
-      runlineHomeOdds: Number((model.fairRunlineHomeDecimal * 0.95).toFixed(2)),
-      runlineAwayOdds: Number((model.fairRunlineAwayDecimal * 0.95).toFixed(2)),
-      isOpen: true,
-    },
-    betcris: {
-      sportsbookId: "betcris",
-      sportsbookName: "Betcris",
-      homeMl: Math.max(1.15, bcrHome),
-      awayMl: Math.max(1.15, bcrAway),
-      overTotal: model.recommendedTotal,
-      overOdds: 1.92,
-      underOdds: 1.88,
-      runlineSpread: -1.5,
-      runlineHomeOdds: Number((model.fairRunlineHomeDecimal * 0.96).toFixed(2)),
-      runlineAwayOdds: Number((model.fairRunlineAwayDecimal * 0.96).toFixed(2)),
-      isOpen: true,
-    },
-    sellatuparley: {
-      sportsbookId: "sellatuparley",
-      sportsbookName: "SellaTuParley",
-      homeMl: Math.max(1.15, stpHome),
-      awayMl: Math.max(1.15, stpAway),
-      overTotal: model.recommendedTotal,
-      overOdds: 1.85,
-      underOdds: 1.85,
-      runlineSpread: -1.5,
-      runlineHomeOdds: Number((model.fairRunlineHomeDecimal * 0.93).toFixed(2)),
-      runlineAwayOdds: Number((model.fairRunlineAwayDecimal * 0.93).toFixed(2)),
-      isOpen: true,
-    },
-    apuestasroyal: {
-      sportsbookId: "apuestasroyal",
-      sportsbookName: "Apuestas Royal",
-      homeMl: Math.max(1.15, royHome),
-      awayMl: Math.max(1.15, royAway),
-      overTotal: model.recommendedTotal,
-      overOdds: 1.86,
-      underOdds: 1.84,
-      runlineSpread: -1.5,
-      runlineHomeOdds: Number((model.fairRunlineHomeDecimal * 0.92).toFixed(2)),
-      runlineAwayOdds: Number((model.fairRunlineAwayDecimal * 0.92).toFixed(2)),
-      isOpen: true,
-    },
-    custom: {
-      sportsbookId: "custom",
-      sportsbookName: "Personalizada",
-      homeMl: Math.max(1.15, jelHome),
-      awayMl: Math.max(1.15, jelAway),
-      overTotal: model.recommendedTotal,
-      overOdds: 1.90,
-      underOdds: 1.90,
-      runlineSpread: -1.5,
-      runlineHomeOdds: Number((model.fairRunlineHomeDecimal * 0.95).toFixed(2)),
-      runlineAwayOdds: Number((model.fairRunlineAwayDecimal * 0.95).toFixed(2)),
-      isOpen: false,
-    },
+    playerId: batter.playerId,
+    playerName: batter.playerName,
+    teamId: batter.teamId,
+    teamAbbr,
+    battingOrder: options.battingOrder,
+    isConfirmedLineup: Boolean(options.isConfirmedLineup),
+    gamesPlayed: batter.gamesPlayed,
+    plateAppearances: pa,
+    avg,
+    obp,
+    slg,
+    expectedPa: roundTo(expectedPa, 2),
+    props,
   };
 }
 
-export function generateInitialOdds(model: ModelProbabilities): Record<SportsbookId, SportsbookOdds> {
-  return generateRealisticOdds(model);
+/**
+ * Proyecta props de un lanzador abridor probable (Ponches, Carreras Limpias y Outs).
+ */
+export function projectStarterProps(params: {
+  starterName?: string;
+  starterId?: number;
+  teamId: number;
+  teamAbbr: string;
+  stats?: StarterSeasonStats;
+  park: ParkFactor;
+  oppStrikeoutRate?: number;
+  oppOffenseFactor?: number;
+  leagueAverages?: LeaguePropAverages;
+}): StarterPropProjection {
+  const league = params.leagueAverages || DEFAULT_LEAGUE_AVERAGES;
+  const s = params.stats;
+  const displayName = params.starterName || s?.playerName || "Por confirmar";
+
+  if (!s || s.outs < 6 || s.gamesStarted === 0) {
+    return {
+      playerId: params.starterId ?? s?.playerId,
+      playerName: displayName,
+      teamId: params.teamId,
+      teamAbbr: params.teamAbbr,
+      hasSample: false,
+      gamesStarted: s?.gamesStarted ?? 0,
+      inningsPitched: s ? roundTo(s.outs / 3, 1) : 0,
+      era: null,
+      fip: null,
+      k9: null,
+      bb9: null,
+      avgOutsPerStart: null,
+      expectedOuts: roundTo(league.starterAvgOuts, 1),
+      expectedStrikeouts: roundTo((league.starterK9 * league.starterAvgOuts) / 27, 2),
+      expectedEarnedRuns: roundTo((league.starterEr9 * league.starterAvgOuts) / 27, 2),
+      strikeoutLines: [],
+      earnedRunLines: [],
+      outsLines: [],
+    };
+  }
+
+  const ip = s.outs / 3;
+  const era = roundTo((s.er * 9) / ip, 2);
+  const fip = computeFIP(
+    { hr: s.hr, bb: s.bb, hbp: s.hbp, so: s.so, outs: s.outs },
+    DEFAULT_LEAGUE_PITCHING_CONSTANTS.lvbp.cFip
+  );
+  const k9 = roundTo((s.so * 9) / ip, 2);
+  const bb9 = roundTo((s.bb * 9) / ip, 2);
+  const avgOutsPerStart = roundTo(s.outs / s.gamesStarted, 1);
+
+  // Contracción de outs esperados hacia 13.5 (4.5 IP), prior = 3 salidas
+  const expectedOuts = roundTo(
+    clamp((avgOutsPerStart * s.gamesStarted + league.starterAvgOuts * 3) / (s.gamesStarted + 3), 9, 18),
+    1
+  );
+
+  // Contracción K/9 y ER/9 (prior = 12 IP)
+  const priorIp = 12;
+  const shrunkK9 = (k9 * ip + league.starterK9 * priorIp) / (ip + priorIp);
+  const shrunkEr9 = (era * ip + league.starterEr9 * priorIp) / (ip + priorIp);
+
+  const oppKFactor = clamp(
+    (params.oppStrikeoutRate ?? league.strikeoutRatePerPa) / Math.max(0.08, league.strikeoutRatePerPa),
+    0.85,
+    1.15
+  );
+  const oppOffFactor = clamp(params.oppOffenseFactor ?? 1.0, 0.8, 1.25);
+
+  const expectedStrikeouts = roundTo(
+    clamp(shrunkK9 * (expectedOuts / 27) * oppKFactor, 0.8, 9.5),
+    2
+  );
+  const expectedEarnedRuns = roundTo(
+    clamp(shrunkEr9 * (expectedOuts / 27) * oppOffFactor * params.park.runFactor, 0.5, 6.5),
+    2
+  );
+
+  const logs = s.startLogs;
+  const buildStarterLines = (
+    market: "strikeouts" | "earned_runs" | "outs",
+    lambda: number,
+    lines: readonly number[],
+    getter: (l: { outs: number; so: number; er: number }) => number
+  ): StarterPropLine[] =>
+    lines.map((line) => {
+      const overProb = roundTo(poissonOverProb(lambda, line), 4);
+      const underProb = roundTo(1 - overProb, 4);
+      const overHits = logs.filter((l) => getter(l) > line).length;
+      const games = logs.length;
+      return {
+        market,
+        line,
+        overProb,
+        underProb,
+        overHitRate: games > 0 ? makeHitRate(overHits, games) : undefined,
+        underHitRate: games > 0 ? makeHitRate(games - overHits, games) : undefined,
+      };
+    });
+
+  return {
+    playerId: params.starterId ?? s.playerId,
+    playerName: displayName,
+    teamId: params.teamId,
+    teamAbbr: params.teamAbbr,
+    hasSample: true,
+    gamesStarted: s.gamesStarted,
+    inningsPitched: roundTo(ip, 1),
+    era,
+    fip,
+    k9,
+    bb9,
+    avgOutsPerStart,
+    expectedOuts,
+    expectedStrikeouts,
+    expectedEarnedRuns,
+    strikeoutLines: buildStarterLines("strikeouts", expectedStrikeouts, STARTER_K_LINES, (l) => l.so),
+    earnedRunLines: buildStarterLines("earned_runs", expectedEarnedRuns, STARTER_ER_LINES, (l) => l.er),
+    outsLines: buildStarterLines("outs", expectedOuts, STARTER_OUTS_LINES, (l) => l.outs),
+  };
 }
 
 /**
- * Encuentra las mejores cuotas del mercado (Best Odds) únicamente entre líneas abiertas y reales
+ * Extrae los mejores props destacados de la jornada balanceando categorías.
  */
-export function extractBestOdds(oddsByBook: Record<SportsbookId, SportsbookOdds>): BestOddsSummary {
-  const books: SportsbookId[] = ["juegaenlinea", "betcris", "sellatuparley", "apuestasroyal", "custom"];
+export function extractTopProps(
+  projections: GameProjection[],
+  limit = 6
+): TopPropHighlight[] {
+  if (projections.length === 0 || limit <= 0) return [];
 
-  let bestHome: { odds: number; sportsbookId: SportsbookId; sportsbookName: string } | undefined = undefined;
-  let bestAway: { odds: number; sportsbookId: SportsbookId; sportsbookName: string } | undefined = undefined;
-  let bestOver: { odds: number; line: number; sportsbookId: SportsbookId; sportsbookName: string } | undefined = undefined;
-  let bestUnder: { odds: number; line: number; sportsbookId: SportsbookId; sportsbookName: string } | undefined = undefined;
+  const candidates: TopPropHighlight[] = [];
 
-  for (const bId of books) {
-    const ob = oddsByBook[bId];
-    if (!ob || !ob.isOpen) continue;
+  for (const game of projections) {
+    const matchupLabel = `${game.awayTeamAbbr} @ ${game.homeTeamAbbr}`;
 
-    if (ob.homeMl && ob.homeMl > 1.0) {
-      if (!bestHome || ob.homeMl > bestHome.odds) {
-        bestHome = { odds: ob.homeMl, sportsbookId: bId, sportsbookName: ob.sportsbookName };
-      }
+    // 1. Juego: Ganador (favorito)
+    const homeFav = game.model.homeWinProb >= game.model.awayWinProb;
+    candidates.push({
+      id: `${game.gameId}-ml`,
+      gameId: game.gameId,
+      matchupLabel,
+      category: "juego",
+      entityName: homeFav ? game.homeTeamName : game.awayTeamName,
+      teamAbbr: homeFav ? game.homeTeamAbbr : game.awayTeamAbbr,
+      label: "Victoria del partido",
+      probability: homeFav ? game.model.homeWinProb : game.model.awayWinProb,
+      hitRate: homeFav ? game.model.props.moneyline.homeHitRate : game.model.props.moneyline.awayHitRate,
+      subtitle: `Proy. ${game.model.awayExpectedRuns.toFixed(1)} – ${game.model.homeExpectedRuns.toFixed(1)}`,
+    });
+
+    // 2. Juego: Mejor Total (alterno conservador)
+    const bestTotal = game.model.props.totalLines
+      .map((l) => ({
+        line: l.line,
+        isOver: l.overProb >= l.underProb,
+        prob: Math.max(l.overProb, l.underProb),
+        hr: l.overProb >= l.underProb ? l.overHitRate : l.underHitRate,
+      }))
+      .filter((t) => t.prob >= 0.58 && t.prob <= 0.85)
+      .sort((a, b) => b.prob - a.prob)[0];
+    if (bestTotal) {
+      candidates.push({
+        id: `${game.gameId}-tot-${bestTotal.line}`,
+        gameId: game.gameId,
+        matchupLabel,
+        category: "equipo",
+        entityName: matchupLabel,
+        teamAbbr: game.homeTeamAbbr,
+        label: `${bestTotal.isOver ? "Más de" : "Menos de"} ${bestTotal.line} carreras`,
+        probability: bestTotal.prob,
+        hitRate: bestTotal.hr,
+        subtitle: `Total proy.: ${game.model.totalExpectedRuns.toFixed(1)}`,
+      });
     }
-    if (ob.awayMl && ob.awayMl > 1.0) {
-      if (!bestAway || ob.awayMl > bestAway.odds) {
-        bestAway = { odds: ob.awayMl, sportsbookId: bId, sportsbookName: ob.sportsbookName };
-      }
+
+    // 3. Juego: NRFI si es destacado
+    if (game.model.props.firstInning.nrfiProb >= 0.54) {
+      candidates.push({
+        id: `${game.gameId}-nrfi`,
+        gameId: game.gameId,
+        matchupLabel,
+        category: "juego",
+        entityName: matchupLabel,
+        teamAbbr: game.awayTeamAbbr,
+        label: "Sin carreras en 1er inning",
+        probability: game.model.props.firstInning.nrfiProb,
+        subtitle: `Esp. 1ro: ${game.model.props.firstInning.expectedFirstInningRuns.toFixed(2)} carreras`,
+      });
     }
-    if (ob.overOdds && ob.overOdds > 1.0 && ob.overTotal) {
-      if (!bestOver || ob.overOdds > bestOver.odds) {
-        bestOver = { odds: ob.overOdds, line: ob.overTotal, sportsbookId: bId, sportsbookName: ob.sportsbookName };
-      }
+
+    // 4. Bateadores: mejor 1+ Hit con muestra mínima
+    const allBatters = [...game.batterProps.away, ...game.batterProps.home].filter(
+      (b) => b.gamesPlayed >= MIN_GAMES_FOR_TOP_PROP
+    );
+    const bestBatter = allBatters
+      .map((b) => ({
+        batter: b,
+        prop: b.props.find((p) => p.market === "hits" && p.threshold === 1),
+      }))
+      .filter((item): item is { batter: BatterPropProjection; prop: BatterPropLine } => Boolean(item.prop))
+      .sort((a, b) => b.prop.probability - a.prop.probability)[0];
+
+    if (bestBatter) {
+      candidates.push({
+        id: `${game.gameId}-bat-${bestBatter.batter.playerId}`,
+        gameId: game.gameId,
+        matchupLabel,
+        category: "bateador",
+        entityName: bestBatter.batter.playerName,
+        teamAbbr: bestBatter.batter.teamAbbr,
+        label: bestBatter.prop.label,
+        probability: bestBatter.prop.probability,
+        hitRate: bestBatter.prop.hitRate,
+        subtitle: `${bestBatter.batter.teamAbbr} · AVG ${bestBatter.batter.avg.toFixed(3).replace(/^0/, "")}`,
+      });
     }
-    if (ob.underOdds && ob.underOdds > 1.0 && ob.overTotal) {
-      if (!bestUnder || ob.underOdds > bestUnder.odds) {
-        bestUnder = { odds: ob.underOdds, line: ob.overTotal, sportsbookId: bId, sportsbookName: ob.sportsbookName };
-      }
+
+    // 5. Abridores: mejor prop de ponches con muestra mínima
+    const starters = [game.starterProps.away, game.starterProps.home].filter(
+      (st) => st.hasSample && st.gamesStarted >= MIN_GAMES_FOR_TOP_PROP
+    );
+    const bestStarter = starters
+      .flatMap((st) =>
+        st.strikeoutLines.map((line) => ({
+          starter: st,
+          line,
+          isOver: line.overProb >= line.underProb,
+          prob: Math.max(line.overProb, line.underProb),
+        }))
+      )
+      .filter((x) => x.prob >= 0.58 && x.prob <= 0.88)
+      .sort((a, b) => b.prob - a.prob)[0];
+
+    if (bestStarter) {
+      candidates.push({
+        id: `${game.gameId}-st-${bestStarter.starter.playerName}`,
+        gameId: game.gameId,
+        matchupLabel,
+        category: "abridor",
+        entityName: bestStarter.starter.playerName,
+        teamAbbr: bestStarter.starter.teamAbbr,
+        label: `${bestStarter.isOver ? "Más de" : "Menos de"} ${bestStarter.line.line} ponches`,
+        probability: bestStarter.prob,
+        hitRate: bestStarter.isOver ? bestStarter.line.overHitRate : bestStarter.line.underHitRate,
+        subtitle: `${bestStarter.starter.teamAbbr} · Proy. ${bestStarter.starter.expectedStrikeouts.toFixed(1)} K`,
+      });
     }
   }
 
-  return {
-    hasMarketOdds: Boolean(bestHome || bestAway),
-    bestHomeMl: bestHome,
-    bestAwayMl: bestAway,
-    bestOver,
-    bestUnder,
-  };
-}
+  // Selección balanceada por categoría primero, luego por mayor probabilidad
+  const sorted = candidates.sort((a, b) => b.probability - a.probability);
+  const picked: TopPropHighlight[] = [];
+  const usedIds = new Set<string>();
+  const usedCategories = new Set<string>();
 
-/**
- * Evalúa todas las selecciones y genera las alertas de Cuotas Mal Puestas (+EV)
- */
-export function evaluateAssessments(
-  model: ModelProbabilities,
-  oddsByBook: Record<SportsbookId, SportsbookOdds>,
-  homeTeamAbbr: string,
-  awayTeamAbbr: string,
-  homePitcher: ProbablePitcher,
-  awayPitcher: ProbablePitcher,
-  park: ParkFactor
-): ValueAssessment[] {
-  const assessments: ValueAssessment[] = [];
-  const books: SportsbookId[] = ["juegaenlinea", "betcris", "sellatuparley", "apuestasroyal", "custom"];
-
-  for (const bId of books) {
-    const ob = oddsByBook[bId];
-    if (!ob || !ob.isOpen) continue;
-
-    // 1. Home Moneyline (solo si la línea está abierta con cuota real)
-    if (ob.homeMl && ob.homeMl > 1.0) {
-      const evHome = calculateEv(model.homeWinProb, ob.homeMl);
-      const ratingHome = evaluateRating(evHome);
-      const stakeHome = calculateKellyStake(model.homeWinProb, ob.homeMl);
-      const expHome =
-        ratingHome === "mispriced"
-          ? generateMispricingExplanation(
-              `Victoria ${homeTeamAbbr}`,
-              homeTeamAbbr,
-              ob.sportsbookName,
-              ob.homeMl,
-              model.fairHomeDecimal,
-              homePitcher,
-              awayPitcher,
-              park,
-              evHome
-            )
-          : undefined;
-
-      assessments.push({
-        selection: "home_ml",
-        label: `${homeTeamAbbr} (Victoria ML)`,
-        teamAbbr: homeTeamAbbr,
-        sportsbookId: bId,
-        sportsbookName: ob.sportsbookName,
-        marketOdds: ob.homeMl,
-        fairOdds: model.fairHomeDecimal,
-        winProb: model.homeWinProb,
-        evPercent: evHome,
-        rating: ratingHome,
-        kellyStakePercent: stakeHome,
-        explanation: expHome,
-      });
-    }
-
-    // 2. Away Moneyline
-    if (ob.awayMl && ob.awayMl > 1.0) {
-      const evAway = calculateEv(model.awayWinProb, ob.awayMl);
-      const ratingAway = evaluateRating(evAway);
-      const stakeAway = calculateKellyStake(model.awayWinProb, ob.awayMl);
-      const expAway =
-        ratingAway === "mispriced"
-          ? generateMispricingExplanation(
-              `Victoria ${awayTeamAbbr}`,
-              awayTeamAbbr,
-              ob.sportsbookName,
-              ob.awayMl,
-              model.fairAwayDecimal,
-              awayPitcher,
-              homePitcher,
-              park,
-              evAway
-            )
-          : undefined;
-
-      assessments.push({
-        selection: "away_ml",
-        label: `${awayTeamAbbr} (Victoria ML)`,
-        teamAbbr: awayTeamAbbr,
-        sportsbookId: bId,
-        sportsbookName: ob.sportsbookName,
-        marketOdds: ob.awayMl,
-        fairOdds: model.fairAwayDecimal,
-        winProb: model.awayWinProb,
-        evPercent: evAway,
-        rating: ratingAway,
-        kellyStakePercent: stakeAway,
-        explanation: expAway,
-      });
-    }
-
-    // 3. Over Totals
-    if (ob.overOdds && ob.overOdds > 1.0) {
-      const evOver = calculateEv(model.overProb, ob.overOdds);
-      const ratingOver = evaluateRating(evOver);
-      assessments.push({
-        selection: "over",
-        label: `Over ${model.recommendedTotal} Carreras`,
-        sportsbookId: bId,
-        sportsbookName: ob.sportsbookName,
-        marketOdds: ob.overOdds,
-        fairOdds: probToDecimal(model.overProb),
-        winProb: model.overProb,
-        evPercent: evOver,
-        rating: ratingOver,
-        kellyStakePercent: calculateKellyStake(model.overProb, ob.overOdds),
-      });
-    }
-
-    // 4. Under Totals
-    if (ob.underOdds && ob.underOdds > 1.0) {
-      const evUnder = calculateEv(model.underProb, ob.underOdds);
-      const ratingUnder = evaluateRating(evUnder);
-      assessments.push({
-        selection: "under",
-        label: `Under ${model.recommendedTotal} Carreras`,
-        sportsbookId: bId,
-        sportsbookName: ob.sportsbookName,
-        marketOdds: ob.underOdds,
-        fairOdds: probToDecimal(model.underProb),
-        winProb: model.underProb,
-        evPercent: evUnder,
-        rating: ratingUnder,
-        kellyStakePercent: calculateKellyStake(model.underProb, ob.underOdds),
-      });
+  for (const c of sorted) {
+    if (picked.length >= limit) break;
+    if (!usedCategories.has(c.category)) {
+      picked.push(c);
+      usedIds.add(c.id);
+      usedCategories.add(c.category);
     }
   }
 
-  // Ordenar por mayor EV%
-  return assessments.sort((a, b) => b.evPercent - a.evPercent);
+  for (const c of sorted) {
+    if (picked.length >= limit) break;
+    if (!usedIds.has(c.id)) {
+      picked.push(c);
+      usedIds.add(c.id);
+    }
+  }
+
+  return picked.sort((a, b) => b.probability - a.probability);
 }
 
 /**
- * Jornada de Partidos Conectada al Calendario Oficial de la LVBP (El Emergente, 226 juegos).
- * - Si dateStr < 2026-10-12: Pretemporada oficial (no hay juegos programados).
- * - Si es fecha sin juegos dentro de temporada: Día de descanso oficial (sin juegos inventados).
- * - Si hay juegos: Carga exactamente todos los encuentros oficiales de la liga para esa fecha.
+ * Constructor puro de cartelera diaria (con fallback defensivo sin dependencias de red).
  */
 export function getDailyProjectionCard(
   dateStr: string,
-  overrideLeagueGames?: FullCalendarGame[]
+  overrideLeagueGames?: FullCalendarGame[],
+  options: {
+    season?: number;
+    teamBaselines?: Record<number, TeamPropBaseline>;
+    leagueAverages?: LeaguePropAverages;
+    dataMeta?: DataSourceMeta;
+  } = {}
 ): DailyProjectionCard {
+  const season = options.season ?? 2026;
   const isPre = isDateBeforeSeason(dateStr);
   const calEvent = getGameForDate(dateStr);
   const nextGame = getNextScheduledGame(dateStr);
   const daysUntil = nextGame ? getDaysUntilGame(nextGame.date, dateStr) : 0;
+
+  const baseMeta: DataSourceMeta = options.dataMeta ?? {
+    season,
+    mode: "fallback_baseline",
+    gamesAnalyzed: 0,
+    parkFactorSource: "static",
+    lineupSource: "none",
+  };
 
   const nextScheduledGameSummary: NextScheduledGameSummary | undefined = nextGame
     ? {
@@ -787,13 +1060,14 @@ export function getDailyProjectionCard(
       }
     : undefined;
 
-  // 1. Manejo estricto de Pretemporada: antes del inicio oficial (12 de Octubre de 2026)
   if (isPre) {
     return {
       date: dateStr,
-      season: 2026,
+      season,
       totalGames: 0,
       projections: [],
+      topProps: [],
+      dataMeta: baseMeta,
       isCalendarScheduled: false,
       isRestDay: false,
       isPreSeason: true,
@@ -803,16 +1077,15 @@ export function getDailyProjectionCard(
     };
   }
 
-  // 2. Extraer juegos oficiales de toda la liga para la fecha consultada
   const leagueGames = overrideLeagueGames ?? getFullCalendarGamesForDate(dateStr);
-
-  // 3. Manejo de Día de Descanso Oficial en la LVBP
   if (leagueGames.length === 0) {
     return {
       date: dateStr,
-      season: 2026,
+      season,
       totalGames: 0,
       projections: [],
+      topProps: [],
+      dataMeta: baseMeta,
       isCalendarScheduled: false,
       isRestDay: true,
       isPreSeason: false,
@@ -822,7 +1095,6 @@ export function getDailyProjectionCard(
     };
   }
 
-  // 4. Proyecciones para cada encuentro oficial de la jornada
   const projections: GameProjection[] = leagueGames.map((g) => {
     const homeTeam = getTeam(g.homeTeamId);
     const awayTeam = getTeam(g.awayTeamId);
@@ -849,15 +1121,37 @@ export function getDailyProjectionCard(
       stadium: g.stadium,
       city: g.city,
       parkFactor: park,
-      model: projectMatchup(g.homeTeamId, g.awayTeamId, park),
+      homeLineupSource: "none",
+      awayLineupSource: "none",
+      model: projectMatchup(g.homeTeamId, g.awayTeamId, park, {
+        teamBaselines: options.teamBaselines,
+        leagueAverages: options.leagueAverages,
+      }),
+      batterProps: { away: [], home: [] },
+      starterProps: {
+        away: projectStarterProps({
+          teamId: g.awayTeamId,
+          teamAbbr: awayTeam.abbreviation,
+          park,
+          leagueAverages: options.leagueAverages,
+        }),
+        home: projectStarterProps({
+          teamId: g.homeTeamId,
+          teamAbbr: homeTeam.abbreviation,
+          park,
+          leagueAverages: options.leagueAverages,
+        }),
+      },
     };
   });
 
   return {
     date: dateStr,
-    season: 2026,
+    season,
     totalGames: projections.length,
     projections,
+    topProps: extractTopProps(projections, 6),
+    dataMeta: baseMeta,
     isCalendarScheduled: true,
     calendarEventSummary: calEvent?.summary,
     isRestDay: false,

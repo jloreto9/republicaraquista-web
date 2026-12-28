@@ -1,102 +1,264 @@
-export type SportsbookId =
-  | "juegaenlinea"
-  | "betcris"
-  | "sellatuparley"
-  | "apuestasroyal"
-  | "custom";
-
-export type OddsFormat = "american" | "decimal";
-
-export interface SportsbookMeta {
-  id: SportsbookId;
-  name: string;
-  shortName: string;
-  badgeBg: string;
-  textColor: string;
-  borderColor: string;
-}
-
-export interface SportsbookOdds {
-  sportsbookId: SportsbookId;
-  sportsbookName: string;
-  homeMl: number | null;       // Cuota decimal (null si la casa no ha publicado línea)
-  awayMl: number | null;       // Cuota decimal (null si la casa no ha publicado línea)
-  overTotal?: number | null;   // Línea de carreras (ej. 9.0)
-  overOdds?: number | null;    // Cuota Over (ej. 1.90)
-  underOdds?: number | null;   // Cuota Under (ej. 1.90)
-  runlineSpread?: number | null; // Spread local (ej. -1.5)
-  runlineHomeOdds?: number | null; // Cuota local RL (ej. 2.40)
-  runlineAwayOdds?: number | null; // Cuota visitante RL (ej. 1.55)
-  isOpen?: boolean;            // true solo si la casa publicó cuotas o el usuario las ingresó
-  updatedAt?: string;
-}
-
-export interface ProbablePitcher {
-  id: number;
-  name: string;
-  teamId: number;
-  teamAbbr: string;
-  throws: "R" | "L";
-  era: number;
-  fip: number;
-  whip: number;
-  k9: number;
-  bb9: number;
-  inningsPitched: number;
-  headshotUrl?: string;
+export interface HitRate {
+  hits: number;
+  games: number;
+  pct: number; // 0.0 - 1.0
 }
 
 export interface ParkFactor {
   stadiumName: string;
   city: string;
-  runFactor: number;   // 1.00 = neutral, >1.00 = bateador, <1.00 = lanzador
+  runFactor: number; // 1.00 = neutral, >1.00 = bateador, <1.00 = lanzador
   hrFactor: number;
   elevationMeters: number;
   description: string;
 }
 
+export interface LineProbability {
+  line: number;
+  overProb: number; // 0.0 - 1.0
+  underProb: number; // 0.0 - 1.0
+  overHitRate?: HitRate;
+  underHitRate?: HitRate;
+}
+
+export interface FirstFiveProps {
+  homeWinProb: number;
+  awayWinProb: number;
+  tieProb: number;
+  expectedHomeRuns: number;
+  expectedAwayRuns: number;
+  expectedTotalRuns: number;
+  totalLines: LineProbability[];
+}
+
+export interface FirstInningProps {
+  nrfiProb: number; // Sin carreras en el 1er inning
+  yrfiProb: number; // Con al menos 1 carrera en el 1er inning
+  expectedFirstInningRuns: number;
+  source: "modelo";
+}
+
+export interface GameTeamProps {
+  moneyline: {
+    homeWinProb: number;
+    awayWinProb: number;
+    poissonHomeWinProb: number;
+    poissonAwayWinProb: number;
+    usedStrengthBlend: boolean;
+    homeHitRate?: HitRate;
+    awayHitRate?: HitRate;
+  };
+  runline: {
+    homeMinus15Prob: number;
+    awayPlus15Prob: number;
+    awayMinus15Prob: number;
+    homePlus15Prob: number;
+    homeMinus15HitRate?: HitRate;
+    awayMinus15HitRate?: HitRate;
+  };
+  recommendedTotal: number;
+  totalLines: LineProbability[];
+  homeTeamTotalLines: LineProbability[];
+  awayTeamTotalLines: LineProbability[];
+  f5: FirstFiveProps;
+  firstInning: FirstInningProps;
+}
+
 export interface ModelProbabilities {
-  homeWinProb: number;       // 0.0 - 1.0
-  awayWinProb: number;       // 0.0 - 1.0
-  homeExpectedRuns: number;  // ej. 5.2
-  awayExpectedRuns: number;  // ej. 4.3
+  homeWinProb: number; // 0.0 - 1.0 (híbrido 88% carreras + 12% rating interno si aplica)
+  awayWinProb: number; // 0.0 - 1.0
+  homeExpectedRuns: number; // ej. 5.2
+  awayExpectedRuns: number; // ej. 4.3
   totalExpectedRuns: number; // ej. 9.5
-  fairHomeDecimal: number;   // ej. 1.74
-  fairAwayDecimal: number;   // ej. 2.35
-  fairHomeAmerican: number;  // ej. -135
-  fairAwayAmerican: number;  // ej. +135
-  runlineHomeProb: number;   // Cubre -1.5
-  runlineAwayProb: number;   // Cubre +1.5
-  fairRunlineHomeDecimal: number;
-  fairRunlineAwayDecimal: number;
-  overProb: number;          // Probabilidad de Over para el total proyectado
+  runlineHomeProb: number; // Local gana por 2 o más
+  runlineAwayProb: number; // Visitante gana o pierde por máximo 1
+  overProb: number; // Probabilidad Over para el total recomendado
   underProb: number;
-  recommendedTotal: number;  // Línea sugerida (ej. 9.0 u 9.5)
+  recommendedTotal: number; // Línea recomendada (ej. 8.5, 9.5)
+  props: GameTeamProps;
 }
 
-export type EvRating = "neutral" | "value" | "mispriced";
+export type BatterPropMarket =
+  | "hits"
+  | "total_bases"
+  | "runs"
+  | "rbi"
+  | "hr";
 
-export interface ValueAssessment {
-  selection: "home_ml" | "away_ml" | "over" | "under" | "home_rl" | "away_rl";
-  label: string;
-  teamAbbr?: string;
-  sportsbookId: SportsbookId;
-  sportsbookName: string;
-  marketOdds: number;
-  fairOdds: number;
-  winProb: number;
-  evPercent: number;          // Porcentaje de Expected Value (+EV)
-  rating: EvRating;           // 'neutral' | 'value' | 'mispriced'
-  kellyStakePercent: number;  // Quarter-Kelly sugerido (0.0 - 5.0%)
-  explanation?: string;       // Argumento causal sabermétrico
+export interface BatterPropLine {
+  market: BatterPropMarket;
+  label: string; // ej. "1+ Hit", "2+ Bases", "1+ Jonrón"
+  threshold: number;
+  probability: number; // 0.0 - 1.0
+  expectedValue: number; // media esperada en el juego
+  hitRate: HitRate;
 }
 
-export interface BestOddsSummary {
-  hasMarketOdds: boolean;
-  bestHomeMl?: { odds: number; sportsbookId: SportsbookId; sportsbookName: string };
-  bestAwayMl?: { odds: number; sportsbookId: SportsbookId; sportsbookName: string };
-  bestOver?: { odds: number; line: number; sportsbookId: SportsbookId; sportsbookName: string };
-  bestUnder?: { odds: number; line: number; sportsbookId: SportsbookId; sportsbookName: string };
+export interface BatterPropProjection {
+  playerId: number;
+  playerName: string;
+  teamId: number;
+  teamAbbr: string;
+  battingOrder?: number;
+  isConfirmedLineup: boolean;
+  gamesPlayed: number;
+  plateAppearances: number;
+  avg: number;
+  obp: number;
+  slg: number;
+  expectedPa: number;
+  props: BatterPropLine[];
+}
+
+export type StarterPropMarket = "strikeouts" | "earned_runs" | "outs";
+
+export interface StarterPropLine {
+  market: StarterPropMarket;
+  line: number;
+  overProb: number;
+  underProb: number;
+  overHitRate?: HitRate;
+  underHitRate?: HitRate;
+}
+
+export interface StarterPropProjection {
+  playerId?: number;
+  playerName: string;
+  teamId: number;
+  teamAbbr: string;
+  hasSample: boolean;
+  gamesStarted: number;
+  inningsPitched: number;
+  era: number | null;
+  fip: number | null;
+  k9: number | null;
+  bb9: number | null;
+  avgOutsPerStart: number | null;
+  expectedOuts: number;
+  expectedStrikeouts: number;
+  expectedEarnedRuns: number;
+  strikeoutLines: StarterPropLine[];
+  earnedRunLines: StarterPropLine[];
+  outsLines: StarterPropLine[];
+}
+
+export type TopPropCategory = "juego" | "equipo" | "bateador" | "abridor";
+
+export interface TopPropHighlight {
+  id: string;
+  gameId: string;
+  matchupLabel: string; // ej. "CAR @ MAG"
+  category: TopPropCategory;
+  entityName: string; // ej. "Leones del Caracas" o "Harold Castro"
+  teamAbbr: string;
+  label: string; // ej. "1+ Hit", "Más de 8.5 carreras", "Más de 3.5 ponches"
+  probability: number; // 0.0 - 1.0
+  hitRate?: HitRate;
+  subtitle: string;
+}
+
+export interface TeamPropBaseline {
+  teamId: number;
+  gamesPlayed: number;
+  runsPerGame: number;
+  runsAllowedPerGame: number;
+  bullpenFip: number;
+  strikeoutRatePerPa: number; // tasa de K de la ofensiva (K/PA)
+  internalStrengthRating: number | null; // obtenido de getStandings(season).eloRating (nunca expuesto en UI)
+  winHitRate?: HitRate;
+  coverMinus15HitRate?: HitRate;
+  overByLine?: Record<number, HitRate>;
+  teamTotalOverByLine?: Record<number, HitRate>;
+}
+
+export interface LeaguePropAverages {
+  runsPerTeamGame: number;
+  fip: number;
+  strikeoutRatePerPa: number;
+  hitsPerPa: number;
+  singlesPerPa: number;
+  doublesPerPa: number;
+  triplesPerPa: number;
+  hrPerPa: number;
+  runsPerPa: number;
+  rbiPerPa: number;
+  starterK9: number;
+  starterEr9: number;
+  starterAvgOuts: number;
+}
+
+export interface DataSourceMeta {
+  season: number;
+  mode: "supabase_live" | "fallback_baseline";
+  gamesAnalyzed: number;
+  parkFactorSource: "canonical" | "static";
+  lineupSource?: "confirmed" | "recent" | "none";
+}
+
+export interface SimulatorBaselines {
+  season: number;
+  mode: "supabase_live" | "fallback_baseline";
+  gamesAnalyzed: number;
+  teams: Record<number, TeamPropBaseline>;
+  league: LeaguePropAverages;
+  parkFactors: Record<string, ParkFactor>;
+}
+
+export interface BatterSeasonStats {
+  playerId: number;
+  playerName: string;
+  teamId: number;
+  gamesPlayed: number;
+  plateAppearances: number;
+  ab: number;
+  h: number;
+  doubles: number;
+  triples: number;
+  hr: number;
+  r: number;
+  rbi: number;
+  bb: number;
+  hbp: number;
+  sf: number;
+  gameLogs: Array<{
+    gameId: number;
+    h: number;
+    tb: number;
+    r: number;
+    rbi: number;
+    hr: number;
+    pa: number;
+  }>;
+}
+
+export interface StarterSeasonStats {
+  playerId: number;
+  playerName: string;
+  teamId: number;
+  gamesStarted: number;
+  outs: number;
+  er: number;
+  h: number;
+  bb: number;
+  hbp: number;
+  so: number;
+  hr: number;
+  startLogs: Array<{
+    gameId: number;
+    outs: number;
+    so: number;
+    er: number;
+  }>;
+}
+
+export interface ScheduleGameEnrichment {
+  officialDate: string;
+  homeTeamId: number;
+  awayTeamId: number;
+  homeProbableStarter?: { id?: number; fullName: string };
+  awayProbableStarter?: { id?: number; fullName: string };
+  homeLineup: Array<{ playerId: number; fullName: string; battingOrder: number }>;
+  awayLineup: Array<{ playerId: number; fullName: string; battingOrder: number }>;
 }
 
 export interface GameProjection {
@@ -120,7 +282,17 @@ export interface GameProjection {
   parkFactor: ParkFactor;
   homeProbableStarter?: string;
   awayProbableStarter?: string;
+  homeLineupSource: "confirmed" | "recent" | "none";
+  awayLineupSource: "confirmed" | "recent" | "none";
   model: ModelProbabilities;
+  batterProps: {
+    away: BatterPropProjection[];
+    home: BatterPropProjection[];
+  };
+  starterProps: {
+    away: StarterPropProjection;
+    home: StarterPropProjection;
+  };
   isOfficialCalendarGame?: boolean;
   phaseLabel?: string;
   isIfNecessary?: boolean;
@@ -145,6 +317,8 @@ export interface DailyProjectionCard {
   season: number;
   totalGames: number;
   projections: GameProjection[];
+  topProps: TopPropHighlight[];
+  dataMeta: DataSourceMeta;
   isCalendarScheduled?: boolean;
   calendarEventSummary?: string;
   isRestDay?: boolean;

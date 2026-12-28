@@ -8,14 +8,13 @@ import {
   getNextResolvedLeagueDate,
   getResolvedLeagueGamesForDate,
 } from "@/lib/lvbp-postseason-service";
-import { attachProbableStarters } from "@/lib/lvbp-probable-starters";
-import { getDailyProjectionCard } from "@/lib/probabilidades-engine";
+import { loadDailyProjectionCard } from "@/lib/probabilidades-service";
 import type { FullCalendarGame } from "@/types/calendar";
 
 export const metadata: Metadata = {
-  title: "Probabilidades | REPUBLICARAQUISTAPP",
+  title: "Probabilidades y Props | REPUBLICARAQUISTAPP",
   description:
-    "Probabilidades de victoria y carreras proyectadas para los partidos de la LVBP.",
+    "Probabilidades de victoria, totales alternos, F5, NRFI/YRFI y props de bateadores y abridores para la LVBP.",
 };
 
 export const dynamic = "force-dynamic";
@@ -45,21 +44,27 @@ function getFeaturedPostseasonShortcut(
 
 async function Jornada({
   date,
+  season,
   postseasonGames,
   maxDate,
   featuredShortcut,
 }: {
   date: string;
+  season: number;
   postseasonGames: FullCalendarGame[];
   maxDate: string;
   featuredShortcut?: { date: string; label: string };
 }) {
   const leagueGames = getResolvedLeagueGamesForDate(date, postseasonGames);
-  const card = getDailyProjectionCard(date, leagueGames);
-  const projections = await attachProbableStarters(date, card.projections);
+  const { card, simulatorBaselines } = await loadDailyProjectionCard(
+    date,
+    leagueGames,
+    season
+  );
   return (
     <ProbabilidadesView
-      card={{ ...card, projections }}
+      card={card}
+      simulatorBaselines={simulatorBaselines}
       maxDate={maxDate}
       featuredShortcut={featuredShortcut}
     />
@@ -74,9 +79,10 @@ export default async function ProbabilidadesPage({
   const [{ date }, activeSeason] = await Promise.all([searchParams, getActiveSeason()]);
   const todayInVenezuela = getTodayInVenezuela();
   const postseason = await getLivePostseasonGames(activeSeason);
-  const selectedDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
-    ? date
-    : getNextResolvedLeagueDate(todayInVenezuela, postseason.games);
+  const selectedDate =
+    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? date
+      : getNextResolvedLeagueDate(todayInVenezuela, postseason.games);
   const maxPostseasonDate = postseason.games.reduce(
     (max, g) => (g.date > max ? g.date : max),
     "2027-02-15"
@@ -86,8 +92,8 @@ export default async function ProbabilidadesPage({
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
-        title="Probabilidades"
-        subtitle="Probabilidad de victoria y carreras proyectadas"
+        title="Probabilidades y Props"
+        subtitle="Proyecciones de juego, equipo, bateadores y abridores"
         season={activeSeason}
       />
 
@@ -98,13 +104,14 @@ export default async function ProbabilidadesPage({
             <div className="p-12 text-center text-[#9BAAD0] flex flex-col items-center justify-center space-y-3">
               <div className="w-8 h-8 border-2 border-[#FDB827] border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-semibold">
-                Cargando la cartelera y las proyecciones…
+                Cargando cartelera y probabilidades de la jornada…
               </span>
             </div>
           }
         >
           <Jornada
             date={selectedDate}
+            season={activeSeason}
             postseasonGames={postseason.games}
             maxDate={maxPostseasonDate}
             featuredShortcut={featuredShortcut}

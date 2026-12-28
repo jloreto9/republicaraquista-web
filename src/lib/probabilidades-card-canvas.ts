@@ -1,16 +1,10 @@
-import { GameProjection } from "@/types/probabilidades";
+import type { GameProjection, TopPropHighlight } from "@/types/probabilidades";
 
-/**
- * Pre-carga una imagen desde una URL con timeout seguro
- */
 async function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    const timer = setTimeout(() => {
-      resolve(null);
-    }, 4000);
-
+    const timer = setTimeout(() => resolve(null), 4000);
     img.onload = () => {
       clearTimeout(timer);
       resolve(img);
@@ -44,16 +38,24 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+const CATEGORY_LABEL: Record<TopPropHighlight["category"], string> = {
+  juego: "JUEGO",
+  equipo: "TOTALES",
+  bateador: "BATEADOR",
+  abridor: "ABRIDOR",
+};
+
 /**
- * Genera la Tarjeta Gráfica HD en Canvas HTML5 para Probabilidades
- * Soporta dos formatos:
- * - 'square': 2400 x 2400 px (1:1, Twitter / Feed Instagram)
- * - 'story': 1080 x 1920 px (9:16, Instagram Stories / Estados de WhatsApp)
+ * Genera la Tarjeta Gráfica HD en Canvas HTML5 para Probabilidades y Props.
+ * - mode: 'jornada' (partidos con Win%, carreras, F5 y NRFI) | 'top_props' (hasta 6 destacados)
+ * - format: 'square' (2400×2400) | 'story' (1080×1920)
  */
 export async function generateProbabilidadesCardBlob(
   dateStr: string,
   projections: GameProjection[],
-  format: "square" | "story" = "square"
+  format: "square" | "story" = "square",
+  mode: "jornada" | "top_props" = "jornada",
+  topProps: TopPropHighlight[] = []
 ): Promise<Blob | null> {
   const isSquare = format === "square";
   const width = isSquare ? 2400 : 1080;
@@ -65,37 +67,27 @@ export async function generateProbabilidadesCardBlob(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // ── 1. Fondo Dark Navy (#070B19) con degradado y destello ──
-  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, "#050814");
-  bgGrad.addColorStop(0.5, "#070B19");
-  bgGrad.addColorStop(1, "#0A1024");
-  ctx.fillStyle = bgGrad;
+  // Fondo plano editorial Dark Navy (#070B19)
+  ctx.fillStyle = "#070B19";
   ctx.fillRect(0, 0, width, height);
 
-  // Destello radial dorado en esquina superior derecha
-  const glow = ctx.createRadialGradient(width - 200, 200, 50, width - 200, 200, 600);
-  glow.addColorStop(0, "rgba(253, 184, 39, 0.08)");
-  glow.addColorStop(1, "rgba(7, 11, 25, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, height);
+  // Franja superior dorada sutil
+  ctx.fillStyle = "#FDB827";
+  ctx.fillRect(0, 0, width, isSquare ? 14 : 8);
 
-  // ── 2. Pre-cargar logos de los equipos ──
   const logoMap = new Map<number, HTMLImageElement | null>();
-  const logoPromises = projections.flatMap((p) => [
-    loadImage(p.homeTeamLogo).then((img) => logoMap.set(p.homeTeamId, img)),
-    loadImage(p.awayTeamLogo).then((img) => logoMap.set(p.awayTeamId, img)),
-  ]);
-  const appLogoPromise = loadImage("/assets/logo.png");
-  const [appLogo] = await Promise.all([appLogoPromise, ...logoPromises]);
+  const logoPromises =
+    mode === "jornada"
+      ? projections.flatMap((p) => [
+          loadImage(p.homeTeamLogo).then((img) => logoMap.set(p.homeTeamId, img)),
+          loadImage(p.awayTeamLogo).then((img) => logoMap.set(p.awayTeamId, img)),
+        ])
+      : [];
+  const [appLogo] = await Promise.all([loadImage("/assets/logo.png"), ...logoPromises]);
 
-  // Factor de escala según formato
-  const marginX = isSquare ? 90 : 40;
+  const marginX = isSquare ? 90 : 44;
+  const headerY = isSquare ? 80 : 54;
 
-  // ── 3. Cabecera (Header) ──
-  const headerY = isSquare ? 80 : 50;
-
-  // Logo de la App
   if (appLogo) {
     const lSize = isSquare ? 110 : 64;
     ctx.drawImage(appLogo, marginX, headerY, lSize, lSize);
@@ -103,164 +95,227 @@ export async function generateProbabilidadesCardBlob(
 
   const textStartX = marginX + (isSquare ? 135 : 80);
 
-  // Marca República Caraquista
-  ctx.fillStyle = "#FDB827"; // Dorado caraquista
-  ctx.font = `bold ${isSquare ? 32 : 18}px 'Inter', sans-serif`;
+  ctx.fillStyle = "#FDB827";
+  ctx.font = `bold ${isSquare ? 30 : 18}px 'Inter', sans-serif`;
   ctx.fillText("REPÚBLICA CARAQUISTA", textStartX, headerY + (isSquare ? 32 : 20));
 
-  // Título Principal
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = `900 ${isSquare ? 56 : 30}px 'Inter', sans-serif`;
-  ctx.fillText("PROBABILIDADES", textStartX, headerY + (isSquare ? 85 : 48));
-
-  // Subtítulo con fecha y liga
-  ctx.fillStyle = "#94A3B8";
-  ctx.font = `${isSquare ? 28 : 16}px 'Inter', sans-serif`;
+  ctx.fillStyle = "#F4F7FC";
+  ctx.font = `900 ${isSquare ? 54 : 30}px 'Inter', sans-serif`;
   ctx.fillText(
-    `LVBP • Jornada ${dateStr} • Modelo por equipo y estadio`,
+    mode === "top_props" ? "TOP PROPS DEL DÍA" : "PROBABILIDADES DE LA JORNADA",
     textStartX,
-    headerY + (isSquare ? 122 : 70)
+    headerY + (isSquare ? 84 : 50)
   );
 
-  const currentY = headerY + (isSquare ? 160 : 95);
+  ctx.fillStyle = "#9BAAD0";
+  ctx.font = `${isSquare ? 26 : 15}px 'Inter', sans-serif`;
+  ctx.fillText(
+    `LVBP • Jornada ${dateStr} • Estimaciones estadísticas del modelo`,
+    textStartX,
+    headerY + (isSquare ? 122 : 74)
+  );
 
-  // ── 4. Renderizado de las Tarjetas de Partido ──
-  if (projections.length === 0) {
-    const emptyBoxH = isSquare ? 360 : 200;
-    const emptyBoxW = width - marginX * 2;
+  const currentY = headerY + (isSquare ? 168 : 106);
+  const availH = height - currentY - (isSquare ? 140 : 100);
+  const cardW = width - marginX * 2;
+
+  if (mode === "top_props") {
+    const items = topProps.slice(0, 6);
+    if (items.length === 0) {
+      ctx.fillStyle = "#0D152B";
+      drawRoundedRect(ctx, marginX, currentY + 40, cardW, isSquare ? 360 : 200, 12);
+      ctx.fill();
+      ctx.strokeStyle = "#1D2B4E";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#FDB827";
+      ctx.font = `bold ${isSquare ? 34 : 20}px 'Inter', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("SIN PROPS DESTACADOS PARA ESTA FECHA", width / 2, currentY + (isSquare ? 210 : 140));
+      ctx.textAlign = "left";
+    } else {
+      const cols = isSquare ? 2 : 1;
+      const rows = Math.ceil(items.length / cols);
+      const gap = isSquare ? 28 : 18;
+      const itemW = (cardW - gap * (cols - 1)) / cols;
+      const itemH = (availH - gap * (rows - 1)) / rows;
+
+      items.forEach((item, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = marginX + col * (itemW + gap);
+        const y = currentY + row * (itemH + gap);
+
+        ctx.fillStyle = "#0D152B";
+        drawRoundedRect(ctx, x, y, itemW, itemH, 12);
+        ctx.fill();
+        ctx.strokeStyle = "#1D2B4E";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const padX = isSquare ? 38 : 26;
+        const padY = isSquare ? 42 : 30;
+
+        ctx.fillStyle = "#FDB827";
+        ctx.font = `bold ${isSquare ? 22 : 14}px 'Inter', sans-serif`;
+        ctx.fillText(`${CATEGORY_LABEL[item.category]} • ${item.matchupLabel}`, x + padX, y + padY);
+
+        ctx.fillStyle = "#F4F7FC";
+        ctx.font = `bold ${isSquare ? 40 : 24}px 'Inter', sans-serif`;
+        ctx.fillText(item.entityName, x + padX, y + padY + (isSquare ? 62 : 36), itemW - padX * 2);
+
+        ctx.fillStyle = "#C7D2EE";
+        ctx.font = `${isSquare ? 30 : 18}px 'Inter', sans-serif`;
+        ctx.fillText(item.label, x + padX, y + padY + (isSquare ? 112 : 66), itemW - padX * 2);
+
+        const pct = item.probability * 100;
+        const pctColor = pct >= 70 ? "#34D399" : "#FDB827";
+        ctx.fillStyle = pctColor;
+        ctx.font = `900 ${isSquare ? 84 : 46}px 'Inter', sans-serif`;
+        ctx.fillText(`${pct.toFixed(1)}%`, x + padX, y + itemH - (isSquare ? 88 : 54));
+
+        const sub =
+          item.hitRate && item.hitRate.games > 0
+            ? `Acierto temp.: ${item.hitRate.hits}/${item.hitRate.games} · ${item.subtitle}`
+            : item.subtitle;
+        ctx.fillStyle = "#9BAAD0";
+        ctx.font = `${isSquare ? 24 : 14}px 'Inter', sans-serif`;
+        ctx.fillText(sub, x + padX, y + itemH - (isSquare ? 38 : 24), itemW - padX * 2);
+
+        // Barra inferior
+        const barW = itemW - padX * 2;
+        const barH = isSquare ? 12 : 7;
+        const barY = y + itemH - (isSquare ? 18 : 10);
+        ctx.fillStyle = "#1D2B4E";
+        ctx.fillRect(x + padX, barY, barW, barH);
+        ctx.fillStyle = pctColor;
+        ctx.fillRect(x + padX, barY, (barW * Math.min(100, pct)) / 100, barH);
+      });
+    }
+  } else if (projections.length === 0) {
     ctx.fillStyle = "#0D152B";
-    drawRoundedRect(ctx, marginX, currentY + 40, emptyBoxW, emptyBoxH, 16);
+    drawRoundedRect(ctx, marginX, currentY + 40, cardW, isSquare ? 360 : 200, 12);
     ctx.fill();
-    ctx.strokeStyle = "#1E2B4D";
+    ctx.strokeStyle = "#1D2B4E";
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = "#FDB827";
     ctx.font = `bold ${isSquare ? 36 : 20}px 'Inter', sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("⚾ SIN ENCUENTROS OFICIALES PROGRAMADOS", width / 2, currentY + (isSquare ? 180 : 110));
-
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = `${isSquare ? 26 : 14}px 'Inter', sans-serif`;
-    ctx.fillText("Consulta la cartelera oficial a partir del 12 de octubre de 2026", width / 2, currentY + (isSquare ? 240 : 150));
+    ctx.fillText("SIN ENCUENTROS OFICIALES PROGRAMADOS", width / 2, currentY + (isSquare ? 190 : 120));
+    ctx.fillStyle = "#9BAAD0";
+    ctx.font = `${isSquare ? 24 : 14}px 'Inter', sans-serif`;
+    ctx.fillText("Consulta la cartelera oficial LVBP", width / 2, currentY + (isSquare ? 245 : 155));
     ctx.textAlign = "left";
   } else {
     const gamesCount = Math.min(4, projections.length);
     const cardGap = isSquare ? 28 : 16;
-    const availH = height - currentY - (isSquare ? 140 : 100);
     const cardH = (availH - cardGap * (gamesCount - 1)) / gamesCount;
-    const cardW = width - marginX * 2;
 
     for (let i = 0; i < gamesCount; i++) {
       const game = projections[i];
       const cardY = currentY + i * (cardH + cardGap);
 
-      // Fondo de tarjeta de juego
       ctx.fillStyle = "#0D152B";
-      drawRoundedRect(ctx, marginX, cardY, cardW, cardH, 16);
+      drawRoundedRect(ctx, marginX, cardY, cardW, cardH, 12);
       ctx.fill();
-
-      ctx.strokeStyle = "#1E2B4D";
+      ctx.strokeStyle = "#1D2B4E";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-    // ── Bloque Equipos (Columna Izquierda) ──
-    const homeLogo = logoMap.get(game.homeTeamId);
-    const awayLogo = logoMap.get(game.awayTeamId);
-    const logoSz = isSquare ? 64 : 36;
+      const homeLogo = logoMap.get(game.homeTeamId);
+      const awayLogo = logoMap.get(game.awayTeamId);
+      const logoSz = isSquare ? 64 : 36;
 
-    // Visitante (Away)
-    const awayRowY = cardY + cardH * 0.32;
-    if (awayLogo) ctx.drawImage(awayLogo, marginX + (isSquare ? 25 : 14), awayRowY - logoSz * 0.7, logoSz, logoSz);
+      const awayRowY = cardY + cardH * 0.34;
+      if (awayLogo) ctx.drawImage(awayLogo, marginX + (isSquare ? 28 : 16), awayRowY - logoSz * 0.7, logoSz, logoSz);
+      ctx.fillStyle = "#F4F7FC";
+      ctx.font = `bold ${isSquare ? 34 : 18}px 'Inter', sans-serif`;
+      ctx.fillText(game.awayTeamAbbr, marginX + (isSquare ? 108 : 60), awayRowY);
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `bold ${isSquare ? 32 : 18}px 'Inter', sans-serif`;
-    ctx.fillText(game.awayTeamAbbr, marginX + (isSquare ? 105 : 58), awayRowY);
-
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
-    ctx.fillText(
-      game.awayProbableStarter ? `Abridor probable: ${game.awayProbableStarter}` : "Sin abridor verificado",
-      marginX + (isSquare ? 190 : 105),
-      awayRowY,
-      cardW * (isSquare ? 0.29 : 0.27)
-    );
-
-    // Local (Home)
-    const homeRowY = cardY + cardH * 0.72;
-    if (homeLogo) ctx.drawImage(homeLogo, marginX + (isSquare ? 25 : 14), homeRowY - logoSz * 0.7, logoSz, logoSz);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `bold ${isSquare ? 32 : 18}px 'Inter', sans-serif`;
-    ctx.fillText(game.homeTeamAbbr, marginX + (isSquare ? 105 : 58), homeRowY);
-
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
-    ctx.fillText(
-      game.homeProbableStarter ? `Abridor probable: ${game.homeProbableStarter}` : "Sin abridor verificado",
-      marginX + (isSquare ? 190 : 105),
-      homeRowY,
-      cardW * (isSquare ? 0.29 : 0.27)
-    );
-
-      // ── Bloque Probabilidades del Modelo (Centro) ──
-      const centerColX = marginX + cardW * (isSquare ? 0.42 : 0.44);
-
-      ctx.fillStyle = "#64748B";
-      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
-      ctx.fillText("PROB. DE VICTORIA", centerColX, cardY + cardH * 0.22);
-
-      // Prob Away
-      ctx.fillStyle = game.model.awayWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
-      ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
+      ctx.fillStyle = "#9BAAD0";
+      ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
       ctx.fillText(
-        `${(game.model.awayWinProb * 100).toFixed(1)}%`,
-        centerColX,
-        awayRowY
+        game.awayProbableStarter ? game.awayProbableStarter : "Por confirmar",
+        marginX + (isSquare ? 196 : 112),
+        awayRowY,
+        cardW * 0.25
       );
 
-      // Prob Home
-      ctx.fillStyle = game.model.homeWinProb > 0.5 ? "#FDB827" : "#CBD5E1";
-      ctx.font = `bold ${isSquare ? 28 : 16}px 'Inter', sans-serif`;
+      const homeRowY = cardY + cardH * 0.72;
+      if (homeLogo) ctx.drawImage(homeLogo, marginX + (isSquare ? 28 : 16), homeRowY - logoSz * 0.7, logoSz, logoSz);
+      ctx.fillStyle = "#F4F7FC";
+      ctx.font = `bold ${isSquare ? 34 : 18}px 'Inter', sans-serif`;
+      ctx.fillText(game.homeTeamAbbr, marginX + (isSquare ? 108 : 60), homeRowY);
+
+      ctx.fillStyle = "#9BAAD0";
+      ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
       ctx.fillText(
-        `${(game.model.homeWinProb * 100).toFixed(1)}%`,
-        centerColX,
+        game.homeProbableStarter ? game.homeProbableStarter : "Por confirmar",
+        marginX + (isSquare ? 196 : 112),
+        homeRowY,
+        cardW * 0.25
+      );
+
+      // Columna Prob. Victoria
+      const colWinX = marginX + cardW * 0.44;
+      ctx.fillStyle = "#7082AD";
+      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
+      ctx.fillText("VICTORIA", colWinX, cardY + cardH * 0.2);
+
+      ctx.fillStyle = game.model.awayWinProb >= 0.5 ? "#FDB827" : "#C7D2EE";
+      ctx.font = `bold ${isSquare ? 34 : 17}px 'Inter', sans-serif`;
+      ctx.fillText(`${(game.model.awayWinProb * 100).toFixed(1)}%`, colWinX, awayRowY);
+
+      ctx.fillStyle = game.model.homeWinProb >= 0.5 ? "#FDB827" : "#C7D2EE";
+      ctx.fillText(`${(game.model.homeWinProb * 100).toFixed(1)}%`, colWinX, homeRowY);
+
+      // Columna Carreras Proy.
+      const colRunsX = marginX + cardW * 0.62;
+      ctx.fillStyle = "#7082AD";
+      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
+      ctx.fillText("PROY. C", colRunsX, cardY + cardH * 0.2);
+
+      ctx.fillStyle = "#F4F7FC";
+      ctx.font = `bold ${isSquare ? 30 : 16}px 'Inter', sans-serif`;
+      ctx.fillText(game.model.awayExpectedRuns.toFixed(1), colRunsX, awayRowY);
+      ctx.fillText(game.model.homeExpectedRuns.toFixed(1), colRunsX, homeRowY);
+
+      // Columna Props rápidos (Total + NRFI)
+      const colPropsX = marginX + cardW * 0.77;
+      ctx.fillStyle = "#7082AD";
+      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
+      ctx.fillText("TOTAL / 1RO", colPropsX, cardY + cardH * 0.2);
+
+      ctx.fillStyle = "#C7D2EE";
+      ctx.font = `bold ${isSquare ? 24 : 13}px 'Inter', sans-serif`;
+      ctx.fillText(`Tot: ${game.model.totalExpectedRuns.toFixed(1)}`, colPropsX, awayRowY);
+      ctx.fillStyle = "#34D399";
+      ctx.fillText(
+        `NRFI: ${(game.model.props.firstInning.nrfiProb * 100).toFixed(0)}%`,
+        colPropsX,
         homeRowY
       );
-
-      const rightColX = marginX + cardW * (isSquare ? 0.68 : 0.72);
-
-      ctx.fillStyle = "#64748B";
-      ctx.font = `bold ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
-      ctx.fillText("CARRERAS PROYECTADAS", rightColX, cardY + cardH * 0.22);
-      ctx.fillStyle = "#CBD5E1";
-      ctx.font = `bold ${isSquare ? 26 : 15}px 'Inter', sans-serif`;
-      ctx.fillText(game.model.awayExpectedRuns.toFixed(1), rightColX, awayRowY);
-      ctx.fillText(game.model.homeExpectedRuns.toFixed(1), rightColX, homeRowY);
     }
   }
 
-  // ── 5. Pie de Página (Footer Oficial y Disclaimer) ──
-  const footerY1 = height - (isSquare ? 65 : 42);
-  const footerY2 = height - (isSquare ? 35 : 20);
+  // Pie de página
+  const footerY1 = height - (isSquare ? 68 : 44);
+  const footerY2 = height - (isSquare ? 36 : 22);
 
-  ctx.fillStyle = "#64748B";
+  ctx.fillStyle = "#9BAAD0";
   ctx.font = `${isSquare ? 22 : 12}px 'Inter', sans-serif`;
   ctx.fillText("REPÚBLICA CARAQUISTA • @republicaraquista • Jorge Leonardo Loreto", marginX, footerY1);
 
-  ctx.fillStyle = "#475569";
+  ctx.fillStyle = "#7082AD";
   ctx.font = `italic ${isSquare ? 18 : 10}px 'Inter', sans-serif`;
   ctx.textAlign = "center";
-  ctx.fillText(
-    "Estimaciones estadísticas del modelo",
-    width / 2,
-    footerY2
-  );
+  ctx.fillText("Probabilidades calculadas por el modelo estadístico LVBP", width / 2, footerY2);
   ctx.textAlign = "left";
 
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      resolve(blob);
-    }, "image/png");
+    canvas.toBlob((blob) => resolve(blob), "image/png");
   });
 }
