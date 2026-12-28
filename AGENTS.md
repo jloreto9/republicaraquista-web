@@ -33,7 +33,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### 3. Documentación y Activos del Repositorio
 - **Diseño y UI:** Lee [`DESIGN.md`](DESIGN.md) antes de modificar estilos o componentes.
 - **Specs y tareas:** Revisa `specs/` (47 features especificadas en SDD) y `tasks/todo.md`.
-- **Reglas activas (`.agents/rules/`):** `impeccable.md`, `ponytail.md`, `security-audit.md`, `spec-driven.md` (`trigger: always_on`).
-- **Skills disponibles (`.agents/skills/`):** `baseball-web-architect`, `saber-analytics`, `security-audit-master`, `ponytail-master`, `speckit-master`, `modern-web-master`.
+- **Reglas activas (`.agents/rules/`):** `impeccable.md`, `ponytail.md`, `security-audit.md`, `spec-driven.md`, `gemini-4-orchestration.md` (`trigger: always_on`).
+- **Skills disponibles (`.agents/skills/`):** `baseball-web-architect`, `saber-analytics`, `security-audit-master`, `ponytail-master`, `speckit-master`, `modern-web-master`, `gemini-4-orchestrator`.
 - **Entorno remoto:** [`.agents/environment.json`](.agents/environment.json) instala `npm ci`, `tsx`, `beautifulsoup4` y `pypdf`.
 
