@@ -488,7 +488,7 @@ export function LeonesScoutingPanel({
               Comparador de sustitución (Rondas 2–4)
             </h2>
             <p className="text-xs text-[#9BAAD0]">
-              Evalúa el diferencial estimado de carreras en 16 juegos al reemplazar una pieza activa de Leones.
+              Evalúa el diferencial estimado de carreras en 16 juegos al reemplazar un cupo de importado activo de Leones (§6.01; el entrante puede ser criollo o importado).
             </p>
           </div>
         </div>
@@ -527,7 +527,7 @@ export function LeonesScoutingPanel({
               htmlFor="draft-sub-out"
               className="block text-xs font-semibold text-[#F87171]"
             >
-              Sale (Roster activo Leones)
+              Sale (Importado activo de Leones · §6.01)
             </label>
             <select
               id="draft-sub-out"
@@ -537,7 +537,7 @@ export function LeonesScoutingPanel({
             >
               {substitutionTargets.map((t) => (
                 <option key={t.playerId} value={t.playerId}>
-                  {t.name} ({t.role} · {t.origin})
+                  {t.name} ({t.role} · Importado)
                 </option>
               ))}
             </select>

@@ -426,7 +426,7 @@ export function DraftSimulatorPanel({
                   htmlFor="sim-outgoing-player"
                   className="text-xs font-semibold text-[#F87171] shrink-0"
                 >
-                  Sale de Leones:
+                  Importado que sale (§6.01):
                 </label>
                 <select
                   id="sim-outgoing-player"

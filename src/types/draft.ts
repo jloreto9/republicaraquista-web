@@ -28,6 +28,7 @@ export interface RawDraftPlayerInput {
   primaryPosition: string;
   positions: DraftPositionGroup[];
   origin?: string;
+  isActiveImportado?: boolean;
   isPitcher: boolean;
   // Batting stats
   pa: number;

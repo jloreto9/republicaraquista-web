@@ -838,20 +838,38 @@ export function evaluateCandidatesForLeones(
 }
 
 /**
- * Identifica los peloteros de Leones con menor aporte proyectado como
- * candidatos a sustitución en Rondas 2–4, enriqueciendo origen criollo/importado.
+ * Identifica los importados activos de Leones con menor aporte proyectado como
+ * candidatos a sustitución en Rondas 2–4.
+ * Regla LVBP §6.01: "la adición y la sustitución son parte del cupo de importados".
+ * En las sustituciones únicamente puede salir un jugador IMPORTADO activo (nunca criollos).
  */
 export function buildSubstitutionTargets(
   leonesPlayers: RawDraftPlayerInput[]
 ): SubstitutionTarget[] {
-  return leonesPlayers
-    .map((p) => {
+  const withOrigin = leonesPlayers.map((p) => {
+    const origin =
+      p.origin ||
+      LEONES_ORIGIN_BY_ID.get(p.playerId) ||
+      LEONES_ORIGIN_BY_NAME.get(normalizeDraftPlayerName(p.name)) ||
+      "criollo";
+    return { player: p, origin };
+  });
+
+  // Estricto §6.01: solo importados pueden salir en rondas de sustitución
+  const importados = withOrigin.filter((item) => item.origin === "importado");
+  if (importados.length === 0) return [];
+
+  // Preferir exclusivamente los importados marcados como activos (no dejados libres)
+  const hasExplicitActive = importados.some(
+    (item) => item.player.isActiveImportado === true
+  );
+  const eligible = hasExplicitActive
+    ? importados.filter((item) => item.player.isActiveImportado === true)
+    : importados.filter((item) => item.player.isActiveImportado !== false);
+
+  return eligible
+    .map(({ player: p, origin }) => {
       const role = getEffectiveRole(p);
-      const origin =
-        p.origin ||
-        LEONES_ORIGIN_BY_ID.get(p.playerId) ||
-        LEONES_ORIGIN_BY_NAME.get(normalizeDraftPlayerName(p.name)) ||
-        "criollo";
       const { intrinsicValue } = computeIntrinsicMetrics({ ...p, role });
       const sampleLabel = p.isPitcher
         ? `${round1(safeFinite(p.ip, 0))} EL`

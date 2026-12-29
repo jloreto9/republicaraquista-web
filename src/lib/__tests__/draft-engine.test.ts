@@ -211,6 +211,59 @@ function makeLeaguePlayers(): RawDraftPlayerInput[] {
     );
   }
 
+  // Give Leones criollos + 3 active importados + 1 released importado
+  players.push(
+    makePlayer({
+      playerId: 9001,
+      name: "Criollo Estelar",
+      teamId: LEONES_TEAM_ID,
+      role: "OF",
+      origin: "criollo",
+      isActiveImportado: false,
+      wrcPlus: 72,
+    }),
+    makePlayer({
+      playerId: 9002,
+      name: "Importado Activo 1",
+      teamId: LEONES_TEAM_ID,
+      role: "RP",
+      origin: "importado",
+      isActiveImportado: true,
+      fipPlus: 85,
+      eraPlus: 82,
+    }),
+    makePlayer({
+      playerId: 9003,
+      name: "Importado Activo 2",
+      teamId: LEONES_TEAM_ID,
+      role: "SP",
+      origin: "importado",
+      isActiveImportado: true,
+      fipPlus: 90,
+      eraPlus: 88,
+    }),
+    makePlayer({
+      playerId: 9004,
+      name: "Importado Activo 3",
+      teamId: LEONES_TEAM_ID,
+      role: "RP",
+      origin: "importado",
+      isActiveImportado: true,
+      fipPlus: 95,
+      eraPlus: 92,
+    }),
+    makePlayer({
+      playerId: 9005,
+      name: "Importado Dejado Libre",
+      teamId: LEONES_TEAM_ID,
+      role: "SP",
+      origin: "importado",
+      isActiveImportado: false,
+      fipPlus: 60,
+      eraPlus: 60,
+    })
+  );
+
   return players;
 }
 
@@ -353,14 +406,28 @@ test("Numeric safety: zero NaN/Infinity with tiny samples and valid Entra/Sale d
     }),
     makePlayer({
       playerId: 503,
-      name: "Leones Bench",
+      name: "Leones Bench Criollo",
       teamId: LEONES_TEAM_ID,
       role: "OF",
+      origin: "criollo",
+      isActiveImportado: false,
       pa: 25,
       wrcPlus: 70,
       obp: 0.25,
       iso: 0.06,
       woba: 0.25,
+    }),
+    makePlayer({
+      playerId: 504,
+      name: "Leones Active Importado",
+      teamId: LEONES_TEAM_ID,
+      role: "RP",
+      origin: "importado",
+      isActiveImportado: true,
+      ip: 12,
+      games: 10,
+      fipPlus: 82,
+      eraPlus: 80,
     }),
   ];
 
@@ -383,6 +450,8 @@ test("Numeric safety: zero NaN/Infinity with tiny samples and valid Entra/Sale d
   const leonesPlayers = tinyPlayers.filter((p) => p.teamId === LEONES_TEAM_ID);
   const targets = buildSubstitutionTargets(leonesPlayers);
   assert.equal(targets.length, 1);
+  assert.equal(targets[0].playerId, 504);
+  assert.equal(targets[0].origin, "importado");
 
   const comps = buildSubstitutionRecommendations(leonesPlayers, evaluated);
   assert.ok(comps.length > 0);
@@ -390,6 +459,35 @@ test("Numeric safety: zero NaN/Infinity with tiny samples and valid Entra/Sale d
     assert.ok(Number.isFinite(comp.runsDelta16G));
     assert.ok(comp.summary.includes("Entra "));
     assert.ok(comp.summary.includes("Sale "));
+    assert.equal(comp.outgoingPlayerId, 504);
+  }
+});
+
+test("LVBP §6.01: substitutions strictly replace ONLY active importados, never criollos or released importados", () => {
+  const standings = makeStandingsFixture();
+  const players = makeLeaguePlayers();
+  const ctx = buildRoundRobinContext(standings, [], 2026, "tiburones_advances", null);
+  const needs = computeFiveTeamNeeds(ctx.roundRobinOrder, players);
+  const pool = buildCandidatePool(ctx, players);
+  const leonesPlayers = players.filter((p) => p.teamId === LEONES_TEAM_ID);
+
+  const targets = buildSubstitutionTargets(leonesPlayers);
+  assert.equal(targets.length, 3);
+  for (const t of targets) {
+    assert.equal(t.origin, "importado");
+    assert.notEqual(t.playerId, 9001, "Criollo must never be a substitution target");
+    assert.notEqual(t.playerId, 9005, "Released importado must never be a substitution target");
+  }
+
+  const sim = simulateFullDraft(ctx, pool, needs, { leonesPlayers });
+  const leonesSubs = sim.leonesPicks.filter(
+    (p) => p.roundType === "substitution" && !p.passed && p.replacedPlayerId !== null
+  );
+  assert.equal(leonesSubs.length, 3);
+  const replacedIds = leonesSubs.map((p) => p.replacedPlayerId!);
+  assert.equal(new Set(replacedIds).size, 3, "Each substitution must replace a distinct active importado");
+  for (const id of replacedIds) {
+    assert.ok([9002, 9003, 9004].includes(id), `Unexpected outgoing player ${id}`);
   }
 });
 

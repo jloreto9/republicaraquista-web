@@ -199,7 +199,7 @@ export function DraftView({ payload }: DraftViewProps) {
         <div className="pt-3 border-t border-[#1D2B4E] flex items-start sm:items-center gap-2 text-xs text-[#9BAAD0]">
           <Info className="w-4 h-4 text-[#FDB827] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
           <span>
-            1 Adición + 3 Sustituciones · Orden 1.° → 5.° en las 4 rondas · Cupo importados 8 → 9 · Eliminados: Caribes, Bravos + perdedor del Comodín
+            1 Adición (+1 cupo) + 3 Sustituciones (sale un importado activo §6.01) · Orden 1.° → 5.° en las 4 rondas · Eliminados: Caribes, Bravos + perdedor del Comodín
           </span>
         </div>
       </section>
