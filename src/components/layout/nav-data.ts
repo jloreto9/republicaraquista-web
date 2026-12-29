@@ -17,6 +17,7 @@ import {
   Landmark,
   TrendingUp,
   History,
+  ClipboardList,
   LucideIcon,
 } from "lucide-react";
 
@@ -122,6 +123,12 @@ const temporadaItems: NavItem[] = [
     href: "/noticueva",
     icon: Newspaper,
     description: "Noticias y reportes diarios de los Leones",
+  },
+  {
+    name: "Draft de Refuerzos",
+    href: "/draft",
+    icon: ClipboardList,
+    description: "Simulador de adiciones, sustituciones y análisis para Leones",
   },
 ];
 

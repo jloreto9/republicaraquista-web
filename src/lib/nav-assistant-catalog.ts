@@ -394,6 +394,28 @@ export const APP_ROUTE_CATALOG: readonly NavCatalogEntry[] = [
     ],
   },
   {
+    id: "draft",
+    title: "Draft de Refuerzos",
+    href: "/draft",
+    summary:
+      "Simulador de adiciones y sustituciones para el Round Robin, escenario condicional del Play-In y análisis de refuerzos para Leones del Caracas.",
+    keywords: [
+      "draft",
+      "refuerzos",
+      "adiciones",
+      "sustituciones",
+      "round robin",
+      "quien le sirve a leones",
+      "mock draft",
+      "play in",
+      "comodin",
+      "bloqueo rival",
+      "eliminados",
+      "caribes",
+      "bravos",
+    ],
+  },
+  {
     id: "calendar",
     title: "Calendario Oficial y TV",
     href: "/calendario",

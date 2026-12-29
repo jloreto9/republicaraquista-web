@@ -112,6 +112,25 @@ export default async function DashboardPage({
               <KPISummary kpis={kpis} />
             </section>
 
+            {/* Acceso directo al Draft de Refuerzos */}
+            <Link
+              href="/draft"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0D152B] border border-[#1D2B4E] hover:border-[#FDB827]/50 rounded-lg px-4 py-3 transition-colors"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F4F7FC]">
+                  Draft de Refuerzos · Round Robin 2026–2027
+                </p>
+                <p className="text-xs text-[#9BAAD0]">
+                  Simulador condicional del Play-In y análisis para Leones
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#FDB827] hover:text-[#E5A31A] transition-colors shrink-0">
+                <span>Abrir Draft</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+
             {/* 3. Último juego, Líderes del equipo, Tendencias y Rachas */}
             <DashboardTabs
               key={initialTab}
