@@ -59,7 +59,11 @@ export function middleware(req: NextRequest) {
     pathname === "/privacidad" ||
     pathname === "/ads.txt" ||
     pathname === "/robots.txt" ||
-    pathname === "/sitemap.xml";
+    pathname === "/sitemap.xml" ||
+    pathname === "/.well-known/assetlinks.json" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/icon-512.png" ||
+    pathname === "/maskable-icon-512.png";
   const isGoogleVerifierBot = Boolean(userAgent) && GOOGLE_VERIFIER_BOT_PATTERN.test(userAgent);
   if (
     !isLegalVerificationPath &&
