@@ -3,6 +3,128 @@ import { LVBP_TEAMS } from "./constants";
 
 const LEONES_TEAM_ID = 695;
 
+const SHORT_MONTHS_ES = [
+  "ENE",
+  "FEB",
+  "MAR",
+  "ABR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AGO",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DIC",
+];
+
+export interface ScheduleDateEntry {
+  date: string;
+  games?: unknown[];
+}
+
+export interface TickerStatusParams {
+  isLive: boolean;
+  isFinal: boolean;
+  gameDate: string;
+  todayStr: string;
+  yesterdayStr: string;
+  isoGameDate?: string;
+  linescore?: {
+    currentInning?: number;
+    isTopInning?: boolean;
+    currentInningOrdinal?: string;
+  };
+}
+
+/**
+ * Formatea una fecha YYYY-MM-DD a etiqueta corta en español (ej. "27 DIC").
+ * Parsea la cadena directamente para evitar desfases por zona horaria.
+ */
+export function formatShortGameDate(dateStr: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) return dateStr;
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthLabel = SHORT_MONTHS_ES[monthIdx];
+  if (!monthLabel || day < 1 || day > 31) return dateStr;
+  return `${day} ${monthLabel}`;
+}
+
+/**
+ * Calcula la etiqueta de estado de un juego en la cinta superior.
+ * - Live: "ALTA 6.ª" / "BAJA 6.ª"
+ * - Final: "FINAL" (hoy), "AYER" (ayer) o fecha real corta ("27 DIC")
+ * - Preview: hora VET (hoy) o fecha real corta + hora VET (otra fecha)
+ */
+export function formatTickerStatusLabel({
+  isLive,
+  isFinal,
+  gameDate,
+  todayStr,
+  yesterdayStr,
+  isoGameDate,
+  linescore,
+}: TickerStatusParams): string {
+  if (isLive) {
+    const inning = linescore?.currentInning || 1;
+    const isTop = linescore?.isTopInning ?? true;
+    const inningOrdinal = linescore?.currentInningOrdinal || `${inning}.ª`;
+    return `${isTop ? "ALTA" : "BAJA"} ${inningOrdinal}`;
+  }
+
+  const isToday = gameDate === todayStr;
+  const isYesterday = gameDate === yesterdayStr;
+
+  if (isFinal) {
+    if (isToday) return "FINAL";
+    if (isYesterday) return "AYER";
+    return formatShortGameDate(gameDate);
+  }
+
+  const shortDate = formatShortGameDate(gameDate);
+  if (isoGameDate) {
+    try {
+      const dt = new Date(isoGameDate);
+      if (!Number.isNaN(dt.getTime())) {
+        const timeStr = dt.toLocaleTimeString("es-VE", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+          timeZone: "America/Caracas",
+        });
+        return isToday ? timeStr : `${shortDate} ${timeStr}`;
+      }
+    } catch {
+      // fallback debajo
+    }
+  }
+
+  return isToday ? "HOY" : shortDate;
+}
+
+/**
+ * Selecciona las fechas de respaldo cuando no hay partidos entre ayer y hoy:
+ * - Si hay próximos juegos (date > todayStr), prioriza la próxima jornada.
+ * - Si no hay próximos juegos, toma las últimas 2 fechas ya jugadas (date <= todayStr).
+ */
+export function selectFallbackDates<T extends ScheduleDateEntry>(
+  allDates: T[],
+  todayStr: string
+): T[] {
+  const validDates = allDates
+    .filter((d) => Boolean(d?.date) && Array.isArray(d.games) && d.games.length > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const futureDates = validDates.filter((d) => d.date > todayStr);
+  if (futureDates.length > 0) {
+    return futureDates.slice(0, 1);
+  }
+
+  const pastDates = validDates.filter((d) => d.date <= todayStr);
+  return pastDates.slice(-2);
+}
+
 function getCaracasDate(offsetDays = 0): string {
   const d = new Date();
   // Compensar zona horaria de Venezuela (UTC -4)
@@ -41,17 +163,17 @@ export async function getLeagueTickerGames(season = 2026): Promise<TickerRespons
     // 1. Consultar el schedule de la MLB Stats API para ayer y hoy
     const scheduleUrl = `https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&startDate=${yesterdayStr}&endDate=${todayStr}&hydrate=linescore,team`;
     
-    let res = await fetch(scheduleUrl, {
+    const res = await fetch(scheduleUrl, {
       signal: AbortSignal.timeout(6000),
       next: { revalidate: 30 },
     });
 
-    let json = res.ok ? await res.json() : null;
+    const json = res.ok ? await res.json() : null;
     let datesList = json?.dates || [];
 
     // Si no hay juegos entre ayer y hoy (por ejemplo descanso o fuera de temporada),
     // consultar los últimos juegos de la temporada para no dejar el ticker vacío
-    if (!datesList || datesList.length === 0 || datesList.every((d: any) => !d.games || d.games.length === 0)) {
+    if (!datesList || datesList.length === 0 || datesList.every((d: ScheduleDateEntry) => !d.games || d.games.length === 0)) {
       const fallbackUrl = `https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&season=${season}&hydrate=linescore,team`;
       const fallbackRes = await fetch(fallbackUrl, {
         signal: AbortSignal.timeout(8000),
@@ -60,9 +182,7 @@ export async function getLeagueTickerGames(season = 2026): Promise<TickerRespons
       if (fallbackRes.ok) {
         const fallbackJson = await fallbackRes.json();
         const allDates = fallbackJson.dates || [];
-        // Tomar las últimas 2 fechas con partidos jugados
-        const validDates = allDates.filter((d: any) => d.games && d.games.length > 0);
-        datesList = validDates.slice(-2);
+        datesList = selectFallbackDates(allDates, todayStr);
       }
     }
 
@@ -71,7 +191,6 @@ export async function getLeagueTickerGames(season = 2026): Promise<TickerRespons
 
     for (const dateObj of datesList) {
       const gameDate = dateObj.date;
-      const isToday = gameDate === todayStr;
 
       for (const g of dateObj.games || []) {
         const gamePk = Number(g.gamePk);
@@ -96,36 +215,20 @@ export async function getLeagueTickerGames(season = 2026): Promise<TickerRespons
         const homeAbbr = getTeamAbbr(homeId, homeTeamObj?.team?.name || "");
         const awayAbbr = getTeamAbbr(awayId, awayTeamObj?.team?.name || "");
 
-        // Determinar statusLabel
-        let statusLabel = "PROGRAMADO";
-        let status: "Preview" | "Live" | "Final" = "Preview";
-
-        if (isLive) {
-          status = "Live";
-          const linescore = g.linescore;
-          const inning = linescore?.currentInning || 1;
-          const isTop = linescore?.isTopInning ?? true;
-          const inningOrdinal = linescore?.currentInningOrdinal || `${inning}.ª`;
-          statusLabel = `${isTop ? "ALTA" : "BAJA"} ${inningOrdinal}`;
-        } else if (isFinal) {
-          status = "Final";
-          statusLabel = isToday ? "FINAL" : "AYER";
-        } else {
-          status = "Preview";
-          if (g.gameDate) {
-            try {
-              const dt = new Date(g.gameDate);
-              statusLabel = dt.toLocaleTimeString("es-VE", {
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-                timeZone: "America/Caracas",
-              });
-            } catch {
-              statusLabel = "HOY";
-            }
-          }
-        }
+        const status: "Preview" | "Live" | "Final" = isLive
+          ? "Live"
+          : isFinal
+          ? "Final"
+          : "Preview";
+        const statusLabel = formatTickerStatusLabel({
+          isLive,
+          isFinal,
+          gameDate,
+          todayStr,
+          yesterdayStr,
+          isoGameDate: g.gameDate,
+          linescore: g.linescore,
+        });
 
         tickerGames.push({
           id: gamePk,
