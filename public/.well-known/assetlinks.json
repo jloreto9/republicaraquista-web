@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "app.republicaraquista.twa",
       "sha256_cert_fingerprints": [
-        "86:99:62:CD:28:64:8E:0B:B8:CB:F7:6E:10:AB:D2:27:7B:DF:A3:79:13:AF:05:38:A2:36:AA:6E:97:81:A6:DD"
+        "86:99:62:CD:28:64:8E:0B:B8:CB:F7:6E:10:AB:D2:27:7B:DF:A3:79:13:AF:05:38:A2:36:AA:6E:97:81:A6:DD",
+        "CA:8A:25:3D:4D:E5:6B:3C:2D:31:77:94:09:7E:E1:30:B3:54:C5:FB:B5:4B:0C:9B:4B:A7:74:CD:A0:42:F5:75"
       ]
     }
   }
