@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Info, LayoutGrid, Search, Users } from "lucide-react";
+import { CheckCircle2, Info, LayoutGrid, Search, Trophy, Users } from "lucide-react";
 import type { DraftBootstrapPayload, PlayInScenario } from "@/types/draft";
 import {
   LEONES_TEAM_ID,
@@ -16,11 +16,12 @@ import {
 } from "@/lib/draft-engine";
 import { parseOfficialListInput } from "@/data/lvbp-draft-official-list";
 import { getTeam } from "@/lib/constants";
+import { DraftPostAnalysisPanel } from "@/components/draft/draft-post-analysis-panel";
 import { LeonesScoutingPanel } from "@/components/draft/leones-scouting-panel";
 import { DraftSimulatorPanel } from "@/components/draft/draft-simulator-panel";
 import { DraftPoolTable } from "@/components/draft/draft-pool-table";
 
-type DraftTab = "scouting" | "simulator" | "pool";
+type DraftTab = "results" | "scouting" | "simulator" | "pool";
 
 interface DraftViewProps {
   payload: DraftBootstrapPayload;
@@ -33,7 +34,7 @@ export function DraftView({ payload }: DraftViewProps) {
       : "tiburones_advances";
 
   const [scenario, setScenario] = useState<PlayInScenario>(initialScenario);
-  const [activeTab, setActiveTab] = useState<DraftTab>("scouting");
+  const [activeTab, setActiveTab] = useState<DraftTab>("results");
   const [excludedPlayerIds, setExcludedPlayerIds] = useState<Set<number>>(
     () => new Set()
   );
@@ -138,6 +139,7 @@ export function DraftView({ payload }: DraftViewProps) {
     label: string;
     icon: typeof Users;
   }> = [
+    { id: "results", label: "Resultados y Análisis", icon: Trophy },
     { id: "scouting", label: "Análisis Leones", icon: Users },
     { id: "simulator", label: "Simulador del Draft", icon: LayoutGrid },
     { id: "pool", label: "Pool Disponible", icon: Search },
@@ -230,7 +232,9 @@ export function DraftView({ payload }: DraftViewProps) {
       </div>
 
       {/* Active Tab Content */}
-      {activeTab === "scouting" ? (
+      {activeTab === "results" ? (
+        <DraftPostAnalysisPanel />
+      ) : activeTab === "scouting" ? (
         <LeonesScoutingPanel
           teamNeeds={teamNeeds}
           evaluatedCandidates={evaluatedCandidates}
