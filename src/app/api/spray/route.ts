@@ -18,14 +18,16 @@ export async function GET(request: NextRequest) {
       ? parseInt(searchParams.get("season")!, 10)
       : activeSeason;
     const playerId = parseInt(searchParams.get("player_id") ?? "0", 10);
+    const phase = searchParams.get("phase") || "all";
 
     if (season >= activeSeason) {
-      const dynamicResult = await getDynamicSprayData(season, playerId);
+      const dynamicResult = await getDynamicSprayData(season, playerId, phase);
       const player =
         dynamicResult.players.find((p) => p.id === playerId) || dynamicResult.players[0];
 
       return NextResponse.json({
         season,
+        phase,
         player,
         players: dynamicResult.players,
         battedBalls: dynamicResult.battedBalls,

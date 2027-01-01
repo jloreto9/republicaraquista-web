@@ -17,12 +17,14 @@ export async function GET(request: NextRequest) {
 
     const gamePkParam = searchParams.get("game_pk");
     const leadersParam = searchParams.get("leaders");
-    const gamesList = await fetchLeonesGamesList(season);
+    const phase = searchParams.get("phase") || "all";
+    const gamesList = await fetchLeonesGamesList(season, phase);
 
     if (leadersParam === "true") {
-      const leaders = await fetchSeasonWpaLeaders(season);
+      const leaders = await fetchSeasonWpaLeaders(season, phase);
       return NextResponse.json({
         season,
+        phase,
         leaders,
         games: gamesList,
       });

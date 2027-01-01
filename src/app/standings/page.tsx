@@ -2,10 +2,16 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { StandingsView, StandingsTab } from "@/components/standings/standings-view";
-import { getMagicNumbersContext } from "@/lib/supabase";
+import { PhaseSwitch } from "@/components/ui/phase-switch";
+import { getMagicNumbersContext, getStandings } from "@/lib/supabase";
 import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
 import { runMonteCarloSimulation } from "@/lib/monte-carlo";
 import { getActiveSeason } from "@/lib/constants";
+import {
+  getAvailablePhases,
+  getPhaseLabel,
+  resolveActivePhase,
+} from "@/lib/phase-service";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +31,7 @@ const VALID_TABS: readonly StandingsTab[] = [
 export default async function StandingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; phase?: string }>;
 }) {
   const [activeSeason, resolvedSearchParams] = await Promise.all([
     getActiveSeason(),
@@ -37,34 +43,67 @@ export default async function StandingsPage({
     ? (rawTab as StandingsTab)
     : "standings";
 
+  const availablePhases = await getAvailablePhases(activeSeason);
+  const activePhase = resolveActivePhase(
+    availablePhases,
+    resolvedSearchParams?.phase
+  );
+  const isRegular = activePhase === "regular";
+
   const context = await getMagicNumbersContext(activeSeason);
-  const { standings, playedGames, scheduledGames, remainingPairs, todayDate } =
-    context;
+  const {
+    standings: regularStandings,
+    playedGames,
+    scheduledGames,
+    remainingPairs,
+    todayDate,
+  } = context;
+
+  const standings = isRegular
+    ? regularStandings
+    : await getStandings(activeSeason, activePhase);
 
   const magicNumbers = computeMagicNumbersReport({
     season: context.season,
-    standings,
+    standings: regularStandings,
     playedGames,
     scheduledGames,
     todayDate,
   });
 
   const initialSimulation = runMonteCarloSimulation(
-    standings,
+    regularStandings,
     "actual",
     3000,
     remainingPairs
   );
 
+  const activePhaseLabel = getPhaseLabel(activePhase);
+
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       <Header
         title="Posiciones"
-        subtitle="Tabla oficial · Números mágicos · Simulador · Power Rankings"
+        subtitle={
+          isRegular
+            ? "Tabla oficial · Números mágicos · Simulador · Power Rankings"
+            : `${activePhaseLabel} · Tabla oficial de posiciones`
+        }
         season={activeSeason}
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
+        <PhaseSwitch
+          activePhase={activePhase}
+          availablePhases={availablePhases}
+          basePath="/standings"
+          extraQuery={
+            isRegular && initialTab !== "standings"
+              ? { tab: initialTab }
+              : undefined
+          }
+        />
+
         <Link
           href="/draft"
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0D152B] border border-[#1D2B4E] hover:border-[#FDB827]/50 rounded-lg px-4 py-3 transition-colors"
@@ -84,11 +123,13 @@ export default async function StandingsPage({
         </Link>
 
         <StandingsView
+          key={`${activePhase}-${initialTab}`}
           standings={standings}
           magicNumbers={magicNumbers}
           initialSimulation={initialSimulation}
           remainingGames={remainingPairs}
-          initialTab={initialTab}
+          initialTab={isRegular ? initialTab : "standings"}
+          isPostseasonPhase={!isRegular}
         />
       </main>
     </div>

@@ -492,10 +492,13 @@ export function getLeonesGamesList(season = 2026): GameOption[] {
   return LEONES_GAMES_BY_SEASON[season] || LEONES_2026_GAMES;
 }
 
-export async function fetchLeonesGamesList(season = 2026): Promise<GameOption[]> {
+export async function fetchLeonesGamesList(
+  season = 2026,
+  phase = "all"
+): Promise<GameOption[]> {
   try {
     const { getLeonesPlayedGames } = await import("./game-feed-service");
-    const games = await getLeonesPlayedGames(season);
+    const games = await getLeonesPlayedGames(season, phase);
     if (games && games.length > 0) {
       return games;
     }
@@ -505,10 +508,13 @@ export async function fetchLeonesGamesList(season = 2026): Promise<GameOption[]>
   return getLeonesGamesList(season);
 }
 
-export async function fetchSeasonWpaLeaders(season = 2026): Promise<SeasonWpaLeader[]> {
+export async function fetchSeasonWpaLeaders(
+  season = 2026,
+  phase = "all"
+): Promise<SeasonWpaLeader[]> {
   try {
     const { getDynamicSeasonWpaLeaders } = await import("./game-feed-service");
-    const leaders = await getDynamicSeasonWpaLeaders(season);
+    const leaders = await getDynamicSeasonWpaLeaders(season, phase);
     if (leaders && leaders.length > 0) {
       return leaders;
     }

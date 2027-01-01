@@ -3,6 +3,11 @@ import { Header } from "@/components/layout/header";
 import { getBattingStats, getPitchingStats } from "@/lib/supabase";
 import { MatchupView } from "@/components/matchup/matchup-view";
 import { getActiveSeason } from "@/lib/constants";
+import {
+  getAvailablePhases,
+  phaseToMlbGameType,
+  resolveActivePhase,
+} from "@/lib/phase-service";
 
 export const metadata: Metadata = {
   title: "Matchup 360 (H2H) — República Caraquista",
@@ -12,11 +17,22 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function MatchupPage() {
-  const activeSeason = await getActiveSeason();
+export default async function MatchupPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ phase?: string }>;
+}) {
+  const [activeSeason, resolvedParams] = await Promise.all([
+    getActiveSeason(),
+    searchParams ?? Promise.resolve({} as { phase?: string }),
+  ]);
+  const availablePhases = await getAvailablePhases(activeSeason);
+  const initialPhase = phaseToMlbGameType(
+    resolveActivePhase(availablePhases, resolvedParams?.phase)
+  );
   const [batters, pitchers] = await Promise.all([
-    getBattingStats(activeSeason, "R", "all", 500, 0),
-    getPitchingStats(activeSeason, "R", "all", 500, 0),
+    getBattingStats(activeSeason, initialPhase, "all", 500, 0),
+    getPitchingStats(activeSeason, initialPhase, "all", 500, 0),
   ]);
 
   return (
@@ -32,6 +48,7 @@ export default async function MatchupPage() {
           initialBatters={batters}
           initialPitchers={pitchers}
           season={activeSeason}
+          initialPhase={initialPhase}
         />
       </main>
     </div>

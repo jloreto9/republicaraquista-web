@@ -23,6 +23,7 @@ import { ActiveRosterBatter, TangoPlayer } from "@/types/tango-lineup";
 import { BattingStats } from "@/types/sports";
 import { getKnownPitcherHand } from "./pitcher-hand-service";
 import { getBattingStats, getCanonicalPlayedGames, supabase } from "./supabase";
+import { normalizePhaseParam, phaseToMlbGameType } from "./phase-service";
 import { getVenezuelanDate, getVenezuelanToday } from "./utils";
 import {
   ActiveRosterMlbBatter,
@@ -75,11 +76,12 @@ function formatSpanishDate(isoDate?: string): string {
  */
 export async function getTeamPlayedGames(
   season = 2026,
-  teamId = LEONES_TEAM_ID
+  teamId = LEONES_TEAM_ID,
+  phase = "all"
 ): Promise<GameOption[]> {
   try {
     const rawGames = await getCanonicalPlayedGames(season, {
-      phase: "all",
+      phase,
       teamId,
       includeLive: true,
     });
@@ -148,8 +150,11 @@ export async function getTeamPlayedGames(
 /**
  * Consulta en Supabase todos los juegos jugados o en curso de Leones en la temporada dada.
  */
-export async function getLeonesPlayedGames(season = 2026): Promise<GameOption[]> {
-  return getTeamPlayedGames(season, LEONES_TEAM_ID);
+export async function getLeonesPlayedGames(
+  season = 2026,
+  phase = "all"
+): Promise<GameOption[]> {
+  return getTeamPlayedGames(season, LEONES_TEAM_ID, phase);
 }
 
 /**
@@ -188,8 +193,12 @@ export async function fetchGameLiveFeed(gamePk: number): Promise<any | null> {
  * Descarga en paralelo los feeds de todos los juegos disputados por un equipo en la temporada.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getSeasonLiveFeeds(season = 2026, teamId = LEONES_TEAM_ID): Promise<any[]> {
-  const games = await getTeamPlayedGames(season, teamId);
+export async function getSeasonLiveFeeds(
+  season = 2026,
+  teamId = LEONES_TEAM_ID,
+  phase = "all"
+): Promise<any[]> {
+  const games = await getTeamPlayedGames(season, teamId, phase);
   if (!games.length) return [];
 
   const feeds = await Promise.all(
@@ -1074,16 +1083,21 @@ export function extractRelieverEntryInnings(
 
 export async function getDynamicBullpenAndLineups(
   season = 2026,
-  options?: { targetGamePk?: number; teamId?: number }
+  options?: { targetGamePk?: number; teamId?: number; phase?: string }
 ): Promise<BullpenAndLineupsData> {
   const targetTeamId = options?.teamId || LEONES_TEAM_ID;
   const targetGamePk = options?.targetGamePk;
   const targetTeamInfo = getTeam(targetTeamId);
+  const rawPhase = options?.phase || "all";
+  const mlbGameType =
+    rawPhase === "all"
+      ? "all"
+      : phaseToMlbGameType(normalizePhaseParam(rawPhase));
 
   const [feeds, availableGames, supabaseStats, activeRoster] = await Promise.all([
-    getSeasonLiveFeeds(season, targetTeamId),
+    getSeasonLiveFeeds(season, targetTeamId, rawPhase),
     getCaracasAvailableGames(season),
-    getBattingStats(season, "R", "all", 400, 0).catch(() => [] as BattingStats[]),
+    getBattingStats(season, mlbGameType, "all", 400, 0).catch(() => [] as BattingStats[]),
     fetchTeamActiveRosterBatters(targetTeamId, season).catch(() => [] as ActiveRosterMlbBatter[]),
   ]);
 
@@ -1903,8 +1917,11 @@ export function computeSituationalDataFromFeeds(feeds: any[]): SituationalData {
   };
 }
 
-export async function getDynamicSituationalData(season = 2026): Promise<SituationalData> {
-  const feeds = await getSeasonLiveFeeds(season);
+export async function getDynamicSituationalData(
+  season = 2026,
+  phase = "all"
+): Promise<SituationalData> {
+  const feeds = await getSeasonLiveFeeds(season, LEONES_TEAM_ID, phase);
   if (!feeds.length) {
     const { getLeonesSituationalData } = await import("./situational-engine");
     return getLeonesSituationalData(season);
@@ -1919,7 +1936,8 @@ export async function getDynamicSituationalData(season = 2026): Promise<Situatio
 
 export async function getDynamicSprayData(
   season = 2026,
-  selectedPlayerId = 0
+  selectedPlayerId = 0,
+  phase = "all"
 ): Promise<{
   battedBalls: BattedBall[];
   sprayStats: ReturnType<typeof computeSprayStats>;
@@ -1927,7 +1945,7 @@ export async function getDynamicSprayData(
   strikeZoneMetrics: StrikeZoneMetrics;
   players: SprayPlayerOption[];
 }> {
-  const feeds = await getSeasonLiveFeeds(season);
+  const feeds = await getSeasonLiveFeeds(season, LEONES_TEAM_ID, phase);
   if (!feeds.length) {
     const { getPlayerBattedBalls, computeSprayStats, getPlayerStrikeZoneData, getLeonesSprayPlayers } =
       await import("./spray-engine");
@@ -2175,8 +2193,11 @@ export async function getDynamicSprayData(
 // 4. DYNAMIC WPA LEADERS & LAST GAME MVP
 // ─────────────────────────────────────────────────────────────────────────────
 
-export async function getDynamicSeasonWpaLeaders(season = 2026): Promise<SeasonWpaLeader[]> {
-  const games = await getLeonesPlayedGames(season);
+export async function getDynamicSeasonWpaLeaders(
+  season = 2026,
+  phase = "all"
+): Promise<SeasonWpaLeader[]> {
+  const games = await getLeonesPlayedGames(season, phase);
   if (!games.length) {
     const { getSeasonWpaLeaders } = await import("./wpa-engine");
     return getSeasonWpaLeaders(season);

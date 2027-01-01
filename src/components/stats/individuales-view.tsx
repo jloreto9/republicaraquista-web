@@ -34,6 +34,7 @@ interface IndividualesViewProps {
   initialPitchingStats: PitchingStats[];
   initialFieldingStats?: FieldingStats[];
   initialSeason?: number;
+  initialPhase?: string;
   initialTeamGamesMap?: Record<number, number>;
   initialTeamWinPctMap?: Record<number, number>;
   initialMaxGames?: number;
@@ -68,6 +69,7 @@ export function IndividualesView({
   initialPitchingStats,
   initialFieldingStats = [],
   initialSeason = 2026,
+  initialPhase = "R",
   initialTeamGamesMap = {},
   initialTeamWinPctMap = {},
   initialMaxGames = 56,
@@ -76,7 +78,7 @@ export function IndividualesView({
   const season = globalSeason || initialSeason;
   const loadedScopeRef = useRef<{ season: number; phase: string }>({
     season: initialSeason,
-    phase: "R",
+    phase: initialPhase,
   });
   const searchParams = useSearchParams();
   const searchParamsKey = searchParams?.toString() ?? "";
@@ -84,7 +86,7 @@ export function IndividualesView({
   const [activeTab, setActiveTab] = useState<IndividualesTab>(() =>
     resolveTabFromParams(searchParams)
   );
-  const [selectedPhase, setSelectedPhase] = useState<string>("R");
+  const [selectedPhase, setSelectedPhase] = useState<string>(initialPhase);
   const [selectedTeam, setSelectedTeam] = useState<string | number>("all");
   const [qualifyingOnly, setQualifyingOnly] = useState<boolean>(true);
 

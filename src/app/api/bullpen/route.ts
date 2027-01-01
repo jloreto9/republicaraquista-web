@@ -26,10 +26,12 @@ export async function GET(request: NextRequest) {
   const targetGamePk =
     Number.isFinite(parsedGamePk) && parsedGamePk > 0 ? parsedGamePk : undefined;
 
+  const phaseParam = searchParams.get("phase") || "all";
+
   try {
     const [baseData, bullpenBudget, fallbackRequested, historicalStatsMap] = await Promise.all([
       season >= activeSeason
-        ? getDynamicBullpenAndLineups(season, { targetGamePk, teamId })
+        ? getDynamicBullpenAndLineups(season, { targetGamePk, teamId, phase: phaseParam })
         : Promise.resolve(getBullpenAndLineups(season, teamId)),
       getBullpenBudget(season, teamId),
       season < activeSeason && targetGamePk

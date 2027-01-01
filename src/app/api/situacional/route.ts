@@ -12,14 +12,16 @@ export async function GET(request: NextRequest) {
     const season = searchParams.get("season")
       ? parseInt(searchParams.get("season")!, 10)
       : activeSeason;
+    const phase = searchParams.get("phase") || "all";
 
     const data =
       season >= activeSeason
-        ? await getDynamicSituationalData(season)
+        ? await getDynamicSituationalData(season, phase)
         : getLeonesSituationalData(season);
 
     return NextResponse.json({
       season,
+      phase,
       teamId: 695,
       teamName: "Leones del Caracas",
       ...data,

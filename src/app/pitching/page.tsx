@@ -2,6 +2,11 @@ import { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { PitchingView } from "@/components/pitching/pitching-view";
 import { getActiveSeason } from "@/lib/constants";
+import {
+  getAvailablePhases,
+  phaseToMlbGameType,
+  resolveActivePhase,
+} from "@/lib/phase-service";
 
 export const metadata: Metadata = {
   title: "Pitching Summary & Telemetría | República Caraquista",
@@ -13,6 +18,8 @@ export const dynamic = "force-dynamic";
 
 export default async function PitchingPage() {
   const activeSeason = await getActiveSeason();
+  const availablePhases = await getAvailablePhases(activeSeason);
+  const initialPhase = phaseToMlbGameType(resolveActivePhase(availablePhases));
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
@@ -23,7 +30,7 @@ export default async function PitchingPage() {
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
-        <PitchingView initialSeason={activeSeason} />
+        <PitchingView initialSeason={activeSeason} initialPhase={initialPhase} />
       </main>
     </div>
   );

@@ -36,6 +36,7 @@ interface MatchupViewProps {
   initialBatters: BattingStats[];
   initialPitchers: PitchingStats[];
   season?: number;
+  initialPhase?: string;
 }
 
 const SEASONS = [
@@ -87,6 +88,7 @@ export function MatchupView({
   initialBatters,
   initialPitchers,
   season = 2026,
+  initialPhase = "R",
 }: MatchupViewProps) {
   const { modernSeason: globalSeason } = useSeason();
   const safePropSeason = resolveModernSeason(season);
@@ -96,11 +98,11 @@ export function MatchupView({
     "Bateadores"
   );
   const [season1, setSeason1] = useState<number>(initialSeason);
-  const [phase1, setPhase1] = useState<string>("R");
+  const [phase1, setPhase1] = useState<string>(initialPhase);
   const [team1, setTeam1] = useState<string>("695"); // Leones por defecto
 
   const [season2, setSeason2] = useState<number>(initialSeason);
-  const [phase2, setPhase2] = useState<string>("R");
+  const [phase2, setPhase2] = useState<string>(initialPhase);
   const [team2, setTeam2] = useState<string>("all"); // Toda la liga
 
   const [prevGlobalSeason, setPrevGlobalSeason] = useState<number>(initialSeason);

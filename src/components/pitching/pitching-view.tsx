@@ -20,9 +20,13 @@ import { useSeason } from "@/context/season-context";
 
 interface PitchingViewProps {
   initialSeason?: number;
+  initialPhase?: string;
 }
 
-export function PitchingView({ initialSeason = 2026 }: PitchingViewProps) {
+export function PitchingView({
+  initialSeason = 2026,
+  initialPhase = "R",
+}: PitchingViewProps) {
   const { season: globalSeason, setSeason: setGlobalSeason } = useSeason();
   const [selectedPitcher, setSelectedPitcher] = useState<PitcherProfile>(
     CARACAS_FEATURED_PITCHERS[0]
@@ -31,7 +35,7 @@ export function PitchingView({ initialSeason = 2026 }: PitchingViewProps) {
   const [timeMode, setTimeMode] = useState<TimeMode>("game");
   const [activeTab, setActiveTab] = useState<"card" | "telemetry">("card");
   const [season, setSeason] = useState<number>(globalSeason || initialSeason);
-  const [phase, setPhase] = useState<string>("all");
+  const [phase, setPhase] = useState<string>(initialPhase);
 
   const [gameLogs, setGameLogs] = useState<PitcherGameLog[]>([]);
   const [selectedGamePk, setSelectedGamePk] = useState<number>(0);

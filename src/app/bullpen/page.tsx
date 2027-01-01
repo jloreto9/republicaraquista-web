@@ -8,7 +8,9 @@ import {
 } from "@/lib/game-feed-service";
 import { getBullpenBudget } from "@/lib/bullpen-budget";
 import { BullpenView } from "@/components/bullpen/bullpen-view";
+import { PhaseSwitch } from "@/components/ui/phase-switch";
 import { getActiveSeason } from "@/lib/constants";
+import { getAvailablePhases, resolveActivePhase } from "@/lib/phase-service";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,7 @@ interface BullpenPageProps {
     subtab?: string;
     gamePk?: string;
     teamId?: string;
+    phase?: string;
   }>;
 }
 
@@ -65,6 +68,8 @@ export default async function BullpenPage({ searchParams }: BullpenPageProps) {
   const resolvedTeamId = initialTeamId ?? 695;
 
   const activeSeason = await getActiveSeason();
+  const availablePhases = await getAvailablePhases(activeSeason, resolvedTeamId);
+  const activePhase = resolveActivePhase(availablePhases, resolvedParams.phase);
   const season = activeSeason;
   const isDynamicSeason = season >= activeSeason;
   const [baseData, bullpenBudget, fallbackRequested, historicalStatsMap] = await Promise.all([
@@ -72,6 +77,7 @@ export default async function BullpenPage({ searchParams }: BullpenPageProps) {
       ? getDynamicBullpenAndLineups(season, {
           targetGamePk: initialGamePk,
           teamId: resolvedTeamId,
+          phase: activePhase,
         })
       : Promise.resolve(getBullpenAndLineups(season, resolvedTeamId)),
     getBullpenBudget(season, resolvedTeamId),
@@ -109,7 +115,18 @@ export default async function BullpenPage({ searchParams }: BullpenPageProps) {
       />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1800px] w-full mx-auto">
+        <PhaseSwitch
+          activePhase={activePhase}
+          availablePhases={availablePhases}
+          basePath="/bullpen"
+          extraQuery={{
+            tab: initialTab,
+            subtab: initialLineupSubtab,
+            teamId: initialTeamId ? String(initialTeamId) : undefined,
+          }}
+        />
         <BullpenView
+          key={`${activePhase}-${resolvedTeamId}`}
           initialData={data}
           season={activeSeason}
           initialTab={initialTab}
