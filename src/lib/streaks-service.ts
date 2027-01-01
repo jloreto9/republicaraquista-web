@@ -583,14 +583,17 @@ export function computePitcherStreaks(
 }
 
 // ── ORQUESTADOR PRINCIPAL DEL SERVICIO DE RACHAS ────────────────────────────
-export async function getStreaksData(season: number): Promise<RachasTabData> {
-  if (season === 2025) {
+export async function getStreaksData(
+  season: number,
+  phase = "regular"
+): Promise<RachasTabData> {
+  if (season === 2025 && phase === "regular") {
     return BASELINE_2025_STREAKS;
   }
 
   try {
-    // 1. Obtener juegos canónicos de la temporada (Supabase + MLB Stats API) para rachas de equipo
-    const rawGames = await getCanonicalPlayedGames(season, { phase: "regular" });
+    // 1. Obtener juegos canónicos de la temporada y fase (Supabase + MLB Stats API) para rachas de equipo
+    const rawGames = await getCanonicalPlayedGames(season, { phase });
 
     if (!rawGames || rawGames.length === 0) {
       // Si la temporada actual aún no tiene juegos disputados, usar fallback de respaldo

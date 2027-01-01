@@ -66,8 +66,6 @@ export interface LvbpContextSnapshot {
     starters: string;
     relievers: string;
     saves: number;
-    withRondon: string;
-    withoutRondon: string;
     runsScored: number;
     runsAllowed: number;
     runDifferential: number;

@@ -1,5 +1,7 @@
 import {
   LeonesAdvancedStats,
+  LeonesStatsPhase,
+  LEONES_STATS_PHASES,
   WeeklyRecord,
   LastGameDetail,
   TrendGameItem,
@@ -10,7 +12,7 @@ import {
   DashboardTabsData,
   GameMVP,
 } from "@/types/leones-stats";
-import { ACTIVE_SEASON, getTeam, getPlayerHeadshotUrl, JOSE_RONDON_ID } from "./constants";
+import { ACTIVE_SEASON, getTeam, getPlayerHeadshotUrl } from "./constants";
 import {
   getBattingStats,
   getPitchingStats,
@@ -35,8 +37,6 @@ const CLEAN_ZERO_STATS: LeonesAdvancedStats = {
   streak: "-",
   extraInning: "0-0",
   last10: "0-0",
-  withRondon: "0-0",
-  withoutRondon: "0-0",
   oneRun: "0-0",
   remontados: 0,
   up: "0-0",
@@ -48,6 +48,7 @@ const CLEAN_ZERO_STATS: LeonesAdvancedStats = {
   oct: "0G-0P",
   nov: "0G-0P",
   dec: "0G-0P",
+  jan: "0G-0P",
   daysRecord: {
     lunes: "0G-0P",
     martes: "0G-0P",
@@ -86,8 +87,6 @@ const BASELINE_2025_STATS: LeonesAdvancedStats = {
   streak: "2 L",
   extraInning: "1-2",
   last10: "3-7",
-  withRondon: "12-24",
-  withoutRondon: "12-8",
   oneRun: "6-11",
   remontados: 2,
   up: "21-5",
@@ -99,6 +98,7 @@ const BASELINE_2025_STATS: LeonesAdvancedStats = {
   oct: "6G-6P",
   nov: "10G-14P",
   dec: "8G-12P",
+  jan: "0G-0P",
   daysRecord: {
     lunes: "1G-1P",
     martes: "5G-3P",
@@ -277,17 +277,80 @@ function sortGamesByDate<
   });
 }
 
+const PHASE_PRIORITY_ORDER: ReadonlyArray<LeonesStatsPhase> = [
+  "final",
+  "round_robin",
+  "wildcard_playin",
+  "regular",
+];
+
+function phaseToMlbGameType(phase: LeonesStatsPhase): string {
+  return (
+    LEONES_STATS_PHASES.find((p) => p.id === phase)?.mlbGameType ?? "R"
+  );
+}
+
 /**
- * Obtiene las estadísticas de situación de Leones del Caracas.
+ * Devuelve las fases donde Leones del Caracas (teamId = 695) tiene al menos
+ * 1 juego finalizado. Si ninguna fase tiene juegos aún, devuelve `["regular"]`.
  */
-export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<LeonesAdvancedStats> {
-  // Para temporada 2025 usamos los datos auditados canónicos garantizados
-  if (season === 2025) {
+export async function getAvailableLeonesPhases(
+  season = ACTIVE_SEASON
+): Promise<LeonesStatsPhase[]> {
+  try {
+    const checks = await Promise.all(
+      LEONES_STATS_PHASES.map(async (p) => {
+        const games = await getCanonicalPlayedGames(season, {
+          phase: p.id,
+          teamId: 695,
+        });
+        return { id: p.id, count: games?.length ?? 0 };
+      })
+    );
+    const active = checks.filter((c) => c.count > 0).map((c) => c.id);
+    return active.length > 0 ? active : ["regular"];
+  } catch (err) {
+    console.warn("Fallo verificando fases disponibles de Leones:", err);
+    return ["regular"];
+  }
+}
+
+/**
+ * Resuelve la fase activa: si `requestedPhase` está disponible la respeta;
+ * de lo contrario selecciona automáticamente la fase más avanzada con actividad.
+ */
+export function resolveActiveLeonesPhase(
+  availablePhases: LeonesStatsPhase[],
+  requestedPhase?: string | null
+): LeonesStatsPhase {
+  if (
+    requestedPhase &&
+    availablePhases.includes(requestedPhase as LeonesStatsPhase)
+  ) {
+    return requestedPhase as LeonesStatsPhase;
+  }
+  for (const candidate of PHASE_PRIORITY_ORDER) {
+    if (availablePhases.includes(candidate)) {
+      return candidate;
+    }
+  }
+  return "regular";
+}
+
+/**
+ * Obtiene las estadísticas de situación de Leones del Caracas para una fase específica.
+ */
+export async function getLeonesAdvancedStats(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<LeonesAdvancedStats> {
+  // Para temporada 2025 regular usamos los datos auditados canónicos garantizados
+  if (season === 2025 && phase === "regular") {
     return BASELINE_2025_STATS;
   }
 
   try {
-    const rawGames = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const rawGames = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
 
     if (!rawGames || rawGames.length === 0) {
       return CLEAN_ZERO_STATS;
@@ -312,42 +375,8 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
     let extraWins = 0;
     let extraLosses = 0;
 
-    // Identificar partidos donde José Rondón vio acción oficial
-    const allGameIdentifiers = Array.from(
-      new Set(
-        sortedGames.flatMap((g) => [Number(g.id), Number(g.game_pk)].filter(Boolean))
-      )
-    );
-    let rondonGameIds = new Set<number>();
-    try {
-      const { battingRows: rondonRows } = await getCanonicalGameBoxscoreRows(
-        season,
-        allGameIdentifiers,
-        695
-      );
-
-      if (rondonRows && rondonRows.length > 0) {
-        // Un bateador vio acción real si consumió turnos/apariciones al plato (PA) o anotó carrera / robó base
-        const playedRows = rondonRows.filter((r) => {
-          if (Number(r.player_id) !== JOSE_RONDON_ID) return false;
-          const activity =
-            Number(r.ab || 0) +
-            Number(r.bb || 0) +
-            Number(r.hbp || 0) +
-            Number(r.sf || 0) +
-            Number(r.sh || 0) +
-            Number(r.r || 0) +
-            Number(r.sb || 0);
-          return activity > 0;
-        });
-        rondonGameIds = new Set(playedRows.map((r) => Number(r.game_id)));
-      }
-    } catch (err) {
-      console.warn("Fallo consulta de juegos disputados por José Rondón:", err);
-    }
-
     const daysCount = { 0: { w: 0, l: 0 }, 1: { w: 0, l: 0 }, 2: { w: 0, l: 0 }, 3: { w: 0, l: 0 }, 4: { w: 0, l: 0 }, 5: { w: 0, l: 0 }, 6: { w: 0, l: 0 } };
-    let octW = 0, octL = 0, novW = 0, novL = 0, decW = 0, decL = 0;
+    let octW = 0, octL = 0, novW = 0, novL = 0, decW = 0, decL = 0, janW = 0, janL = 0;
 
     const gameOutcomes: boolean[] = [];
 
@@ -380,6 +409,7 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
         if (m === 10) { if (won) octW++; else octL++; }
         else if (m === 11) { if (won) novW++; else novL++; }
         else if (m === 12) { if (won) decW++; else decL++; }
+        else if (m === 1) { if (won) janW++; else janL++; }
       }
     });
 
@@ -487,27 +517,12 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
             pechofriadas++;
           }
 
-          // Decisiones oficiales de pitcheo y verificación directa de participación de José Rondón
+          // Decisiones oficiales de pitcheo
           const winnerId = dec.winner?.id;
           const loserId = dec.loser?.id;
           const saveId = dec.save?.id;
 
           const leoBox = box.teams?.[isHome ? "home" : "away"] || {};
-          const rondonBoxBatting = leoBox.players?.[`ID${JOSE_RONDON_ID}`]?.stats?.batting;
-          if (rondonBoxBatting) {
-            const rondonActivity =
-              Number(rondonBoxBatting.atBats ?? 0) +
-              Number(rondonBoxBatting.baseOnBalls ?? 0) +
-              Number(rondonBoxBatting.hitByPitch ?? 0) +
-              Number(rondonBoxBatting.sacFlies ?? 0) +
-              Number(rondonBoxBatting.sacBunts ?? 0) +
-              Number(rondonBoxBatting.runs ?? 0) +
-              Number(rondonBoxBatting.stolenBases ?? 0);
-            if (rondonActivity > 0) {
-              rondonGameIds.add(Number(g.id));
-              if (g.game_pk) rondonGameIds.add(Number(g.game_pk));
-            }
-          }
 
           const pitchers = (leoBox.pitchers || []).map(Number);
           const starterId = pitchers[0];
@@ -523,25 +538,6 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
         }
       })
     );
-
-    let withRondonWins = 0;
-    let withRondonLosses = 0;
-    let withoutRondonWins = 0;
-    let withoutRondonLosses = 0;
-
-    sortedGames.forEach((g, idx) => {
-      const won = gameOutcomes[idx];
-      const gId = Number(g.id);
-      const gPk = Number(g.game_pk || 0);
-      const rondonPlayed = rondonGameIds.has(gId) || (gPk > 0 && rondonGameIds.has(gPk));
-      if (rondonPlayed) {
-        if (won) withRondonWins++;
-        else withRondonLosses++;
-      } else {
-        if (won) withoutRondonWins++;
-        else withoutRondonLosses++;
-      }
-    });
 
     // Fallbacks defensivos si fallara la red de MLB
     const effectiveStarters =
@@ -560,8 +556,6 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
       streak,
       extraInning: `${extraWins}-${extraLosses}`,
       last10,
-      withRondon: `${withRondonWins}-${withRondonLosses}`,
-      withoutRondon: `${withoutRondonWins}-${withoutRondonLosses}`,
       oneRun: `${oneRunWins}-${oneRunLosses}`,
       remontados,
       up: `${arribaWins}-${arribaLosses}`,
@@ -573,6 +567,7 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
       oct: `${octW}G-${octL}P`,
       nov: `${novW}G-${novL}P`,
       dec: `${decW}G-${decL}P`,
+      jan: `${janW}G-${janL}P`,
       daysRecord: {
         lunes: `${daysCount[0].w}G-${daysCount[0].l}P`,
         martes: `${daysCount[1].w}G-${daysCount[1].l}P`,
@@ -592,8 +587,11 @@ export async function getLeonesAdvancedStats(season = ACTIVE_SEASON): Promise<Le
 /**
  * Obtiene el desglose semana a semana de campeonato (semanas oficiales LVBP: martes a lunes).
  */
-export async function getWeeklyRecords(season = ACTIVE_SEASON): Promise<WeeklyRecord[]> {
-  if (season === 2025) {
+export async function getWeeklyRecords(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<WeeklyRecord[]> {
+  if (season === 2025 && phase === "regular") {
     return BASELINE_2025_WEEKS;
   }
 
@@ -613,7 +611,7 @@ export async function getWeeklyRecords(season = ACTIVE_SEASON): Promise<WeeklyRe
     }));
 
   try {
-    const games = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const games = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
 
     return WEEKS_2026_CONFIG.map((w) => {
       const weekGames = games.filter((g) => {
@@ -662,11 +660,14 @@ export async function getWeeklyRecords(season = ACTIVE_SEASON): Promise<WeeklyRe
 }
 
 /**
- * Obtiene los detalles y el MVP del último encuentro jugado.
+ * Obtiene los detalles y el MVP del último encuentro jugado en la fase indicada.
  */
-export async function getLastGameDetail(season = ACTIVE_SEASON): Promise<LastGameDetail | null> {
+export async function getLastGameDetail(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<LastGameDetail | null> {
   try {
-    const canonicalGames = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const canonicalGames = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
     const rawGames = sortGamesByDate(canonicalGames, "desc").slice(0, 1);
 
     if (rawGames && rawGames.length > 0) {
@@ -692,7 +693,7 @@ export async function getLastGameDetail(season = ACTIVE_SEASON): Promise<LastGam
         gameDateFormatted = `${parseInt(parts[2], 10)} de ${months[mIndex]}, ${parts[0]}`;
       }
 
-      let mvp: GameMVP | null = season === 2025 ? BASELINE_2025_LAST_GAME.mvp : null;
+      let mvp: GameMVP | null = season === 2025 && phase === "regular" ? BASELINE_2025_LAST_GAME.mvp : null;
       let topBatter: GameMVP | null = null;
       let topPitcher: GameMVP | null = null;
 
@@ -990,18 +991,22 @@ export async function getLastGameDetail(season = ACTIVE_SEASON): Promise<LastGam
           topPitcher,
         };
       }
-    } catch (err) {
-      console.warn("Error consultando último juego de Leones:", err);
-    }
-  return BASELINE_2025_LAST_GAME;
+  } catch (err) {
+    console.warn("Error consultando último juego de Leones:", err);
+  }
+  return phase === "regular" ? BASELINE_2025_LAST_GAME : null;
 }
 
 /**
- * Obtiene los últimos 10 encuentros jugados por Leones.
+ * Obtiene los últimos N encuentros jugados por Leones en la fase indicada.
  */
-export async function getRecentTrends(limit = 10, season = ACTIVE_SEASON): Promise<TrendGameItem[]> {
+export async function getRecentTrends(
+  limit = 10,
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<TrendGameItem[]> {
   try {
-    const canonicalGames = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const canonicalGames = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
     const rawGames = sortGamesByDate(canonicalGames, "desc").slice(0, limit);
 
     if (rawGames && rawGames.length > 0) {
@@ -1036,21 +1041,25 @@ export async function getRecentTrends(limit = 10, season = ACTIVE_SEASON): Promi
   } catch (err) {
     console.warn("Error consultando tendencias de Leones:", err);
   }
-  return BASELINE_2025_TRENDS.slice(0, limit);
+  return phase === "regular" ? BASELINE_2025_TRENDS.slice(0, limit) : [];
 }
 
 /**
- * Obtiene los líderes de bateo y pitcheo de Leones del Caracas.
+ * Obtiene los líderes de bateo y pitcheo de Leones del Caracas en la fase indicada.
  */
-export async function getCaracasTeamLeaders(season = ACTIVE_SEASON): Promise<{
+export async function getCaracasTeamLeaders(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<{
   batters: BatterLeaderItem[];
   pitchers: PitcherLeaderItem[];
 }> {
+  const gameType = phaseToMlbGameType(phase);
   try {
     // Filtrar con mínimo 0.1 IP para excluir bateadores o lanzadores sin outs registrados
     const [rawBatters, rawPitchers] = await Promise.all([
-      getBattingStats(season, "R", 695, 10, 0),
-      getPitchingStats(season, "R", 695, 10, 0.1),
+      getBattingStats(season, gameType, 695, 10, 0),
+      getPitchingStats(season, gameType, 695, 10, 0.1),
     ]);
 
     const batters: BatterLeaderItem[] =
@@ -1066,7 +1075,7 @@ export async function getCaracasTeamLeaders(season = ACTIVE_SEASON): Promise<{
             ab: b.atBats,
             h: b.hits,
           }))
-        : (season === 2025 ? BASELINE_2025_BATTERS : []);
+        : (season === 2025 && phase === "regular" ? BASELINE_2025_BATTERS : []);
 
     // Filtrar estrictamente lanzadores con al menos 0.1 IP (1 out registrado)
     const qualifiedPitchers = (rawPitchers || []).filter(
@@ -1085,14 +1094,14 @@ export async function getCaracasTeamLeaders(season = ACTIVE_SEASON): Promise<{
             so: p.strikeouts,
             bb: p.walks,
           }))
-        : (season === 2025 ? BASELINE_2025_PITCHERS : []);
+        : (season === 2025 && phase === "regular" ? BASELINE_2025_PITCHERS : []);
 
     return { batters, pitchers };
   } catch (error) {
     console.warn("Fallo consulta de líderes, usando baseline:", error);
     return {
-      batters: season === 2025 ? BASELINE_2025_BATTERS : [],
-      pitchers: season === 2025 ? BASELINE_2025_PITCHERS : [],
+      batters: season === 2025 && phase === "regular" ? BASELINE_2025_BATTERS : [],
+      pitchers: season === 2025 && phase === "regular" ? BASELINE_2025_PITCHERS : [],
     };
   }
 }
@@ -1124,7 +1133,10 @@ const LINEAR_CHANNELS: Record<string, ChannelConfig> = {
  * Calcula el récord y cantidad de juegos asignados por cada canal de transmisión.
  * Excluye rigurosamente a BeisbolPlay de la comparativa competitiva.
  */
-export async function getBroadcastChannelRecords(season = 2026): Promise<BroadcastChannelRecord[]> {
+export async function getBroadcastChannelRecords(
+  season = 2026,
+  phase: LeonesStatsPhase = "regular"
+): Promise<BroadcastChannelRecord[]> {
   const events = calendarData?.events || [];
   const channelMap: Record<
     string,
@@ -1174,7 +1186,7 @@ export async function getBroadcastChannelRecords(season = 2026): Promise<Broadca
 
   // Cruzar resultados jugados canónicos (Supabase + MLB Stats API) para acumular wins y losses
   try {
-    const rawGames = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const rawGames = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
 
     if (rawGames && rawGames.length > 0) {
       rawGames.forEach((g) => {
@@ -1235,35 +1247,41 @@ export async function getBroadcastChannelRecords(season = 2026): Promise<Broadca
 const LVBP_RIVALS: number[] = [696, 698, 693, 699, 692, 694, 697];
 
 /**
- * Obtiene el récord de series particulares de Leones del Caracas contra los otros 7 rivales de la LVBP.
- * Programados: 8 encuentros contra cada franquicia en la serie regular oficial.
+ * Obtiene el récord de series particulares de Leones del Caracas contra los rivales de la fase.
+ * En ronda regular: 8 encuentros contra cada franquicia. En postemporada: solo rivales enfrentados.
  */
-export async function getHeadToHeadRecords(season = ACTIVE_SEASON): Promise<HeadToHeadRecord[]> {
-  const defaultRecords: HeadToHeadRecord[] = LVBP_RIVALS.map((rivalId) => {
-    const rival = getTeam(rivalId);
-    return {
-      rivalId,
-      rivalName: rival.name,
-      rivalAbbr: rival.abbreviation,
-      rivalLogo: rival.logoUrl,
-      scheduledGames: 8,
-      gamesPlayed: 0,
-      remainingGames: 8,
-      wins: 0,
-      losses: 0,
-      record: "0G-0P",
-      pct: ".000",
-      runsFor: 0,
-      runsAgainst: 0,
-      runDiff: "0",
-      homeRecord: "0-0",
-      awayRecord: "0-0",
-      statusText: "Sin disputar",
-    };
-  });
+export async function getHeadToHeadRecords(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<HeadToHeadRecord[]> {
+  const defaultRecords: HeadToHeadRecord[] =
+    phase === "regular"
+      ? LVBP_RIVALS.map((rivalId) => {
+          const rival = getTeam(rivalId);
+          return {
+            rivalId,
+            rivalName: rival.name,
+            rivalAbbr: rival.abbreviation,
+            rivalLogo: rival.logoUrl,
+            scheduledGames: 8,
+            gamesPlayed: 0,
+            remainingGames: 8,
+            wins: 0,
+            losses: 0,
+            record: "0G-0P",
+            pct: ".000",
+            runsFor: 0,
+            runsAgainst: 0,
+            runDiff: "0",
+            homeRecord: "0-0",
+            awayRecord: "0-0",
+            statusText: "Sin disputar",
+          };
+        })
+      : [];
 
   try {
-    const rawGames = await getCanonicalPlayedGames(season, { phase: "regular", teamId: 695 });
+    const rawGames = await getCanonicalPlayedGames(season, { phase, teamId: 695 });
 
     if (!rawGames || rawGames.length === 0) {
       return defaultRecords;
@@ -1321,11 +1339,17 @@ export async function getHeadToHeadRecords(season = ACTIVE_SEASON): Promise<Head
       rivalMap[rivId].runsAgainst += oScore;
     });
 
-    return LVBP_RIVALS.map((rivalId) => {
+    const activeRivals =
+      phase === "regular"
+        ? LVBP_RIVALS
+        : LVBP_RIVALS.filter((id) => rivalMap[id].played > 0);
+
+    return activeRivals.map((rivalId) => {
       const rival = getTeam(rivalId);
       const stats = rivalMap[rivalId];
-      const scheduledGames = 8;
-      const remainingGames = Math.max(0, scheduledGames - stats.played);
+      const scheduledGames = phase === "regular" ? 8 : stats.played;
+      const remainingGames =
+        phase === "regular" ? Math.max(0, scheduledGames - stats.played) : 0;
       const pctVal =
         stats.played > 0
           ? (stats.wins / stats.played).toFixed(3).replace(/^0+/, "")
@@ -1373,17 +1397,20 @@ export async function getHeadToHeadRecords(season = ACTIVE_SEASON): Promise<Head
 /**
  * Obtiene toda la información consolidada para la suite de pestañas del Centro de Mando.
  */
-export async function getDashboardTabsData(season = ACTIVE_SEASON): Promise<DashboardTabsData> {
+export async function getDashboardTabsData(
+  season = ACTIVE_SEASON,
+  phase: LeonesStatsPhase = "regular"
+): Promise<DashboardTabsData> {
   const [advancedStats, weeklyRecords, lastGame, trends, leaders, channelRecords, h2hRecords, streaks] =
     await Promise.all([
-      getLeonesAdvancedStats(season),
-      getWeeklyRecords(season),
-      getLastGameDetail(season),
-      getRecentTrends(10, season),
-      getCaracasTeamLeaders(season),
-      getBroadcastChannelRecords(season),
-      getHeadToHeadRecords(season),
-      getStreaksData(season).catch((err) => {
+      getLeonesAdvancedStats(season, phase),
+      getWeeklyRecords(season, phase),
+      getLastGameDetail(season, phase),
+      getRecentTrends(10, season, phase),
+      getCaracasTeamLeaders(season, phase),
+      getBroadcastChannelRecords(season, phase),
+      getHeadToHeadRecords(season, phase),
+      getStreaksData(season, phase).catch((err) => {
         console.error("Error al cargar rachas en dashboard:", err);
         return null;
       }),

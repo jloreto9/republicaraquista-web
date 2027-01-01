@@ -145,7 +145,8 @@ export function LeonesStatsTab({
     { label: "Octubre (OCT)", value: stats.oct },
     { label: "Noviembre (NOV)", value: stats.nov },
     { label: "Diciembre (DEC)", value: stats.dec },
-  ];
+    { label: "Enero (ENE)", value: stats.jan },
+  ].filter((m) => parseRecordString(m.value).total > 0);
 
   const handleSubTabKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -279,22 +280,12 @@ export function LeonesStatsTab({
 
         <div className="rounded-xl bg-[#11192E] border border-white/[0.07] p-4 flex flex-col">
           <h4 className="text-[13px] font-semibold text-[#F4F7FC] pb-2.5 mb-1 border-b border-white/[0.06]">
-            Pitcheo y factor Rondón
+            Pitcheo y decisiones
           </h4>
           <div className="divide-y divide-white/[0.05]">
             <RecordBarRow label="Abridores" rawRecord={stats.starters} />
             <RecordBarRow label="Relevistas" rawRecord={stats.relievers} />
             <MetricCountRow label="Salvados" value={stats.saves} />
-            <RecordBarRow
-              label="Con Rondón"
-              rawRecord={stats.withRondon || "0-0"}
-              tooltip="Récord de Leones del Caracas en juegos con la participación activa de José Rondón"
-            />
-            <RecordBarRow
-              label="Sin Rondón"
-              rawRecord={stats.withoutRondon || "0-0"}
-              tooltip="Récord de Leones del Caracas en juegos sin la participación de José Rondón"
-            />
           </div>
         </div>
       </div>
@@ -309,9 +300,15 @@ export function LeonesStatsTab({
             </h4>
           </div>
           <div className="divide-y divide-white/[0.05]">
-            {monthRows.map((m) => (
-              <RecordBarRow key={m.label} label={m.label} rawRecord={m.value} />
-            ))}
+            {monthRows.length > 0 ? (
+              monthRows.map((m) => (
+                <RecordBarRow key={m.label} label={m.label} rawRecord={m.value} />
+              ))
+            ) : (
+              <p className="py-3 text-[13px] text-[#7F91BD]">
+                Sin juegos registrados en esta fase.
+              </p>
+            )}
           </div>
         </div>
 

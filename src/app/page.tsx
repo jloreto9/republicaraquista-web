@@ -17,7 +17,11 @@ import {
 } from "@/lib/supabase";
 import { computeMagicNumbersReport } from "@/lib/magic-numbers-engine";
 import { MilestoneMagicInfo } from "@/types/magic-numbers";
-import { getDashboardTabsData } from "@/lib/leones-stats-service";
+import {
+  getAvailableLeonesPhases,
+  getDashboardTabsData,
+  resolveActiveLeonesPhase,
+} from "@/lib/leones-stats-service";
 import { getActiveSeason, SEASON_LABELS } from "@/lib/constants";
 import { ArrowRight, Trophy, Target } from "lucide-react";
 
@@ -43,16 +47,21 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ tab?: string }>;
+  searchParams?: Promise<{ tab?: string; phase?: string }>;
 }) {
   const [activeSeason, resolvedSearchParams] = await Promise.all([
     getActiveSeason(),
-    searchParams ?? Promise.resolve({} as { tab?: string }),
+    searchParams ?? Promise.resolve({} as { tab?: string; phase?: string }),
   ]);
   const rawTab = resolvedSearchParams?.tab;
   const initialTab: HomeTabId = VALID_HOME_TABS.includes(rawTab as HomeTabId)
     ? (rawTab as HomeTabId)
     : "last-game";
+  const availablePhases = await getAvailableLeonesPhases(activeSeason);
+  const activePhase = resolveActiveLeonesPhase(
+    availablePhases,
+    resolvedSearchParams?.phase
+  );
   const [
     kpis,
     recentGames,
@@ -64,7 +73,7 @@ export default async function DashboardPage({
     getSeasonKPIs(activeSeason),
     getRecentGames(activeSeason, 6),
     getMagicNumbersContext(activeSeason),
-    getDashboardTabsData(activeSeason),
+    getDashboardTabsData(activeSeason, activePhase),
     getBattingStats(activeSeason, "R", "all", 250).catch(() => []),
     getPitchingStats(activeSeason, "R", "all", 250).catch(() => []),
   ]);
@@ -133,10 +142,12 @@ export default async function DashboardPage({
 
             {/* 3. Último juego, Líderes del equipo, Tendencias y Rachas */}
             <DashboardTabs
-              key={initialTab}
+              key={`${initialTab}-${activePhase}`}
               data={tabsData}
               seasonLabel={seasonLabel}
               defaultTab={initialTab}
+              activePhase={activePhase}
+              availablePhases={availablePhases}
             />
 
             {/* 4. Destacados de Leones (tira horizontal solo en móvil < lg) */}

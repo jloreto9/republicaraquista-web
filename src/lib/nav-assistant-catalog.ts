@@ -21,7 +21,7 @@ export const APP_ROUTE_CATALOG: readonly NavCatalogEntry[] = [
     title: "Leones Stats (Inicio)",
     href: "/?tab=leones-stats",
     summary:
-      "Análisis exclusivo de Leones del Caracas: pechofriadas, terreneadas, remontados, con/sin Rondón, series particulares, récord por canal de TV, día/noche, extrainnings, blanqueos y semana a semana.",
+      "Análisis exclusivo de Leones del Caracas: pechofriadas, terreneadas, remontados, series particulares, récord por canal de TV, día/noche, extrainnings, blanqueos, semana a semana y filtro por fase (Temporada Regular, Play-In, Round Robin y Final).",
     keywords: [
       "leones stats",
       "pechofriadas",
@@ -31,9 +31,6 @@ export const APP_ROUTE_CATALOG: readonly NavCatalogEntry[] = [
       "remontados",
       "remontadas",
       "remontada",
-      "con rondon",
-      "sin rondon",
-      "rondon",
       "record por canal",
       "canales tv",
       "canales de tv",

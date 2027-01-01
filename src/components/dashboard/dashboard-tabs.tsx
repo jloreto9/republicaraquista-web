@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { DashboardTabsData } from "@/types/leones-stats";
+import Link from "next/link";
+import {
+  DashboardTabsData,
+  LeonesStatsPhase,
+  LEONES_STATS_PHASES,
+} from "@/types/leones-stats";
 import { LastGameTab } from "./tabs/last-game-tab";
 import { TrendsTab } from "./tabs/trends-tab";
 import { RachasTab } from "./tabs/rachas-tab";
@@ -14,6 +19,8 @@ interface DashboardTabsProps {
   data: DashboardTabsData;
   seasonLabel?: string;
   defaultTab?: TabId;
+  activePhase?: LeonesStatsPhase;
+  availablePhases?: LeonesStatsPhase[];
 }
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
@@ -28,6 +35,8 @@ export function DashboardTabs({
   data,
   seasonLabel = "25-26",
   defaultTab = "last-game",
+  activePhase = "regular",
+  availablePhases = ["regular"],
 }: DashboardTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>(defaultTab);
   const baseId = useId();
@@ -145,8 +154,46 @@ export function DashboardTabs({
     }
   };
 
+  const phaseOptions = LEONES_STATS_PHASES.filter((p) =>
+    availablePhases.includes(p.id)
+  );
+  const showPhaseSwitch = phaseOptions.length > 1;
+  const activePhaseLabel =
+    LEONES_STATS_PHASES.find((p) => p.id === activePhase)?.label ??
+    "Temporada Regular";
+
   return (
     <section aria-label="Paneles de seguimiento de Leones del Caracas">
+      {/* Switch condicional de fase (solo se muestra cuando hay 2+ fases con juegos de Leones) */}
+      {showPhaseSwitch && (
+        <nav
+          aria-label="Fase de temporada"
+          className="mb-3 flex flex-wrap items-center gap-1.5"
+        >
+          {phaseOptions.map((phase) => {
+            const isSelected = phase.id === activePhase;
+            const href = `/?phase=${phase.id}${
+              activeTab !== "last-game" ? `&tab=${activeTab}` : ""
+            }`;
+            return (
+              <Link
+                key={phase.id}
+                href={href}
+                scroll={false}
+                aria-current={isSelected ? "page" : undefined}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+                  isSelected
+                    ? "bg-[#FDB827] text-[#070B14] border-[#FDB827] font-semibold"
+                    : "bg-[#11192E] text-[#9BAAD0] border-white/[0.08] hover:text-[#F4F7FC] hover:border-white/[0.16]"
+                }`}
+              >
+                {phase.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
       {/* Barra de pestañas en una sola fila con scroll horizontal limpio sin scrollbar */}
       <div className="relative border-b border-white/[0.07] flex items-center justify-between gap-4">
         <div
@@ -179,7 +226,7 @@ export function DashboardTabs({
         </div>
 
         <span className="hidden md:inline-flex text-xs text-[#7F91BD] shrink-0 pb-1">
-          LVBP {seasonLabel}
+          {activePhaseLabel} · LVBP {seasonLabel}
         </span>
       </div>
 

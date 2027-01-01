@@ -758,14 +758,12 @@ async function runTests() {
     assert.equal(aguilasStanding.runDifferential, -4);
     assert.ok(aguilasStanding.eloRating < 1500, "ELO de Águilas debe bajar tras la derrota");
 
-    // 3d. getLeonesAdvancedStats (incluyendo withRondon inmediato)
+    // 3d. getLeonesAdvancedStats
     const advStats = await getLeonesAdvancedStats(2026);
     assert.equal(advStats.totalGames, 2);
     assert.equal(advStats.record, "2-0");
     assert.equal(advStats.homeRecord, "2-0");
     assert.equal(advStats.streak, "2 W");
-    assert.equal(advStats.withRondon, "2-0", "José Rondón participó en ambos juegos y debe sumar 2-0");
-    assert.equal(advStats.withoutRondon, "0-0");
 
     // 3e. getHeadToHeadRecords
     const h2h = await getHeadToHeadRecords(2026);

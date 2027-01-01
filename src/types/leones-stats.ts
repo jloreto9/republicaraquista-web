@@ -1,5 +1,22 @@
 import { RachasTabData } from "./streaks";
 
+export type LeonesStatsPhase =
+  | "regular"
+  | "wildcard_playin"
+  | "round_robin"
+  | "final";
+
+export const LEONES_STATS_PHASES: ReadonlyArray<{
+  id: LeonesStatsPhase;
+  label: string;
+  mlbGameType: string;
+}> = [
+  { id: "regular", label: "Temporada Regular", mlbGameType: "R" },
+  { id: "wildcard_playin", label: "Play-In", mlbGameType: "D" },
+  { id: "round_robin", label: "Round Robin", mlbGameType: "L" },
+  { id: "final", label: "Final", mlbGameType: "F" },
+];
+
 export interface LeonesAdvancedStats {
   // Condiciones Generales & Racha (Columna 1)
   totalGames: number;
@@ -12,8 +29,6 @@ export interface LeonesAdvancedStats {
   streak: string;         // Ej: "1 L" o "3 W"
   extraInning: string;    // Ej: "2-1"
   last10: string;         // Ej: "5-5"
-  withRondon: string;     // Récord de Leones con José Rondón en acción (ej: "6-8" o "12-24")
-  withoutRondon: string;  // Récord de Leones sin José Rondón en acción (ej: "6-2" o "12-8")
 
   // Situaciones de Presión & Decisiones (Columna 2)
   oneRun: string;         // Ej: "4-7"
@@ -27,6 +42,7 @@ export interface LeonesAdvancedStats {
   oct: string;            // Ej: "6G-6P"
   nov: string;            // Ej: "10G-14P"
   dec: string;            // Ej: "12G-8P"
+  jan: string;            // Ej: "8G-6P" (Round Robin / Final)
 
   // Por Día de Semana (Columna 3)
   daysRecord: {

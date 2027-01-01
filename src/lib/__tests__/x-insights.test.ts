@@ -42,8 +42,6 @@ function createMockSnapshot(): LvbpContextSnapshot {
       starters: "12-8",
       relievers: "10-6",
       saves: 11,
-      withRondon: "15-7",
-      withoutRondon: "7-7",
       runsScored: 192,
       runsAllowed: 158,
       runDifferential: 34,
