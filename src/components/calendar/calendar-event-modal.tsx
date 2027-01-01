@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarGameEvent } from "@/types/calendar";
@@ -15,7 +16,26 @@ import {
   Layers,
   Home,
   Plane,
+  TrendingUp,
+  Loader2,
 } from "lucide-react";
+
+interface ModalGameProbability {
+  caracasWinProb: number;
+  opponentWinProb: number;
+  caracasExpectedRuns: number;
+  opponentExpectedRuns: number;
+  totalExpectedRuns: number;
+  recommendedTotal: number;
+  overProb: number;
+  underProb: number;
+  runlineCaracasProb: number;
+  f5CaracasProb: number;
+  nrfiProb: number;
+  caracasProbableStarter?: string;
+  opponentProbableStarter?: string;
+  phaseLabel?: string;
+}
 
 interface CalendarEventModalProps {
   event: CalendarGameEvent | null;
@@ -23,7 +43,49 @@ interface CalendarEventModalProps {
 }
 
 export function CalendarEventModal({ event, onClose }: CalendarEventModalProps) {
+  const [probState, setProbState] = useState<{
+    key: string;
+    loading: boolean;
+    data: ModalGameProbability | null;
+  }>({ key: "", loading: false, data: null });
+
+  const isPostponed = Boolean(event?.result?.isPostponed);
+  const isCompleted = Boolean(event?.result?.isCompleted);
+  const eventKey = event
+    ? `${event.date}-${event.opponentId}-${event.isHome ? "H" : "A"}`
+    : "";
+
+  useEffect(() => {
+    if (!event || isCompleted || isPostponed) return;
+
+    const controller = new AbortController();
+    const url = `/api/probabilidades/game?date=${encodeURIComponent(
+      event.date
+    )}&opponentId=${event.opponentId}&isHome=${event.isHome ? "true" : "false"}`;
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (controller.signal.aborted) return;
+        setProbState({
+          key: eventKey,
+          loading: false,
+          data: json?.available ? json.probability : null,
+        });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setProbState({ key: eventKey, loading: false, data: null });
+      });
+
+    return () => controller.abort();
+  }, [event, eventKey, isCompleted, isPostponed]);
+
   if (!event) return null;
+
+  const probLoading =
+    !isCompleted && !isPostponed && probState.key !== eventKey;
+  const probData = probState.key === eventKey ? probState.data : null;
 
   const caracas = getTeam(695);
   const opponent = getTeam(event.opponentId);
@@ -42,7 +104,6 @@ export function CalendarEventModal({ event, onClose }: CalendarEventModalProps) 
     year: "numeric",
   });
 
-  const isPostponed = Boolean(event.result?.isPostponed);
   const isDoubleHeader = Boolean(
     event.isDoubleHeader && event.doubleHeaderGames && event.doubleHeaderGames.length > 1
   );
@@ -258,6 +319,86 @@ export function CalendarEventModal({ event, onClose }: CalendarEventModalProps) 
           </div>
         )}
 
+        {/* Probabilidades del encuentro (solo juegos próximos / en calendario) */}
+        {!isCompleted && !isPostponed && (probLoading || probData) && (
+          <div className="p-3.5 rounded-md bg-[#070B19] border border-[#1D2B4E] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#FDB827] shrink-0" />
+                <span className="text-xs font-semibold text-[#F4F7FC]">
+                  Probabilidades del encuentro
+                </span>
+              </div>
+              {probData?.phaseLabel && (
+                <span className="text-[11px] font-medium text-[#9BAAD0]">
+                  {probData.phaseLabel}
+                </span>
+              )}
+            </div>
+
+            {probLoading ? (
+              <div className="flex items-center gap-2 text-xs text-[#9BAAD0] py-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FDB827]" />
+                <span>Calculando probabilidades…</span>
+              </div>
+            ) : probData ? (
+              <>
+                <div className="space-y-1.5 tabular-data">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#FDB827]">
+                      CAR {Math.round(probData.caracasWinProb * 100)}%
+                    </span>
+                    <span className="text-[11px] text-[#7F91BD]">
+                      Probabilidad de victoria
+                    </span>
+                    <span className="font-semibold text-[#C5D2F0]">
+                      {event.opponentAbbr}{" "}
+                      {Math.round(probData.opponentWinProb * 100)}%
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#1C2A4D] overflow-hidden flex">
+                    <div
+                      className="h-full bg-[#FDB827] transition-[width] duration-300"
+                      style={{
+                        width: `${Math.round(probData.caracasWinProb * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-1 tabular-data text-center">
+                  <div className="rounded bg-[#0D152B] border border-[#1D2B4E] px-2 py-1.5">
+                    <span className="text-[10px] text-[#7F91BD] block">
+                      Carreras esp.
+                    </span>
+                    <span className="text-xs font-semibold text-[#F4F7FC]">
+                      {probData.caracasExpectedRuns.toFixed(1)} -{" "}
+                      {probData.opponentExpectedRuns.toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="rounded bg-[#0D152B] border border-[#1D2B4E] px-2 py-1.5">
+                    <span className="text-[10px] text-[#7F91BD] block">
+                      O/U {probData.recommendedTotal}
+                    </span>
+                    <span className="text-xs font-semibold text-[#F4F7FC]">
+                      {Math.round(probData.overProb * 100)}% /{" "}
+                      {Math.round(probData.underProb * 100)}%
+                    </span>
+                  </div>
+                  <div className="rounded bg-[#0D152B] border border-[#1D2B4E] px-2 py-1.5">
+                    <span className="text-[10px] text-[#7F91BD] block">
+                      NRFI (1er inn.)
+                    </span>
+                    <span className="text-xs font-semibold text-[#F4F7FC]">
+                      {Math.round(probData.nrfiProb * 100)}%
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </div>
+        )}
+
         {/* Fila de Detalles: Hora, Estadio, Transmisiones */}
         <div className="space-y-3 text-xs">
           {/* Fila 1: Horario Oficial y Sede/Estadio */}
@@ -311,6 +452,15 @@ export function CalendarEventModal({ event, onClose }: CalendarEventModalProps) 
         {/* Botones de Acción */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2.5 border-t border-[#1D2B4E]">
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {!isCompleted && !isPostponed && (
+              <Link
+                href={`/probabilidades?date=${event.date}`}
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#FDB827] hover:bg-[#E5A31A] text-[#070B19] text-xs font-semibold transition-colors"
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>Ver análisis y props</span>
+              </Link>
+            )}
             <Link
               href={`/matchup`}
               className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#121D3A] hover:bg-[#101C38] border border-[#1D2B4E] hover:border-[#FDB827]/50 text-[#F4F7FC] text-xs font-semibold transition-colors group"
