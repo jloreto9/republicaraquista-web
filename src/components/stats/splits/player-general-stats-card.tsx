@@ -698,6 +698,9 @@ export function PitchingSeasonTable({
             <th className="py-2.5 px-2 text-center">EQ</th>
             <th className="py-2.5 px-2 text-center">JJ</th>
             <th className="py-2.5 px-2 text-center">JI</th>
+            <th className="py-2.5 px-2 text-center" title="Victorias">W</th>
+            <th className="py-2.5 px-2 text-center" title="Derrotas">L</th>
+            <th className="py-2.5 px-2 text-center" title="Juegos salvados">SV</th>
             <th className="py-2.5 px-2 text-center font-bold text-slate-100">IP</th>
             {showTraditional && (
               <>
@@ -749,6 +752,9 @@ export function PitchingSeasonTable({
                 />
                 <td className="py-2.5 px-2 text-center text-slate-300">{stats.games}</td>
                 <td className="py-2.5 px-2 text-center text-slate-300">{stats.gamesStarted}</td>
+                <td className="py-2.5 px-2 text-center text-emerald-400 font-semibold">{stats.wins ?? 0}</td>
+                <td className="py-2.5 px-2 text-center text-rose-400">{stats.losses ?? 0}</td>
+                <td className="py-2.5 px-2 text-center text-[#FDB827]">{stats.saves ?? 0}</td>
                 <td className="py-2.5 px-2 text-center font-bold text-slate-100">{stats.inningsDisplay}</td>
                 {showTraditional && (
                   <>
@@ -789,6 +795,9 @@ export function PitchingSeasonTable({
               <td className="py-2.5 px-2 text-center text-[#9BAAD0]">LVBP</td>
               <td className="py-2.5 px-2 text-center text-slate-200">{totalRow.games}</td>
               <td className="py-2.5 px-2 text-center text-slate-200">{totalRow.gamesStarted}</td>
+              <td className="py-2.5 px-2 text-center text-emerald-400">{totalRow.wins ?? 0}</td>
+              <td className="py-2.5 px-2 text-center text-rose-400">{totalRow.losses ?? 0}</td>
+              <td className="py-2.5 px-2 text-center text-[#FDB827]">{totalRow.saves ?? 0}</td>
               <td className="py-2.5 px-2 text-center text-slate-100">{totalRow.inningsDisplay}</td>
               {showTraditional && (
                 <>
@@ -1110,7 +1119,8 @@ export function PlayerGeneralStatsCard({ profile }: PlayerGeneralStatsCardProps)
                 De por vida LVBP ({distinctRegularSeasons} temp.)
               </span>
               {" • "}
-              {careerSummaryPitching.games} JJ • {careerSummaryPitching.inningsDisplay} IP •{" "}
+              {careerSummaryPitching.games} JJ • {careerSummaryPitching.wins ?? 0}-{careerSummaryPitching.losses ?? 0} W-L •{" "}
+              {careerSummaryPitching.saves ?? 0} SV • {careerSummaryPitching.inningsDisplay} IP •{" "}
               {careerSummaryPitching.strikeouts} SO •{" "}
               {careerSummaryPitching.era.toFixed(2)} ERA •{" "}
               {careerSummaryPitching.whip.toFixed(2)} WHIP

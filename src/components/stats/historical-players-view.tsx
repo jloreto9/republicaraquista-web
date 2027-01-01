@@ -718,7 +718,8 @@ export function HistoricalPlayersView({ initialPlayerId }: { initialPlayerId?: s
                                 {isRegular ? "De por vida" : section.title} LVBP ({distinctSeasons} temp.)
                               </span>
                               {" • "}
-                              {totalRow.games} JJ • {totalRow.inningsDisplay} IP • {totalRow.strikeouts} SO •{" "}
+                              {totalRow.games} JJ • {totalRow.wins ?? 0}-{totalRow.losses ?? 0} W-L •{" "}
+                              {totalRow.saves ?? 0} SV • {totalRow.inningsDisplay} IP • {totalRow.strikeouts} SO •{" "}
                               {totalRow.era.toFixed(2)} ERA • {totalRow.whip.toFixed(2)} WHIP
                             </div>
                           )}
