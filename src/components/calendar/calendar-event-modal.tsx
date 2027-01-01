@@ -248,8 +248,8 @@ export function CalendarEventModal({ event, onClose }: CalendarEventModalProps) 
                   className="object-contain"
                 />
               </div>
-              <span className="text-xs font-bold text-[#F4F7FC] max-w-[90px] truncate">
-                {event.opponentName.replace(/del |de /i, "")}
+              <span className="text-xs font-bold text-[#F4F7FC] max-w-[140px] truncate">
+                {event.opponentName}
               </span>
               <span className="text-[11px] text-[#9BAAD0] font-semibold">
                 {event.opponentAbbr}

@@ -158,7 +158,7 @@ export function CalendarDayCard({
           </div>
 
           <span className="text-[10px] text-[#9BAAD0] truncate leading-tight">
-            {event.opponentName.replace(/del |de /i, "")}
+            {event.opponentName}
           </span>
         </div>
       </div>
