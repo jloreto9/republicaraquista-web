@@ -1,7 +1,7 @@
 import { getTeam } from "@/lib/constants";
 import { getAllFullCalendarGames, getFullCalendarGamesForDate, SEASON_START_DATE } from "@/lib/calendar-service";
 import { formatVenezuelanTimeDisplay } from "@/lib/calendar-parser";
-import type { FullCalendarGame } from "@/types/calendar";
+import type { CalendarGameEvent, FullCalendarGame } from "@/types/calendar";
 
 export type PostseasonSource = "mlb_api" | "fallback";
 
@@ -255,4 +255,50 @@ export function getNextResolvedLeagueDate(
   const postDates = postseasonGames.map((g) => g.date);
   const allDates = Array.from(new Set([...regularDates, ...postDates])).sort();
   return allDates.find((d) => d >= referenceDateStr) || SEASON_START_DATE;
+}
+
+/**
+ * Convierte únicamente los juegos de postemporada de Leones del Caracas (id 695)
+ * al formato CalendarGameEvent para integrarlos en la cuadrícula mensual del calendario.
+ */
+export function convertPostseasonGamesToCaracasEvents(
+  postseasonGames: FullCalendarGame[]
+): CalendarGameEvent[] {
+  return postseasonGames
+    .filter((g) => g.isCaracasGame || g.homeTeamId === 695 || g.awayTeamId === 695)
+    .map((g) => {
+      const [yearStr, monthStr, dayStr] = g.date.split("-");
+      const year = parseInt(yearStr, 10);
+      const month = parseInt(monthStr, 10);
+      const dayNumber = parseInt(dayStr, 10);
+      const dateObj = new Date(Date.UTC(year, month - 1, dayNumber, 12, 0, 0));
+      const dayOfWeek = dateObj.getUTCDay();
+      const isHome = g.homeTeamId === 695;
+      const opponentId = isHome ? g.awayTeamId : g.homeTeamId;
+      const opponent = getTeam(opponentId);
+      const isTimePending =
+        !g.time || g.time.toLowerCase().includes("por confirmar");
+
+      return {
+        uid: g.gameId,
+        date: g.date,
+        dayOfWeek,
+        dayNumber,
+        month,
+        year,
+        summary: `Leones ${isHome ? "vs." : "@"} ${opponent.name}`,
+        isHome,
+        opponentId,
+        opponentName: opponent.name,
+        opponentAbbr: opponent.abbreviation,
+        opponentLogo: opponent.logoUrl,
+        stadiumName: g.stadium,
+        city: g.city,
+        timeDisplay: isTimePending ? "Hora por confirmar" : g.time,
+        isTimePending,
+        transmission: "Por confirmar",
+        rawDescription: g.seriesLabel || "Postemporada LVBP",
+      };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -6,7 +6,10 @@ import {
   buildCalendarResponse,
   enrichWithVerifiedSchedule,
 } from "@/lib/calendar-parser";
-import { getLivePostseasonGames } from "@/lib/lvbp-postseason-service";
+import {
+  convertPostseasonGamesToCaracasEvents,
+  getLivePostseasonGames,
+} from "@/lib/lvbp-postseason-service";
 import fallbackData from "@/data/calendar_2026_27.json";
 import { CalendarApiResponse, CalendarGameEvent } from "@/types/calendar";
 
@@ -15,15 +18,24 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Calendario Oficial LVBP | Leones del Caracas | REPUBLICARAQUISTAPP",
   description:
-    "Calendario completo e interactivo de los 56 juegos de la temporada regular LVBP 2026-2027 para Leones del Caracas. Sincronización con Google Calendar, Apple Calendar y seguimiento de resultados.",
+    "Calendario completo e interactivo de la temporada regular y postemporada LVBP 2026-2027 para Leones del Caracas. Sincronización con Google Calendar, Apple Calendar y seguimiento de resultados.",
 };
 
 async function getCalendarData(): Promise<CalendarApiResponse> {
   try {
-    // Usar directamente los 56 juegos oficiales auditados (28 Casa / 28 Visita)
-    const baseEvents = fallbackData.events as CalendarGameEvent[];
-    const verifiedEvents = enrichWithVerifiedSchedule(baseEvents);
-    const eventsWithResults = await attachSupabaseResults(verifiedEvents);
+    // Combinar los 56 juegos oficiales de ronda regular con los juegos de postemporada de Leones
+    const [baseEvents, postseason] = await Promise.all([
+      Promise.resolve(enrichWithVerifiedSchedule(fallbackData.events as CalendarGameEvent[])),
+      getLivePostseasonGames(2026),
+    ]);
+    const existingDates = new Set(baseEvents.map((ev) => ev.date));
+    const caracasPostseasonEvents = convertPostseasonGamesToCaracasEvents(postseason.games).filter(
+      (ev) => !existingDates.has(ev.date)
+    );
+    const mergedEvents = [...baseEvents, ...caracasPostseasonEvents].sort((a, b) =>
+      a.date.localeCompare(b.date)
+    );
+    const eventsWithResults = await attachSupabaseResults(mergedEvents);
     return buildCalendarResponse(eventsWithResults);
   } catch (error) {
     console.error("Error al obtener calendario:", error);
@@ -32,10 +44,7 @@ async function getCalendarData(): Promise<CalendarApiResponse> {
 }
 
 export default async function CalendarioPage() {
-  const [calendarData, postseason] = await Promise.all([
-    getCalendarData(),
-    getLivePostseasonGames(2026),
-  ]);
+  const calendarData = await getCalendarData();
 
   return (
     <div className="flex-1 flex flex-col min-h-screen">
@@ -46,11 +55,7 @@ export default async function CalendarioPage() {
       />
 
       <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
-        <CalendarView
-          initialData={calendarData}
-          postseasonGames={postseason.games}
-          postseasonSource={postseason.source}
-        />
+        <CalendarView initialData={calendarData} />
       </main>
     </div>
   );

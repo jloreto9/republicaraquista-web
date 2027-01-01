@@ -679,34 +679,41 @@ export async function attachSupabaseResults(
 }
 
 /**
- * Agrupa los eventos del calendario en meses estructurados
+ * Agrupa los eventos del calendario en meses estructurados en orden cronológico (año, mes)
  */
 export function groupEventsByMonth(events: CalendarGameEvent[]): MonthCalendarData[] {
-  const monthMap: Record<number, CalendarGameEvent[]> = {};
+  const monthMap = new Map<string, { year: number; month: number; events: CalendarGameEvent[] }>();
 
-  // Asegurar los 3 meses de temporada regular (Octubre, Noviembre, Diciembre)
-  [10, 11, 12].forEach((m) => {
-    monthMap[m] = [];
+  // Asegurar los 3 meses de temporada regular (Octubre, Noviembre, Diciembre 2026)
+  [
+    { year: 2026, month: 10 },
+    { year: 2026, month: 11 },
+    { year: 2026, month: 12 },
+  ].forEach(({ year, month }) => {
+    const key = `${year}-${String(month).padStart(2, "0")}`;
+    monthMap.set(key, { year, month, events: [] });
   });
 
   events.forEach((ev) => {
-    if (!monthMap[ev.month]) {
-      monthMap[ev.month] = [];
+    const key = `${ev.year}-${String(ev.month).padStart(2, "0")}`;
+    const existing = monthMap.get(key);
+    if (existing) {
+      existing.events.push(ev);
+    } else {
+      monthMap.set(key, { year: ev.year, month: ev.month, events: [ev] });
     }
-    monthMap[ev.month].push(ev);
   });
 
-  return Object.keys(monthMap)
-    .map(Number)
-    .sort((a, b) => a - b)
-    .map((m) => {
-      const monthEvents = monthMap[m];
+  return Array.from(monthMap.entries())
+    .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
+    .map(([, group]) => {
+      const monthEvents = group.events;
       const homeCount = monthEvents.filter((e) => e.isHome).length;
       const awayCount = monthEvents.filter((e) => !e.isHome).length;
       return {
-        year: monthEvents[0]?.year || 2026,
-        month: m,
-        monthName: MONTH_NAMES_ES[m - 1] || `Mes ${m}`,
+        year: group.year,
+        month: group.month,
+        monthName: MONTH_NAMES_ES[group.month - 1] || `Mes ${group.month}`,
         totalGames: monthEvents.length,
         homeGames: homeCount,
         awayGames: awayCount,

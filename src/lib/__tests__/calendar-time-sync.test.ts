@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import calendarData from "@/data/calendar_2026_27.json";
 import fullCalendarData from "@/data/lvbp_full_calendar_2026_27.json";
-import { attachSupabaseResults, formatVenezuelanTimeDisplay } from "@/lib/calendar-parser";
+import { attachSupabaseResults, formatVenezuelanTimeDisplay, groupEventsByMonth } from "@/lib/calendar-parser";
 import {
+  convertPostseasonGamesToCaracasEvents,
   getNextResolvedLeagueDate,
   getResolvedLeagueGamesForDate,
   mapMlbPostseasonSchedule,
@@ -170,7 +171,29 @@ async function runTests() {
   assert.equal(getResolvedLeagueGamesForDate("2026-12-29", mappedPostseason).length, 1);
   assert.equal(getResolvedLeagueGamesForDate("2027-01-02", mappedPostseason)[0].phase, "round_robin");
 
-  // 6. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
+  // 6. Conversión de postemporada solo para Leones y orden cronológico entre años (2026 -> 2027)
+  const caracasPostEvents = convertPostseasonGamesToCaracasEvents(mappedPostseason);
+  assert.equal(caracasPostEvents.length, 1, "Solo debe incluir juegos de Leones del Caracas");
+  assert.equal(caracasPostEvents[0].date, "2027-01-02");
+  assert.equal(caracasPostEvents[0].year, 2027);
+  assert.equal(caracasPostEvents[0].month, 1);
+  assert.equal(caracasPostEvents[0].isHome, true);
+  assert.equal(caracasPostEvents[0].opponentId, 699);
+  assert.equal(caracasPostEvents[0].timeDisplay, "6:00 PM");
+
+  const groupedMonths = groupEventsByMonth([
+    ...(calendarData.events as CalendarGameEvent[]),
+    ...caracasPostEvents,
+  ]);
+  assert.deepEqual(
+    groupedMonths.map((m) => `${m.year}-${String(m.month).padStart(2, "0")}`),
+    ["2026-10", "2026-11", "2026-12", "2027-01"],
+    "Los meses deben ordenarse cronológicamente (Enero 2027 al final)"
+  );
+  assert.equal(groupedMonths[3].monthName, "Enero");
+  assert.equal(groupedMonths[3].totalGames, 1);
+
+  // 7. attachSupabaseResults actualiza hora de juego programado desde MLB Stats API
   const originalFetch = globalThis.fetch;
   try {
     globalThis.fetch = async () =>
