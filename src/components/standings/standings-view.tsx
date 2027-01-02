@@ -19,6 +19,7 @@ interface StandingsViewProps {
   remainingGames?: [number, number][];
   initialTab?: StandingsTab;
   isPostseasonPhase?: boolean;
+  showAnalyticsTabs?: boolean;
 }
 
 export function StandingsView({
@@ -28,6 +29,7 @@ export function StandingsView({
   remainingGames,
   initialTab = "standings",
   isPostseasonPhase = false,
+  showAnalyticsTabs = true,
 }: StandingsViewProps) {
   const [activeTab, setActiveTab] = useState<StandingsTab>(initialTab);
 
@@ -41,7 +43,7 @@ export function StandingsView({
     { id: "simulator", label: "Simulador de clasificación", icon: Dice5 },
     { id: "elo", label: "Power Rankings", icon: Zap },
   ];
-  const tabs = isPostseasonPhase ? allTabs.slice(0, 1) : allTabs;
+  const tabs = showAnalyticsTabs ? allTabs : allTabs.slice(0, 1);
 
   return (
     <div className="space-y-6">

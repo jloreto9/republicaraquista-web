@@ -360,67 +360,67 @@ export function StandingsTable({
         role="region"
         aria-label="Tabla de Posiciones Oficial LVBP"
         tabIndex={0}
-        className="hidden sm:block overflow-x-auto max-h-[75vh] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
+        className="hidden sm:block overflow-x-auto max-h-[75vh] overflow-y-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB827]"
       >
-        <table className="w-full text-left text-[13px] min-w-[760px] border-separate border-spacing-0">
+        <table className="w-full text-left text-[12px] border-separate border-spacing-0">
           <thead className="sticky top-0 z-20 bg-[#0B1224]">
             <tr className="text-[#7F91BD] text-xs font-semibold">
-              <th className="py-2.5 px-3 text-center w-12 border-b border-white/[0.07]">
+              <th className="py-2.5 px-2 text-center w-10 border-b border-white/[0.07]">
                 Pos
               </th>
-              <th className="py-2.5 px-3 text-left sticky left-0 z-30 bg-[#0B1224] border-b border-r border-white/[0.07]">
+              <th className="py-2.5 px-2.5 text-left sticky left-0 z-30 bg-[#0B1224] border-b border-r border-white/[0.07]">
                 Equipo
               </th>
-              <th className="py-2.5 px-2.5 text-right border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right border-b border-white/[0.07]">
                 JJ
               </th>
-              <th className="py-2.5 px-2.5 text-right text-[#F4F7FC] border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right text-[#F4F7FC] border-b border-white/[0.07]">
                 G
               </th>
-              <th className="py-2.5 px-2.5 text-right text-[#F4F7FC] border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right text-[#F4F7FC] border-b border-white/[0.07]">
                 P
               </th>
-              <th className="py-2.5 px-2.5 text-right text-[#FDB827] border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right text-[#FDB827] border-b border-white/[0.07]">
                 PCT
               </th>
-              <th className="py-2.5 px-2.5 text-right border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right border-b border-white/[0.07]">
                 DIF
               </th>
               {showMagic && (
                 <th
-                  className="py-2.5 px-2.5 text-center text-[#FDB827] border-b border-white/[0.07]"
+                  className="py-2.5 px-1.5 text-center text-[#FDB827] border-b border-white/[0.07]"
                   title="Número Mágico para Top 4 Directo (o Eliminación en Top 6)"
                 >
                   M#
                 </th>
               )}
-              <th className="py-2.5 px-2.5 text-right border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right border-b border-white/[0.07]">
                 CA
               </th>
-              <th className="py-2.5 px-2.5 text-right border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right border-b border-white/[0.07]">
                 CP
               </th>
-              <th className="py-2.5 px-2.5 text-right border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-right border-b border-white/[0.07]">
                 +/-
               </th>
-              <th className="py-2.5 px-2.5 text-center border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-center border-b border-white/[0.07]">
                 Casa
               </th>
-              <th className="py-2.5 px-2.5 text-center border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-center border-b border-white/[0.07]">
                 Visita
               </th>
-              <th className="py-2.5 px-2.5 text-center border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-center border-b border-white/[0.07]">
                 Racha
               </th>
-              <th className="py-2.5 px-2.5 text-center border-b border-white/[0.07]">
+              <th className="py-2.5 px-1.5 text-center border-b border-white/[0.07]">
                 L10
               </th>
               {showPythagorean && (
                 <>
-                  <th className="py-2.5 px-2.5 text-right text-[#5A98D4] border-b border-white/[0.07]">
+                  <th className="py-2.5 px-1.5 text-right text-[#5A98D4] border-b border-white/[0.07]">
                     xPCT
                   </th>
-                  <th className="py-2.5 px-2.5 text-center text-[#5A98D4] border-b border-white/[0.07]">
+                  <th className="py-2.5 px-1.5 text-center text-[#5A98D4] border-b border-white/[0.07]">
                     xW-xL
                   </th>
                 </>
@@ -434,8 +434,8 @@ export function StandingsTable({
               const isDirectRoundRobin = isSeasonCompleted && magicInfo
                 ? magicInfo.milestones.top4.status === "clinched" : idx < 4;
               const badge = magicByTeamId?.[team.teamId]?.compactTop4;
-              const isTop4Cut = idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
-              const isWildcardCut = idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
+              const isTop4Cut = !isPostseasonPhase && idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
+              const isWildcardCut = !isPostseasonPhase && idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
               const rowBg = isCaracas ? "bg-[#15213F]" : "bg-[#11192E]";
               const cellBorder = isTop4Cut
                 ? "border-b-2 border-b-[#FDB827]/70"

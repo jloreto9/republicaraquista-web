@@ -49,6 +49,8 @@ export default async function StandingsPage({
     resolvedSearchParams?.phase
   );
   const isRegular = activePhase === "regular";
+  const isRoundRobin = activePhase === "round_robin";
+  const showAnalyticsTabs = isRegular || isRoundRobin;
 
   const context = await getMagicNumbersContext(activeSeason);
   const {
@@ -65,17 +67,17 @@ export default async function StandingsPage({
 
   const magicNumbers = computeMagicNumbersReport({
     season: context.season,
-    standings: regularStandings,
-    playedGames,
-    scheduledGames,
+    standings: isRoundRobin ? standings : regularStandings,
+    playedGames: isRoundRobin ? [] : playedGames,
+    scheduledGames: isRoundRobin ? [] : scheduledGames,
     todayDate,
   });
 
   const initialSimulation = runMonteCarloSimulation(
-    regularStandings,
+    isRoundRobin ? standings : regularStandings,
     "actual",
     3000,
-    remainingPairs
+    isRoundRobin ? [] : remainingPairs
   );
 
   const activePhaseLabel = getPhaseLabel(activePhase);
@@ -85,8 +87,8 @@ export default async function StandingsPage({
       <Header
         title="Posiciones"
         subtitle={
-          isRegular
-            ? "Tabla oficial · Números mágicos · Simulador · Power Rankings"
+          showAnalyticsTabs
+            ? `${activePhaseLabel} · Tabla oficial · Números mágicos · Simulador · Power Rankings`
             : `${activePhaseLabel} · Tabla oficial de posiciones`
         }
         season={activeSeason}
@@ -98,7 +100,7 @@ export default async function StandingsPage({
           availablePhases={availablePhases}
           basePath="/standings"
           extraQuery={
-            isRegular && initialTab !== "standings"
+            showAnalyticsTabs && initialTab !== "standings"
               ? { tab: initialTab }
               : undefined
           }
@@ -127,9 +129,10 @@ export default async function StandingsPage({
           standings={standings}
           magicNumbers={magicNumbers}
           initialSimulation={initialSimulation}
-          remainingGames={remainingPairs}
-          initialTab={isRegular ? initialTab : "standings"}
+          remainingGames={isRoundRobin ? [] : remainingPairs}
+          initialTab={showAnalyticsTabs ? initialTab : "standings"}
           isPostseasonPhase={!isRegular}
+          showAnalyticsTabs={showAnalyticsTabs}
         />
       </main>
     </div>
