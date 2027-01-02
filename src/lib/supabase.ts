@@ -3642,8 +3642,7 @@ export async function getTeamGamesMap(
     }
   }
 
-  const phaseKey =
-    phase === "L" ? "round_robin" : phase === "F" ? "final" : phase === "all" ? "all" : "regular";
+  const phaseKey = normalizePhase(phase);
   const standings = await getStandings(season, phaseKey);
   const teamGamesMap: Record<number, number> = {};
   const teamWinPctMap: Record<number, number> = {};
