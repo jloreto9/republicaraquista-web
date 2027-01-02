@@ -99,7 +99,9 @@ export function MatchupView({
   );
   const [season1, setSeason1] = useState<number>(initialSeason);
   const [phase1, setPhase1] = useState<string>(initialPhase);
-  const [team1, setTeam1] = useState<string>("695"); // Leones por defecto
+  const [team1, setTeam1] = useState<string>(() =>
+    initialBatters.some((p) => String(p.teamId) === "695") ? "695" : "all"
+  ); // Leones por defecto si tiene jugadores en la fase inicial
 
   const [season2, setSeason2] = useState<number>(initialSeason);
   const [phase2, setPhase2] = useState<string>(initialPhase);
@@ -129,15 +131,15 @@ export function MatchupView({
   // Caché cliente en useRef precargada con los pools iniciales
   const cacheRef = useRef<Map<string, PoolData>>(
     new Map<string, PoolData>([
-      [`Bateadores-${safePropSeason}-R`, initialBatters],
-      [`Lanzadores-${safePropSeason}-R`, initialPitchers],
+      [`Bateadores-${safePropSeason}-${initialPhase}`, initialBatters],
+      [`Lanzadores-${safePropSeason}-${initialPhase}`, initialPitchers],
     ])
   );
 
   // Estado reactivo espejo de los pools resueltos (evita leer refs en render)
   const [poolsByKey, setPoolsByKey] = useState<Record<string, PoolData>>(() => ({
-    [`Bateadores-${safePropSeason}-R`]: initialBatters,
-    [`Lanzadores-${safePropSeason}-R`]: initialPitchers,
+    [`Bateadores-${safePropSeason}-${initialPhase}`]: initialBatters,
+    [`Lanzadores-${safePropSeason}-${initialPhase}`]: initialPitchers,
   }));
   const [fetchErrors, setFetchErrors] = useState<Record<string, string>>({});
 
