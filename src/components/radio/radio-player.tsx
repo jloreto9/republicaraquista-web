@@ -35,7 +35,56 @@ export function RadioPlayer() {
   } = useRadio();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stalledTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectAttemptsRef = useRef<number>(0);
+  const hasErrorRef = useRef<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
+
+  const MAX_RECONNECT_ATTEMPTS = 3;
+  const RECONNECT_DELAY_MS = 3000;
+  const STALLED_TIMEOUT_MS = 8000;
+
+  const clearTimers = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (stalledTimerRef.current) {
+      clearTimeout(stalledTimerRef.current);
+      stalledTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleReconnect = useCallback(
+    (reason: string) => {
+      if (!isPlaying) return;
+      clearTimers();
+
+      if (reconnectAttemptsRef.current >= MAX_RECONNECT_ATTEMPTS) {
+        hasErrorRef.current = true;
+        setStatus("error");
+        setErrorMessage("Transmisión no disponible temporalmente");
+        setIsPlaying(false);
+        return;
+      }
+
+      reconnectAttemptsRef.current += 1;
+      console.warn(
+        `Reintentando conexión radial (${reconnectAttemptsRef.current}/${MAX_RECONNECT_ATTEMPTS}) por ${reason}:`,
+        currentStation.name
+      );
+      setStatus("buffering");
+      setErrorMessage(null);
+
+      reconnectTimerRef.current = setTimeout(() => {
+        reconnectTimerRef.current = null;
+        setReloadNonce((n) => n + 1);
+      }, RECONNECT_DELAY_MS);
+    },
+    [isPlaying, clearTimers, currentStation.name, setStatus, setIsPlaying]
+  );
 
   // Sincronizar volumen con el elemento audio nativo
   useEffect(() => {
@@ -44,63 +93,126 @@ export function RadioPlayer() {
     }
   }, [volume, isMuted]);
 
+  // Reiniciar intentos al cambiar de estación
+  useEffect(() => {
+    reconnectAttemptsRef.current = 0;
+    hasErrorRef.current = false;
+  }, [currentStation.id]);
+
   // Manejar el ciclo de vida del stream de audio
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    let cancelled = false;
+    clearTimers();
+
     if (isPlaying) {
+      hasErrorRef.current = false;
       setStatus("buffering");
 
       // Agregar timestamp para evitar caché stale en Icecast
       const separator = currentStation.streamUrl.includes("?") ? "&" : "?";
       audio.src = `${currentStation.streamUrl}${separator}t=${Date.now()}`;
-      audio.load();
 
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
+            if (cancelled) return;
+            reconnectAttemptsRef.current = 0;
             setErrorMessage(null);
             setStatus("playing");
           })
           .catch((err) => {
+            if (cancelled || err?.name === "AbortError") return;
             console.warn("Reproducción diferida o error de audio:", err);
-            setStatus("idle");
-            setIsPlaying(false);
+            if (err?.name === "NotAllowedError") {
+              setStatus("idle");
+              setIsPlaying(false);
+              return;
+            }
+            scheduleReconnect("play-error");
           });
       }
     } else {
+      reconnectAttemptsRef.current = 0;
       audio.pause();
-      audio.src = "";
-      setStatus("idle");
+      audio.removeAttribute("src");
+      audio.load();
+      if (!hasErrorRef.current) {
+        setStatus("idle");
+      }
     }
-  }, [isPlaying, currentStation, setIsPlaying, setStatus]);
+
+    return () => {
+      cancelled = true;
+      clearTimers();
+    };
+  }, [
+    isPlaying,
+    currentStation,
+    reloadNonce,
+    setIsPlaying,
+    setStatus,
+    clearTimers,
+    scheduleReconnect,
+  ]);
+
+  const handlePlaying = useCallback(() => {
+    if (!isPlaying) return;
+    clearTimers();
+    reconnectAttemptsRef.current = 0;
+    hasErrorRef.current = false;
+    setStatus("playing");
+    setErrorMessage(null);
+  }, [isPlaying, clearTimers, setStatus]);
 
   const handleCanPlay = useCallback(() => {
-    if (isPlaying) {
-      setStatus("playing");
-      setErrorMessage(null);
-    }
-  }, [isPlaying, setStatus]);
+    if (!isPlaying) return;
+    clearTimers();
+    reconnectAttemptsRef.current = 0;
+    setStatus("playing");
+    setErrorMessage(null);
+  }, [isPlaying, clearTimers, setStatus]);
 
   const handleWaiting = useCallback(() => {
-    if (isPlaying) {
-      setStatus("buffering");
+    if (!isPlaying) return;
+    setStatus("buffering");
+    if (!stalledTimerRef.current) {
+      stalledTimerRef.current = setTimeout(() => {
+        stalledTimerRef.current = null;
+        scheduleReconnect("waiting-timeout");
+      }, STALLED_TIMEOUT_MS);
     }
-  }, [isPlaying, setStatus]);
+  }, [isPlaying, setStatus, scheduleReconnect]);
+
+  const handleStalled = useCallback(() => {
+    if (!isPlaying) return;
+    setStatus("buffering");
+    if (!stalledTimerRef.current) {
+      stalledTimerRef.current = setTimeout(() => {
+        stalledTimerRef.current = null;
+        scheduleReconnect("stalled");
+      }, STALLED_TIMEOUT_MS);
+    }
+  }, [isPlaying, setStatus, scheduleReconnect]);
+
+  const handleEnded = useCallback(() => {
+    if (!isPlaying) return;
+    scheduleReconnect("ended");
+  }, [isPlaying, scheduleReconnect]);
 
   const handleError = useCallback(() => {
-    if (isPlaying) {
-      console.warn("Fallo en el stream de audio:", currentStation.name);
-      setStatus("error");
-      setErrorMessage("Transmisión no disponible temporalmente");
-      setIsPlaying(false);
-    }
-  }, [isPlaying, currentStation.name, setStatus, setIsPlaying]);
+    if (!isPlaying) return;
+    scheduleReconnect("error");
+  }, [isPlaying, scheduleReconnect]);
 
   const handleStationChange = (station: Station) => {
     if (station.id === currentStation.id) return;
+    reconnectAttemptsRef.current = 0;
+    hasErrorRef.current = false;
+    setErrorMessage(null);
     setStation(station);
     if (isPlaying) {
       setStatus("buffering");
@@ -108,8 +220,15 @@ export function RadioPlayer() {
   };
 
   const handleRetry = () => {
+    clearTimers();
+    reconnectAttemptsRef.current = 0;
+    hasErrorRef.current = false;
     setErrorMessage(null);
-    setIsPlaying(true);
+    if (isPlaying) {
+      setReloadNonce((n) => n + 1);
+    } else {
+      setIsPlaying(true);
+    }
   };
 
   const handleClose = () => {
@@ -125,8 +244,12 @@ export function RadioPlayer() {
       <audio
         ref={audioRef}
         preload="none"
+        crossOrigin="anonymous"
+        onPlaying={handlePlaying}
         onCanPlay={handleCanPlay}
         onWaiting={handleWaiting}
+        onStalled={handleStalled}
+        onEnded={handleEnded}
         onError={handleError}
         className="hidden"
       />
@@ -363,7 +486,7 @@ export function RadioPlayer() {
                   </div>
                 </div>
 
-                {errorMessage && (
+                {status === "error" && errorMessage && (
                   <div className="flex items-center justify-between p-2 rounded-lg bg-rose-950/40 border border-rose-500/30 text-xs text-rose-300">
                     <span>{errorMessage}</span>
                     <button
