@@ -209,6 +209,7 @@ export function PitchingHeader({
               >
                 <option value="all" className="bg-[#070B19]">Todas las Fases</option>
                 <option value="R" className="bg-[#070B19]">Temporada Regular</option>
+                <option value="D" className="bg-[#070B19]">Play-In</option>
                 <option value="L" className="bg-[#070B19]">Round Robin</option>
                 <option value="F" className="bg-[#070B19]">Serie Final</option>
               </select>

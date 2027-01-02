@@ -26,6 +26,7 @@ export function StatsFilters({
 }: StatsFiltersProps) {
   const phases = [
     { id: "R", label: "Temporada Regular" },
+    { id: "D", label: "Play-In" },
     { id: "L", label: "Round Robin" },
     { id: "F", label: "Serie Final" },
     { id: "all", label: "Todas las Fases" },

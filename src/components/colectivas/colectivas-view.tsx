@@ -39,6 +39,7 @@ interface ColectivasViewProps {
 
 const PHASES = [
   { value: "R", label: "Temporada Regular" },
+  { value: "D", label: "Play-In" },
   { value: "L", label: "Round Robin (Todos contra Todos)" },
   { value: "F", label: "Serie Final" },
   { value: "all", label: "Todas las Fases" },

@@ -46,7 +46,7 @@ const SEASONS = [
 
 const PHASES = [
   { value: "R", label: "Temporada Regular", cardLabel: "Temp. Regular" },
-  { value: "D", label: "Comodín", cardLabel: "Comodín" },
+  { value: "D", label: "Play-In", cardLabel: "Play-In" },
   {
     value: "L",
     label: "Round Robin (Todos contra Todos)",
