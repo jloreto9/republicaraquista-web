@@ -12,6 +12,7 @@ const PUBLIC_ROUTES: ReadonlyArray<{
   { path: "/individuales", changeFrequency: "daily", priority: 0.9 },
   { path: "/standings", changeFrequency: "daily", priority: 0.9 },
   { path: "/draft", changeFrequency: "daily", priority: 0.85 },
+  { path: "/rachas", changeFrequency: "daily", priority: 0.85 },
   { path: "/calendario", changeFrequency: "daily", priority: 0.85 },
   { path: "/game-center", changeFrequency: "always", priority: 0.85 },
   { path: "/colectivas", changeFrequency: "daily", priority: 0.8 },

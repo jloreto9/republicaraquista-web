@@ -1,0 +1,14 @@
+# Tareas 054 — Termómetro de Rachas (`/rachas`)
+
+- [x] **T001** — Redactar y aprobar artefactos Spec-Kit base (`spec.md`, `plan.md`, `tasks.md`) en `specs/054-hot-streak-lab/`.
+- [x] **T002** — *(dep: T001)* Extraer `LVBP_WOBA_WEIGHTS`, `CanonicalWrcPlusParams`, `computeCanonicalWrcPlus` y `DEFAULT_LVBP_BATTING_ENV` a `src/lib/woba-constants.ts` y re-exportarlos desde `src/lib/supabase.ts` (diff mínimo).
+- [x] **T003** — *(dep: T001)* Crear tipos y contratos canónicos en `src/types/hot-streak.ts`.
+- [x] **T004** — *(dep: T002, T003)* Implementar el motor puro client-safe `src/lib/hot-streak-engine.ts` (catálogos, slicing de ventanas, `wOBA`/`wRC+`, pitcheo con outs enteros, `computeHeatIntensity`, `defaultMinSample`, 4 premios G/P y medias móviles 5/7/10).
+- [x] **T005** — *(dep: T003, T004)* Implementar `src/lib/hot-streak-service.ts` con aislamiento de fases, carga de boxscores rivales para abridor y mano (`D`/`Z`), factores de parque y entorno de liga.
+- [x] **T006** — *(dep: T005)* Exponer endpoint cacheado `src/app/api/hot-streak/route.ts` con validación estricta en español y encabezados `Cache-Control`.
+- [x] **T007** — *(dep: T004)* Crear y ejecutar `src/lib/__tests__/hot-streak-engine.test.ts` + validar no regresión con `src/lib/__tests__/streaks-service.test.ts`.
+- [x] **T008** — *(dep: T004, T006)* Construir la vista `/rachas` (`src/app/rachas/page.tsx`, `src/components/hot-streak/hot-streak-view.tsx`, `src/components/hot-streak/hot-streak-controls.tsx`) integrando controles de equipo/temporada/fase/modo/ventana/métrica/roster y tokens editoriales `#070B19`/`#0D152B`/`#121D3A`/`#1D2B4E`/`#F4F7FC`/`#9BAAD0`/`#FDB827`.
+- [x] **T009** — *(dep: T008)* Construir matriz térmica (`src/components/hot-streak/hot-streak-matrix.tsx`) con fila agregada del equipo, `tabular-nums`, tooltips enriquecidos (rival, estadio, factor de parque y abridor rival `D`/`Z`) y panel de 4 premios contextuales G/P (`src/components/hot-streak/hot-streak-awards.tsx`).
+- [x] **T010** — *(dep: T008)* Construir gráfico de medias móviles 5/7/10 juegos (`src/components/hot-streak/hot-streak-rolling-chart.tsx`) y conectar enlace a `/rachas` en navegación (`src/components/layout/nav-data.ts`, `src/lib/nav-assistant-catalog.ts`, `src/app/sitemap.ts`, `src/components/dashboard/tabs/rachas-tab.tsx`).
+- [x] **T011** — *(dep: T009)* Implementar exportador Canvas PNG HD **2400×2400** (`src/lib/hot-streak-card-canvas.ts` + `src/components/hot-streak/hot-streak-export-modal.tsx`) con `/assets/logo.png` y firma `"Jorge Leonardo Loreto • @JorgeLoreto • @RepubCaraquista"`.
+- [x] **T012** — *(dep: T007, T010, T011)* Ejecutar `npx eslint`, `npx tsc --noEmit`, `npm run build`, verificar cumplimiento de invariantes LVBP, marcar tareas completadas y redactar `specs/054-hot-streak-lab/implementation.md`.

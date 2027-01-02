@@ -123,6 +123,25 @@ export const APP_ROUTE_CATALOG: readonly NavCatalogEntry[] = [
     ],
   },
   {
+    id: "hot-streak",
+    title: "Termómetro de Rachas",
+    href: "/rachas",
+    summary:
+      "Matriz juego a juego con mapa de calor, tendencias móviles y análisis contextual en victorias y derrotas de bateadores y lanzadores LVBP.",
+    keywords: [
+      "termometro",
+      "termometro de rachas",
+      "rachas",
+      "hot streak",
+      "encendido",
+      "slump",
+      "cargando al equipo",
+      "eslabon debil",
+      "metronomo",
+      "tendencia movil",
+    ],
+  },
+  {
     id: "players",
     title: "Perfil de Jugadores",
     href: "/jugadores",

@@ -55,6 +55,12 @@ export function RachasTab({ data }: RachasTabProps) {
               Seguidillas individuales y colectivas de Leones del Caracas
             </p>
           </div>
+          <Link
+            href="/rachas"
+            className="text-xs font-semibold text-[#FDB827] hover:text-[#E5A31A] transition-colors shrink-0 ml-2"
+          >
+            Termómetro de Rachas →
+          </Link>
         </div>
 
         <div className="flex items-center gap-1 overflow-x-auto shrink-0 bg-[#070B19] p-1 rounded-md border border-[#1D2B4E]">

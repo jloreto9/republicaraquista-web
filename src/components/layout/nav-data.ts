@@ -18,6 +18,7 @@ import {
   TrendingUp,
   History,
   ClipboardList,
+  Flame,
   LucideIcon,
 } from "lucide-react";
 
@@ -180,6 +181,12 @@ const analiticaAvanzadaItems: NavItem[] = [
     href: "/probabilidades",
     icon: TrendingUp,
     description: "Proyecciones y líneas de cada jornada LVBP",
+  },
+  {
+    name: "Termómetro de Rachas",
+    href: "/rachas",
+    icon: Flame,
+    description: "Rendimiento juego a juego, tendencias móviles y contexto G/P",
   },
 ];
 
