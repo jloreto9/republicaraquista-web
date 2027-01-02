@@ -183,11 +183,15 @@ export async function recomputeProfileDailyAndSeasonStats(
     .eq("season", season)
     .in("game_date", dates);
 
+  const nowMs = Date.now();
   const validGamesByDate = new Map<string, number>();
+  const unresolvedDates = new Set<string>();
   for (const g of gamesOnDates ?? []) {
+    const d = String(g.game_date);
     if (isGameFinalStatus(g.status)) {
-      const d = String(g.game_date);
       validGamesByDate.set(d, (validGamesByDate.get(d) ?? 0) + 1);
+    } else if (!shouldVoidUnfinishedGame(d, g.status, nowMs)) {
+      unresolvedDates.add(d);
     }
   }
 
@@ -198,6 +202,7 @@ export async function recomputeProfileDailyAndSeasonStats(
       winnersCorrect: number;
       winnersTotal: number;
       leonesPropsCorrect: number;
+      leonesPropsTotal: number;
       totalNonVoid: number;
       totalWon: number;
     }
@@ -210,6 +215,7 @@ export async function recomputeProfileDailyAndSeasonStats(
       winnersCorrect: 0,
       winnersTotal: 0,
       leonesPropsCorrect: 0,
+      leonesPropsTotal: 0,
       totalNonVoid: 0,
       totalWon: 0,
     };
@@ -220,8 +226,9 @@ export async function recomputeProfileDailyAndSeasonStats(
       if (p.pick_type === "winner") {
         cur.winnersTotal += 1;
         if (p.status === "won") cur.winnersCorrect += 1;
-      } else if (p.status === "won") {
-        cur.leonesPropsCorrect += 1;
+      } else {
+        cur.leonesPropsTotal += 1;
+        if (p.status === "won") cur.leonesPropsCorrect += 1;
       }
     }
     byDate.set(d, cur);
@@ -232,6 +239,7 @@ export async function recomputeProfileDailyAndSeasonStats(
     winnersCorrect: stats.winnersCorrect,
     winnersTotal: stats.winnersTotal,
     scheduledValidGames: validGamesByDate.get(gameDate) ?? 0,
+    hasUnresolvedGames: unresolvedDates.has(gameDate),
   }));
 
   const { currentStreak, bestStreak, perfectDayDates } =
@@ -258,6 +266,7 @@ export async function recomputeProfileDailyAndSeasonStats(
       winners_total: stats.winnersTotal,
       scheduled_valid_games: validGamesByDate.get(gameDate) ?? 0,
       leones_props_correct: stats.leonesPropsCorrect,
+      leones_props_total: stats.leonesPropsTotal,
     };
   });
 
@@ -303,10 +312,17 @@ export async function settlePendingQuinielaPicksIfNeeded(
     )
     .eq("season", season)
     .eq("status", "pending")
+    .order("game_date", { ascending: true })
+    .order("created_at", { ascending: true })
     .limit(500);
 
   if (!pendingRaw || pendingRaw.length === 0) {
     return { settledPicks: 0, affectedProfiles: 0 };
+  }
+
+  // Si hay más de 500 pendientes, no bloquear la siguiente consulta con cooldown
+  if (pendingRaw.length === 500) {
+    lastCheckBySeason.delete(season);
   }
 
   const pendingPicks: SettlementPickInput[] = pendingRaw.map((r) => ({
@@ -325,7 +341,7 @@ export async function settlePendingQuinielaPicksIfNeeded(
   const { data: gamesRaw } = await db
     .from("games")
     .select(
-      "id, game_pk, game_date, status, home_team_id, away_team_id, home_score, away_score"
+      "id, game_date, status, home_team_id, away_team_id, home_score, away_score"
     )
     .in("id", gameIds);
 
@@ -333,7 +349,7 @@ export async function settlePendingQuinielaPicksIfNeeded(
   for (const g of gamesRaw ?? []) {
     gamesById.set(Number(g.id), {
       id: Number(g.id),
-      gamePk: g.game_pk ?? null,
+      gamePk: Number(g.id),
       gameDate: String(g.game_date),
       status: g.status ?? null,
       homeTeamId: g.home_team_id,

@@ -5,6 +5,7 @@ import {
   RETO_LEONES_POINTS,
   calculateWinnerPoints,
   computeDailyBonusAndStreak,
+  deduplicatePickInputs,
   evaluateLeonesHrPick,
   evaluateLeonesTotalPick,
   evaluateWinnerPick,
@@ -159,5 +160,29 @@ assert.equal(streakResult.perfectDayDates.has("2026-11-02"), false);
 assert.equal(streakResult.perfectDayDates.has("2026-11-07"), true);
 assert.equal(streakResult.currentStreak, 1);
 assert.equal(streakResult.bestStreak, 3);
+
+// 9. Mid-evening unresolved games MUST NOT award premature Jornada Perfecta
+const midEvening = computeDailyBonusAndStreak([
+  {
+    gameDate: "2026-11-08",
+    winnersCorrect: 3,
+    winnersTotal: 3,
+    scheduledValidGames: 3,
+    hasUnresolvedGames: true,
+  },
+]);
+assert.equal(midEvening.perfectDayDates.has("2026-11-08"), false);
+
+// 10. Deduplicate picks on (gameId, pickType) keeping last selection
+const deduped = deduplicatePickInputs([
+  { gameId: 1001, pickType: "winner", selection: "695" },
+  { gameId: 1001, pickType: "winner", selection: "696" },
+  { gameId: 1001, pickType: "leones_hr", selection: "yes" },
+]);
+assert.equal(deduped.length, 2);
+assert.equal(
+  deduped.find((p) => p.pickType === "winner")?.selection,
+  "696"
+);
 
 console.log("PASS: quiniela-engine.test.ts");

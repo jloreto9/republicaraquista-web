@@ -642,6 +642,23 @@ export function QuinielaView() {
                       );
                     })}
                   </div>
+                  {slate.retoLeones.totalPick &&
+                    slate.retoLeones.totalPick.status !== "pending" && (
+                      <p
+                        className={`pt-1 text-[11px] font-semibold ${
+                          slate.retoLeones.totalPick.status === "won"
+                            ? "text-emerald-300"
+                            : "text-red-300"
+                        }`}
+                      >
+                        {slate.retoLeones.totalPick.status === "won"
+                          ? `Acierto (+${slate.retoLeones.totalPick.pointsAwarded} pts)`
+                          : "Sin acierto (0 pts)"}
+                        {slate.retoLeones.actualTotalRuns != null
+                          ? ` · Total real: ${slate.retoLeones.actualTotalRuns} carreras`
+                          : ""}
+                      </p>
+                    )}
                 </div>
 
                 {/* Prop 2: Jonrón de Leones */}
@@ -677,6 +694,23 @@ export function QuinielaView() {
                       );
                     })}
                   </div>
+                  {slate.retoLeones.hrPick &&
+                    slate.retoLeones.hrPick.status !== "pending" && (
+                      <p
+                        className={`pt-1 text-[11px] font-semibold ${
+                          slate.retoLeones.hrPick.status === "won"
+                            ? "text-emerald-300"
+                            : "text-red-300"
+                        }`}
+                      >
+                        {slate.retoLeones.hrPick.status === "won"
+                          ? `Acierto (+${slate.retoLeones.hrPick.pointsAwarded} pts)`
+                          : "Sin acierto (0 pts)"}
+                        {slate.retoLeones.actualLeonesHr != null
+                          ? ` · Resultado: ${slate.retoLeones.actualLeonesHr ? "Sí hubo jonrón" : "Sin jonrón"}`
+                          : ""}
+                      </p>
+                    )}
                 </div>
               </div>
             </section>

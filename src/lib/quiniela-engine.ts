@@ -1,4 +1,8 @@
-import type { QuinielaPickStatus, QuinielaRankInfo } from "@/types/quiniela";
+import type {
+  QuinielaPickStatus,
+  QuinielaRankInfo,
+  SavePickInput,
+} from "@/types/quiniela";
 
 export const LEONES_TEAM_ID = 695;
 export const RETO_LEONES_POINTS = 15;
@@ -207,6 +211,15 @@ export interface DailyStreakInput {
   winnersCorrect: number;
   winnersTotal: number;
   scheduledValidGames: number;
+  hasUnresolvedGames?: boolean;
+}
+
+export function deduplicatePickInputs(picks: SavePickInput[]): SavePickInput[] {
+  const byKey = new Map<string, SavePickInput>();
+  for (const p of picks) {
+    byKey.set(`${Number(p.gameId)}:${p.pickType}`, p);
+  }
+  return Array.from(byKey.values());
 }
 
 export function computeDailyBonusAndStreak(days: DailyStreakInput[]): {
@@ -221,6 +234,7 @@ export function computeDailyBonusAndStreak(days: DailyStreakInput[]): {
 
   for (const day of sorted) {
     if (
+      !day.hasUnresolvedGames &&
       day.scheduledValidGames >= PERFECT_DAY_MIN_GAMES &&
       day.winnersTotal === day.scheduledValidGames &&
       day.winnersCorrect === day.scheduledValidGames

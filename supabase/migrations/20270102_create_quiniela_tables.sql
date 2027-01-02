@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS public.quiniela_daily_scores (
   winners_total integer NOT NULL DEFAULT 0,
   scheduled_valid_games integer NOT NULL DEFAULT 0,
   leones_props_correct integer NOT NULL DEFAULT 0,
+  leones_props_total integer NOT NULL DEFAULT 0,
   PRIMARY KEY (profile_id, season, game_date)
 );
 

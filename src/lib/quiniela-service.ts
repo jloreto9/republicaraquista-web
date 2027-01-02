@@ -4,6 +4,7 @@ import {
   LEONES_TEAM_ID,
   RETO_LEONES_POINTS,
   calculateWinnerPoints,
+  deduplicatePickInputs,
   isGameFinalStatus,
   isGameLockedForPicks,
   normalizeTotalLine,
@@ -34,7 +35,6 @@ import type {
 
 interface DbGameRow {
   id: number;
-  game_pk?: number | null;
   game_date: string;
   game_datetime?: string | null;
   season: number;
@@ -77,18 +77,23 @@ function getWriteDb() {
 }
 
 function getReadDb() {
-  return supabaseAdmin ?? supabase;
+  const client = supabaseAdmin ?? supabase;
+  if (!client) {
+    throw new Error("Cliente Supabase no inicializado.");
+  }
+  return client;
 }
 
 function toTeamSummary(teamId: number): QuinielaTeamSummary {
   const t = getTeam(teamId);
+  const shortName = t.name.split(" ")[0] || t.abbreviation;
   return {
     id: teamId,
     name: t.name,
-    shortName: t.shortName,
-    abbr: t.abbr,
-    logo: t.logo,
-    color: t.color,
+    shortName,
+    abbr: t.abbreviation,
+    logo: t.logoUrl,
+    color: t.primaryColor,
   };
 }
 
@@ -328,12 +333,12 @@ export async function getQuinielaSlate(
   targetDate?: string
 ): Promise<QuinielaSlateResponse> {
   const db = getReadDb();
-  const todayVet = targetDate || getVenezuelanToday();
+  const todayVet = targetDate || getVenezuelanToday().dateString;
 
   const { data: todayGamesRaw } = await db
     .from("games")
     .select(
-      "id, game_pk, game_date, game_datetime, season, status, home_team_id, away_team_id, home_score, away_score, venue"
+      "id, game_date, game_datetime, season, status, home_team_id, away_team_id, home_score, away_score, venue"
     )
     .eq("season", season)
     .eq("game_date", todayVet)
@@ -359,7 +364,7 @@ export async function getQuinielaSlate(
       const { data: histGames } = await db
         .from("games")
         .select(
-          "id, game_pk, game_date, game_datetime, season, status, home_team_id, away_team_id, home_score, away_score, venue"
+          "id, game_date, game_datetime, season, status, home_team_id, away_team_id, home_score, away_score, venue"
         )
         .eq("season", season)
         .eq("game_date", effectiveDate)
@@ -448,7 +453,7 @@ export async function getQuinielaSlate(
 
     return {
       gameId: g.id,
-      gamePk: g.game_pk ?? null,
+      gamePk: g.id,
       gameDate: g.game_date,
       gameDatetime: g.game_datetime ?? null,
       status: g.status ?? "Scheduled",
@@ -580,8 +585,11 @@ export async function saveUserPicks(
     return { savedCount: 0, rejectedGameIds: [] };
   }
 
+  const dedupedPicks = deduplicatePickInputs(picks);
   const db = getWriteDb();
-  const uniqueGameIds = Array.from(new Set(picks.map((p) => Number(p.gameId))));
+  const uniqueGameIds = Array.from(
+    new Set(dedupedPicks.map((p) => Number(p.gameId)))
+  );
 
   const { data: gamesRaw } = await db
     .from("games")
@@ -641,7 +649,7 @@ export async function saveUserPicks(
   }> = [];
 
   const nowIso = new Date().toISOString();
-  for (const pick of picks) {
+  for (const pick of dedupedPicks) {
     const gameId = Number(pick.gameId);
     const game = gamesById.get(gameId);
     if (!game) {
@@ -806,13 +814,15 @@ export async function getQuinielaLeaderboard(
   }
 
   // Semanal (últimos 7 días desde la fecha venezolana actual)
-  const today = new Date(`${getVenezuelanToday()}T12:00:00Z`);
-  today.setUTCDate(today.getUTCDate() - 7);
+  const today = new Date(`${getVenezuelanToday().dateString}T12:00:00Z`);
+  today.setUTCDate(today.getUTCDate() - 6);
   const cutoffDate = today.toISOString().slice(0, 10);
 
   const { data: dailyRows } = await db
     .from("quiniela_daily_scores")
-    .select("profile_id, points, winners_correct, winners_total, leones_props_correct")
+    .select(
+      "profile_id, points, winners_correct, winners_total, leones_props_correct, leones_props_total"
+    )
     .eq("season", season)
     .gte("game_date", cutoffDate);
 
@@ -824,7 +834,7 @@ export async function getQuinielaLeaderboard(
     const cur = agg.get(row.profile_id) ?? { points: 0, correct: 0, total: 0 };
     cur.points += row.points ?? 0;
     cur.correct += (row.winners_correct ?? 0) + (row.leones_props_correct ?? 0);
-    cur.total += (row.winners_total ?? 0) + (row.leones_props_correct ?? 0);
+    cur.total += (row.winners_total ?? 0) + (row.leones_props_total ?? 0);
     agg.set(row.profile_id, cur);
   }
 
@@ -927,11 +937,12 @@ export async function getQuinielaHistory(
   for (const p of picks) {
     const g = gameMap.get(Number(p.game_id));
     const matchupLabel = g
-      ? `${getTeam(g.away_team_id).abbr} @ ${getTeam(g.home_team_id).abbr}`
+      ? `${getTeam(g.away_team_id).abbreviation} @ ${getTeam(g.home_team_id).abbreviation}`
       : `Juego #${p.game_id}`;
     let selectionLabel = p.selection;
     if (p.pick_type === "winner") {
-      selectionLabel = getTeam(Number(p.selection)).shortName;
+      const team = getTeam(Number(p.selection));
+      selectionLabel = team.name.split(" ")[0] || team.abbreviation;
     } else if (p.pick_type === "leones_total") {
       selectionLabel =
         p.selection === "over"

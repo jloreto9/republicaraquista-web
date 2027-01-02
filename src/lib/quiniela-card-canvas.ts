@@ -118,6 +118,8 @@ export async function renderQuinielaCardCanvas(
 
   const aliasText = input.profile ? `@${input.profile.alias}` : "Fanático Caraquista";
   const rankText = input.profile ? input.profile.rank.label : "Modo Práctica";
+  const posText =
+    input.profile?.position ? ` · Posición #${input.profile.position}` : "";
   const streakText = input.profile
     ? `Racha: ${input.profile.currentStreak} ${input.profile.currentStreak === 1 ? "jornada" : "jornadas"}`
     : "Sin puntos oficiales";
@@ -127,8 +129,8 @@ export async function renderQuinielaCardCanvas(
   ctx.fillText(aliasText, 96, 282);
 
   ctx.fillStyle = "#D4AF37";
-  ctx.font = "700 24px system-ui, -apple-system, sans-serif";
-  ctx.fillText(`${rankText} · ${streakText}`, 96, 322);
+  ctx.font = "700 22px system-ui, -apple-system, sans-serif";
+  ctx.fillText(`${rankText}${posText} · ${streakText}`, 96, 322);
 
   // KPI derecho (puntos potenciales o ganados)
   let potentialPoints = 0;
@@ -147,7 +149,13 @@ export async function renderQuinielaCardCanvas(
   }
 
   const rightLabel =
-    input.mode === "post-game" ? "PUNTOS GANADOS" : "PUNTOS EN JUEGO";
+    input.mode === "post-game"
+      ? `ACIERTOS ${input.summary?.winnersCorrect ?? 0}/${input.summary?.winnersTotal ?? 0}${
+          (input.summary?.retoTotal ?? 0) > 0
+            ? ` · RETO ${input.summary?.retoCorrect ?? 0}/${input.summary?.retoTotal ?? 0}`
+            : ""
+        }`
+      : "PUNTOS EN JUEGO";
   const rightValue =
     input.mode === "post-game"
       ? `+${input.summary?.pointsEarned ?? 0} PTS`
@@ -239,9 +247,9 @@ export async function renderQuinielaCardCanvas(
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "800 28px system-ui, -apple-system, sans-serif";
     const pickLabel = pickedHome
-      ? `Pick: ${g.homeTeam.shortName} (+${g.homePotentialPoints} pts)`
+      ? `Pronóstico: ${g.homeTeam.shortName} (+${g.homePotentialPoints} pts)`
       : pickedAway
-        ? `Pick: ${g.awayTeam.shortName} (+${g.awayPotentialPoints} pts)`
+        ? `Pronóstico: ${g.awayTeam.shortName} (+${g.awayPotentialPoints} pts)`
         : "Sin pronóstico";
     ctx.fillText(pickLabel, 96, cursorY + 84);
 
