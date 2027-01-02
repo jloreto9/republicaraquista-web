@@ -513,17 +513,17 @@ export function StandingsTable({
                   </td>
                   <td
                     className={cn(
-                      "py-2.5 px-2.5 text-right font-semibold text-[#FDB827]",
+                      "py-2.5 px-2 text-right font-semibold text-[#FDB827] whitespace-nowrap",
                       cellBorder
                     )}
                   >
                     {team.pct.toFixed(3).replace(/^0+/, "")}
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-right", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-right whitespace-nowrap", cellBorder)}>
                     {team.gamesBack}
                   </td>
                   {showMagic && (
-                    <td className={cn("py-2.5 px-2.5 text-center", cellBorder)}>
+                    <td className={cn("py-2.5 px-2 text-center whitespace-nowrap", cellBorder)}>
                       {badge ? (
                         <span
                           title={badge.tooltip}
@@ -539,15 +539,15 @@ export function StandingsTable({
                       )}
                     </td>
                   )}
-                  <td className={cn("py-2.5 px-2.5 text-right", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-right whitespace-nowrap", cellBorder)}>
                     {team.runsScored}
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-right", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-right whitespace-nowrap", cellBorder)}>
                     {team.runsAllowed}
                   </td>
                   <td
                     className={cn(
-                      "py-2.5 px-2.5 text-right font-semibold",
+                      "py-2.5 px-2 text-right font-semibold whitespace-nowrap",
                       cellBorder,
                       team.runDifferential > 0
                         ? "text-[#34D399]"
@@ -560,13 +560,13 @@ export function StandingsTable({
                       ? `+${team.runDifferential}`
                       : team.runDifferential}
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-center", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-center whitespace-nowrap", cellBorder)}>
                     {team.homeRecord}
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-center", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-center whitespace-nowrap", cellBorder)}>
                     {team.awayRecord}
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-center", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-center whitespace-nowrap", cellBorder)}>
                     <span
                       className={cn(
                         "px-1.5 py-0.5 rounded text-xs font-semibold",
@@ -576,14 +576,14 @@ export function StandingsTable({
                       {team.streak}
                     </span>
                   </td>
-                  <td className={cn("py-2.5 px-2.5 text-center", cellBorder)}>
+                  <td className={cn("py-2.5 px-2 text-center whitespace-nowrap", cellBorder)}>
                     {team.last10}
                   </td>
                   {showPythagorean && (
                     <>
                       <td
                         className={cn(
-                          "py-2.5 px-2.5 text-right text-[#5A98D4] font-semibold",
+                          "py-2.5 px-2 text-right text-[#5A98D4] font-semibold whitespace-nowrap",
                           cellBorder
                         )}
                       >
@@ -591,7 +591,7 @@ export function StandingsTable({
                       </td>
                       <td
                         className={cn(
-                          "py-2.5 px-2.5 text-center text-[#9BAAD0]",
+                          "py-2.5 px-2 text-center text-[#9BAAD0] whitespace-nowrap",
                           cellBorder
                         )}
                       >

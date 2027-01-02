@@ -74,8 +74,8 @@ export function StandingsView({
 
       {/* Contenido de la Pestaña Activa */}
       {activeTab === "standings" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+          <div className="min-w-0 space-y-4">
             <StandingsTable
               standings={standings}
               showPythagorean={true}
@@ -97,7 +97,7 @@ export function StandingsView({
               </span>
             </div>
           </div>
-          <div className="lg:col-span-1">
+          <div className="min-w-0">
             <EloCard standings={standings} />
           </div>
         </div>
