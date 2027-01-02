@@ -131,6 +131,12 @@ const temporadaItems: NavItem[] = [
     icon: ClipboardList,
     description: "Simulador de adiciones, sustituciones y análisis para Leones",
   },
+  {
+    name: "La Quiniela",
+    href: "/quiniela",
+    icon: Trophy,
+    description: "Pronósticos diarios LVBP, Reto Leones y tabla caraquista",
+  },
 ];
 
 const analiticaAvanzadaItems: NavItem[] = [

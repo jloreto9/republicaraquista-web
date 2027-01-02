@@ -19,32 +19,32 @@ export function QuinielaExportModal({
   input,
 }: QuinielaExportModalProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [isRendering, setIsRendering] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [renderedKey, setRenderedKey] = useState<string | null>(null);
+  const currentKey = isOpen ? `${input.mode}:${input.gameDate}:${JSON.stringify(input.selectedWinners)}:${input.selectedRetoTotal}:${input.selectedRetoHr}` : null;
+  const isRendering = Boolean(isOpen && currentKey !== renderedKey);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !currentKey) return;
     let active = true;
-    setIsRendering(true);
-    setError(null);
 
     renderQuinielaCardCanvas(input)
       .then((canvas) => {
         if (!active) return;
+        setError(null);
         setPreviewUrl(canvas.toDataURL("image/png"));
+        setRenderedKey(currentKey);
       })
       .catch(() => {
         if (!active) return;
         setError("No se pudo generar la tarjeta compartible.");
-      })
-      .finally(() => {
-        if (active) setIsRendering(false);
+        setRenderedKey(currentKey);
       });
 
     return () => {
       active = false;
     };
-  }, [isOpen, input]);
+  }, [isOpen, currentKey, input]);
 
   if (!isOpen) return null;
 

@@ -4,6 +4,7 @@ import { Scoreboard } from "@/components/dashboard/scoreboard";
 import { StandingsTable } from "@/components/standings/standings-table";
 import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { HomePlayerSearchBar } from "@/components/dashboard/home-player-search-bar";
+import { QuinielaHomeCard } from "@/components/dashboard/quiniela-home-card";
 import {
   HomeContextRail,
   LeonesFeaturedStrip,
@@ -120,6 +121,9 @@ export default async function DashboardPage({
               </div>
               <KPISummary kpis={kpis} />
             </section>
+
+            {/* Acceso directo a La Quiniela Caraquista */}
+            <QuinielaHomeCard />
 
             {/* Acceso directo al Draft de Refuerzos */}
             <Link
