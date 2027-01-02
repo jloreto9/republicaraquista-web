@@ -12,6 +12,7 @@ interface StandingsTableProps {
   showPythagorean?: boolean;
   magicByTeamId?: Record<number, TeamMagicNumbers>;
   isSeasonCompleted?: boolean;
+  isPostseasonPhase?: boolean;
 }
 
 function getMagicBadgeClass(
@@ -51,6 +52,7 @@ export function StandingsTable({
   showPythagorean = true,
   magicByTeamId,
   isSeasonCompleted = false,
+  isPostseasonPhase = false,
 }: StandingsTableProps) {
   const [expandedTeamId, setExpandedTeamId] = useState<number | null>(null);
   const showMagic = Boolean(magicByTeamId);
@@ -125,8 +127,8 @@ export function StandingsTable({
             const isDirectRoundRobin = isSeasonCompleted && magicInfo
               ? magicInfo.milestones.top4.status === "clinched" : idx < 4;
             const badge = magicInfo?.compactTop4;
-            const isTop4Cut = idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
-            const isWildcardCut = idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
+            const isTop4Cut = !isPostseasonPhase && idx === 3 && standings.length > 4 && magicInfo?.milestones.top4.status !== "pending_tiebreak";
+            const isWildcardCut = !isPostseasonPhase && idx === 5 && standings.length > 6 && magicInfo?.milestones.top6.status !== "pending_tiebreak";
 
             return (
               <div
@@ -604,23 +606,25 @@ export function StandingsTable({
         </table>
       </div>
 
-      {/* Leyenda compacta de cortes de clasificación */}
-      <div className="px-4 py-2.5 bg-[#0B1224] border-t border-white/[0.06] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#7F91BD]">
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="w-4 border-t-2 border-[#FDB827]/70"
-            aria-hidden="true"
-          />
-          <span>Corte Round Robin directo (1°–4°)</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="w-4 border-t border-dashed border-white/[0.35]"
-            aria-hidden="true"
-          />
-          <span>Zona Comodín (5°–6°)</span>
-        </span>
-      </div>
+      {/* Leyenda compacta de cortes de clasificación (solo Ronda Regular) */}
+      {!isPostseasonPhase && (
+        <div className="px-4 py-2.5 bg-[#0B1224] border-t border-white/[0.06] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#7F91BD]">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="w-4 border-t-2 border-[#FDB827]/70"
+              aria-hidden="true"
+            />
+            <span>Corte Round Robin directo (1°–4°)</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="w-4 border-t border-dashed border-white/[0.35]"
+              aria-hidden="true"
+            />
+            <span>Zona Comodín (5°–6°)</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

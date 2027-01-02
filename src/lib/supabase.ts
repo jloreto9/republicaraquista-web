@@ -1475,15 +1475,22 @@ export async function getStandings(
     };
   });
 
+  // En fases de postemporada (Play-In, Round Robin, Final) mostrar solo equipos participantes
+  const normalizedStandingsPhase = normalizePhase(phase);
+  const filteredStandings =
+    normalizedStandingsPhase !== "regular" && normalizedStandingsPhase !== "all"
+      ? standings.filter((t) => t.gamesPlayed > 0)
+      : standings;
+
   // Ordenar por PCT desc, luego Run Diff desc
-  standings.sort((a, b) => b.pct - a.pct || b.runDifferential - a.runDifferential);
+  filteredStandings.sort((a, b) => b.pct - a.pct || b.runDifferential - a.runDifferential);
 
   // Calcular Games Back (DIF)
-  if (standings.length > 0) {
-    const leaderWins = standings[0].wins;
-    const leaderLosses = standings[0].losses;
+  if (filteredStandings.length > 0) {
+    const leaderWins = filteredStandings[0].wins;
+    const leaderLosses = filteredStandings[0].losses;
 
-    standings.forEach((team, index) => {
+    filteredStandings.forEach((team, index) => {
       if (index === 0) {
         team.gamesBack = "-";
       } else {
@@ -1491,6 +1498,10 @@ export async function getStandings(
         team.gamesBack = gb % 1 === 0 ? gb.toString() : gb.toFixed(1);
       }
     });
+  }
+
+  if (normalizedStandingsPhase !== "regular") {
+    return filteredStandings;
   }
 
   // Fallback adicional con MLB Stats API /standings solo para temporada regular
