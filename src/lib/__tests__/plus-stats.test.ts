@@ -426,9 +426,9 @@ async function runTests() {
     assert.ok((edgeBatPool[1].obpPlus ?? 0) > 100);
     assert.ok((edgeBatPool[1].wobaPlus ?? 0) > 100);
 
-    // Bateador 0-for-50 -> opsPlus y wrcPlus clamped a 0 (nunca negativos)
+    // Bateador 0-for-50 -> opsPlus en 0, wrcPlus negativo (escala FanGraphs sin clamp a 0)
     assert.equal(edgeBatPool[2].opsPlus, 0);
-    assert.equal(edgeBatPool[2].wrcPlus, 0);
+    assert.ok((edgeBatPool[2].wrcPlus ?? 0) < 0, "wrcPlus 0-for-50 debe ser negativo");
 
     // Pool completo en ceros (evita división por cero y NaN)
     const allZeroBatPool = enrichBattingStatsWithPlus([zeroBatter]);
@@ -945,6 +945,10 @@ async function runTests() {
     assert.equal(
       computeCanonicalWrcPlus({ wobaRaw: 0.4, lgWoba: 0.33, lgRunsPerPa: 0, parkFactor: 1 }),
       0
+    );
+    assert.ok(
+      computeCanonicalWrcPlus({ wobaRaw: 0, lgWoba: 0.325, lgRunsPerPa: 0.125, parkFactor: 1 }) < 0,
+      "wRC+ con wOBA .000 debe ser negativo (escala FanGraphs sin clamp a 0)"
     );
     const wrcNeutral = computeCanonicalWrcPlus({
       wobaRaw: 0.38,

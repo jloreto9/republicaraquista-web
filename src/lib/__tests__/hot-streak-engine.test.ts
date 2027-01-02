@@ -129,6 +129,13 @@ function buildSampleDataset(games: HotStreakGameEntry[]): HotStreakDataset {
     parkFactor: games[0].parkFactor,
   });
   assert.equal(rowA.summaryValue, expectedWrcPlus, "wRC+ debe coincidir exactamente con computeCanonicalWrcPlus");
+  const wrcZeroWoba = computeCanonicalWrcPlus({
+    wobaRaw: 0,
+    lgWoba: ds.leagueEnv.lgWoba,
+    lgRunsPerPa: ds.leagueEnv.lgRunsPerPa,
+    parkFactor: 1,
+  });
+  assert.ok(wrcZeroWoba < 0, "wRC+ debe permitir valores negativos cuando wOBA es .000");
 }
 
 // 2. Verificar pitcheo con outs enteros (FIP, ERA, WHIP, GSv2)

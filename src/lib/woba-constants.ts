@@ -48,12 +48,9 @@ export function computeCanonicalWrcPlus({
     typeof wobaScale === "number" && Number.isFinite(wobaScale) && wobaScale > 0
       ? wobaScale
       : LVBP_WOBA_WEIGHTS.scale;
-  return Math.max(
-    0,
-    Math.round(
-      100 *
-        (((wobaRaw - lgWoba) / scale + lgRunsPerPa + (1 - pf) * lgRunsPerPa) /
-          lgRunsPerPa)
-    )
+  return Math.round(
+    100 *
+      (((wobaRaw - lgWoba) / scale + lgRunsPerPa + (1 - pf) * lgRunsPerPa) /
+        lgRunsPerPa)
   );
 }
