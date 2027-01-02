@@ -148,7 +148,7 @@ export function IndividualesView({
             setBattingStats(batJson.data || batJson.stats || []);
             if (batJson.teamGamesMap) setTeamGamesMap(batJson.teamGamesMap);
             if (batJson.teamWinPctMap) setTeamWinPctMap(batJson.teamWinPctMap);
-            if (typeof batJson.maxGames === "number" && batJson.maxGames > 0) {
+            if (typeof batJson.maxGames === "number" && batJson.maxGames >= 0) {
               setMaxGames(batJson.maxGames);
             }
           }
@@ -160,7 +160,7 @@ export function IndividualesView({
             setPitchingStats(pitJson.data || pitJson.stats || []);
             if (pitJson.teamGamesMap) setTeamGamesMap(pitJson.teamGamesMap);
             if (pitJson.teamWinPctMap) setTeamWinPctMap(pitJson.teamWinPctMap);
-            if (typeof pitJson.maxGames === "number" && pitJson.maxGames > 0) {
+            if (typeof pitJson.maxGames === "number" && pitJson.maxGames >= 0) {
               setMaxGames(pitJson.maxGames);
             }
           }
